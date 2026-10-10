@@ -35,7 +35,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 			<Box className="grid grid-cols-3 gap-2">
 				<NumberInput
 					label="X"
-					step={10}
+					step={1}
 					unit="mm"
 					value={corner.x}
 					onValueChange={handleXChange}
@@ -43,14 +43,14 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 				<NumberInput
 					label={content.position.elevation.value}
 					min={0}
-					step={10}
+					step={1}
 					unit="mm"
 					value={corner.y}
 					onValueChange={handleYChange}
 				/>
 				<NumberInput
 					label="Z"
-					step={10}
+					step={1}
 					unit="mm"
 					value={corner.z}
 					onValueChange={handleZChange}
