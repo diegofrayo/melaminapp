@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import cn from "@diegofrayo-pkg/cn";
 
@@ -14,6 +14,7 @@ import {
 	type SceneObject,
 } from "~/features/editor-3d";
 
+import { scrollIntoViewWithin } from "../utils/scroll-into-view-within";
 import PanelSection from "./panel-section";
 import VisibilityToggle from "./visibility-toggle";
 
@@ -25,22 +26,43 @@ function SceneObjectsList(): React.ReactElement {
 	const selectedObjectIds = useSelectedObjectIds();
 	const selection = useSelection();
 
+	// --- STATES & REFS ---
+	const listRef = useRef<HTMLUListElement>(null);
+
 	// --- COMPUTED STATES ---
 	const ungroupedObjects = objects.filter((object) => object.groupId === null);
 	const selectedGroupId = selection.kind === "group" ? selection.group.id : null;
 	const hiddenObjectsCount = objects.filter((object) => object.isHidden).length;
+	const [firstSelectedObjectId] = selectedObjectIds;
+	const selectedItemId = selectedGroupId === null ? firstSelectedObjectId : selectedGroupId;
 
 	// --- HANDLERS ---
 	function handleShowAllClick(): void {
 		editorCommands.showAllObjects();
 	}
 
+	// --- EFFECTS ---
+	// NOTE: Objects can be selected from the 3D view, so the list follows the selection
+	useEffect(
+		function scrollToSelectedItem() {
+			const container = listRef.current;
+			if (!container || selectedItemId === undefined) return;
+
+			const element = container.querySelector<HTMLElement>(`[data-list-item-id="${selectedItemId}"]`);
+			if (element) scrollIntoViewWithin({ container, element });
+		},
+		[selectedItemId],
+	);
+
 	return (
 		<PanelSection title="Objects">
 			{objects.length === 0 && (
 				<Text className="text-sm text-neutral-500">The scene is empty. Add a wood sheet to start.</Text>
 			)}
-			<ul className="flex max-h-64 flex-col gap-0.5 overflow-y-auto">
+			<ul
+				ref={listRef}
+				className="flex max-h-64 flex-col gap-0.5 overflow-y-auto"
+			>
 				{groups.map((group) => (
 					<GroupListItem
 						key={group.id}
@@ -128,7 +150,10 @@ function GroupListItem({
 
 	return (
 		<li>
-			<Box className={classes.row}>
+			<Box
+				className={classes.row}
+				data-list-item-id={group.id}
+			>
 				{isRenaming && (
 					<RenameInput
 						label={`Rename ${group.name}`}
@@ -207,7 +232,10 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 	}
 
 	return (
-		<li className={classes.row}>
+		<li
+			className={classes.row}
+			data-list-item-id={object.id}
+		>
 			{isRenaming && (
 				<RenameInput
 					label={`Rename ${object.name}`}
