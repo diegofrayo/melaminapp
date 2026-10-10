@@ -47,8 +47,9 @@ src/
           wood-sheet.definition.ts  defaults, size, icon
           wood-sheet.tsx            how it renders in 3D
           wood-sheet.inspector.tsx  its fields in the controls panel (phase 2)
-      tools/                → TOOL REGISTRY (second plugin point)
-        select/  move/  resize/  rotate/   → each tool owns its pointer handling
+      interactions/         → direct manipulation in the 3D view, one folder per interaction
+        use-drag-interaction.ts  generic drag: pointer tracking, camera ray, disables orbit
+        move/  resize/           → each interaction owns its pointer handling
       scene/                → Canvas, lights, grid, camera, view cube
       api.ts                → public commands: addObject, updateObject, select,
                               duplicate, remove… (UI only talks through this)
@@ -60,7 +61,7 @@ Core ideas:
 
 - **The scene is plain data**, for example `{ id, type: "wood-sheet", size: {w, h, t}, position, rotation, color }` in **millimeters**. The 3D view only reads this data and draws it. Saving, loading, undo and the cut list then come almost for free.
 - **Adding a new preset** (shelf, drawer, door) means adding one folder under `objects/` and registering it. No other code changes.
-- **Adding a new interaction** means adding one folder under `tools/`.
+- **Adding a new interaction** means adding one folder under `interactions/`, built on the generic drag hook.
 - The controls panel never touches Three.js. It calls `api.ts`, so the two columns stay decoupled.
 - Next.js: the 3D canvas is a client-only component (`"use client"` plus dynamic import with `ssr: false`).
 

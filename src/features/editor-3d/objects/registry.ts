@@ -1,5 +1,5 @@
-import { getAxisAlignedBox } from "../core/bounds";
-import type { AxisAlignedBox } from "../core/types";
+import { getAxisAlignedBox, getAxisMapping } from "../core/bounds";
+import type { Axis, AxisAlignedBox } from "../core/types";
 import type { ObjectDefinition } from "./object-definition.types";
 import type { SceneObject, SceneObjectType } from "./scene-object.types";
 import woodSheetDefinition from "./wood-sheet/wood-sheet.definition";
@@ -28,4 +28,14 @@ export function getObjectBox(object: SceneObject): AxisAlignedBox {
 	const size = getObjectDefinition(object.type).getSize(object.props);
 
 	return getAxisAlignedBox({ position: object.position, rotation: object.rotation, size });
+}
+
+// World axes along which the object can be resized, taking its rotation into account
+export function getResizableWorldAxes(object: SceneObject): Axis[] {
+	const { resizableAxes } = getObjectDefinition(object.type);
+	const axisMapping = getAxisMapping(object.rotation);
+
+	return (["x", "y", "z"] as const).filter((worldAxis) =>
+		resizableAxes.includes(axisMapping[worldAxis]),
+	);
 }

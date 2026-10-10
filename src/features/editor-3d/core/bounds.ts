@@ -1,4 +1,4 @@
-import type { AxisAlignedBox, Vector3 } from "./types";
+import type { Axis, AxisAlignedBox, Vector3 } from "./types";
 
 type GetAxisAlignedBoxParams = {
 	position: Vector3;
@@ -45,19 +45,26 @@ export function getPositionFromCorner({ corner, rotation, size }: GetPositionFro
 	};
 }
 
-// --- UTILS ---
-
 type GetRotatedSizeParams = {
 	rotation: Vector3;
 	size: Vector3;
 };
 
-// NOTE: Boards only rotate in 90° steps, so every quarter turn around an axis
-//       just swaps the other two dimensions. No trigonometry needed.
-//       Three.js applies Euler rotations ("XYZ" order) to a vector as Z first, then Y, then X,
-//       so the swaps must follow that same order.
-function getRotatedSize({ size, rotation }: GetRotatedSizeParams): Vector3 {
-	let { x, y, z } = size;
+export function getRotatedSize({ size, rotation }: GetRotatedSizeParams): Vector3 {
+	const axisMapping = getAxisMapping(rotation);
+
+	return { x: size[axisMapping.x], y: size[axisMapping.y], z: size[axisMapping.z] };
+}
+
+// Returns, for every world axis, the local axis of the object that ends up aligned with it.
+// e.g. a sheet standing up has its height (local y) on the world y axis. After a 90° turn around x,
+// its height lies on the world z axis, so the mapping returns { x: "x", y: "z", z: "y" }.
+//
+// NOTE: Boards only rotate in 90° steps, so every quarter turn around an axis just swaps the other
+//       two axes. No trigonometry needed. Three.js applies Euler rotations ("XYZ" order) to a vector
+//       as Z first, then Y, then X, so the swaps must follow that same order.
+export function getAxisMapping(rotation: Vector3): Record<Axis, Axis> {
+	let { x, y, z }: Record<Axis, Axis> = { x: "x", y: "y", z: "z" };
 
 	if (isOddQuarterTurn(rotation.z)) [x, y] = [y, x];
 	if (isOddQuarterTurn(rotation.y)) [x, z] = [z, x];
@@ -65,6 +72,8 @@ function getRotatedSize({ size, rotation }: GetRotatedSizeParams): Vector3 {
 
 	return { x, y, z };
 }
+
+// --- UTILS ---
 
 function isOddQuarterTurn(degrees: number): boolean {
 	return Math.abs(Math.round(degrees / 90)) % 2 === 1;

@@ -1,4 +1,4 @@
-import { getPositionFromCorner } from "./core/bounds";
+import { getAxisMapping, getPositionFromCorner } from "./core/bounds";
 import { getDuplicatePosition, getSpawnPosition } from "./core/placement";
 import { rotateQuarterTurn } from "./core/rotation";
 import type { Axis, Vector3 } from "./core/types";
@@ -7,6 +7,12 @@ import type { SceneObject, SceneObjectType } from "./objects/scene-object.types"
 import { useEditorStore } from "./store/editor-store";
 
 // --- COMMANDS ---
+
+type ResizeObjectParams = {
+	axis: Axis;
+	side: 1 | -1;
+	size: number;
+};
 
 export const editorCommands = {
 	addObject(type: SceneObjectType): void {
@@ -44,6 +50,34 @@ export const editorCommands = {
 			return {
 				...object,
 				position: getPositionFromCorner({ corner: newCorner, rotation: object.rotation, size }),
+			};
+		});
+	},
+
+	setObjectPosition(objectId: string, position: Vector3): void {
+		updateObject(objectId, (object) => ({ ...object, position }));
+	},
+
+	// Resizes the object along a world axis. The face on the opposite `side` stays in place.
+	resizeObject(objectId: string, { axis, side, size }: ResizeObjectParams): void {
+		updateObject(objectId, (object) => {
+			const definition = getObjectDefinition(object.type);
+			const box = getObjectBox(object);
+			const localAxis = getAxisMapping(object.rotation)[axis];
+			const props = definition.setSize(object.props, {
+				...definition.getSize(object.props),
+				[localAxis]: size,
+			});
+			const corner = side === 1 ? box.min : { ...box.min, [axis]: box.max[axis] - size };
+
+			return {
+				...object,
+				props,
+				position: getPositionFromCorner({
+					corner,
+					rotation: object.rotation,
+					size: definition.getSize(props),
+				}),
 			};
 		});
 	},

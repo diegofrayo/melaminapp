@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 
 import type { IconCatalog } from "~/components/primitive";
 
-import type { SceneObjectBase, Vector3 } from "../core/types";
+import type { Axis, SceneObjectBase, Vector3 } from "../core/types";
 
 export type SceneObjectComponentProps<TObject> = {
 	isSelected: boolean;
@@ -25,6 +25,12 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 
 	// Size of the object (in millimeters) before applying its rotation
 	getSize: (props: TObject["props"]) => Vector3;
+
+	// Inverse of `getSize`: returns the props needed to get the given size (in millimeters)
+	setSize: (props: TObject["props"], size: Vector3) => TObject["props"];
+
+	// Local axes that can be resized by dragging the handles in the 3D view
+	resizableAxes: Axis[];
 
 	// Renders the object centered at the origin. Position and rotation are applied by the editor.
 	Component: ComponentType<SceneObjectComponentProps<TObject>>;

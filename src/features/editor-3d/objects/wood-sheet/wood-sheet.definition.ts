@@ -15,6 +15,9 @@ const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
 		width: 600,
 	}),
 	getSize: (props) => ({ x: props.width, y: props.height, z: props.thickness }),
+	setSize: (props, size) => ({ ...props, width: size.x, height: size.y, thickness: size.z }),
+	// NOTE: Melamine sheets come in standard thicknesses, so it's only editable from the inspector
+	resizableAxes: ["x", "y"],
 	Component: WoodSheet,
 	Inspector: WoodSheetInspector,
 };
