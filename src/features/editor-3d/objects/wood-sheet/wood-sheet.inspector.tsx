@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import cn from "@diegofrayo-pkg/cn";
 
 import { Box, Button, NumberInput, Text } from "~/components/primitive";
@@ -10,6 +12,9 @@ function WoodSheetInspector({
 	object,
 	onPropsChange,
 }: ObjectInspectorProps<WoodSheetObject>): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("wood-sheet");
+
 	// --- COMPUTED STATES ---
 	const { color, height, thickness, width } = object.props;
 
@@ -34,21 +39,21 @@ function WoodSheetInspector({
 		<Box className="flex flex-col gap-3">
 			<Box className="grid grid-cols-3 gap-2">
 				<NumberInput
-					label="Width"
+					label={content.width.value}
 					min={MIN_SHEET_DIMENSION_MM}
 					unit="mm"
 					value={width}
 					onValueChange={handleWidthChange}
 				/>
 				<NumberInput
-					label="Height"
+					label={content.height.value}
 					min={MIN_SHEET_DIMENSION_MM}
 					unit="mm"
 					value={height}
 					onValueChange={handleHeightChange}
 				/>
 				<NumberInput
-					label="Thickness"
+					label={content.thickness.value}
 					min={MIN_SHEET_DIMENSION_MM}
 					unit="mm"
 					value={thickness}
@@ -56,14 +61,14 @@ function WoodSheetInspector({
 				/>
 			</Box>
 			<Box className="flex flex-col gap-1">
-				<Text className="text-xs text-neutral-500">Finish</Text>
+				<Text className="text-xs text-neutral-500">{content.finish}</Text>
 				<Box className="flex flex-wrap gap-1.5">
 					{MELAMINE_FINISHES.map((finish) => (
 						<FinishSwatch
 							key={finish.color}
 							color={finish.color}
 							isSelected={finish.color === color}
-							name={finish.name}
+							name={content.finishes[finish.id].value}
 							onSelect={handleColorChange}
 						/>
 					))}

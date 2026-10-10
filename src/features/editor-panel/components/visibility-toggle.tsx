@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import cn from "@diegofrayo-pkg/cn";
 
 import { Button, Icon } from "~/components/primitive";
@@ -11,8 +13,11 @@ type VisibilityToggleProps = {
 
 // Eye button shown on each row of the objects list
 function VisibilityToggle({ isHidden, label, objectIds }: VisibilityToggleProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- COMPUTED STATES ---
-	const actionLabel = `${isHidden ? "Show" : "Hide"} ${label}`;
+	const actionLabel = `${isHidden ? content.objectsList.show.value : content.objectsList.hide.value} ${label}`;
 
 	// --- STYLES ---
 	const classes = {

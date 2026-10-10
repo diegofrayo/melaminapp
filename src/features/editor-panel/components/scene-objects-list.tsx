@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
 
@@ -21,6 +22,7 @@ import VisibilityToggle from "./visibility-toggle";
 // Objects tree: groups (pieces of furniture) with their objects, followed by the ungrouped objects
 function SceneObjectsList(): React.ReactElement {
 	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
 	const objects = useSceneObjects();
 	const groups = useSceneGroups();
 	const selectedObjectIds = useSelectedObjectIds();
@@ -55,9 +57,9 @@ function SceneObjectsList(): React.ReactElement {
 	);
 
 	return (
-		<PanelSection title="Objects">
+		<PanelSection title={content.objectsList.title.value}>
 			{objects.length === 0 && (
-				<Text className="text-sm text-neutral-500">The scene is empty. Add a wood sheet to start.</Text>
+				<Text className="text-sm text-neutral-500">{content.objectsList.emptyScene}</Text>
 			)}
 			<ul
 				ref={listRef}
@@ -84,12 +86,12 @@ function SceneObjectsList(): React.ReactElement {
 				<Button
 					className="self-start"
 					size="sm"
-					title="Show all hidden objects (Shift + H)"
+					title={content.objectsList.showAllTitle.value}
 					variant="ghost"
 					onClick={handleShowAllClick}
 				>
 					<Icon icon="EYE" />
-					Show all ({hiddenObjectsCount} hidden)
+					{content.objectsList.showAll} ({hiddenObjectsCount} {content.objectsList.hiddenCount})
 				</Button>
 			)}
 		</PanelSection>
@@ -113,6 +115,9 @@ function GroupListItem({
 	objects,
 	selectedObjectIds,
 }: GroupListItemProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- STATES & REFS ---
 	const [isRenaming, setIsRenaming] = useState(false);
 
@@ -156,7 +161,7 @@ function GroupListItem({
 			>
 				{isRenaming && (
 					<RenameInput
-						label={`Rename ${group.name}`}
+						label={`${content.objectsList.rename.value} ${group.name}`}
 						name={group.name}
 						onFinish={handleRenameFinish}
 						onRename={handleRename}
@@ -167,7 +172,7 @@ function GroupListItem({
 						aria-pressed={isSelected}
 						className={classes.button}
 						size="sm"
-						title="Double click to rename"
+						title={content.objectsList.doubleClickToRename.value}
 						variant="ghost"
 						onClick={handleClick}
 						onDoubleClick={handleDoubleClick}
@@ -201,6 +206,9 @@ type ObjectListItemProps = {
 };
 
 function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- STATES & REFS ---
 	const [isRenaming, setIsRenaming] = useState(false);
 
@@ -238,7 +246,7 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 		>
 			{isRenaming && (
 				<RenameInput
-					label={`Rename ${object.name}`}
+					label={`${content.objectsList.rename.value} ${object.name}`}
 					name={object.name}
 					onFinish={handleRenameFinish}
 					onRename={handleRename}
@@ -249,7 +257,7 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 					aria-pressed={isSelected}
 					className={classes.button}
 					size="sm"
-					title="Double click to rename"
+					title={content.objectsList.doubleClickToRename.value}
 					variant="ghost"
 					onClick={handleClick}
 					onDoubleClick={handleDoubleClick}

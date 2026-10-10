@@ -1,8 +1,10 @@
+import { getIntlayer } from "intlayer";
+
 import type { Vector3 } from "../core/types";
 import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { createUniqueName } from "./utils";
 
-export const GROUP_LABEL = "Furniture";
+export const GROUP_LABEL = getIntlayer("editor-api").groupLabel;
 
 type GetWholeGroupsParams = {
 	groups: SceneGroup[];

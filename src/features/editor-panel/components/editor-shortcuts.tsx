@@ -1,15 +1,19 @@
 import { Collapsible } from "@base-ui/react/collapsible";
+import { useIntlayer } from "next-intlayer";
 
 import { Box, Icon, InlineText, Title } from "~/components/primitive";
 import { EDITOR_SHORTCUTS_LIST } from "~/features/editor-3d";
 
 // Collapsible reference of the mouse and keyboard controls, at the bottom of the panel
 function EditorShortcuts(): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	return (
 		<Collapsible.Root className="mt-auto border-t border-neutral-200">
 			<Collapsible.Trigger className="group flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-xs font-semibold tracking-wide text-neutral-500 uppercase hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500">
 				<Icon icon="KEYBOARD" />
-				Keyboard & mouse
+				{content.shortcuts.title}
 				<Icon
 					className="ml-auto transition-transform group-data-panel-open:rotate-180"
 					icon="CHEVRON_DOWN"

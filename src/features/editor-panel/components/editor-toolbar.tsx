@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
+import { useIntlayer } from "next-intlayer";
 
 import { Box, Button, Icon, Text } from "~/components/primitive";
 import { editorCommands, editorQueries, useCanRedo, useCanUndo } from "~/features/editor-3d";
 
 import { downloadTextFile } from "../utils/download-text-file";
-
-const MODIFIER_KEY_LABEL = "Ctrl/⌘";
 
 type EditorToolbarProps = {
 	// Optional props
@@ -14,6 +13,7 @@ type EditorToolbarProps = {
 
 function EditorToolbar({ onNewScene }: EditorToolbarProps): React.ReactElement {
 	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
 	const canUndo = useCanUndo();
 	const canRedo = useCanRedo();
 
@@ -57,7 +57,7 @@ function EditorToolbar({ onNewScene }: EditorToolbarProps): React.ReactElement {
 			editorCommands.importSceneFile(await file.text());
 			setImportError("");
 		} catch {
-			setImportError(`"${file.name}" is not a valid Melamina 3D scene file.`);
+			setImportError(`"${file.name}" ${content.toolbar.invalidSceneFile.value}`);
 		}
 	}
 
@@ -72,29 +72,29 @@ function EditorToolbar({ onNewScene }: EditorToolbarProps): React.ReactElement {
 				<ToolbarButton
 					icon="UNDO"
 					isDisabled={!canUndo}
-					label={`Undo (${MODIFIER_KEY_LABEL} + Z)`}
+					label={content.toolbar.undo.value}
 					onClick={handleUndoClick}
 				/>
 				<ToolbarButton
 					icon="REDO"
 					isDisabled={!canRedo}
-					label={`Redo (${MODIFIER_KEY_LABEL} + Shift + Z)`}
+					label={content.toolbar.redo.value}
 					onClick={handleRedoClick}
 				/>
 				<span className="mx-1 h-5 w-px bg-neutral-200" />
 				<ToolbarButton
 					icon="FILE_PLUS"
-					label="New scene (can be undone)"
+					label={content.toolbar.newScene.value}
 					onClick={handleNewSceneClick}
 				/>
 				<ToolbarButton
 					icon="UPLOAD"
-					label="Import scene (.json)"
+					label={content.toolbar.importScene.value}
 					onClick={handleImportClick}
 				/>
 				<ToolbarButton
 					icon="DOWNLOAD"
-					label="Export scene (.json)"
+					label={content.toolbar.exportScene.value}
 					onClick={handleExportClick}
 				/>
 				<input

@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import { Box, Button, Icon, InlineText } from "~/components/primitive";
 import type { Axis, Vector3 } from "~/features/editor-3d";
 
@@ -38,6 +40,9 @@ type RotationAxisRowProps = {
 };
 
 function RotationAxisRow({ axis, degrees, onRotate }: RotationAxisRowProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- COMPUTED STATES ---
 	const axisLabel = axis.toUpperCase();
 
@@ -54,7 +59,7 @@ function RotationAxisRow({ axis, degrees, onRotate }: RotationAxisRowProps): Rea
 		<Box className="flex items-center gap-2">
 			<InlineText className="w-4 text-xs font-medium text-neutral-500">{axisLabel}</InlineText>
 			<Button
-				aria-label={`Rotate -90° around ${axisLabel}`}
+				aria-label={`${content.rotation.rotateAround.value} ${axisLabel} -90°`}
 				size="sm"
 				variant="ghost"
 				onClick={handleRotateCounterClockwiseClick}
@@ -65,7 +70,7 @@ function RotationAxisRow({ axis, degrees, onRotate }: RotationAxisRowProps): Rea
 				<InlineText className="w-10 text-center text-sm tabular-nums">{degrees}°</InlineText>
 			)}
 			<Button
-				aria-label={`Rotate +90° around ${axisLabel}`}
+				aria-label={`${content.rotation.rotateAround.value} ${axisLabel} +90°`}
 				size="sm"
 				variant="ghost"
 				onClick={handleRotateClockwiseClick}

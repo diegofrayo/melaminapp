@@ -1,0 +1,37 @@
+import { t, type Dictionary } from "intlayer";
+
+const editorShortcutsListContent = {
+	key: "editor-shortcuts-list",
+	content: {
+		sections: [
+			{
+				title: t({ es: "Ratón" }),
+				items: [
+					{ keys: t({ es: "Arrastrar" }), action: t({ es: "Mover" }) },
+					{ keys: t({ es: "Mayús + arrastrar" }), action: t({ es: "Mover arriba / abajo" }) },
+					{ keys: t({ es: "Arrastrar un tirador" }), action: t({ es: "Redimensionar" }) },
+					{ keys: t({ es: "Alt + arrastrar" }), action: t({ es: "Mover sin imán" }) },
+					{ keys: t({ es: "Ctrl/⌘ + clic" }), action: t({ es: "Añadir a la selección" }) },
+					{ keys: t({ es: "Doble clic" }), action: t({ es: "Seleccionar un tablero de un grupo" }) },
+					{ keys: t({ es: "Arrastrar (clic derecho)" }), action: t({ es: "Desplazar la cámara" }) },
+				],
+			},
+			{
+				title: t({ es: "Teclado" }),
+				items: [
+					{ keys: t({ es: "Flechas" }), action: t({ es: "Mover 10 mm (Mayús: 100 mm)" }) },
+					{ keys: t({ es: "Ctrl/⌘ + C / V" }), action: t({ es: "Copiar / pegar" }) },
+					{ keys: t({ es: "Ctrl/⌘ + D" }), action: t({ es: "Duplicar" }) },
+					{ keys: t({ es: "Ctrl/⌘ + G" }), action: t({ es: "Agrupar (Mayús: desagrupar)" }) },
+					{ keys: t({ es: "Ctrl/⌘ + A" }), action: t({ es: "Seleccionar todo" }) },
+					{ keys: t({ es: "H" }), action: t({ es: "Ocultar / mostrar (Mayús: mostrar todo)" }) },
+					{ keys: t({ es: "Supr" }), action: t({ es: "Eliminar" }) },
+					{ keys: t({ es: "Ctrl/⌘ + Z" }), action: t({ es: "Deshacer (Mayús: rehacer)" }) },
+					{ keys: t({ es: "Esc" }), action: t({ es: "Quitar la selección" }) },
+				],
+			},
+		],
+	},
+} satisfies Dictionary;
+
+export default editorShortcutsListContent;

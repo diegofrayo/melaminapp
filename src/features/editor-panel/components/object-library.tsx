@@ -1,11 +1,16 @@
+import { useIntlayer } from "next-intlayer";
+
 import { Button, Icon } from "~/components/primitive";
 import { editorCommands, getObjectDefinitions, type SceneObjectType } from "~/features/editor-3d";
 
 import PanelSection from "./panel-section";
 
 function ObjectLibrary(): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	return (
-		<PanelSection title="Add">
+		<PanelSection title={content.library.title.value}>
 			{getObjectDefinitions().map((definition) => (
 				<LibraryItem
 					key={definition.type}

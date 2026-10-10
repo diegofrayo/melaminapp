@@ -1,18 +1,36 @@
+import { getHTMLTextDir, getIntlayer } from "intlayer";
 import type { Metadata } from "next";
+import { getLocale, IntlayerProvider } from "next-intlayer/server";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-	title: "Melamina 3D",
-	description: "A simple web editor to design melamine furniture",
-	// NOTE: Personal project, it must not be indexed by search engines
-	robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+export const generateMetadata = async (): Promise<Metadata> => {
+	const locale = await getLocale();
+	const { title, description } = getIntlayer("metadata", locale);
+
+	return {
+		title,
+		description,
+		// NOTE: Personal project, it must not be indexed by search engines
+		robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+	};
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }): React.ReactElement {
+export default async function RootLayout({
+	children,
+}: {
+	children: React.ReactNode;
+}): Promise<React.ReactElement> {
+	const locale = await getLocale();
+
 	return (
-		<html lang="en">
-			<body>{children}</body>
+		<html
+			dir={getHTMLTextDir(locale)}
+			lang={locale}
+		>
+			<body>
+				<IntlayerProvider locale={locale}>{children}</IntlayerProvider>
+			</body>
 		</html>
 	);
 }

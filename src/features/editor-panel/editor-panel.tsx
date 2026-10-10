@@ -1,5 +1,7 @@
 "use client";
 
+import { useIntlayer } from "next-intlayer";
+
 import { Title } from "~/components/primitive";
 
 import EditorShortcuts from "./components/editor-shortcuts";
@@ -18,10 +20,13 @@ type EditorPanelProps = {
 };
 
 function EditorPanel({ projectControls, onNewScene }: EditorPanelProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	return (
 		<aside className="flex h-full flex-col overflow-y-auto border-l border-neutral-200 bg-white">
 			<header className="flex flex-col gap-2 border-b border-neutral-200 p-4">
-				<Title className="text-base font-semibold">Melamina 3D</Title>
+				<Title className="text-base font-semibold">{content.appTitle}</Title>
 				{projectControls}
 				<EditorToolbar {...(onNewScene === undefined ? {} : { onNewScene })} />
 			</header>

@@ -20,6 +20,7 @@ See [docs/implementation-plan.md](docs/implementation-plan.md) for the architect
 - **3D**: [Three.js](https://threejs.org) with [React Three Fiber](https://r3f.docs.pmnd.rs) and [drei](https://drei.docs.pmnd.rs)
 - **State**: [Zustand](https://zustand.docs.pmnd.rs)
 - **UI**: [Tailwind CSS](https://tailwindcss.com) 4 and [Base UI](https://base-ui.com) primitives
+- **i18n**: [Intlayer](https://intlayer.org) (Spanish only for now, no locale prefix in the URLs). Texts live in `*.content.ts` files next to the code that uses them
 - **Language**: TypeScript (strict mode)
 - **Storage**: browser local storage, behind a swappable data client (`src/features/data-client`)
 - **Tooling**: pnpm, ESLint, Prettier, Husky + lint-staged

@@ -1,3 +1,5 @@
+import { getIntlayer } from "intlayer";
+
 import type { ObjectDefinition } from "../object-definition.types";
 import WoodSheet from "./wood-sheet";
 import { MELAMINE_FINISHES } from "./wood-sheet.constants";
@@ -6,7 +8,7 @@ import type { WoodSheetObject } from "./wood-sheet.types";
 
 const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
 	type: "wood-sheet",
-	label: "Wood sheet",
+	label: getIntlayer("wood-sheet").label,
 	icon: "WOOD_SHEET",
 	createProps: () => ({
 		color: MELAMINE_FINISHES[0].color,

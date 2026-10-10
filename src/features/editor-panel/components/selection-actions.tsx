@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import { Box, Button, Icon } from "~/components/primitive";
 import { editorCommands } from "~/features/editor-3d";
 
@@ -16,6 +18,9 @@ function SelectionActions({
 	canGroup = false,
 	canUngroup = false,
 }: SelectionActionsProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- HANDLERS ---
 	function handleGroupClick(): void {
 		editorCommands.groupObjects(objectIds);
@@ -42,49 +47,49 @@ function SelectionActions({
 			{canGroup && (
 				<Button
 					className="col-span-2"
-					title="Group as a piece of furniture (Ctrl/⌘ + G)"
+					title={content.actions.groupTitle.value}
 					onClick={handleGroupClick}
 				>
 					<Icon icon="GROUP" />
-					Group
+					{content.actions.group}
 				</Button>
 			)}
 			{canUngroup && (
 				<Button
 					className="col-span-2"
-					title="Ungroup (Ctrl/⌘ + Shift + G)"
+					title={content.actions.ungroupTitle.value}
 					variant="ghost"
 					onClick={handleUngroupClick}
 				>
 					<Icon icon="UNGROUP" />
-					Ungroup
+					{content.actions.ungroup}
 				</Button>
 			)}
 			<Button
 				className="col-span-2"
-				title={areHidden ? "Show (H)" : "Hide (H)"}
+				title={`${areHidden ? content.actions.show.value : content.actions.hide.value} (H)`}
 				variant="ghost"
 				onClick={handleVisibilityClick}
 			>
 				<Icon icon={areHidden ? "EYE" : "EYE_OFF"} />
-				{areHidden ? "Show" : "Hide"}
+				{areHidden ? content.actions.show : content.actions.hide}
 			</Button>
 			<Button
-				title="Duplicate (Ctrl/⌘ + D)"
+				title={content.actions.duplicateTitle.value}
 				variant="ghost"
 				onClick={handleDuplicateClick}
 			>
 				<Icon icon="COPY" />
-				Duplicate
+				{content.actions.duplicate}
 			</Button>
 			<Button
 				className="text-red-600 hover:bg-red-50"
-				title="Delete (Delete / Backspace)"
+				title={content.actions.deleteTitle.value}
 				variant="ghost"
 				onClick={handleDeleteClick}
 			>
 				<Icon icon="TRASH" />
-				Delete
+				{content.actions.delete}
 			</Button>
 		</Box>
 	);

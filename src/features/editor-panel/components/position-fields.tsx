@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import { Box, NumberInput, Text } from "~/components/primitive";
 import type { Vector3 } from "~/features/editor-3d";
 
@@ -12,6 +14,9 @@ type PositionFieldsProps = {
 // NOTE: Shows the min corner instead of the center, because it maps to how furniture is measured:
 //       "this shelf is 400 mm above the floor"
 function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- HANDLERS ---
 	function handleXChange(value: number): void {
 		onCornerChange({ x: value });
@@ -36,7 +41,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 					onValueChange={handleXChange}
 				/>
 				<NumberInput
-					label="Elevation"
+					label={content.position.elevation.value}
 					min={0}
 					step={10}
 					unit="mm"
@@ -51,7 +56,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 					onValueChange={handleZChange}
 				/>
 			</Box>
-			<Text className="text-xs text-neutral-400">Measured from the left, bottom and back corner.</Text>
+			<Text className="text-xs text-neutral-400">{content.position.cornerHint}</Text>
 		</Box>
 	);
 }

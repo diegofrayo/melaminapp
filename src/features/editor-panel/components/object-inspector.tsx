@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import {
 	editorCommands,
 	getObjectBox,
@@ -21,6 +23,7 @@ type ObjectInspectorProps = {
 function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 	// --- HOOKS ---
 	const groups = useSceneGroups();
+	const content = useIntlayer("editor-panel");
 
 	// --- COMPUTED STATES ---
 	const { icon, Inspector } = getObjectDefinition(object.type);
@@ -44,27 +47,29 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 			<InspectorHeader
 				icon={icon}
 				title={object.name}
-				{...(group === undefined ? {} : { subtitle: `in ${group.name}` })}
-			></InspectorHeader>
-			<PanelSection title="Properties">
+				{...(group === undefined
+					? {}
+					: { subtitle: `${content.inspector.inGroup.value} ${group.name}` })}
+			/>
+			<PanelSection title={content.inspector.properties.value}>
 				<Inspector
 					object={object}
 					onPropsChange={handlePropsChange}
 				/>
 			</PanelSection>
-			<PanelSection title="Position">
+			<PanelSection title={content.inspector.position.value}>
 				<PositionFields
 					corner={getObjectBox(object).min}
 					onCornerChange={handleCornerChange}
 				/>
 			</PanelSection>
-			<PanelSection title="Rotation">
+			<PanelSection title={content.inspector.rotation.value}>
 				<RotationFields
 					rotation={object.rotation}
 					onRotate={handleRotate}
 				/>
 			</PanelSection>
-			<PanelSection title="Actions">
+			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
 					areHidden={object.isHidden}
 					objectIds={[object.id]}

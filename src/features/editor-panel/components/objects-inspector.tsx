@@ -1,3 +1,5 @@
+import { useIntlayer } from "next-intlayer";
+
 import {
 	editorCommands,
 	getObjectBox,
@@ -24,10 +26,13 @@ type ObjectsInspectorProps = {
 
 // Inspector for a group, or any set of selected objects. They are moved and rotated as one piece.
 function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
 	// --- COMPUTED STATES ---
 	const objectIds = objects.map(({ id }) => id);
 	const box = getUnionBox(objects.map(getObjectBox));
-	const objectsCountLabel = `${objects.length} boards`;
+	const objectsCountLabel = `${objects.length} ${content.inspector.boards.value}`;
 
 	function handleCornerChange(corner: Partial<Vector3>): void {
 		editorCommands.moveObjectsCorner(objectIds, corner);
@@ -42,18 +47,18 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 			<InspectorHeader
 				icon={group ? "FURNITURE" : "BOX"}
 				subtitle={objectsCountLabel}
-				title={group ? group.name : "Multiple selection"}
+				title={group ? group.name : content.inspector.multipleSelection.value}
 			></InspectorHeader>
-			<PanelSection title="Position">
+			<PanelSection title={content.inspector.position.value}>
 				<PositionFields
 					corner={box.min}
 					onCornerChange={handleCornerChange}
 				/>
 			</PanelSection>
-			<PanelSection title="Rotation">
+			<PanelSection title={content.inspector.rotation.value}>
 				<RotationFields onRotate={handleRotate} />
 			</PanelSection>
-			<PanelSection title="Actions">
+			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
 					areHidden={objects.every((object) => object.isHidden)}
 					canGroup={group === undefined}
