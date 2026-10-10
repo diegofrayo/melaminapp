@@ -1,8 +1,10 @@
 import { getIntlayer } from "intlayer";
 
-import type { Vector3 } from "../core/types";
+import { getAxisMapping } from "../core/bounds";
+import { SPAWN_GAP_MM } from "../core/placement";
+import type { Axis, Vector3 } from "../core/types";
 import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
-import { createUniqueName } from "./utils";
+import { createUniqueName, getObjectsBox } from "./utils";
 
 export const GROUP_LABEL = getIntlayer("editor-api").groupLabel;
 
@@ -82,3 +84,41 @@ export function createObjectCopies({
 
 	return { newGroups, newObjects };
 }
+
+type GetCopiesOffsetParams = {
+	// Number of copies already placed, so every new copy goes next to the previous one
+	copyIndex: number;
+	objects: SceneObject[];
+};
+
+// Offset to place the copies (pasted or duplicated) next to the originals. They go along the depth
+// (local z) of the objects, which is the thickness of the boards, so they pile up like a stack:
+// - not rotated: the depth is on the z axis, so the copies go to the front
+// - rotated around y: the depth is on the x axis, so the copies go to the left
+// - rotated around x: the depth is on the y axis, so the copies go up (higher elevation)
+// NOTE: Objects with different depth axes (e.g. a piece of furniture) are placed to the right
+export function getCopiesOffset({ copyIndex, objects }: GetCopiesOffsetParams): Vector3 {
+	const box = getObjectsBox(objects);
+	const depthAxes = new Set(objects.map(({ rotation }) => getDepthAxis(rotation)));
+	const [depthAxis] = depthAxes;
+	const { axis, direction } =
+		depthAxes.size === 1 && depthAxis !== undefined
+			? { axis: depthAxis, direction: COPIES_DIRECTIONS[depthAxis] }
+			: { axis: "x" as const, direction: 1 };
+	const distance = (box.max[axis] - box.min[axis] + SPAWN_GAP_MM) * (copyIndex + 1) * direction;
+
+	return { x: 0, y: 0, z: 0, [axis]: distance };
+}
+
+// --- UTILS ---
+
+// World axis where the depth (local z) of an object ends up after its rotation
+function getDepthAxis(rotation: Vector3): Axis {
+	const axisMapping = getAxisMapping(rotation);
+
+	return (["x", "y", "z"] as const).find((worldAxis) => axisMapping[worldAxis] === "z") ?? "z";
+}
+
+// --- CONSTANTS ---
+
+const COPIES_DIRECTIONS: Record<Axis, 1 | -1> = { x: -1, y: 1, z: 1 };

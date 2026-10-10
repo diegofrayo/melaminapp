@@ -1,8 +1,7 @@
-import { SPAWN_GAP_MM } from "../core/placement";
 import type { Axis, Vector3 } from "../core/types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
-import { createObjectCopies, getWholeGroups } from "./copy-objects";
+import { createObjectCopies, getCopiesOffset, getWholeGroups } from "./copy-objects";
 import { rotateObjects } from "./rotate-objects";
 import { getObjectsBox, getObjectsByIds, updateObjects } from "./utils";
 
@@ -58,16 +57,15 @@ export const objectsCommands = {
 		updateObjects(objectIds, (object) => rotatedObjects.find(({ id }) => id === object.id) ?? object);
 	},
 
-	// Places the copies right next to the originals, on their right side
+	// Places the copies next to the originals (see `getCopiesOffset`)
 	duplicateObjects(objectIds: string[]): void {
 		const { groups, objects } = useEditorStore.getState();
 		const sourceObjects = getObjectsByIds(objectIds);
 
 		if (sourceObjects.length === 0) return;
 
-		const box = getObjectsBox(sourceObjects);
 		const { newGroups, newObjects } = createObjectCopies({
-			offset: { x: box.max.x - box.min.x + SPAWN_GAP_MM, y: 0, z: 0 },
+			offset: getCopiesOffset({ copyIndex: 0, objects: sourceObjects }),
 			sourceGroups: getWholeGroups({ groups, objects, sourceObjects }),
 			sourceObjects,
 			usedGroupNames: groups.map(({ name }) => name),
