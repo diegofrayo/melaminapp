@@ -1,0 +1,40 @@
+import { parseSceneFile } from "../objects/scene-file";
+import type { SceneObject } from "../objects/scene-object.types";
+import { useEditorStore } from "../store/editor-store";
+import {
+	beginTransaction,
+	clearHistory,
+	endTransaction,
+	recordChange,
+	redo,
+	undo,
+} from "../store/history-store";
+
+export const sceneCommands = {
+	undo,
+	redo,
+
+	// Groups all the changes made until `endTransaction` into a single undo step
+	beginTransaction,
+	endTransaction,
+
+	// Replaces the scene without an undo step, e.g. when restoring the autosaved scene on startup
+	restoreScene(objects: SceneObject[]): void {
+		clearHistory();
+		useEditorStore.setState({ objects, selectedObjectId: null });
+	},
+
+	// Throws an error if the content is not a valid scene file. Importing can be undone.
+	importSceneFile(content: string): void {
+		const objects = parseSceneFile(content);
+
+		recordChange();
+		useEditorStore.setState({ objects, selectedObjectId: null });
+	},
+
+	// Removes every object. It can be undone.
+	clearScene(): void {
+		recordChange();
+		useEditorStore.setState({ objects: [], selectedObjectId: null });
+	},
+};

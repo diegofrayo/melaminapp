@@ -5,6 +5,7 @@ const HINTS = [
 	{ keys: "Shift + drag", action: "up / down" },
 	{ keys: "Drag a handle", action: "resize" },
 	{ keys: "Alt", action: "no snapping" },
+	{ keys: "Arrows", action: "nudge" },
 	{ keys: "Right drag", action: "pan" },
 ];
 

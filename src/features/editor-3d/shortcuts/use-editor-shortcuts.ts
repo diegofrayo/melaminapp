@@ -1,30 +1,41 @@
 import { useEffect } from "react";
 
 import { editorCommands } from "../api";
+import type { Vector3 } from "../core/types";
 import { useEditorStore } from "../store/editor-store";
 
-// Keyboard shortcuts for the editor. They are ignored while typing in a form field.
+const NUDGE_STEP_MM = 10;
+const LARGE_NUDGE_STEP_MM = 100;
+
+// Arrow keys move the selected object on the floor plane. Up moves it away from the front view.
+const NUDGE_DIRECTIONS: Record<string, Partial<Vector3>> = {
+	ArrowDown: { z: 1 },
+	ArrowLeft: { x: -1 },
+	ArrowRight: { x: 1 },
+	ArrowUp: { z: -1 },
+};
+
+// Keyboard shortcuts for the editor. They are ignored while typing in a form field,
+// so the native undo/redo of the inputs keeps working.
 export function useEditorShortcuts(): void {
 	useEffect(function registerEditorShortcuts() {
 		function handleKeyDown(event: KeyboardEvent): void {
 			if (isTypingInFormField(event.target)) return;
 
-			const { selectedObjectId } = useEditorStore.getState();
 			const isModifierPressed = event.metaKey || event.ctrlKey;
+			const key = event.key.toLowerCase();
 
-			if (event.key === "Escape") {
+			if (isModifierPressed && key === "z") {
+				event.preventDefault();
+				if (event.shiftKey) editorCommands.redo();
+				else editorCommands.undo();
+			} else if (isModifierPressed && key === "y") {
+				event.preventDefault();
+				editorCommands.redo();
+			} else if (key === "escape") {
 				editorCommands.clearSelection();
-				return;
-			}
-
-			if (selectedObjectId === null) return;
-
-			if (event.key === "Delete" || event.key === "Backspace") {
-				event.preventDefault();
-				editorCommands.removeObject(selectedObjectId);
-			} else if (isModifierPressed && event.key.toLowerCase() === "d") {
-				event.preventDefault();
-				editorCommands.duplicateObject(selectedObjectId);
+			} else {
+				handleSelectedObjectShortcut(event);
 			}
 		}
 
@@ -37,6 +48,30 @@ export function useEditorShortcuts(): void {
 }
 
 // --- UTILS ---
+
+function handleSelectedObjectShortcut(event: KeyboardEvent): void {
+	const { selectedObjectId } = useEditorStore.getState();
+	const isModifierPressed = event.metaKey || event.ctrlKey;
+	const nudgeDirection = NUDGE_DIRECTIONS[event.key];
+
+	if (selectedObjectId === null) return;
+
+	if (event.key === "Delete" || event.key === "Backspace") {
+		event.preventDefault();
+		editorCommands.removeObject(selectedObjectId);
+	} else if (isModifierPressed && event.key.toLowerCase() === "d") {
+		event.preventDefault();
+		editorCommands.duplicateObject(selectedObjectId);
+	} else if (nudgeDirection !== undefined) {
+		const step = event.shiftKey ? LARGE_NUDGE_STEP_MM : NUDGE_STEP_MM;
+
+		event.preventDefault();
+		editorCommands.nudgeObject(selectedObjectId, {
+			x: (nudgeDirection.x ?? 0) * step,
+			z: (nudgeDirection.z ?? 0) * step,
+		});
+	}
+}
 
 function isTypingInFormField(target: EventTarget | null): boolean {
 	return (

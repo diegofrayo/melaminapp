@@ -1,6 +1,8 @@
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
+import { editorCommands } from "../api";
+
 // Pixels the pointer must travel before a press becomes a drag, so simple clicks don't move anything
 const DRAG_THRESHOLD_PX = 3;
 
@@ -26,6 +28,7 @@ type UseDragInteractionReturn = {
 // - keeps listening even when the pointer leaves the object (listeners are attached to `window`)
 // - disables the camera controls, so the camera doesn't orbit at the same time
 // - provides the camera ray for the current pointer position, to intersect it with planes or axes
+// - groups every change made during the drag into a single undo step
 export function useDragInteraction(): UseDragInteractionReturn {
 	// --- HOOKS ---
 	const get = useThree((state) => state.get);
@@ -49,6 +52,7 @@ export function useDragInteraction(): UseDragInteractionReturn {
 
 				isDragging = true;
 				document.body.style.cursor = "grabbing";
+				editorCommands.beginTransaction();
 			}
 
 			const rect = gl.domElement.getBoundingClientRect();
@@ -69,6 +73,7 @@ export function useDragInteraction(): UseDragInteractionReturn {
 
 			if (isDragging) {
 				document.body.style.cursor = "";
+				editorCommands.endTransaction();
 				callbacks.onDragEnd?.();
 			}
 		}

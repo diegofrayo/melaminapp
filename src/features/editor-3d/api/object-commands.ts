@@ -1,12 +1,11 @@
-import { getAxisMapping, getPositionFromCorner } from "./core/bounds";
-import { getDuplicatePosition, getSpawnPosition } from "./core/placement";
-import { rotateQuarterTurn } from "./core/rotation";
-import type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
-import { getObjectBox, getObjectDefinition } from "./objects/registry";
-import type { SceneObject, SceneObjectType } from "./objects/scene-object.types";
-import { useEditorStore } from "./store/editor-store";
-
-// --- COMMANDS ---
+import { getAxisMapping, getPositionFromCorner } from "../core/bounds";
+import { getDuplicatePosition, getSpawnPosition } from "../core/placement";
+import { rotateQuarterTurn } from "../core/rotation";
+import type { Axis, Vector3 } from "../core/types";
+import { getObjectBox, getObjectDefinition } from "../objects/registry";
+import type { SceneObject, SceneObjectType } from "../objects/scene-object.types";
+import { useEditorStore } from "../store/editor-store";
+import { recordChange } from "../store/history-store";
 
 type ResizeObjectParams = {
 	axis: Axis;
@@ -14,7 +13,7 @@ type ResizeObjectParams = {
 	size: number;
 };
 
-export const editorCommands = {
+export const objectCommands = {
 	addObject(type: SceneObjectType): void {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition(type);
@@ -31,18 +30,21 @@ export const editorCommands = {
 			rotation: { x: 0, y: 0, z: 0 },
 		};
 
+		recordChange();
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectId: newObject.id });
 	},
 
 	// NOTE: Resizing keeps the min corner (left, bottom, back) in place, so objects grow to the
 	//       right, up and to the front, and never sink below the floor
 	updateObjectProps(objectId: string, props: Partial<SceneObject["props"]>): void {
+		recordChange({ coalesceKey: `props:${objectId}:${Object.keys(props).join()}` });
 		updateObject(objectId, (object) =>
 			keepCornerInPlace({ previous: object, next: { ...object, props: { ...object.props, ...props } } }),
 		);
 	},
 
 	moveObjectCorner(objectId: string, corner: Partial<Vector3>): void {
+		recordChange({ coalesceKey: `corner:${objectId}:${Object.keys(corner).join()}` });
 		updateObject(objectId, (object) => {
 			const newCorner = { ...getObjectBox(object).min, ...corner };
 			const size = getObjectDefinition(object.type).getSize(object.props);
@@ -54,12 +56,27 @@ export const editorCommands = {
 		});
 	},
 
+	// Moves the object by the given offset (in millimeters), used by the arrow keys
+	nudgeObject(objectId: string, offset: Partial<Vector3>): void {
+		recordChange({ coalesceKey: `nudge:${objectId}` });
+		updateObject(objectId, (object) => ({
+			...object,
+			position: {
+				x: object.position.x + (offset.x ?? 0),
+				y: object.position.y + (offset.y ?? 0),
+				z: object.position.z + (offset.z ?? 0),
+			},
+		}));
+	},
+
 	setObjectPosition(objectId: string, position: Vector3): void {
+		recordChange({ coalesceKey: `position:${objectId}` });
 		updateObject(objectId, (object) => ({ ...object, position }));
 	},
 
 	// Resizes the object along a world axis. The face on the opposite `side` stays in place.
 	resizeObject(objectId: string, { axis, side, size }: ResizeObjectParams): void {
+		recordChange({ coalesceKey: `resize:${objectId}` });
 		updateObject(objectId, (object) => {
 			const definition = getObjectDefinition(object.type);
 			const box = getObjectBox(object);
@@ -83,6 +100,7 @@ export const editorCommands = {
 	},
 
 	rotateObject(objectId: string, axis: Axis, direction: 1 | -1): void {
+		recordChange();
 		updateObject(objectId, (object) =>
 			keepCornerInPlace({
 				previous: object,
@@ -104,10 +122,12 @@ export const editorCommands = {
 			position: getDuplicatePosition({ box: getObjectBox(original), position: original.position }),
 		};
 
+		recordChange();
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectId: newObject.id });
 	},
 
 	removeObject(objectId: string): void {
+		recordChange();
 		useEditorStore.setState((state) => ({
 			objects: state.objects.filter((object) => object.id !== objectId),
 			selectedObjectId: state.selectedObjectId === objectId ? null : state.selectedObjectId,
@@ -122,33 +142,6 @@ export const editorCommands = {
 		useEditorStore.setState({ selectedObjectId: null });
 	},
 };
-
-// --- QUERIES ---
-
-export const editorQueries = {
-	getObjectBoxes({ excludeObjectId }: { excludeObjectId: string }): AxisAlignedBox[] {
-		return useEditorStore
-			.getState()
-			.objects.filter((object) => object.id !== excludeObjectId)
-			.map(getObjectBox);
-	},
-};
-
-// --- HOOKS ---
-
-export function useSceneObjects(): SceneObject[] {
-	return useEditorStore((state) => state.objects);
-}
-
-export function useSelectedObjectId(): string | null {
-	return useEditorStore((state) => state.selectedObjectId);
-}
-
-export function useSelectedObject(): SceneObject | null {
-	return useEditorStore(
-		(state) => state.objects.find((object) => object.id === state.selectedObjectId) ?? null,
-	);
-}
 
 // --- UTILS ---
 
