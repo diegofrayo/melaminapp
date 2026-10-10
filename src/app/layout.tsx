@@ -11,6 +11,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 	return {
 		title,
 		description,
+		icons: { icon: "https://fav.farm/🪚" },
 		// NOTE: Personal project, it must not be indexed by search engines
 		robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 	};
