@@ -38,6 +38,8 @@ export function useEditorShortcuts(): void {
 			} else if (isModifierPressed && key === "a") {
 				event.preventDefault();
 				editorCommands.selectAll();
+			} else if (!isModifierPressed && event.shiftKey && key === "h") {
+				editorCommands.showAllObjects();
 			} else if (key === "escape") {
 				editorCommands.clearSelection();
 			} else {
@@ -76,6 +78,13 @@ function handleSelectedObjectShortcut(event: KeyboardEvent): void {
 		event.preventDefault();
 		if (event.shiftKey) editorCommands.ungroupObjects(selectedObjectIds);
 		else editorCommands.groupObjects(selectedObjectIds);
+	} else if (!isModifierPressed && !event.shiftKey && key === "h") {
+		const { objects } = useEditorStore.getState();
+		const areAllHidden = objects
+			.filter((object) => selectedObjectIds.includes(object.id))
+			.every((object) => object.isHidden);
+
+		editorCommands.setObjectsHidden(selectedObjectIds, !areAllHidden);
 	} else if (nudgeDirection !== undefined) {
 		const step = event.shiftKey ? LARGE_NUDGE_STEP_MM : NUDGE_STEP_MM;
 

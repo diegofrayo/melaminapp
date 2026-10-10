@@ -20,3 +20,4 @@ export type {
 	SceneObjectType,
 } from "./objects/scene-object.types";
 export { default as EditorCanvas } from "./scene/editor-canvas";
+export { EDITOR_SHORTCUTS_LIST } from "./shortcuts/editor-shortcuts-list";

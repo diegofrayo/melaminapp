@@ -69,6 +69,7 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 			</PanelSection>
 			<PanelSection title="Actions">
 				<SelectionActions
+					areHidden={objects.every((object) => object.isHidden)}
 					canGroup={group === undefined}
 					canUngroup={group !== undefined}
 					objectIds={objectIds}

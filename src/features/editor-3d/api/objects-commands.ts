@@ -82,6 +82,30 @@ export const objectsCommands = {
 		});
 	},
 
+	// Hidden objects are also removed from the selection, since they can't be seen nor edited in 3D
+	setObjectsHidden(objectIds: string[], isHidden: boolean): void {
+		recordChange();
+		updateObjects(objectIds, (object) => ({ ...object, isHidden }));
+
+		if (isHidden) {
+			useEditorStore.setState((state) => ({
+				selectedObjectIds: state.selectedObjectIds.filter((id) => !objectIds.includes(id)),
+			}));
+		}
+	},
+
+	showAllObjects(): void {
+		const hiddenObjectIds = useEditorStore
+			.getState()
+			.objects.filter((object) => object.isHidden)
+			.map(({ id }) => id);
+
+		if (hiddenObjectIds.length === 0) return;
+
+		recordChange();
+		updateObjects(hiddenObjectIds, (object) => ({ ...object, isHidden: false }));
+	},
+
 	removeObjects(objectIds: string[]): void {
 		recordChange();
 		useEditorStore.setState((state) => {

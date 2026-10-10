@@ -65,7 +65,10 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 				/>
 			</PanelSection>
 			<PanelSection title="Actions">
-				<SelectionActions objectIds={[object.id]} />
+				<SelectionActions
+					areHidden={object.isHidden}
+					objectIds={[object.id]}
+				/>
 			</PanelSection>
 		</>
 	);

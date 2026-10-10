@@ -2,6 +2,7 @@
 
 import { Title } from "~/components/primitive";
 
+import EditorShortcuts from "./components/editor-shortcuts";
 import EditorToolbar from "./components/editor-toolbar";
 import ObjectLibrary from "./components/object-library";
 import SceneObjectsList from "./components/scene-objects-list";
@@ -17,6 +18,7 @@ function EditorPanel(): React.ReactElement {
 			<ObjectLibrary />
 			<SceneObjectsList />
 			<SelectionInspector />
+			<EditorShortcuts />
 		</aside>
 	);
 }

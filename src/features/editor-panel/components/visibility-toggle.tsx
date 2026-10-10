@@ -1,0 +1,42 @@
+import cn from "@diegofrayo-pkg/cn";
+
+import { Button, Icon } from "~/components/primitive";
+import { editorCommands } from "~/features/editor-3d";
+
+type VisibilityToggleProps = {
+	isHidden: boolean;
+	label: string;
+	objectIds: string[];
+};
+
+// Eye button shown on each row of the objects list
+function VisibilityToggle({ isHidden, label, objectIds }: VisibilityToggleProps): React.ReactElement {
+	// --- COMPUTED STATES ---
+	const actionLabel = `${isHidden ? "Show" : "Hide"} ${label}`;
+
+	// --- STYLES ---
+	const classes = {
+		button: cn("shrink-0 px-2 text-neutral-400 hover:text-neutral-700", isHidden && "text-neutral-700"),
+	};
+
+	// --- HANDLERS ---
+	function handleClick(): void {
+		editorCommands.setObjectsHidden(objectIds, !isHidden);
+	}
+
+	return (
+		<Button
+			aria-label={actionLabel}
+			aria-pressed={isHidden}
+			className={classes.button}
+			size="sm"
+			title={actionLabel}
+			variant="ghost"
+			onClick={handleClick}
+		>
+			<Icon icon={isHidden ? "EYE_OFF" : "EYE"} />
+		</Button>
+	);
+}
+
+export default VisibilityToggle;

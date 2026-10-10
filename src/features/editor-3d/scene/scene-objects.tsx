@@ -22,14 +22,18 @@ function SceneObjects(): React.ReactElement {
 
 	return (
 		<group>
-			{objects.map((object) => (
-				<SceneObjectNode
-					key={object.id}
-					isSelected={selectedObjectIds.includes(object.id)}
-					object={object}
-				/>
-			))}
-			{selection.kind === "object" && <ResizeHandles object={selection.object} />}
+			{objects
+				.filter((object) => !object.isHidden)
+				.map((object) => (
+					<SceneObjectNode
+						key={object.id}
+						isSelected={selectedObjectIds.includes(object.id)}
+						object={object}
+					/>
+				))}
+			{selection.kind === "object" && !selection.object.isHidden && (
+				<ResizeHandles object={selection.object} />
+			)}
 			{isSetOfObjectsSelected && selectionBox !== null && <SelectionBox box={selectionBox} />}
 			{selectionBox !== null && <SelectionDimensions box={selectionBox} />}
 			<SnapGuides selectionBox={selectionBox} />

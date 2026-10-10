@@ -2,6 +2,7 @@ import { Box, Button, Icon } from "~/components/primitive";
 import { editorCommands } from "~/features/editor-3d";
 
 type SelectionActionsProps = {
+	areHidden: boolean;
 	objectIds: string[];
 
 	// Optional props
@@ -10,6 +11,7 @@ type SelectionActionsProps = {
 };
 
 function SelectionActions({
+	areHidden,
 	objectIds,
 	canGroup = false,
 	canUngroup = false,
@@ -21,6 +23,10 @@ function SelectionActions({
 
 	function handleUngroupClick(): void {
 		editorCommands.ungroupObjects(objectIds);
+	}
+
+	function handleVisibilityClick(): void {
+		editorCommands.setObjectsHidden(objectIds, !areHidden);
 	}
 
 	function handleDuplicateClick(): void {
@@ -54,6 +60,15 @@ function SelectionActions({
 					Ungroup
 				</Button>
 			)}
+			<Button
+				className="col-span-2"
+				title={areHidden ? "Show (H)" : "Hide (H)"}
+				variant="ghost"
+				onClick={handleVisibilityClick}
+			>
+				<Icon icon={areHidden ? "EYE" : "EYE_OFF"} />
+				{areHidden ? "Show" : "Hide"}
+			</Button>
 			<Button
 				title="Duplicate (Ctrl/⌘ + D)"
 				variant="ghost"

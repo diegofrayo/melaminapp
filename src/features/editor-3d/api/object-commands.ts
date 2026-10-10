@@ -31,6 +31,7 @@ export const objectCommands = {
 			}),
 			rotation: { x: 0, y: 0, z: 0 },
 			groupId: null,
+			isHidden: false,
 		};
 
 		recordChange();

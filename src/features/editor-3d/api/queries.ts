@@ -12,7 +12,7 @@ export const editorQueries = {
 	getObjectBoxes({ excludeObjectIds }: GetObjectBoxesParams): AxisAlignedBox[] {
 		return useEditorStore
 			.getState()
-			.objects.filter((object) => !excludeObjectIds.includes(object.id))
+			.objects.filter((object) => !object.isHidden && !excludeObjectIds.includes(object.id))
 			.map(getObjectBox);
 	},
 

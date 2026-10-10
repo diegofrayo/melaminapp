@@ -4,7 +4,6 @@ import { Canvas } from "@react-three/fiber";
 
 import { editorCommands } from "../api";
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
-import EditorHints from "./editor-hints";
 import SceneEnvironment from "./scene-environment";
 import SceneObjects from "./scene-objects";
 
@@ -20,17 +19,14 @@ function EditorCanvas(): React.ReactElement {
 	}
 
 	return (
-		<div className="relative h-full w-full">
-			<Canvas
-				camera={CAMERA_SETTINGS}
-				shadows
-				onPointerMissed={handlePointerMissed}
-			>
-				<SceneEnvironment />
-				<SceneObjects />
-			</Canvas>
-			<EditorHints />
-		</div>
+		<Canvas
+			camera={CAMERA_SETTINGS}
+			shadows
+			onPointerMissed={handlePointerMissed}
+		>
+			<SceneEnvironment />
+			<SceneObjects />
+		</Canvas>
 	);
 }
 

@@ -74,6 +74,7 @@ export function createObjectCopies({
 				z: object.position.z + offset.z,
 			},
 			groupId: object.groupId === null ? null : (newGroupIds.get(object.groupId) ?? null),
+			isHidden: false,
 		};
 	});
 
