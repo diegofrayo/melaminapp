@@ -90,6 +90,14 @@ const reactConfig = {
 	},
 };
 
+// NOTE: React Three Fiber elements (<mesh>, <boxGeometry>, lights...) accept props that are not DOM attributes
+const reactThreeFiberConfig = {
+	files: ["src/features/editor-3d/**/*.tsx"],
+	rules: {
+		"react/no-unknown-property": ["off"],
+	},
+};
+
 const cssConfig = {
 	files: ["src/**/*.{css}"],
 	extends: ["css/recommended"],
@@ -111,6 +119,7 @@ const eslintConfig = defineConfig([
 	typescriptConfig,
 	cssConfig,
 	reactConfig,
+	reactThreeFiberConfig,
 
 	{ settings: { react: { version: "19" } } },
 	globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "node_modules", ".intlayer"]),

@@ -44,16 +44,16 @@ src/
       objects/              → OBJECT REGISTRY (the plugin point)
         registry.ts
         wood-sheet/         → one folder per object type, self-contained:
-          definition.ts       defaults, bounding-box function
-          WoodSheet.tsx       how it renders in 3D
-          Inspector.tsx       its fields in the controls panel
+          wood-sheet.definition.ts  defaults, size, icon
+          wood-sheet.tsx            how it renders in 3D
+          wood-sheet.inspector.tsx  its fields in the controls panel (phase 2)
       tools/                → TOOL REGISTRY (second plugin point)
         select/  move/  resize/  rotate/   → each tool owns its pointer handling
       scene/                → Canvas, lights, grid, camera, view cube
       api.ts                → public commands: addObject, updateObject, select,
                               duplicate, remove… (UI only talks through this)
     editor-panel/           → DOM UI (Base UI): object library, inspector, toolbar
-  components/ui/            → Base UI primitives styled with Tailwind
+  components/primitive/     → Base UI primitives styled with Tailwind
 ```
 
 Core ideas:
