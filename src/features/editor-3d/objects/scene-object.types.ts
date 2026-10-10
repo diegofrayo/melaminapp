@@ -1,7 +1,8 @@
+import type { MeasuringTapeObject } from "./measuring-tape/measuring-tape.types";
 import type { WoodSheetObject } from "./wood-sheet/wood-sheet.types";
 
 // NOTE: Add every new object type to this union
-export type SceneObject = WoodSheetObject;
+export type SceneObject = WoodSheetObject | MeasuringTapeObject;
 
 export type SceneObjectType = SceneObject["type"];
 

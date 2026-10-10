@@ -88,7 +88,7 @@ function parseObjects(value: unknown): SceneObject[] {
 				rotation,
 				groupId: typeof item["groupId"] === "string" ? item["groupId"] : null,
 				isHidden: item["isHidden"] === true,
-			},
+			} as SceneObject,
 		];
 	});
 }

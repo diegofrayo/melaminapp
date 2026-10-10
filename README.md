@@ -7,6 +7,7 @@ A simple web-based 3D editor for designing melamine furniture. It's meant as an 
 What you can do:
 
 - Add wood sheets and edit their size, position, rotation (in 90° steps) and finish.
+- Add measuring tapes: lines with their length written next to them, used as guides to measure and to snap boards to.
 - Drag boards to move them and drag handles to resize them, with magnetic snapping between boards and a 10 mm grid.
 - Group boards into pieces of furniture, then move, rotate, duplicate or hide them as one.
 - Undo/redo, copy/paste and keyboard shortcuts.

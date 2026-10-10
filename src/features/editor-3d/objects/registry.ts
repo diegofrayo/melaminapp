@@ -1,5 +1,6 @@
 import { getAxisAlignedBox, getAxisMapping } from "../core/bounds";
 import type { Axis, AxisAlignedBox } from "../core/types";
+import measuringTapeDefinition from "./measuring-tape/measuring-tape.definition";
 import type { ObjectDefinition } from "./object-definition.types";
 import type { SceneObject, SceneObjectType } from "./scene-object.types";
 import woodSheetDefinition from "./wood-sheet/wood-sheet.definition";
@@ -11,13 +12,13 @@ type ObjectRegistry = {
 // NOTE: Register every new object type here
 const objectRegistry: ObjectRegistry = {
 	"wood-sheet": woodSheetDefinition,
+	"measuring-tape": measuringTapeDefinition,
 };
 
 export function getObjectDefinition(type: SceneObjectType): ObjectDefinition<SceneObject> {
-	// NOTE: When a second object type is registered, TypeScript won't be able to correlate the union
-	//       with its matching definition. The `ObjectRegistry` type already guarantees they match, so
-	//       it's safe to cast this value with `as unknown as ObjectDefinition<SceneObject>`
-	return objectRegistry[type];
+	// NOTE: TypeScript can't correlate the union with its matching definition. The `ObjectRegistry`
+	//       type already guarantees they match, so this cast is safe
+	return objectRegistry[type] as unknown as ObjectDefinition<SceneObject>;
 }
 
 export function getObjectDefinitions(): ObjectDefinition<SceneObject>[] {

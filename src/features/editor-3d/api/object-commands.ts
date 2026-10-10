@@ -20,7 +20,8 @@ export const objectCommands = {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition(type);
 		const props = definition.createProps();
-		const newObject: SceneObject = {
+		// NOTE: TypeScript can't correlate the type with the props of its definition, so it needs a cast
+		const newObject = {
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: definition.label, usedNames: objects.map(({ name }) => name) }),
 			type,
@@ -32,7 +33,7 @@ export const objectCommands = {
 			rotation: { x: 0, y: 0, z: 0 },
 			groupId: null,
 			isHidden: false,
-		};
+		} as SceneObject;
 
 		recordChange();
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectIds: [newObject.id] });
@@ -48,7 +49,10 @@ export const objectCommands = {
 	updateObjectProps(objectId: string, props: Partial<SceneObject["props"]>): void {
 		recordChange({ coalesceKey: `props:${objectId}:${Object.keys(props).join()}` });
 		updateObjects([objectId], (object) =>
-			keepCornerInPlace({ previous: object, next: { ...object, props: { ...object.props, ...props } } }),
+			keepCornerInPlace({
+				previous: object,
+				next: { ...object, props: { ...object.props, ...props } } as SceneObject,
+			}),
 		);
 	},
 
@@ -86,7 +90,7 @@ export const objectCommands = {
 					rotation: object.rotation,
 					size: definition.getSize(props),
 				}),
-			};
+			} as SceneObject;
 		});
 	},
 
