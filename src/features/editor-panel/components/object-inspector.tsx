@@ -45,7 +45,7 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 				icon={icon}
 				title={object.name}
 				{...(group === undefined ? {} : { subtitle: `in ${group.name}` })}
-			/>
+			></InspectorHeader>
 			<PanelSection title="Properties">
 				<Inspector
 					object={object}

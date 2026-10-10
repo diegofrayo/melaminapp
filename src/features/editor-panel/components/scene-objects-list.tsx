@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import cn from "@diegofrayo-pkg/cn";
 
 import { Box, Button, Icon, Text } from "~/components/primitive";
@@ -13,6 +15,7 @@ import {
 } from "~/features/editor-3d";
 
 import PanelSection from "./panel-section";
+import RenameInput from "./rename-input";
 import VisibilityToggle from "./visibility-toggle";
 
 // Objects tree: groups (pieces of furniture) with their objects, followed by the ungrouped objects
@@ -89,12 +92,15 @@ function GroupListItem({
 	objects,
 	selectedObjectIds,
 }: GroupListItemProps): React.ReactElement {
+	// --- STATES & REFS ---
+	const [isRenaming, setIsRenaming] = useState(false);
+
 	// --- COMPUTED STATES ---
 	const isHidden = objects.every((object) => object.isHidden);
 
 	// --- STYLES ---
 	const classes = {
-		row: cn("flex items-center", isHidden && "opacity-50"),
+		row: cn("flex items-center", isHidden && "opacity-50", isRenaming && "py-px pl-1"),
 		button: cn("min-w-0 flex-1 justify-start", isSelected && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
 	};
 
@@ -109,19 +115,43 @@ function GroupListItem({
 		}
 	}
 
+	function handleDoubleClick(): void {
+		setIsRenaming(true);
+	}
+
+	function handleRename(name: string): void {
+		editorCommands.renameGroup(group.id, name);
+	}
+
+	function handleRenameFinish(): void {
+		setIsRenaming(false);
+	}
+
 	return (
 		<li>
 			<Box className={classes.row}>
-				<Button
-					aria-pressed={isSelected}
-					className={classes.button}
-					size="sm"
-					variant="ghost"
-					onClick={handleClick}
-				>
-					<Icon icon="FURNITURE" />
-					{group.name}
-				</Button>
+				{isRenaming && (
+					<RenameInput
+						label={`Rename ${group.name}`}
+						name={group.name}
+						onFinish={handleRenameFinish}
+						onRename={handleRename}
+					/>
+				)}
+				{!isRenaming && (
+					<Button
+						aria-pressed={isSelected}
+						className={classes.button}
+						size="sm"
+						title="Double click to rename"
+						variant="ghost"
+						onClick={handleClick}
+						onDoubleClick={handleDoubleClick}
+					>
+						<Icon icon="FURNITURE" />
+						{group.name}
+					</Button>
+				)}
 				<VisibilityToggle
 					isHidden={isHidden}
 					label={group.name}
@@ -147,12 +177,15 @@ type ObjectListItemProps = {
 };
 
 function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.ReactElement {
+	// --- STATES & REFS ---
+	const [isRenaming, setIsRenaming] = useState(false);
+
 	// --- COMPUTED STATES ---
 	const { icon } = getObjectDefinition(object.type);
 
 	// --- STYLES ---
 	const classes = {
-		row: cn("flex items-center", object.isHidden && "opacity-50"),
+		row: cn("flex items-center", object.isHidden && "opacity-50", isRenaming && "pl-1"),
 		button: cn("min-w-0 flex-1 justify-start", isSelected && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
 	};
 
@@ -162,18 +195,42 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 		editorCommands.selectObject(object.id, { mode: isToggleClick(event) ? "toggle" : "single" });
 	}
 
+	function handleDoubleClick(): void {
+		setIsRenaming(true);
+	}
+
+	function handleRename(name: string): void {
+		editorCommands.renameObject(object.id, name);
+	}
+
+	function handleRenameFinish(): void {
+		setIsRenaming(false);
+	}
+
 	return (
 		<li className={classes.row}>
-			<Button
-				aria-pressed={isSelected}
-				className={classes.button}
-				size="sm"
-				variant="ghost"
-				onClick={handleClick}
-			>
-				<Icon icon={icon} />
-				{object.name}
-			</Button>
+			{isRenaming && (
+				<RenameInput
+					label={`Rename ${object.name}`}
+					name={object.name}
+					onFinish={handleRenameFinish}
+					onRename={handleRename}
+				/>
+			)}
+			{!isRenaming && (
+				<Button
+					aria-pressed={isSelected}
+					className={classes.button}
+					size="sm"
+					title="Double click to rename"
+					variant="ghost"
+					onClick={handleClick}
+					onDoubleClick={handleDoubleClick}
+				>
+					<Icon icon={icon} />
+					{object.name}
+				</Button>
+			)}
 			<VisibilityToggle
 				isHidden={object.isHidden}
 				label={object.name}

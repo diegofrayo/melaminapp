@@ -1,4 +1,3 @@
-import { TextInput } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectBox,
@@ -30,11 +29,6 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 	const box = getUnionBox(objects.map(getObjectBox));
 	const objectsCountLabel = `${objects.length} boards`;
 
-	// --- HANDLERS ---
-	function handleNameChange(name: string): void {
-		if (group) editorCommands.renameGroup(group.id, name);
-	}
-
 	function handleCornerChange(corner: Partial<Vector3>): void {
 		editorCommands.moveObjectsCorner(objectIds, corner);
 	}
@@ -49,15 +43,7 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 				icon={group ? "FURNITURE" : "BOX"}
 				subtitle={objectsCountLabel}
 				title={group ? group.name : "Multiple selection"}
-			>
-				{group !== undefined && (
-					<TextInput
-						label="Name"
-						value={group.name}
-						onValueChange={handleNameChange}
-					/>
-				)}
-			</InspectorHeader>
+			></InspectorHeader>
 			<PanelSection title="Position">
 				<PositionFields
 					corner={box.min}

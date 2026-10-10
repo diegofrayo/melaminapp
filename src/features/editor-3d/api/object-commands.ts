@@ -38,6 +38,11 @@ export const objectCommands = {
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectIds: [newObject.id] });
 	},
 
+	renameObject(objectId: string, name: string): void {
+		recordChange({ coalesceKey: `rename-object:${objectId}` });
+		updateObjects([objectId], (object) => ({ ...object, name }));
+	},
+
 	// NOTE: Resizing keeps the min corner (left, bottom, back) in place, so objects grow to the
 	//       right, up and to the front, and never sink below the floor
 	updateObjectProps(objectId: string, props: Partial<SceneObject["props"]>): void {
