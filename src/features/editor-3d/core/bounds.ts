@@ -45,6 +45,13 @@ export function getPositionFromCorner({ corner, rotation, size }: GetPositionFro
 	};
 }
 
+export function translateBox(box: AxisAlignedBox, offset: Vector3): AxisAlignedBox {
+	return {
+		min: { x: box.min.x + offset.x, y: box.min.y + offset.y, z: box.min.z + offset.z },
+		max: { x: box.max.x + offset.x, y: box.max.y + offset.y, z: box.max.z + offset.z },
+	};
+}
+
 type GetRotatedSizeParams = {
 	rotation: Vector3;
 	size: Vector3;

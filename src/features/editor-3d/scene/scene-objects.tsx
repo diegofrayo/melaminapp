@@ -1,6 +1,9 @@
 import { useSceneObjects, useSelectedObject } from "../api";
 import ResizeHandles from "../interactions/resize/resize-handles";
+import SnapGuides from "../interactions/snapping/snap-guides";
+import { getObjectBox } from "../objects/registry";
 import SceneObjectNode from "./scene-object-node";
+import SelectionDimensions from "./selection-dimensions";
 
 function SceneObjects(): React.ReactElement {
 	// --- HOOKS ---
@@ -16,7 +19,13 @@ function SceneObjects(): React.ReactElement {
 					object={object}
 				/>
 			))}
-			{selectedObject !== null && <ResizeHandles object={selectedObject} />}
+			{selectedObject !== null && (
+				<>
+					<ResizeHandles object={selectedObject} />
+					<SelectionDimensions box={getObjectBox(selectedObject)} />
+				</>
+			)}
+			<SnapGuides />
 		</group>
 	);
 }

@@ -1,13 +1,15 @@
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
-import { editorCommands } from "../../api";
-import { DRAG_SNAP_STEP_MM, snapToStep } from "../../core/snapping";
-import type { Vector3 } from "../../core/types";
+import { editorCommands, editorQueries } from "../../api";
+import { translateBox } from "../../core/bounds";
+import type { Axis, AxisAlignedBox, Vector3 } from "../../core/types";
 import { mmToSceneUnits } from "../../core/units";
 import { getObjectBox } from "../../objects/registry";
 import type { SceneObject } from "../../objects/scene-object.types";
+import { clearSnapGuides, setSnapGuides } from "../../store/interaction-store";
 import { createVerticalPlaneFacingCamera, intersectRayWithPlane } from "../ray-math";
+import { computeSnappedPosition } from "../snapping/compute-snapped-position";
 import { useDragInteraction } from "../use-drag-interaction";
 
 const MILLIMETERS_PER_SCENE_UNIT = 1 / mmToSceneUnits(1);
@@ -27,7 +29,7 @@ type UseMoveInteractionReturn = {
 };
 
 // Drag an object to move it on the floor plane, or up and down while holding Shift.
-// Movement snaps to a 10 mm grid unless Alt is pressed.
+// Movement snaps to nearby objects and to a 10 mm grid, unless Alt is pressed.
 export function useMoveInteraction(object: SceneObject): UseMoveInteractionReturn {
 	// --- HOOKS ---
 	const get = useThree((state) => state.get);
@@ -40,8 +42,11 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		event.stopPropagation();
 		editorCommands.selectObject(object.id);
 
+		const startBox = getObjectBox(object);
+		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectId: object.id });
+
 		// NOTE: Distance between the center and the bottom of the object, to keep it above the floor
-		const centerToBottom = object.position.y - getObjectBox(object).min.y;
+		const centerToBottom = object.position.y - startBox.min.y;
 		let anchor = createAnchor({
 			grabPoint: event.point.clone(),
 			mode: "horizontal",
@@ -65,21 +70,28 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 				const hit = intersectRayWithPlane(ray, anchor.plane);
 				if (!hit) return;
 
-				const snap = (value: number): number =>
-					nativeEvent.altKey ? Math.round(value) : snapToStep(value, DRAG_SNAP_STEP_MM);
 				const delta = hit.sub(anchor.grabPoint).multiplyScalar(MILLIMETERS_PER_SCENE_UNIT);
-				const position: Vector3 =
-					mode === "horizontal"
-						? {
-								...anchor.position,
-								x: anchor.position.x + snap(delta.x),
-								z: anchor.position.z + snap(delta.z),
-							}
-						: { ...anchor.position, y: Math.max(anchor.position.y + snap(delta.y), centerToBottom) };
+				const axes: Axis[] = mode === "horizontal" ? ["x", "z"] : ["y"];
+				const { guides, position } = computeSnappedPosition({
+					axes,
+					isSnappingEnabled: !nativeEvent.altKey,
+					otherBoxes,
+					rawPosition: {
+						x: anchor.position.x + (mode === "horizontal" ? delta.x : 0),
+						y: anchor.position.y + (mode === "vertical" ? delta.y : 0),
+						z: anchor.position.z + (mode === "horizontal" ? delta.z : 0),
+					},
+					startBox: translateStartBox(startBox, object.position, anchor.position),
+					startPosition: anchor.position,
+				});
+
+				position.y = Math.max(position.y, centerToBottom);
 
 				lastPosition = position;
+				setSnapGuides(guides);
 				editorCommands.setObjectPosition(object.id, position);
 			},
+			onDragEnd: clearSnapGuides,
 		});
 	}
 
@@ -99,6 +111,19 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 }
 
 // --- UTILS ---
+
+// Box of the object at the anchor position (it changes when switching modes mid-drag)
+function translateStartBox(
+	startBox: AxisAlignedBox,
+	startPosition: Vector3,
+	anchorPosition: Vector3,
+): AxisAlignedBox {
+	return translateBox(startBox, {
+		x: anchorPosition.x - startPosition.x,
+		y: anchorPosition.y - startPosition.y,
+		z: anchorPosition.z - startPosition.z,
+	});
+}
 
 function toSceneOffset(from: Vector3, to: Vector3): THREE.Vector3 {
 	return new THREE.Vector3(

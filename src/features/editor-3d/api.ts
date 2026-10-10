@@ -1,7 +1,7 @@
 import { getAxisMapping, getPositionFromCorner } from "./core/bounds";
 import { getDuplicatePosition, getSpawnPosition } from "./core/placement";
 import { rotateQuarterTurn } from "./core/rotation";
-import type { Axis, Vector3 } from "./core/types";
+import type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
 import { getObjectBox, getObjectDefinition } from "./objects/registry";
 import type { SceneObject, SceneObjectType } from "./objects/scene-object.types";
 import { useEditorStore } from "./store/editor-store";
@@ -120,6 +120,17 @@ export const editorCommands = {
 
 	clearSelection(): void {
 		useEditorStore.setState({ selectedObjectId: null });
+	},
+};
+
+// --- QUERIES ---
+
+export const editorQueries = {
+	getObjectBoxes({ excludeObjectId }: { excludeObjectId: string }): AxisAlignedBox[] {
+		return useEditorStore
+			.getState()
+			.objects.filter((object) => object.id !== excludeObjectId)
+			.map(getObjectBox);
 	},
 };
 

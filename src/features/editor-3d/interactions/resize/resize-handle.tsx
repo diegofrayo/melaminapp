@@ -3,10 +3,12 @@ import { useCursor } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
-import { editorCommands } from "../../api";
+import { editorCommands, editorQueries } from "../../api";
+import { snapEdges } from "../../core/object-snapping";
 import { DRAG_SNAP_STEP_MM, snapToStep } from "../../core/snapping";
 import type { Axis, AxisAlignedBox } from "../../core/types";
 import { mmToSceneUnits, vectorToSceneUnits } from "../../core/units";
+import { clearSnapGuides, setSnapGuides } from "../../store/interaction-store";
 import { getDistanceAlongAxis } from "../ray-math";
 import { useDragInteraction } from "../use-drag-interaction";
 
@@ -61,19 +63,36 @@ function ResizeHandle({ axis, box, objectId, side }: ResizeHandleProps): React.R
 		const axisDirection = new THREE.Vector3().setComponent(AXIS_INDEX[axis], side);
 		const axisOrigin = new THREE.Vector3(...facePosition);
 
+		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectId: objectId });
+
 		startDrag(event, {
 			onDragMove({ nativeEvent, ray }) {
+				const isSnappingEnabled = !nativeEvent.altKey;
 				const distance = getDistanceAlongAxis({ axisDirection, axisOrigin, ray }) / mmToSceneUnits(1);
-				const snappedDistance = nativeEvent.altKey
-					? Math.round(distance)
-					: snapToStep(distance, DRAG_SNAP_STEP_MM);
+				const rawSize = startSize + distance;
+				const { guides, offsets } = isSnappingEnabled
+					? snapEdges({
+							box,
+							edges: [
+								{
+									axis,
+									side: side === 1 ? "max" : "min",
+									value: side === 1 ? box.min[axis] + rawSize : box.max[axis] - rawSize,
+								},
+							],
+							otherBoxes,
+						})
+					: { guides: [], offsets: {} };
+				const objectOffset = offsets[axis];
+				let size = Math.round(rawSize);
 
-				editorCommands.resizeObject(objectId, {
-					axis,
-					side,
-					size: Math.max(MIN_SIZE_MM, startSize + snappedDistance),
-				});
+				if (objectOffset !== undefined) size = rawSize + objectOffset * side;
+				else if (isSnappingEnabled) size = startSize + snapToStep(distance, DRAG_SNAP_STEP_MM);
+
+				setSnapGuides(guides);
+				editorCommands.resizeObject(objectId, { axis, side, size: Math.max(MIN_SIZE_MM, size) });
 			},
+			onDragEnd: clearSnapGuides,
 		});
 	}
 
