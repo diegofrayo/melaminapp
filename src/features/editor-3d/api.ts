@@ -1,4 +1,7 @@
-import { getSpawnPosition } from "./core/placement";
+import { getPositionFromCorner } from "./core/bounds";
+import { getDuplicatePosition, getSpawnPosition } from "./core/placement";
+import { rotateQuarterTurn } from "./core/rotation";
+import type { Axis, Vector3 } from "./core/types";
 import { getObjectBox, getObjectDefinition } from "./objects/registry";
 import type { SceneObject, SceneObjectType } from "./objects/scene-object.types";
 import { useEditorStore } from "./store/editor-store";
@@ -10,10 +13,9 @@ export const editorCommands = {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition(type);
 		const props = definition.createProps();
-		const sameTypeCount = objects.filter((object) => object.type === type).length;
 		const newObject: SceneObject = {
 			id: crypto.randomUUID(),
-			name: `${definition.label} ${sameTypeCount + 1}`,
+			name: createObjectName({ objects, label: definition.label }),
 			type,
 			props,
 			position: getSpawnPosition({
@@ -24,6 +26,58 @@ export const editorCommands = {
 		};
 
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectId: newObject.id });
+	},
+
+	// NOTE: Resizing keeps the min corner (left, bottom, back) in place, so objects grow to the
+	//       right, up and to the front, and never sink below the floor
+	updateObjectProps(objectId: string, props: Partial<SceneObject["props"]>): void {
+		updateObject(objectId, (object) =>
+			keepCornerInPlace({ previous: object, next: { ...object, props: { ...object.props, ...props } } }),
+		);
+	},
+
+	moveObjectCorner(objectId: string, corner: Partial<Vector3>): void {
+		updateObject(objectId, (object) => {
+			const newCorner = { ...getObjectBox(object).min, ...corner };
+			const size = getObjectDefinition(object.type).getSize(object.props);
+
+			return {
+				...object,
+				position: getPositionFromCorner({ corner: newCorner, rotation: object.rotation, size }),
+			};
+		});
+	},
+
+	rotateObject(objectId: string, axis: Axis, direction: 1 | -1): void {
+		updateObject(objectId, (object) =>
+			keepCornerInPlace({
+				previous: object,
+				next: { ...object, rotation: rotateQuarterTurn({ axis, direction, rotation: object.rotation }) },
+			}),
+		);
+	},
+
+	duplicateObject(objectId: string): void {
+		const { objects } = useEditorStore.getState();
+		const original = objects.find((object) => object.id === objectId);
+
+		if (!original) return;
+
+		const newObject: SceneObject = {
+			...structuredClone(original),
+			id: crypto.randomUUID(),
+			name: createObjectName({ objects, label: getObjectDefinition(original.type).label }),
+			position: getDuplicatePosition({ box: getObjectBox(original), position: original.position }),
+		};
+
+		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectId: newObject.id });
+	},
+
+	removeObject(objectId: string): void {
+		useEditorStore.setState((state) => ({
+			objects: state.objects.filter((object) => object.id !== objectId),
+			selectedObjectId: state.selectedObjectId === objectId ? null : state.selectedObjectId,
+		}));
 	},
 
 	selectObject(objectId: string): void {
@@ -43,4 +97,44 @@ export function useSceneObjects(): SceneObject[] {
 
 export function useSelectedObjectId(): string | null {
 	return useEditorStore((state) => state.selectedObjectId);
+}
+
+export function useSelectedObject(): SceneObject | null {
+	return useEditorStore(
+		(state) => state.objects.find((object) => object.id === state.selectedObjectId) ?? null,
+	);
+}
+
+// --- UTILS ---
+
+function updateObject(objectId: string, updater: (object: SceneObject) => SceneObject): void {
+	useEditorStore.setState((state) => ({
+		objects: state.objects.map((object) => (object.id === objectId ? updater(object) : object)),
+	}));
+}
+
+type KeepCornerInPlaceParams = {
+	next: SceneObject;
+	previous: SceneObject;
+};
+
+function keepCornerInPlace({ next, previous }: KeepCornerInPlaceParams): SceneObject {
+	const corner = getObjectBox(previous).min;
+	const size = getObjectDefinition(next.type).getSize(next.props);
+
+	return { ...next, position: getPositionFromCorner({ corner, rotation: next.rotation, size }) };
+}
+
+type CreateObjectNameParams = {
+	label: string;
+	objects: SceneObject[];
+};
+
+function createObjectName({ label, objects }: CreateObjectNameParams): string {
+	const usedNames = new Set(objects.map((object) => object.name));
+	let index = 1;
+
+	while (usedNames.has(`${label} ${index}`)) index += 1;
+
+	return `${label} ${index}`;
 }

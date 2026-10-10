@@ -20,7 +20,10 @@ function WoodSheet({
 	];
 
 	return (
-		<mesh>
+		<mesh
+			castShadow
+			receiveShadow
+		>
 			<boxGeometry args={geometrySize} />
 			<meshStandardMaterial color={color} />
 			<Edges

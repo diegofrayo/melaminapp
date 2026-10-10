@@ -21,7 +21,7 @@ function SceneObjectsList(): React.ReactElement {
 			{objects.length === 0 && (
 				<Text className="text-sm text-neutral-500">The scene is empty. Add a wood sheet to start.</Text>
 			)}
-			<ul className="flex flex-col gap-1">
+			<ul className="flex max-h-48 flex-col gap-1 overflow-y-auto">
 				{objects.map((object) => (
 					<SceneObjectsListItem
 						key={object.id}

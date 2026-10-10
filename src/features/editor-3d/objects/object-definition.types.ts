@@ -9,6 +9,11 @@ export type SceneObjectComponentProps<TObject> = {
 	object: TObject;
 };
 
+export type ObjectInspectorProps<TObject extends SceneObjectBase<string, unknown>> = {
+	object: TObject;
+	onPropsChange: (props: Partial<TObject["props"]>) => void;
+};
+
 // The contract every object type (plugin) must implement to be usable in the editor
 export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> = {
 	type: TObject["type"];
@@ -23,4 +28,8 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 
 	// Renders the object centered at the origin. Position and rotation are applied by the editor.
 	Component: ComponentType<SceneObjectComponentProps<TObject>>;
+
+	// Form fields for the props specific to this object type. Position, rotation and the
+	// actions shared by every object (duplicate, delete...) are rendered by the editor panel.
+	Inspector: ComponentType<ObjectInspectorProps<TObject>>;
 };

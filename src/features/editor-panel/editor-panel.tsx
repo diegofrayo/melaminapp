@@ -2,6 +2,7 @@
 
 import { Title } from "~/components/primitive";
 
+import ObjectInspector from "./components/object-inspector";
 import ObjectLibrary from "./components/object-library";
 import SceneObjectsList from "./components/scene-objects-list";
 
@@ -13,6 +14,7 @@ function EditorPanel(): React.ReactElement {
 			</header>
 			<ObjectLibrary />
 			<SceneObjectsList />
+			<ObjectInspector />
 		</aside>
 	);
 }

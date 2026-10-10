@@ -1,4 +1,6 @@
-import { ContactShadows, GizmoHelper, GizmoViewcube, Grid, OrbitControls } from "@react-three/drei";
+import { GizmoHelper, GizmoViewcube, Grid, OrbitControls } from "@react-three/drei";
+
+const SHADOW_AREA_SIZE = 6;
 
 // Everything in the scene that is not a user object: lights, floor, camera controls and view cube
 function SceneEnvironment(): React.ReactElement {
@@ -10,8 +12,16 @@ function SceneEnvironment(): React.ReactElement {
 			/>
 			<hemisphereLight args={["#ffffff", "#d4d4d8", 2]} />
 			<directionalLight
+				castShadow
 				intensity={2}
 				position={[3, 5, 2]}
+				shadow-bias={-0.0005}
+				shadow-camera-bottom={-SHADOW_AREA_SIZE}
+				shadow-camera-left={-SHADOW_AREA_SIZE}
+				shadow-camera-right={SHADOW_AREA_SIZE}
+				shadow-camera-top={SHADOW_AREA_SIZE}
+				shadow-mapSize={[2048, 2048]}
+				shadow-normalBias={0.02}
 			/>
 			<directionalLight
 				intensity={0.8}
@@ -28,12 +38,15 @@ function SceneEnvironment(): React.ReactElement {
 				sectionColor="#a1a1aa"
 				sectionSize={1}
 			/>
-			<ContactShadows
-				blur={2}
-				far={2}
-				opacity={0.3}
-				scale={10}
-			/>
+			{/* NOTE: Invisible floor that only displays the shadows of the objects */}
+			<mesh
+				position={[0, -0.0005, 0]}
+				receiveShadow
+				rotation={[-Math.PI / 2, 0, 0]}
+			>
+				<planeGeometry args={[SHADOW_AREA_SIZE * 4, SHADOW_AREA_SIZE * 4]} />
+				<shadowMaterial opacity={0.18} />
+			</mesh>
 
 			<OrbitControls
 				makeDefault

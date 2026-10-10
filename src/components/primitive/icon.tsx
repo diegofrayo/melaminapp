@@ -1,8 +1,20 @@
-import { Box as BoxIcon, Plus, RectangleVertical } from "lucide-react";
+import {
+	Box as BoxIcon,
+	Copy,
+	Plus,
+	RectangleVertical,
+	RotateCcw,
+	RotateCw,
+	Trash2,
+} from "lucide-react";
 
 export const IconCatalog = {
 	BOX: BoxIcon,
+	COPY: Copy,
 	PLUS: Plus,
+	ROTATE_CCW: RotateCcw,
+	ROTATE_CW: RotateCw,
+	TRASH: Trash2,
 	WOOD_SHEET: RectangleVertical,
 } as const;
 

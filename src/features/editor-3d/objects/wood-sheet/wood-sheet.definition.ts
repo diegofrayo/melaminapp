@@ -1,5 +1,7 @@
 import type { ObjectDefinition } from "../object-definition.types";
 import WoodSheet from "./wood-sheet";
+import { MELAMINE_FINISHES } from "./wood-sheet.constants";
+import WoodSheetInspector from "./wood-sheet.inspector";
 import type { WoodSheetObject } from "./wood-sheet.types";
 
 const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
@@ -7,13 +9,14 @@ const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
 	label: "Wood sheet",
 	icon: "WOOD_SHEET",
 	createProps: () => ({
-		color: "#f5f5f0",
+		color: MELAMINE_FINISHES[0].color,
 		height: 400,
 		thickness: 18,
 		width: 600,
 	}),
 	getSize: (props) => ({ x: props.width, y: props.height, z: props.thickness }),
 	Component: WoodSheet,
+	Inspector: WoodSheetInspector,
 };
 
 export default woodSheetDefinition;

@@ -22,3 +22,5 @@ export type AxisAlignedBox = {
 	min: Vector3;
 	max: Vector3;
 };
+
+export type Axis = keyof Vector3;

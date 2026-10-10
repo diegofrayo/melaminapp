@@ -17,3 +17,13 @@ export function getSpawnPosition({ existingBoxes, size }: GetSpawnPositionParams
 
 	return { x, y: size.y / 2, z: 0 };
 }
+
+type GetDuplicatePositionParams = {
+	box: AxisAlignedBox;
+	position: Vector3;
+};
+
+// Places a copy of an object right next to it, on its right side
+export function getDuplicatePosition({ box, position }: GetDuplicatePositionParams): Vector3 {
+	return { ...position, x: position.x + (box.max.x - box.min.x) + SPAWN_GAP_MM };
+}
