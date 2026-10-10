@@ -1,6 +1,7 @@
 // Public API of the editor. Code outside the editor (and the editor UI itself) reads and changes
 // the scene only through these commands, queries and hooks, never through the stores directly.
 
+import { clipboardCommands } from "./clipboard-commands";
 import { groupCommands } from "./group-commands";
 import { objectCommands } from "./object-commands";
 import { objectsCommands } from "./objects-commands";
@@ -11,6 +12,7 @@ export const editorCommands = {
 	...objectCommands,
 	...objectsCommands,
 	...groupCommands,
+	...clipboardCommands,
 	...selectionCommands,
 	...sceneCommands,
 };

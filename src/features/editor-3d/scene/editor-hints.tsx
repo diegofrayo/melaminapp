@@ -8,6 +8,7 @@ const HINTS = [
 	{ keys: "Double click", action: "board in a group" },
 	{ keys: "Alt", action: "no snapping" },
 	{ keys: "Arrows", action: "nudge" },
+	{ keys: "Ctrl/⌘ + C / V", action: "copy / paste" },
 	{ keys: "Right drag", action: "pan" },
 ];
 

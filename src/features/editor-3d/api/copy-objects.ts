@@ -4,50 +4,65 @@ import { createUniqueName } from "./utils";
 
 export const GROUP_LABEL = "Furniture";
 
-type CopyObjectsParams = {
+type GetWholeGroupsParams = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
-	offset: Vector3;
 	sourceObjects: SceneObject[];
 };
 
-type CopyObjectsReturn = {
+// Groups whose objects are all included in the source objects
+export function getWholeGroups({ groups, objects, sourceObjects }: GetWholeGroupsParams): SceneGroup[] {
+	const sourceIds = sourceObjects.map(({ id }) => id);
+
+	return groups.filter((group) => {
+		const groupObjects = objects.filter((object) => object.groupId === group.id);
+
+		return groupObjects.length > 0 && groupObjects.every((object) => sourceIds.includes(object.id));
+	});
+}
+
+type CreateObjectCopiesParams = {
+	offset: Vector3;
+	sourceObjects: SceneObject[];
+
+	// Groups to recreate for the copies. Copies of objects from other groups are left ungrouped.
+	sourceGroups: SceneGroup[];
+
+	// Names already in the scene, so the copies get unique ones
+	usedGroupNames: string[];
+	usedObjectNames: string[];
+};
+
+type CreateObjectCopiesReturn = {
 	newGroups: SceneGroup[];
 	newObjects: SceneObject[];
 };
 
-// Creates copies of the source objects, moved by the given offset. When a whole group is copied,
-// the copies get a new group too; copies of only part of a group are left ungrouped.
-export function copyObjects({
-	groups,
-	objects,
+// Creates copies of the source objects (and their groups) with new ids, moved by the given offset
+export function createObjectCopies({
 	offset,
+	sourceGroups,
 	sourceObjects,
-}: CopyObjectsParams): CopyObjectsReturn {
-	const usedObjectNames = objects.map(({ name }) => name);
-	const usedGroupNames = groups.map(({ name }) => name);
+	usedGroupNames,
+	usedObjectNames,
+}: CreateObjectCopiesParams): CreateObjectCopiesReturn {
+	const groupNames = [...usedGroupNames];
+	const objectNames = [...usedObjectNames];
 	const newGroupIds = new Map<string, string>();
-	const newGroups: SceneGroup[] = [];
-
-	groups.forEach((group) => {
-		const groupObjects = objects.filter((object) => object.groupId === group.id);
-		const isWholeGroupCopied = groupObjects.every((object) => sourceObjects.includes(object));
-
-		if (groupObjects.length === 0 || !isWholeGroupCopied) return;
-
+	const newGroups = sourceGroups.map((group): SceneGroup => {
 		const newGroup = {
 			id: crypto.randomUUID(),
-			name: createUniqueName({ label: GROUP_LABEL, usedNames: usedGroupNames }),
+			name: createUniqueName({ label: GROUP_LABEL, usedNames: groupNames }),
 		};
-		usedGroupNames.push(newGroup.name);
-		newGroupIds.set(group.id, newGroup.id);
-		newGroups.push(newGroup);
-	});
 
+		groupNames.push(newGroup.name);
+		newGroupIds.set(group.id, newGroup.id);
+
+		return newGroup;
+	});
 	const newObjects = sourceObjects.map((object): SceneObject => {
-		const label = object.name.replace(/ \d+$/, "");
-		const name = createUniqueName({ label, usedNames: usedObjectNames });
-		usedObjectNames.push(name);
+		const name = createUniqueName({ label: object.name.replace(/ \d+$/, ""), usedNames: objectNames });
+		objectNames.push(name);
 
 		return {
 			...structuredClone(object),

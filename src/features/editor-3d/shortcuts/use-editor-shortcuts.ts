@@ -32,6 +32,9 @@ export function useEditorShortcuts(): void {
 			} else if (isModifierPressed && key === "y") {
 				event.preventDefault();
 				editorCommands.redo();
+			} else if (isModifierPressed && key === "v") {
+				event.preventDefault();
+				editorCommands.pasteObjects();
 			} else if (isModifierPressed && key === "a") {
 				event.preventDefault();
 				editorCommands.selectAll();
@@ -63,6 +66,9 @@ function handleSelectedObjectShortcut(event: KeyboardEvent): void {
 	if (event.key === "Delete" || event.key === "Backspace") {
 		event.preventDefault();
 		editorCommands.removeObjects(selectedObjectIds);
+	} else if (isModifierPressed && key === "c") {
+		event.preventDefault();
+		editorCommands.copyObjects(selectedObjectIds);
 	} else if (isModifierPressed && key === "d") {
 		event.preventDefault();
 		editorCommands.duplicateObjects(selectedObjectIds);

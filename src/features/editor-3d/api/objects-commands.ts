@@ -2,7 +2,7 @@ import { SPAWN_GAP_MM } from "../core/placement";
 import type { Axis, Vector3 } from "../core/types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
-import { copyObjects } from "./copy-objects";
+import { createObjectCopies, getWholeGroups } from "./copy-objects";
 import { rotateObjects } from "./rotate-objects";
 import { getObjectsBox, getObjectsByIds, updateObjects } from "./utils";
 
@@ -66,11 +66,12 @@ export const objectsCommands = {
 		if (sourceObjects.length === 0) return;
 
 		const box = getObjectsBox(sourceObjects);
-		const { newGroups, newObjects } = copyObjects({
-			groups,
-			objects,
+		const { newGroups, newObjects } = createObjectCopies({
 			offset: { x: box.max.x - box.min.x + SPAWN_GAP_MM, y: 0, z: 0 },
+			sourceGroups: getWholeGroups({ groups, objects, sourceObjects }),
 			sourceObjects,
+			usedGroupNames: groups.map(({ name }) => name),
+			usedObjectNames: objects.map(({ name }) => name),
 		});
 
 		recordChange();
