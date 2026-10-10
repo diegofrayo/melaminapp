@@ -5,11 +5,12 @@ import { EditorPanel } from "~/features/editor-panel";
 
 import ProjectControls from "./components/project-controls";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
-import { clearCurrentProject } from "./stores/current-project-store";
+import { clearCurrentProject, useCurrentProjectStore } from "./stores/current-project-store";
 
 function EditorPage(): React.ReactElement {
 	// --- HOOKS ---
 	useSceneAutosave();
+	const projectName = useCurrentProjectStore((state) => state.project?.name);
 
 	// --- HANDLERS ---
 	// NOTE: A new scene is not linked to the open project, so saving it creates a new project
@@ -26,6 +27,7 @@ function EditorPage(): React.ReactElement {
 				<EditorCanvas />
 			</section>
 			<EditorPanel
+				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				projectControls={<ProjectControls />}
 				onNewScene={handleNewScene}
 			/>

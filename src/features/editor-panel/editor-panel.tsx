@@ -13,13 +13,18 @@ import SelectionInspector from "./components/selection-inspector";
 type EditorPanelProps = {
 	// Optional props
 	// NOTE: Slots filled by the page, so the panel doesn't depend on how projects are stored
+	exportFileName?: string;
 	projectControls?: React.ReactNode;
 
 	// Event handlers
 	onNewScene?: () => void;
 };
 
-function EditorPanel({ projectControls, onNewScene }: EditorPanelProps): React.ReactElement {
+function EditorPanel({
+	exportFileName,
+	projectControls,
+	onNewScene,
+}: EditorPanelProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
 
@@ -28,7 +33,10 @@ function EditorPanel({ projectControls, onNewScene }: EditorPanelProps): React.R
 			<header className="flex flex-col gap-2 border-b border-neutral-200 p-4">
 				<Title className="text-base font-semibold">{content.appTitle}</Title>
 				{projectControls}
-				<EditorToolbar {...(onNewScene === undefined ? {} : { onNewScene })} />
+				<EditorToolbar
+					{...(exportFileName === undefined ? {} : { exportFileName })}
+					{...(onNewScene === undefined ? {} : { onNewScene })}
+				/>
 			</header>
 			<ObjectLibrary />
 			<SceneObjectsList />

@@ -8,10 +8,13 @@ import { downloadTextFile } from "../utils/download-text-file";
 
 type EditorToolbarProps = {
 	// Optional props
+	exportFileName?: string;
+
+	// Event handlers
 	onNewScene?: () => void;
 };
 
-function EditorToolbar({ onNewScene }: EditorToolbarProps): React.ReactElement {
+function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
 	const canUndo = useCanUndo();
@@ -38,7 +41,7 @@ function EditorToolbar({ onNewScene }: EditorToolbarProps): React.ReactElement {
 	function handleExportClick(): void {
 		downloadTextFile({
 			content: editorQueries.exportSceneFile(),
-			fileName: `melamina-3d-${new Date().toISOString().slice(0, 10)}.json`,
+			fileName: `${getExportFileName(exportFileName)}.json`,
 			mimeType: "application/json",
 		});
 	}
@@ -145,4 +148,13 @@ function ToolbarButton({
 			<Icon icon={icon} />
 		</Button>
 	);
+}
+
+// --- UTILS ---
+
+// NOTE: Scenes not saved as a project yet have no name, so they are exported with the current date
+function getExportFileName(name: string | undefined): string {
+	const safeName = name?.replace(/[\\/:*?"<>|]/g, "-").trim() ?? "";
+
+	return safeName === "" ? `melamina-3d-${new Date().toISOString().slice(0, 10)}` : safeName;
 }
