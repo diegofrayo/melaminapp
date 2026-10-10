@@ -11,15 +11,21 @@ import {
 	useSceneObjects,
 	useSelectedObjectIds,
 	useSelection,
+	type ListDropPosition,
 	type SceneGroup,
 	type SceneObject,
 } from "~/features/editor-3d";
 
+import { useSortableListItem } from "../hooks/use-sortable-list-item";
 import { scrollIntoViewWithin } from "../utils/scroll-into-view-within";
+import DragHandle from "./drag-handle";
+import DropIndicator from "./drop-indicator";
 import PanelSection from "./panel-section";
 import VisibilityToggle from "./visibility-toggle";
 
-// Objects tree: groups (pieces of furniture) with their objects, followed by the ungrouped objects
+// Objects tree: groups (pieces of furniture) with their objects, followed by the ungrouped objects.
+// Items can be reordered by dragging them, but only within their own list (groups among groups,
+// objects among the objects of the same group), so reordering never changes how objects are grouped.
 function SceneObjectsList(): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
@@ -78,6 +84,7 @@ function SceneObjectsList(): React.ReactElement {
 					<ObjectListItem
 						key={object.id}
 						isSelected={selectedObjectIds.includes(object.id)}
+						listId={UNGROUPED_OBJECTS_LIST_ID}
 						object={object}
 					/>
 				))}
@@ -118,6 +125,12 @@ function GroupListItem({
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
 
+	const { dragHandleProps, dropPosition, dropTargetProps, isDragged } = useSortableListItem({
+		id: group.id,
+		listId: GROUPS_LIST_ID,
+		onMove: handleMove,
+	});
+
 	// --- STATES & REFS ---
 	const [isRenaming, setIsRenaming] = useState(false);
 
@@ -126,7 +139,8 @@ function GroupListItem({
 
 	// --- STYLES ---
 	const classes = {
-		row: cn("flex items-center", isHidden && "opacity-50", isRenaming && "py-px pl-1"),
+		item: cn("relative", isDragged && "opacity-40"),
+		row: cn("group/row flex items-center", isHidden && "opacity-50", isRenaming && "py-px pl-1"),
 		button: cn("min-w-0 flex-1 justify-start", isSelected && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
 	};
 
@@ -153,12 +167,21 @@ function GroupListItem({
 		setIsRenaming(false);
 	}
 
+	function handleMove(draggedId: string, position: ListDropPosition): void {
+		editorCommands.moveGroupInList(draggedId, { position, targetId: group.id });
+	}
+
 	return (
-		<li>
+		<li
+			className={classes.item}
+			{...dropTargetProps}
+		>
+			{dropPosition !== null && <DropIndicator position={dropPosition} />}
 			<Box
 				className={classes.row}
 				data-list-item-id={group.id}
 			>
+				<DragHandle {...dragHandleProps} />
 				{isRenaming && (
 					<RenameInput
 						label={`${content.objectsList.rename.value} ${group.name}`}
@@ -192,6 +215,7 @@ function GroupListItem({
 					<ObjectListItem
 						key={object.id}
 						isSelected={!isSelected && selectedObjectIds.includes(object.id)}
+						listId={group.id}
 						object={object}
 					/>
 				))}
@@ -202,12 +226,18 @@ function GroupListItem({
 
 type ObjectListItemProps = {
 	isSelected: boolean;
+	listId: string;
 	object: SceneObject;
 };
 
-function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.ReactElement {
+function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
+	const { dragHandleProps, dropPosition, dropTargetProps, isDragged } = useSortableListItem({
+		id: object.id,
+		listId,
+		onMove: handleMove,
+	});
 
 	// --- STATES & REFS ---
 	const [isRenaming, setIsRenaming] = useState(false);
@@ -217,7 +247,12 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 
 	// --- STYLES ---
 	const classes = {
-		row: cn("flex items-center", object.isHidden && "opacity-50", isRenaming && "pl-1"),
+		row: cn(
+			"group/row relative flex items-center",
+			object.isHidden && "opacity-50",
+			isDragged && "opacity-40",
+			isRenaming && "pl-1",
+		),
 		button: cn("min-w-0 flex-1 justify-start", isSelected && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
 	};
 
@@ -239,11 +274,18 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 		setIsRenaming(false);
 	}
 
+	function handleMove(draggedId: string, position: ListDropPosition): void {
+		editorCommands.moveObjectInList(draggedId, { position, targetId: object.id });
+	}
+
 	return (
 		<li
 			className={classes.row}
 			data-list-item-id={object.id}
+			{...dropTargetProps}
 		>
+			{dropPosition !== null && <DropIndicator position={dropPosition} />}
+			<DragHandle {...dragHandleProps} />
 			{isRenaming && (
 				<RenameInput
 					label={`${content.objectsList.rename.value} ${object.name}`}
@@ -274,6 +316,11 @@ function ObjectListItem({ isSelected, object }: ObjectListItemProps): React.Reac
 		</li>
 	);
 }
+
+// --- CONSTANTS ---
+
+const GROUPS_LIST_ID = "groups";
+const UNGROUPED_OBJECTS_LIST_ID = "ungrouped-objects";
 
 // --- UTILS ---
 

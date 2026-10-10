@@ -3,6 +3,7 @@
 
 import { clipboardCommands } from "./clipboard-commands";
 import { groupCommands } from "./group-commands";
+import { listOrderCommands } from "./list-order-commands";
 import { objectCommands } from "./object-commands";
 import { objectsCommands } from "./objects-commands";
 import { sceneCommands } from "./scene-commands";
@@ -12,11 +13,13 @@ export const editorCommands = {
 	...objectCommands,
 	...objectsCommands,
 	...groupCommands,
+	...listOrderCommands,
 	...clipboardCommands,
 	...selectionCommands,
 	...sceneCommands,
 };
 
 export { editorQueries } from "./queries";
+export type { ListDropPosition } from "./list-order-commands";
 export * from "./hooks";
 export type { Selection } from "../store/selection";

@@ -1,6 +1,7 @@
 export {
 	editorCommands,
 	editorQueries,
+	type ListDropPosition,
 	type Selection,
 	useCanRedo,
 	useCanUndo,

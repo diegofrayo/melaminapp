@@ -23,6 +23,7 @@ const editorPanelContent = {
 			hiddenCount: t({ es: "ocultos" }),
 			rename: t({ es: "Renombrar" }),
 			doubleClickToRename: t({ es: "Doble clic para renombrar" }),
+			dragToReorder: t({ es: "Arrastra para reordenar" }),
 			show: t({ es: "Mostrar" }),
 			hide: t({ es: "Ocultar" }),
 		},
