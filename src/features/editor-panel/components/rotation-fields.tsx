@@ -1,21 +1,26 @@
 import { Box, Button, Icon, InlineText } from "~/components/primitive";
-import { editorCommands, type Axis, type SceneObject } from "~/features/editor-3d";
+import type { Axis, Vector3 } from "~/features/editor-3d";
 
 const AXES: Axis[] = ["x", "y", "z"];
 
 type RotationFieldsProps = {
-	object: SceneObject;
+	// Optional props
+	// NOTE: Only a single object has a rotation to show. Groups are rotated, but don't store one.
+	rotation?: Vector3;
+
+	// Event handlers
+	onRotate: (axis: Axis, direction: 1 | -1) => void;
 };
 
-function RotationFields({ object }: RotationFieldsProps): React.ReactElement {
+function RotationFields({ rotation, onRotate }: RotationFieldsProps): React.ReactElement {
 	return (
 		<Box className="flex flex-col gap-1">
 			{AXES.map((axis) => (
 				<RotationAxisRow
 					key={axis}
 					axis={axis}
-					degrees={object.rotation[axis]}
-					objectId={object.id}
+					{...(rotation === undefined ? {} : { degrees: rotation[axis] })}
+					onRotate={onRotate}
 				/>
 			))}
 		</Box>
@@ -28,21 +33,21 @@ export default RotationFields;
 
 type RotationAxisRowProps = {
 	axis: Axis;
-	degrees: number;
-	objectId: string;
+	degrees?: number;
+	onRotate: (axis: Axis, direction: 1 | -1) => void;
 };
 
-function RotationAxisRow({ axis, degrees, objectId }: RotationAxisRowProps): React.ReactElement {
+function RotationAxisRow({ axis, degrees, onRotate }: RotationAxisRowProps): React.ReactElement {
 	// --- COMPUTED STATES ---
 	const axisLabel = axis.toUpperCase();
 
 	// --- HANDLERS ---
 	function handleRotateCounterClockwiseClick(): void {
-		editorCommands.rotateObject(objectId, axis, -1);
+		onRotate(axis, -1);
 	}
 
 	function handleRotateClockwiseClick(): void {
-		editorCommands.rotateObject(objectId, axis, 1);
+		onRotate(axis, 1);
 	}
 
 	return (
@@ -56,7 +61,9 @@ function RotationAxisRow({ axis, degrees, objectId }: RotationAxisRowProps): Rea
 			>
 				<Icon icon="ROTATE_CCW" />
 			</Button>
-			<InlineText className="w-10 text-center text-sm tabular-nums">{degrees}°</InlineText>
+			{degrees !== undefined && (
+				<InlineText className="w-10 text-center text-sm tabular-nums">{degrees}°</InlineText>
+			)}
 			<Button
 				aria-label={`Rotate +90° around ${axisLabel}`}
 				size="sm"

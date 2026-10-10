@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useCursor } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 
+import { editorCommands } from "../api";
 import { vectorToRadians, vectorToSceneUnits } from "../core/units";
 import { useMoveInteraction } from "../interactions/move/use-move-interaction";
 import { getObjectDefinition } from "../objects/registry";
@@ -25,6 +26,12 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 	const { Component } = getObjectDefinition(object.type);
 
 	// --- HANDLERS ---
+	// NOTE: A double click selects only this object, even if it belongs to a group, to edit it alone
+	function handleDoubleClick(event: ThreeEvent<MouseEvent>): void {
+		event.stopPropagation();
+		editorCommands.selectObject(object.id, { mode: "single" });
+	}
+
 	function handlePointerOver(event: ThreeEvent<PointerEvent>): void {
 		event.stopPropagation();
 		setIsHovered(true);
@@ -38,6 +45,7 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 		<group
 			position={vectorToSceneUnits(object.position)}
 			rotation={vectorToRadians(object.rotation)}
+			onDoubleClick={handleDoubleClick}
 			onPointerDown={handlePointerDown}
 			onPointerOut={handlePointerOut}
 			onPointerOver={handlePointerOver}

@@ -45,6 +45,22 @@ export function getPositionFromCorner({ corner, rotation, size }: GetPositionFro
 	};
 }
 
+// Smallest box that contains all the given boxes
+export function getUnionBox(boxes: AxisAlignedBox[]): AxisAlignedBox {
+	return boxes.reduce((union, box) => ({
+		min: {
+			x: Math.min(union.min.x, box.min.x),
+			y: Math.min(union.min.y, box.min.y),
+			z: Math.min(union.min.z, box.min.z),
+		},
+		max: {
+			x: Math.max(union.max.x, box.max.x),
+			y: Math.max(union.max.y, box.max.y),
+			z: Math.max(union.max.z, box.max.z),
+		},
+	}));
+}
+
 export function translateBox(box: AxisAlignedBox, offset: Vector3): AxisAlignedBox {
 	return {
 		min: { x: box.min.x + offset.x, y: box.min.y + offset.y, z: box.min.z + offset.z },

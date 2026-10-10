@@ -1,48 +1,51 @@
-import { Icon, InlineText } from "~/components/primitive";
 import {
 	editorCommands,
+	getObjectBox,
 	getObjectDefinition,
-	useSelectedObject,
+	useSceneGroups,
+	type Axis,
 	type SceneObject,
+	type Vector3,
 } from "~/features/editor-3d";
 
-import ObjectActions from "./object-actions";
+import InspectorHeader from "./inspector-header";
 import PanelSection from "./panel-section";
 import PositionFields from "./position-fields";
 import RotationFields from "./rotation-fields";
+import SelectionActions from "./selection-actions";
 
-function ObjectInspector(): React.ReactElement | null {
-	// --- HOOKS ---
-	const selectedObject = useSelectedObject();
-
-	if (selectedObject === null) return null;
-
-	return <SelectedObjectInspector object={selectedObject} />;
-}
-
-export default ObjectInspector;
-
-// --- COMPONENTS ---
-
-type SelectedObjectInspectorProps = {
+type ObjectInspectorProps = {
 	object: SceneObject;
 };
 
-function SelectedObjectInspector({ object }: SelectedObjectInspectorProps): React.ReactElement {
+function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
+	// --- HOOKS ---
+	const groups = useSceneGroups();
+
 	// --- COMPUTED STATES ---
 	const { icon, Inspector } = getObjectDefinition(object.type);
+	const group = groups.find(({ id }) => id === object.groupId);
 
 	// --- HANDLERS ---
 	function handlePropsChange(props: Partial<SceneObject["props"]>): void {
 		editorCommands.updateObjectProps(object.id, props);
 	}
 
+	function handleCornerChange(corner: Partial<Vector3>): void {
+		editorCommands.moveObjectCorner(object.id, corner);
+	}
+
+	function handleRotate(axis: Axis, direction: 1 | -1): void {
+		editorCommands.rotateObject(object.id, axis, direction);
+	}
+
 	return (
 		<>
-			<header className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-3">
-				<Icon icon={icon} />
-				<InlineText className="text-sm font-semibold">{object.name}</InlineText>
-			</header>
+			<InspectorHeader
+				icon={icon}
+				title={object.name}
+				{...(group === undefined ? {} : { subtitle: `in ${group.name}` })}
+			/>
 			<PanelSection title="Properties">
 				<Inspector
 					object={object}
@@ -50,14 +53,22 @@ function SelectedObjectInspector({ object }: SelectedObjectInspectorProps): Reac
 				/>
 			</PanelSection>
 			<PanelSection title="Position">
-				<PositionFields object={object} />
+				<PositionFields
+					corner={getObjectBox(object).min}
+					onCornerChange={handleCornerChange}
+				/>
 			</PanelSection>
 			<PanelSection title="Rotation">
-				<RotationFields object={object} />
+				<RotationFields
+					rotation={object.rotation}
+					onRotate={handleRotate}
+				/>
 			</PanelSection>
 			<PanelSection title="Actions">
-				<ObjectActions objectId={object.id} />
+				<SelectionActions objectIds={[object.id]} />
 			</PanelSection>
 		</>
 	);
 }
+
+export default ObjectInspector;

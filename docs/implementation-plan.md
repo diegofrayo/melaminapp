@@ -83,8 +83,20 @@ Core ideas:
 3. **Direct manipulation**: drag to move and resize handles.
 4. **Snapping and measurement labels**.
 5. **Polish**: undo/redo, keyboard shortcuts, autosave to localStorage, JSON export/import.
-6. **Later**: cut list, grouping boards into a piece of furniture, more presets.
+6. **Later**: cut list, ~~grouping boards into a piece of furniture~~ (done), more presets.
 
 ## Initial preset: wood sheet
 
 The editor starts with a single object type, the wood sheet. Defaults: 600 × 400 mm, 18 mm thick (standard melamine), white.
+
+## Known issues
+
+### Intermittent `removeChild` error when the selection changes
+
+- **Symptom**: the browser console sometimes shows `NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.` It's thrown by React DOM while committing an update. The editor keeps working afterwards.
+- **How to reproduce**: it's intermittent. It showed up once in a normal flow (group boards, duplicate, undo, ungroup, reload), and reliably in a stress test that rapidly changes the selection (select board 1 / board 2, Esc, Ctrl/⌘ + A, Ctrl/⌘ + G, Ctrl/⌘ + Shift + G, undo) and then reloads the page several times.
+- **Suspected cause (not confirmed)**: the dimension labels (`SelectionDimensions` in `src/features/editor-3d/scene/selection-dimensions.tsx`) use drei's `<Html>`, which mounts its DOM nodes outside React's tree (next to the canvas) and removes them on unmount. Mounting/unmounting them quickly as the selection changes may race with React removing the same nodes.
+- **Ideas to fix it**:
+  - Keep the labels always mounted and hide them instead of unmounting them when nothing is selected.
+  - Give `<Html>` an explicit `portal` container managed by React.
+  - Replace `<Html>` with labels rendered in the 3D scene (e.g. drei `<Text>`/`<Billboard>`), which don't touch the DOM.

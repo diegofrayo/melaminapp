@@ -32,6 +32,9 @@ export function useEditorShortcuts(): void {
 			} else if (isModifierPressed && key === "y") {
 				event.preventDefault();
 				editorCommands.redo();
+			} else if (isModifierPressed && key === "a") {
+				event.preventDefault();
+				editorCommands.selectAll();
 			} else if (key === "escape") {
 				editorCommands.clearSelection();
 			} else {
@@ -50,23 +53,28 @@ export function useEditorShortcuts(): void {
 // --- UTILS ---
 
 function handleSelectedObjectShortcut(event: KeyboardEvent): void {
-	const { selectedObjectId } = useEditorStore.getState();
+	const { selectedObjectIds } = useEditorStore.getState();
 	const isModifierPressed = event.metaKey || event.ctrlKey;
+	const key = event.key.toLowerCase();
 	const nudgeDirection = NUDGE_DIRECTIONS[event.key];
 
-	if (selectedObjectId === null) return;
+	if (selectedObjectIds.length === 0) return;
 
 	if (event.key === "Delete" || event.key === "Backspace") {
 		event.preventDefault();
-		editorCommands.removeObject(selectedObjectId);
-	} else if (isModifierPressed && event.key.toLowerCase() === "d") {
+		editorCommands.removeObjects(selectedObjectIds);
+	} else if (isModifierPressed && key === "d") {
 		event.preventDefault();
-		editorCommands.duplicateObject(selectedObjectId);
+		editorCommands.duplicateObjects(selectedObjectIds);
+	} else if (isModifierPressed && key === "g") {
+		event.preventDefault();
+		if (event.shiftKey) editorCommands.ungroupObjects(selectedObjectIds);
+		else editorCommands.groupObjects(selectedObjectIds);
 	} else if (nudgeDirection !== undefined) {
 		const step = event.shiftKey ? LARGE_NUDGE_STEP_MM : NUDGE_STEP_MM;
 
 		event.preventDefault();
-		editorCommands.nudgeObject(selectedObjectId, {
+		editorCommands.nudgeObjects(selectedObjectIds, {
 			x: (nudgeDirection.x ?? 0) * step,
 			z: (nudgeDirection.z ?? 0) * step,
 		});

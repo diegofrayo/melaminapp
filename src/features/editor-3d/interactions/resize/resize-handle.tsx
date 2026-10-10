@@ -63,7 +63,7 @@ function ResizeHandle({ axis, box, objectId, side }: ResizeHandleProps): React.R
 		const axisDirection = new THREE.Vector3().setComponent(AXIS_INDEX[axis], side);
 		const axisOrigin = new THREE.Vector3(...facePosition);
 
-		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectId: objectId });
+		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: [objectId] });
 
 		startDrag(event, {
 			onDragMove({ nativeEvent, ray }) {

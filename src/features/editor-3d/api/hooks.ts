@@ -1,18 +1,30 @@
-import type { SceneObject } from "../objects/scene-object.types";
+import { useMemo } from "react";
+
+import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { useHistoryStore } from "../store/history-store";
+import { getSelection, type Selection } from "../store/selection";
 
 export function useSceneObjects(): SceneObject[] {
 	return useEditorStore((state) => state.objects);
 }
 
-export function useSelectedObjectId(): string | null {
-	return useEditorStore((state) => state.selectedObjectId);
+export function useSceneGroups(): SceneGroup[] {
+	return useEditorStore((state) => state.groups);
 }
 
-export function useSelectedObject(): SceneObject | null {
-	return useEditorStore(
-		(state) => state.objects.find((object) => object.id === state.selectedObjectId) ?? null,
+export function useSelectedObjectIds(): string[] {
+	return useEditorStore((state) => state.selectedObjectIds);
+}
+
+export function useSelection(): Selection {
+	const groups = useSceneGroups();
+	const objects = useSceneObjects();
+	const selectedObjectIds = useSelectedObjectIds();
+
+	return useMemo(
+		() => getSelection({ groups, objects, selectedObjectIds }),
+		[groups, objects, selectedObjectIds],
 	);
 }
 

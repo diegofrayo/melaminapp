@@ -1,25 +1,24 @@
 import { Line } from "@react-three/drei";
 
-import { useSelectedObject } from "../../api";
 import type { SnapGuide } from "../../core/object-snapping";
 import type { Axis, AxisAlignedBox } from "../../core/types";
 import { vectorToSceneUnits } from "../../core/units";
-import { getObjectBox } from "../../objects/registry";
 import { useInteractionStore } from "../../store/interaction-store";
 
 const GUIDE_COLOR = "#f97316";
 const GUIDE_MARGIN_MM = 20;
 
-// Outlines the plane where the dragged object snapped to another one
-function SnapGuides(): React.ReactElement | null {
+type SnapGuidesProps = {
+	// Box of the selected objects, the ones being dragged
+	selectionBox: AxisAlignedBox | null;
+};
+
+// Outlines the plane where the dragged objects snapped to another one
+function SnapGuides({ selectionBox }: SnapGuidesProps): React.ReactElement | null {
 	// --- HOOKS ---
 	const snapGuides = useInteractionStore((state) => state.snapGuides);
-	const selectedObject = useSelectedObject();
 
-	if (selectedObject === null || snapGuides.length === 0) return null;
-
-	// --- COMPUTED STATES ---
-	const selectedBox = getObjectBox(selectedObject);
+	if (selectionBox === null || snapGuides.length === 0) return null;
 
 	return (
 		<group>
@@ -32,7 +31,7 @@ function SnapGuides(): React.ReactElement | null {
 					depthTest={false}
 					gapSize={0.012}
 					lineWidth={2}
-					points={getGuideOutline({ guide, selectedBox })}
+					points={getGuideOutline({ guide, selectedBox: selectionBox })}
 					renderOrder={10}
 				/>
 			))}

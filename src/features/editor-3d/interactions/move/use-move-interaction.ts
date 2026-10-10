@@ -2,7 +2,7 @@ import { useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
 import { editorCommands, editorQueries } from "../../api";
-import { translateBox } from "../../core/bounds";
+import { getUnionBox, translateBox } from "../../core/bounds";
 import type { Axis, AxisAlignedBox, Vector3 } from "../../core/types";
 import { mmToSceneUnits } from "../../core/units";
 import { getObjectBox } from "../../objects/registry";
@@ -21,6 +21,8 @@ type MoveAnchor = {
 	grabPoint: THREE.Vector3;
 	mode: MoveMode;
 	plane: THREE.Plane;
+
+	// Position of the grabbed object when the drag (or the current mode) started
 	position: Vector3;
 };
 
@@ -28,8 +30,9 @@ type UseMoveInteractionReturn = {
 	handlePointerDown: (event: ThreeEvent<PointerEvent>) => void;
 };
 
-// Drag an object to move it on the floor plane, or up and down while holding Shift.
-// Movement snaps to nearby objects and to a 10 mm grid, unless Alt is pressed.
+// Drag an object to move it, together with the rest of the selection (e.g. its whole group), on the
+// floor plane, or up and down while holding Shift. Movement snaps to nearby objects and to a 10 mm
+// grid, unless Alt is pressed. Ctrl/⌘ + click adds or removes the object from the selection instead.
 export function useMoveInteraction(object: SceneObject): UseMoveInteractionReturn {
 	// --- HOOKS ---
 	const get = useThree((state) => state.get);
@@ -37,16 +40,28 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 
 	// --- HANDLERS ---
 	function handlePointerDown(event: ThreeEvent<PointerEvent>): void {
-		if (event.nativeEvent.button !== 0) return;
+		const { nativeEvent } = event;
+
+		if (nativeEvent.button !== 0) return;
 
 		event.stopPropagation();
-		editorCommands.selectObject(object.id);
 
-		const startBox = getObjectBox(object);
-		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectId: object.id });
+		if (nativeEvent.metaKey || nativeEvent.ctrlKey) {
+			editorCommands.selectObject(object.id, { mode: "toggle" });
+			return;
+		}
 
-		// NOTE: Distance between the center and the bottom of the object, to keep it above the floor
-		const centerToBottom = object.position.y - startBox.min.y;
+		if (!editorQueries.getSelectedObjectIds().includes(object.id)) {
+			editorCommands.selectObject(object.id);
+		}
+
+		const movingObjects = editorQueries.getObjects({ objectIds: editorQueries.getSelectedObjectIds() });
+		const startPositions = Object.fromEntries(movingObjects.map(({ id, position }) => [id, position]));
+		const startBox = getUnionBox(movingObjects.map(getObjectBox));
+		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: Object.keys(startPositions) });
+
+		// NOTE: Lowest position of the grabbed object that keeps the whole selection above the floor
+		const minPositionY = object.position.y - startBox.min.y;
 		let anchor = createAnchor({
 			grabPoint: event.point.clone(),
 			mode: "horizontal",
@@ -55,8 +70,8 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		let lastPosition = object.position;
 
 		startDrag(event, {
-			onDragMove({ nativeEvent, ray }) {
-				const mode: MoveMode = nativeEvent.shiftKey ? "vertical" : "horizontal";
+			onDragMove({ nativeEvent: moveEvent, ray }) {
+				const mode: MoveMode = moveEvent.shiftKey ? "vertical" : "horizontal";
 
 				// NOTE: Switching modes mid-drag starts over from the current position, so the object doesn't jump
 				if (mode !== anchor.mode) {
@@ -74,7 +89,7 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 				const axes: Axis[] = mode === "horizontal" ? ["x", "z"] : ["y"];
 				const { guides, position } = computeSnappedPosition({
 					axes,
-					isSnappingEnabled: !nativeEvent.altKey,
+					isSnappingEnabled: !moveEvent.altKey,
 					otherBoxes,
 					rawPosition: {
 						x: anchor.position.x + (mode === "horizontal" ? delta.x : 0),
@@ -85,11 +100,16 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 					startPosition: anchor.position,
 				});
 
-				position.y = Math.max(position.y, centerToBottom);
-
+				position.y = Math.max(position.y, minPositionY);
 				lastPosition = position;
 				setSnapGuides(guides);
-				editorCommands.setObjectPosition(object.id, position);
+				editorCommands.setObjectPositions(
+					offsetPositions(startPositions, {
+						x: position.x - object.position.x,
+						y: position.y - object.position.y,
+						z: position.z - object.position.z,
+					}),
+				);
 			},
 			onDragEnd: clearSnapGuides,
 		});
@@ -112,7 +132,16 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 
 // --- UTILS ---
 
-// Box of the object at the anchor position (it changes when switching modes mid-drag)
+function offsetPositions(positions: Record<string, Vector3>, offset: Vector3): Record<string, Vector3> {
+	return Object.fromEntries(
+		Object.entries(positions).map(([id, position]) => [
+			id,
+			{ x: position.x + offset.x, y: position.y + offset.y, z: position.z + offset.z },
+		]),
+	);
+}
+
+// Box of the selection at the anchor position (it changes when switching modes mid-drag)
 function translateStartBox(
 	startBox: AxisAlignedBox,
 	startPosition: Vector3,

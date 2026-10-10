@@ -1,10 +1,20 @@
 // Public API of the editor. Code outside the editor (and the editor UI itself) reads and changes
 // the scene only through these commands, queries and hooks, never through the stores directly.
 
+import { groupCommands } from "./group-commands";
 import { objectCommands } from "./object-commands";
+import { objectsCommands } from "./objects-commands";
 import { sceneCommands } from "./scene-commands";
+import { selectionCommands } from "./selection-commands";
 
-export const editorCommands = { ...objectCommands, ...sceneCommands };
+export const editorCommands = {
+	...objectCommands,
+	...objectsCommands,
+	...groupCommands,
+	...selectionCommands,
+	...sceneCommands,
+};
 
 export { editorQueries } from "./queries";
 export * from "./hooks";
+export type { Selection } from "../store/selection";

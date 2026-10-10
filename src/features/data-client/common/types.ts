@@ -1,9 +1,10 @@
-import type { SceneObject } from "~/features/editor-3d";
+import type { SceneGroup, SceneObject } from "~/features/editor-3d";
 
 // --- DOMAIN MODELS ---
 
 export type Scene = {
 	id: string;
+	groups: SceneGroup[];
 	objects: SceneObject[];
 	updatedAt: string;
 };
@@ -11,6 +12,7 @@ export type Scene = {
 // --- ENDPOINTS ---
 
 export type SaveSceneDraftParams = {
+	groups: SceneGroup[];
 	objects: SceneObject[];
 };
 

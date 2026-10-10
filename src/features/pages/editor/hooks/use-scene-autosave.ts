@@ -17,13 +17,13 @@ export function useSceneAutosave(): void {
 			const draft = await dataClient.scenes.findDraft();
 
 			if (isUnmounted) return;
-			if (draft !== null && draft.objects.length > 0) editorCommands.restoreScene(draft.objects);
+			if (draft !== null && draft.objects.length > 0) editorCommands.restoreScene(draft);
 
-			unsubscribe = editorQueries.subscribeToSceneObjects((objects) => {
+			unsubscribe = editorQueries.subscribeToScene((document) => {
 				clearTimeout(saveTimeoutId);
 				saveTimeoutId = setTimeout(() => {
 					// NOTE: A failed autosave (e.g. storage full) must not break the editor
-					dataClient.scenes.saveDraft({ objects }).catch(() => undefined);
+					dataClient.scenes.saveDraft(document).catch(() => undefined);
 				}, AUTOSAVE_DELAY_MS);
 			});
 		}

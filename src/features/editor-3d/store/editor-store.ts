@@ -1,14 +1,16 @@
 import { create } from "zustand";
 
-import type { SceneObject } from "../objects/scene-object.types";
+import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
 
 type EditorState = {
+	groups: SceneGroup[];
 	objects: SceneObject[];
-	selectedObjectId: string | null;
+	selectedObjectIds: string[];
 };
 
-// NOTE: Only `api.ts` should read from or write to this store directly
+// NOTE: Only the editor API (`api/`) should read from or write to this store directly
 export const useEditorStore = create<EditorState>()(() => ({
+	groups: [],
 	objects: [],
-	selectedObjectId: null,
+	selectedObjectIds: [],
 }));

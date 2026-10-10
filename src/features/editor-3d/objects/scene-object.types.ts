@@ -4,3 +4,15 @@ import type { WoodSheetObject } from "./wood-sheet/wood-sheet.types";
 export type SceneObject = WoodSheetObject;
 
 export type SceneObjectType = SceneObject["type"];
+
+// A set of objects that behave as a single piece of furniture. Objects reference it with `groupId`.
+export type SceneGroup = {
+	id: string;
+	name: string;
+};
+
+// Everything that is saved, exported and included in the undo history
+export type SceneDocument = {
+	groups: SceneGroup[];
+	objects: SceneObject[];
+};

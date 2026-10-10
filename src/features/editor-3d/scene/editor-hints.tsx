@@ -4,6 +4,8 @@ const HINTS = [
 	{ keys: "Drag", action: "move" },
 	{ keys: "Shift + drag", action: "up / down" },
 	{ keys: "Drag a handle", action: "resize" },
+	{ keys: "Ctrl/⌘ + click", action: "multi-select" },
+	{ keys: "Double click", action: "board in a group" },
 	{ keys: "Alt", action: "no snapping" },
 	{ keys: "Arrows", action: "nudge" },
 	{ keys: "Right drag", action: "pan" },

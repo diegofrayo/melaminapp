@@ -16,6 +16,9 @@ export type SceneObjectBase<TType extends string, TProps> = {
 
 	// Rotation in degrees, expected in multiples of 90
 	rotation: Vector3;
+
+	// Group (piece of furniture) the object belongs to, if any
+	groupId: string | null;
 };
 
 export type AxisAlignedBox = {

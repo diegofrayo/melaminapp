@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import type { SceneObject } from "../objects/scene-object.types";
+import type { SceneDocument } from "../objects/scene-object.types";
 import { useEditorStore } from "./editor-store";
 
 const MAX_HISTORY_ENTRIES = 100;
@@ -9,11 +9,11 @@ const MAX_HISTORY_ENTRIES = 100;
 // e.g. scrubbing a number field or pressing an arrow key several times
 const COALESCE_WINDOW_MS = 1000;
 
-// NOTE: Every scene change creates a new `objects` array (the store is immutable),
+// NOTE: Every scene change creates new `objects`/`groups` arrays (the store is immutable),
 //       so storing the array references is enough to snapshot the scene
 type HistoryState = {
-	future: SceneObject[][];
-	past: SceneObject[][];
+	future: SceneDocument[];
+	past: SceneDocument[];
 };
 
 export const useHistoryStore = create<HistoryState>()(() => ({
@@ -21,7 +21,7 @@ export const useHistoryStore = create<HistoryState>()(() => ({
 	past: [],
 }));
 
-let transactionSnapshot: SceneObject[] | null = null;
+let transactionSnapshot: SceneDocument | null = null;
 let lastCoalescedChange: { key: string; time: number } | null = null;
 
 type RecordChangeParams = {
@@ -40,46 +40,43 @@ export function recordChange({ coalesceKey }: RecordChangeParams = {}): void {
 
 	lastCoalescedChange = coalesceKey === undefined ? null : { key: coalesceKey, time: now };
 
-	if (!isSameChange) pushToPast(useEditorStore.getState().objects);
+	if (!isSameChange) pushToPast(getCurrentDocument());
 }
 
 // Groups all the changes until `endTransaction` into a single history entry (e.g. a drag)
 export function beginTransaction(): void {
-	transactionSnapshot = useEditorStore.getState().objects;
+	transactionSnapshot = getCurrentDocument();
 	lastCoalescedChange = null;
 }
 
 export function endTransaction(): void {
 	const snapshot = transactionSnapshot;
+	const { groups, objects } = useEditorStore.getState();
 	transactionSnapshot = null;
 
-	if (snapshot !== null && snapshot !== useEditorStore.getState().objects) pushToPast(snapshot);
+	if (snapshot !== null && (snapshot.objects !== objects || snapshot.groups !== groups)) {
+		pushToPast(snapshot);
+	}
 }
 
 export function undo(): void {
 	const { future, past } = useHistoryStore.getState();
-	const previousObjects = past.at(-1);
+	const previousDocument = past.at(-1);
 
-	if (previousObjects === undefined) return;
+	if (previousDocument === undefined) return;
 
-	useHistoryStore.setState({
-		future: [useEditorStore.getState().objects, ...future],
-		past: past.slice(0, -1),
-	});
-	restoreObjects(previousObjects);
+	useHistoryStore.setState({ future: [getCurrentDocument(), ...future], past: past.slice(0, -1) });
+	restoreDocument(previousDocument);
 }
 
 export function redo(): void {
 	const { future, past } = useHistoryStore.getState();
-	const [nextObjects, ...remainingFuture] = future;
+	const [nextDocument, ...remainingFuture] = future;
 
-	if (nextObjects === undefined) return;
+	if (nextDocument === undefined) return;
 
-	useHistoryStore.setState({
-		future: remainingFuture,
-		past: [...past, useEditorStore.getState().objects],
-	});
-	restoreObjects(nextObjects);
+	useHistoryStore.setState({ future: remainingFuture, past: [...past, getCurrentDocument()] });
+	restoreDocument(nextDocument);
 }
 
 export function clearHistory(): void {
@@ -89,19 +86,26 @@ export function clearHistory(): void {
 
 // --- UTILS ---
 
-function pushToPast(objects: SceneObject[]): void {
+function getCurrentDocument(): SceneDocument {
+	const { groups, objects } = useEditorStore.getState();
+
+	return { groups, objects };
+}
+
+function pushToPast(document: SceneDocument): void {
 	useHistoryStore.setState((state) => ({
 		future: [],
-		past: [...state.past, objects].slice(-MAX_HISTORY_ENTRIES),
+		past: [...state.past, document].slice(-MAX_HISTORY_ENTRIES),
 	}));
 }
 
-function restoreObjects(objects: SceneObject[]): void {
+function restoreDocument({ groups, objects }: SceneDocument): void {
 	lastCoalescedChange = null;
 	useEditorStore.setState((state) => ({
+		groups,
 		objects,
-		selectedObjectId: objects.some((object) => object.id === state.selectedObjectId)
-			? state.selectedObjectId
-			: null,
+		selectedObjectIds: state.selectedObjectIds.filter((id) =>
+			objects.some((object) => object.id === id),
+		),
 	}));
 }

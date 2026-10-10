@@ -1,8 +1,10 @@
 import {
+	Armchair,
 	Box as BoxIcon,
 	Copy,
 	Download,
 	FilePlus,
+	Group,
 	Plus,
 	RectangleVertical,
 	Redo2,
@@ -10,6 +12,7 @@ import {
 	RotateCw,
 	Trash2,
 	Undo2,
+	Ungroup,
 	Upload,
 } from "lucide-react";
 
@@ -18,12 +21,15 @@ export const IconCatalog = {
 	COPY: Copy,
 	DOWNLOAD: Download,
 	FILE_PLUS: FilePlus,
+	FURNITURE: Armchair,
+	GROUP: Group,
 	PLUS: Plus,
 	REDO: Redo2,
 	ROTATE_CCW: RotateCcw,
 	ROTATE_CW: RotateCw,
 	TRASH: Trash2,
 	UNDO: Undo2,
+	UNGROUP: Ungroup,
 	UPLOAD: Upload,
 	WOOD_SHEET: RectangleVertical,
 } as const;

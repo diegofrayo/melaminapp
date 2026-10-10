@@ -1,14 +1,22 @@
 export {
 	editorCommands,
 	editorQueries,
+	type Selection,
 	useCanRedo,
 	useCanUndo,
+	useSceneGroups,
 	useSceneObjects,
-	useSelectedObject,
-	useSelectedObjectId,
+	useSelectedObjectIds,
+	useSelection,
 } from "./api";
-export type { Axis, Vector3 } from "./core/types";
+export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
+export { getUnionBox } from "./core/bounds";
 export { getObjectBox, getObjectDefinition, getObjectDefinitions } from "./objects/registry";
-export { parseSceneObjects } from "./objects/scene-file";
-export type { SceneObject, SceneObjectType } from "./objects/scene-object.types";
+export { parseSceneDocument } from "./objects/scene-file";
+export type {
+	SceneDocument,
+	SceneGroup,
+	SceneObject,
+	SceneObjectType,
+} from "./objects/scene-object.types";
 export { default as EditorCanvas } from "./scene/editor-canvas";

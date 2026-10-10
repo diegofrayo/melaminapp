@@ -1,27 +1,28 @@
 import { Box, NumberInput, Text } from "~/components/primitive";
-import { editorCommands, getObjectBox, type SceneObject } from "~/features/editor-3d";
+import type { Vector3 } from "~/features/editor-3d";
 
 type PositionFieldsProps = {
-	object: SceneObject;
+	// Min corner (left, bottom, back) of the object or set of objects
+	corner: Vector3;
+
+	// Event handlers
+	onCornerChange: (corner: Partial<Vector3>) => void;
 };
 
-// NOTE: Shows the min corner (left, bottom, back) instead of the center, because it maps to how
-//       furniture is measured: "this shelf is 400 mm above the floor"
-function PositionFields({ object }: PositionFieldsProps): React.ReactElement {
-	// --- COMPUTED STATES ---
-	const corner = getObjectBox(object).min;
-
+// NOTE: Shows the min corner instead of the center, because it maps to how furniture is measured:
+//       "this shelf is 400 mm above the floor"
+function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.ReactElement {
 	// --- HANDLERS ---
 	function handleXChange(value: number): void {
-		editorCommands.moveObjectCorner(object.id, { x: value });
+		onCornerChange({ x: value });
 	}
 
 	function handleYChange(value: number): void {
-		editorCommands.moveObjectCorner(object.id, { y: value });
+		onCornerChange({ y: value });
 	}
 
 	function handleZChange(value: number): void {
-		editorCommands.moveObjectCorner(object.id, { z: value });
+		onCornerChange({ z: value });
 	}
 
 	return (

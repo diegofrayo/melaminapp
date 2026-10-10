@@ -3,9 +3,9 @@
 import { Title } from "~/components/primitive";
 
 import EditorToolbar from "./components/editor-toolbar";
-import ObjectInspector from "./components/object-inspector";
 import ObjectLibrary from "./components/object-library";
 import SceneObjectsList from "./components/scene-objects-list";
+import SelectionInspector from "./components/selection-inspector";
 
 function EditorPanel(): React.ReactElement {
 	return (
@@ -16,7 +16,7 @@ function EditorPanel(): React.ReactElement {
 			</header>
 			<ObjectLibrary />
 			<SceneObjectsList />
-			<ObjectInspector />
+			<SelectionInspector />
 		</aside>
 	);
 }
