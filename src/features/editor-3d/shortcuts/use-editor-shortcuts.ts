@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { editorCommands } from "../api";
 import type { Vector3 } from "../core/types";
 import { useEditorStore } from "../store/editor-store";
+import { useInteractionStore } from "../store/interaction-store";
 
 const NUDGE_STEP_MM = 10;
 const LARGE_NUDGE_STEP_MM = 100;
@@ -40,8 +41,13 @@ export function useEditorShortcuts(): void {
 				editorCommands.selectAll();
 			} else if (!isModifierPressed && event.shiftKey && key === "h") {
 				editorCommands.showAllObjects();
+			} else if (!isModifierPressed && key === "b") {
+				editorCommands.toggleBoxSelection();
 			} else if (key === "escape") {
-				editorCommands.clearSelection();
+				// NOTE: The first Esc leaves the box selection, the next one clears the selection
+				if (useInteractionStore.getState().isBoxSelectionActive)
+					editorCommands.setBoxSelectionActive(false);
+				else editorCommands.clearSelection();
 			} else {
 				handleSelectedObjectShortcut(event);
 			}

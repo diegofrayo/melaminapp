@@ -10,6 +10,9 @@ const editorPanelContent = {
 			newScene: t({ es: "Nueva escena (se puede deshacer)" }),
 			importScene: t({ es: "Importar escena (.json)" }),
 			exportScene: t({ es: "Exportar escena (.json)" }),
+			boxSelection: t({
+				es: "Selección por área (B): arrastra en la vista 3D para seleccionar varios objetos",
+			}),
 			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melamina 3D." }),
 		},
 		library: {

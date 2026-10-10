@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { useHistoryStore } from "../store/history-store";
+import { useInteractionStore } from "../store/interaction-store";
 import { getSelection, type Selection } from "../store/selection";
 
 export function useSceneObjects(): SceneObject[] {
@@ -34,4 +35,8 @@ export function useCanUndo(): boolean {
 
 export function useCanRedo(): boolean {
 	return useHistoryStore((state) => state.future.length > 0);
+}
+
+export function useIsBoxSelectionActive(): boolean {
+	return useInteractionStore((state) => state.isBoxSelectionActive);
 }

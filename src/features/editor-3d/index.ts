@@ -5,6 +5,7 @@ export {
 	type Selection,
 	useCanRedo,
 	useCanUndo,
+	useIsBoxSelectionActive,
 	useSceneGroups,
 	useSceneObjects,
 	useSelectedObjectIds,

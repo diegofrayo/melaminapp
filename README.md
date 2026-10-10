@@ -8,6 +8,7 @@ What you can do:
 
 - Add wood sheets and edit their size, position, rotation (in 90° steps) and finish.
 - Add measuring tapes: lines with their length written next to them, used as guides to measure and to snap boards to.
+- Select several objects at once by drawing a rectangle on the 3D view (selection mode, `B` key).
 - Reorder the objects list by dragging its items (it doesn't change anything in the 3D view).
 - Drag boards to move them and drag handles to resize them, with magnetic snapping between boards and a 10 mm grid.
 - Group boards into pieces of furniture, then move, rotate, duplicate or hide them as one.

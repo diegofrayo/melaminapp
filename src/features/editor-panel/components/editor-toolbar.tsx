@@ -1,8 +1,16 @@
 import { useRef, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
+import cn from "@diegofrayo-pkg/cn";
+
 import { Box, Button, Icon, Text } from "~/components/primitive";
-import { editorCommands, editorQueries, useCanRedo, useCanUndo } from "~/features/editor-3d";
+import {
+	editorCommands,
+	editorQueries,
+	useCanRedo,
+	useCanUndo,
+	useIsBoxSelectionActive,
+} from "~/features/editor-3d";
 
 import { downloadTextFile } from "../utils/download-text-file";
 
@@ -19,6 +27,7 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 	const content = useIntlayer("editor-panel");
 	const canUndo = useCanUndo();
 	const canRedo = useCanRedo();
+	const isBoxSelectionActive = useIsBoxSelectionActive();
 
 	// --- STATES & REFS ---
 	const [importError, setImportError] = useState("");
@@ -31,6 +40,10 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 
 	function handleRedoClick(): void {
 		editorCommands.redo();
+	}
+
+	function handleBoxSelectionClick(): void {
+		editorCommands.toggleBoxSelection();
 	}
 
 	function handleNewSceneClick(): void {
@@ -86,6 +99,13 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 				/>
 				<span className="mx-1 h-5 w-px bg-neutral-200" />
 				<ToolbarButton
+					icon="BOX_SELECTION"
+					isPressed={isBoxSelectionActive}
+					label={content.toolbar.boxSelection.value}
+					onClick={handleBoxSelectionClick}
+				/>
+				<span className="mx-1 h-5 w-px bg-neutral-200" />
+				<ToolbarButton
 					icon="FILE_PLUS"
 					label={content.toolbar.newScene.value}
 					onClick={handleNewSceneClick}
@@ -126,6 +146,9 @@ type ToolbarButtonProps = {
 	// Optional props
 	isDisabled?: boolean;
 
+	// Toggle buttons only: whether the option is on
+	isPressed?: boolean;
+
 	// Event handlers
 	onClick: () => void;
 };
@@ -133,12 +156,20 @@ type ToolbarButtonProps = {
 function ToolbarButton({
 	icon,
 	isDisabled = false,
+	isPressed,
 	label,
 	onClick,
 }: ToolbarButtonProps): React.ReactElement {
+	// --- STYLES ---
+	const classes = {
+		button: cn(isPressed === true && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
+	};
+
 	return (
 		<Button
+			{...(isPressed === undefined ? {} : { "aria-pressed": isPressed })}
 			aria-label={label}
+			className={classes.button}
 			disabled={isDisabled}
 			size="sm"
 			title={label}

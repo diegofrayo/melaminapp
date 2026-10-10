@@ -1,4 +1,5 @@
 import { useEditorStore } from "../store/editor-store";
+import { useInteractionStore } from "../store/interaction-store";
 import { getSelectableIds } from "../store/selection";
 
 type SelectObjectOptions = {
@@ -36,6 +37,18 @@ export const selectionCommands = {
 		});
 	},
 
+	// Selects the objects (and their whole groups, as a click does). With the "add" mode, the
+	// objects are added to the current selection instead of replacing it.
+	selectObjects(objectIds: string[], { mode }: { mode: "replace" | "add" }): void {
+		const { objects, selectedObjectIds } = useEditorStore.getState();
+		const selectableIds = objects
+			.filter((object) => objectIds.includes(object.id))
+			.flatMap((object) => getSelectableIds({ object, objects }));
+		const newSelectedIds = mode === "add" ? [...selectedObjectIds, ...selectableIds] : selectableIds;
+
+		useEditorStore.setState({ selectedObjectIds: [...new Set(newSelectedIds)] });
+	},
+
 	selectGroup(groupId: string): void {
 		useEditorStore.setState((state) => ({
 			selectedObjectIds: state.objects
@@ -50,5 +63,13 @@ export const selectionCommands = {
 
 	clearSelection(): void {
 		useEditorStore.setState({ selectedObjectIds: [] });
+	},
+
+	setBoxSelectionActive(isActive: boolean): void {
+		useInteractionStore.setState({ isBoxSelectionActive: isActive, selectionRectangle: null });
+	},
+
+	toggleBoxSelection(): void {
+		selectionCommands.setBoxSelectionActive(!useInteractionStore.getState().isBoxSelectionActive);
 	},
 };

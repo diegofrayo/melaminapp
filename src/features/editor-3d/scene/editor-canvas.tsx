@@ -2,7 +2,13 @@
 
 import { Canvas } from "@react-three/fiber";
 
-import { editorCommands } from "../api";
+import cn from "@diegofrayo-pkg/cn";
+
+import { Box } from "~/components/primitive";
+
+import { editorCommands, useIsBoxSelectionActive } from "../api";
+import BoxSelection from "../interactions/box-selection/box-selection";
+import SelectionRectangle from "../interactions/box-selection/selection-rectangle";
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
 import SceneEnvironment from "./scene-environment";
 import SceneObjects from "./scene-objects";
@@ -12,6 +18,12 @@ const CAMERA_SETTINGS = { fov: 45, near: 0.01, far: 100, position: [1.6, 1.2, 2]
 function EditorCanvas(): React.ReactElement {
 	// --- HOOKS ---
 	useEditorShortcuts();
+	const isBoxSelectionActive = useIsBoxSelectionActive();
+
+	// --- STYLES ---
+	const classes = {
+		container: cn("relative size-full overflow-hidden", isBoxSelectionActive && "cursor-crosshair"),
+	};
 
 	// --- HANDLERS ---
 	function handlePointerMissed(): void {
@@ -19,14 +31,18 @@ function EditorCanvas(): React.ReactElement {
 	}
 
 	return (
-		<Canvas
-			camera={CAMERA_SETTINGS}
-			shadows
-			onPointerMissed={handlePointerMissed}
-		>
-			<SceneEnvironment />
-			<SceneObjects />
-		</Canvas>
+		<Box className={classes.container}>
+			<Canvas
+				camera={CAMERA_SETTINGS}
+				shadows
+				onPointerMissed={handlePointerMissed}
+			>
+				<SceneEnvironment />
+				<SceneObjects />
+				<BoxSelection />
+			</Canvas>
+			<SelectionRectangle />
+		</Box>
 	);
 }
 

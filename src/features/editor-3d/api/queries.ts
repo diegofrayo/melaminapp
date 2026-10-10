@@ -20,6 +20,10 @@ export const editorQueries = {
 		return useEditorStore.getState().objects.filter((object) => objectIds.includes(object.id));
 	},
 
+	getVisibleObjects(): SceneObject[] {
+		return useEditorStore.getState().objects.filter((object) => !object.isHidden);
+	},
+
 	getSelectedObjectIds(): string[] {
 		return useEditorStore.getState().selectedObjectIds;
 	},
