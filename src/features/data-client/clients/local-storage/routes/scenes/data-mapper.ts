@@ -12,7 +12,13 @@ export const ScenesDataMapper = {
 			objects: rawScene.objects,
 		});
 
-		return { id: rawScene.id, groups, objects, updatedAt: rawScene.updatedAt };
+		return {
+			id: rawScene.id,
+			groups,
+			objects,
+			projectId: rawScene.projectId ?? null,
+			updatedAt: rawScene.updatedAt,
+		};
 	},
 
 	toRawDraft(params: SaveSceneDraftParams): RawScene {
@@ -21,6 +27,7 @@ export const ScenesDataMapper = {
 			version: 2,
 			groups: params.groups,
 			objects: params.objects,
+			projectId: params.projectId,
 			updatedAt: new Date().toISOString(),
 		};
 	},

@@ -9,7 +9,7 @@ type RenameInputProps = {
 	onRename: (name: string) => void;
 };
 
-// Inline text field to rename an item of the objects list.
+// Inline text field to rename something in place (e.g. a list item).
 // Enter or blur saves the new name, Escape cancels. Empty or unchanged names are ignored.
 function RenameInput({ label, name, onFinish, onRename }: RenameInputProps): React.ReactElement {
 	// --- STATES & REFS ---

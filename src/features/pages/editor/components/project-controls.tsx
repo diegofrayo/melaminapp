@@ -1,0 +1,245 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Popover } from "@base-ui/react/popover";
+
+import { Box, Button, Icon, InlineText, RenameInput, Text, TextInput } from "~/components/primitive";
+import dataClient from "~/features/data-client";
+import { editorQueries, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
+
+import {
+	renameCurrentProject,
+	serializeSceneDocument,
+	setCurrentProject,
+	useCurrentProjectStore,
+} from "../stores/current-project-store";
+
+const DEFAULT_PROJECT_NAME = "Untitled project";
+
+// Name of the open project, its save status and the Save button (also Ctrl/⌘ + S).
+// The first save asks for a name and creates the project; the next ones update it.
+// Double-clicking the name renames the project (or sets the name for its first save).
+function ProjectControls(): React.ReactElement {
+	// --- HOOKS ---
+	const project = useCurrentProjectStore((state) => state.project);
+	const savedSnapshot = useCurrentProjectStore((state) => state.savedSnapshot);
+	const objects = useSceneObjects();
+	const groups = useSceneGroups();
+
+	// --- STATES & REFS ---
+	const [isNamePopoverOpen, setIsNamePopoverOpen] = useState(false);
+	const [isRenaming, setIsRenaming] = useState(false);
+	const [newProjectName, setNewProjectName] = useState(DEFAULT_PROJECT_NAME);
+	const [errorMessage, setErrorMessage] = useState("");
+	const saveButtonRef = useRef<HTMLButtonElement>(null);
+
+	// --- COMPUTED STATES ---
+	const currentSnapshot = useMemo(() => serializeSceneDocument({ groups, objects }), [groups, objects]);
+	const hasUnsavedChanges = project === null ? objects.length > 0 : currentSnapshot !== savedSnapshot;
+	const statusLabel = getStatusLabel({ hasUnsavedChanges, isSaved: project !== null });
+	const projectName = project?.name ?? newProjectName;
+
+	// --- HANDLERS ---
+	function handleSaveClick(): void {
+		save();
+	}
+
+	function handleNamePopoverOpenChange(isOpen: boolean): void {
+		setIsNamePopoverOpen(isOpen);
+	}
+
+	function handleNewProjectNameChange(name: string): void {
+		setNewProjectName(name);
+	}
+
+	function handleCreateSubmit(event: React.FormEvent<HTMLFormElement>): void {
+		event.preventDefault();
+		createProject(newProjectName.trim() || DEFAULT_PROJECT_NAME).catch(handleSaveError);
+	}
+
+	function handleNameDoubleClick(): void {
+		setIsRenaming(true);
+	}
+
+	function handleRename(name: string): void {
+		if (project === null) {
+			setNewProjectName(name);
+			return;
+		}
+
+		renameProject(project.id, name).catch(handleSaveError);
+	}
+
+	function handleRenameFinish(): void {
+		setIsRenaming(false);
+	}
+
+	function handleSaveError(): void {
+		setErrorMessage("The project couldn't be saved. The browser storage may be full.");
+	}
+
+	// --- UTILS ---
+	function save(): void {
+		if (project === null) {
+			setIsNamePopoverOpen(true);
+			return;
+		}
+
+		updateProject(project.id).catch(handleSaveError);
+	}
+
+	async function createProject(name: string): Promise<void> {
+		setCurrentProject(
+			await dataClient.projects.create({ name, document: editorQueries.getSceneDocument() }),
+		);
+		setIsNamePopoverOpen(false);
+		setErrorMessage("");
+	}
+
+	// NOTE: Only the name is updated, so unsaved changes in the scene stay unsaved
+	async function renameProject(projectId: string, name: string): Promise<void> {
+		await dataClient.projects.update(projectId, { name });
+		renameCurrentProject(name);
+		setErrorMessage("");
+	}
+
+	async function updateProject(projectId: string): Promise<void> {
+		setCurrentProject(
+			await dataClient.projects.update(projectId, { document: editorQueries.getSceneDocument() }),
+		);
+		setErrorMessage("");
+	}
+
+	// --- EFFECTS ---
+	useEffect(function registerSaveShortcut() {
+		function handleKeyDown(event: KeyboardEvent): void {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+				event.preventDefault();
+				saveButtonRef.current?.click();
+			}
+		}
+
+		window.addEventListener("keydown", handleKeyDown);
+
+		return (): void => {
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, []);
+
+	return (
+		<Box className="flex flex-col gap-1">
+			<Box className="flex items-center gap-2">
+				<Box className="flex min-w-0 flex-1 flex-col">
+					{isRenaming && (
+						<RenameInput
+							label="Rename project"
+							name={projectName}
+							onFinish={handleRenameFinish}
+							onRename={handleRename}
+						/>
+					)}
+					{!isRenaming && (
+						<button
+							className="cursor-text truncate rounded text-left text-sm font-medium hover:bg-neutral-100"
+							title="Double click to rename"
+							type="button"
+							onDoubleClick={handleNameDoubleClick}
+						>
+							{projectName}
+						</button>
+					)}
+					<InlineText className="flex items-center gap-1 text-xs text-neutral-500">
+						{hasUnsavedChanges && <span className="size-1.5 rounded-full bg-amber-500" />}
+						{statusLabel}
+					</InlineText>
+				</Box>
+				<Button
+					ref={saveButtonRef}
+					size="sm"
+					title="Save project (Ctrl/⌘ + S)"
+					onClick={handleSaveClick}
+				>
+					<Icon icon="SAVE" />
+					Save
+				</Button>
+			</Box>
+			{errorMessage !== "" && <Text className="text-xs text-red-600">{errorMessage}</Text>}
+
+			<NewProjectPopover
+				anchorRef={saveButtonRef}
+				isOpen={isNamePopoverOpen}
+				name={newProjectName}
+				onNameChange={handleNewProjectNameChange}
+				onOpenChange={handleNamePopoverOpenChange}
+				onSubmit={handleCreateSubmit}
+			/>
+		</Box>
+	);
+}
+
+export default ProjectControls;
+
+// --- COMPONENTS ---
+
+type NewProjectPopoverProps = {
+	anchorRef: React.RefObject<HTMLButtonElement | null>;
+	isOpen: boolean;
+	name: string;
+	onNameChange: (name: string) => void;
+	onOpenChange: (isOpen: boolean) => void;
+	onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+};
+
+// Asks for the name of the project the first time it's saved
+function NewProjectPopover({
+	anchorRef,
+	isOpen,
+	name,
+	onNameChange,
+	onOpenChange,
+	onSubmit,
+}: NewProjectPopoverProps): React.ReactElement {
+	return (
+		<Popover.Root
+			open={isOpen}
+			onOpenChange={onOpenChange}
+		>
+			<Popover.Portal>
+				<Popover.Positioner
+					align="end"
+					anchor={anchorRef}
+					sideOffset={8}
+				>
+					<Popover.Popup className="w-64 rounded-lg border border-neutral-200 bg-white p-3 shadow-lg outline-none">
+						<form
+							className="flex flex-col gap-3"
+							onSubmit={onSubmit}
+						>
+							<Popover.Title className="text-sm font-semibold">Save as a new project</Popover.Title>
+							<TextInput
+								label="Project name"
+								value={name}
+								onValueChange={onNameChange}
+							/>
+							<Button type="submit">
+								<Icon icon="SAVE" />
+								Save project
+							</Button>
+						</form>
+					</Popover.Popup>
+				</Popover.Positioner>
+			</Popover.Portal>
+		</Popover.Root>
+	);
+}
+
+// --- UTILS ---
+
+type GetStatusLabelParams = {
+	hasUnsavedChanges: boolean;
+	isSaved: boolean;
+};
+
+function getStatusLabel({ hasUnsavedChanges, isSaved }: GetStatusLabelParams): string {
+	if (!isSaved) return "Not saved yet";
+
+	return hasUnsavedChanges ? "Unsaved changes" : "All changes saved";
+}

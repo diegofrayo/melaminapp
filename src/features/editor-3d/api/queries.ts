@@ -24,6 +24,12 @@ export const editorQueries = {
 		return useEditorStore.getState().selectedObjectIds;
 	},
 
+	getSceneDocument(): SceneDocument {
+		const { groups, objects } = useEditorStore.getState();
+
+		return { groups, objects };
+	},
+
 	exportSceneFile(): string {
 		const { groups, objects } = useEditorStore.getState();
 

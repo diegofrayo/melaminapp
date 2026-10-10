@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import cn from "@diegofrayo-pkg/cn";
 
-import { Box, Button, Icon, Text } from "~/components/primitive";
+import { Box, Button, Icon, RenameInput, Text } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectDefinition,
@@ -15,7 +15,6 @@ import {
 } from "~/features/editor-3d";
 
 import PanelSection from "./panel-section";
-import RenameInput from "./rename-input";
 import VisibilityToggle from "./visibility-toggle";
 
 // Objects tree: groups (pieces of furniture) with their objects, followed by the ungrouped objects

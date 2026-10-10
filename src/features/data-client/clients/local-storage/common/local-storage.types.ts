@@ -7,5 +7,16 @@ export type RawScene = {
 	version: 1 | 2;
 	groups?: unknown;
 	objects: unknown;
+	projectId?: string | null;
+	updatedAt: string;
+};
+
+export type RawProject = {
+	id: string;
+	name: string;
+	version: 2;
+	groups: unknown;
+	objects: unknown;
+	createdAt: string;
 	updatedAt: string;
 };

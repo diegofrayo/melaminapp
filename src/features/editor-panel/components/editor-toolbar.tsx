@@ -7,7 +7,12 @@ import { downloadTextFile } from "../utils/download-text-file";
 
 const MODIFIER_KEY_LABEL = "Ctrl/⌘";
 
-function EditorToolbar(): React.ReactElement {
+type EditorToolbarProps = {
+	// Optional props
+	onNewScene?: () => void;
+};
+
+function EditorToolbar({ onNewScene }: EditorToolbarProps): React.ReactElement {
 	// --- HOOKS ---
 	const canUndo = useCanUndo();
 	const canRedo = useCanRedo();
@@ -27,6 +32,7 @@ function EditorToolbar(): React.ReactElement {
 
 	function handleNewSceneClick(): void {
 		editorCommands.clearScene();
+		onNewScene?.();
 	}
 
 	function handleExportClick(): void {

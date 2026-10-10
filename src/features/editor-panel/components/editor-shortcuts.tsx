@@ -11,15 +11,15 @@ function EditorShortcuts(): React.ReactElement {
 				<Icon icon="KEYBOARD" />
 				Keyboard & mouse
 				<Icon
-					className="ml-auto transition-transform group-data-[panel-open]:rotate-180"
+					className="ml-auto transition-transform group-data-panel-open:rotate-180"
 					icon="CHEVRON_DOWN"
 				/>
 			</Collapsible.Trigger>
-			<Collapsible.Panel className="flex flex-col gap-3 px-4 pb-4">
+			<Collapsible.Panel className="flex flex-col gap-6 px-4 pb-4">
 				{EDITOR_SHORTCUTS_LIST.map((section) => (
 					<Box
 						key={section.title}
-						className="flex flex-col gap-1"
+						className="flex flex-col gap-2"
 					>
 						<Title
 							as="h3"
@@ -27,7 +27,7 @@ function EditorShortcuts(): React.ReactElement {
 						>
 							{section.title}
 						</Title>
-						<dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+						<dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
 							{section.items.map((item) => (
 								<ShortcutRow
 									key={item.keys}
