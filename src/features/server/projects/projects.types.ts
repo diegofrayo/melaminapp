@@ -1,0 +1,29 @@
+// --- DOMAIN MODELS ---
+
+export type ProjectDetails = {
+	id: string;
+	name: string;
+	createdAt: string;
+	updatedAt: string;
+	archivedAt: string | null;
+};
+
+// Same format as the scene files exported from the editor, so they can be imported back
+export type ProjectSceneFile = {
+	app: "melamina-3d";
+	version: number;
+	groups: unknown[];
+	objects: unknown[];
+};
+
+// --- RAW ---
+
+// Row of the "melamina-3d"."projects" table
+export type RawProject = {
+	id: string;
+	name: string;
+	user_id: string;
+	created_at: string;
+	updated_at: string;
+	archived_at: string | null;
+};

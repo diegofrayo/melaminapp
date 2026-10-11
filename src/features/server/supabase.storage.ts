@@ -74,6 +74,18 @@ async function fileExists(storageFilePath: string, config: RequestConfig): Promi
 	return data.some((f: { name: string }) => f.name === filename);
 }
 
+async function moveFile(
+	fromStorageFilePath: string,
+	toStorageFilePath: string,
+	config: RequestConfig,
+): Promise<void> {
+	const { error } = await createClient()
+		.from(resolveBucket(config))
+		.move(fromStorageFilePath, toStorageFilePath);
+
+	if (error) throw error;
+}
+
 async function deleteFile(storageFilePath: string, config: RequestConfig): Promise<void> {
 	const { error } = await createClient().from(resolveBucket(config)).remove([storageFilePath]);
 
@@ -84,6 +96,7 @@ const StorageService = {
 	uploadFile,
 	downloadFile,
 	fileExists,
+	moveFile,
 	deleteFile,
 	getFileURL,
 };

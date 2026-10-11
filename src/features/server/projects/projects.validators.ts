@@ -1,0 +1,41 @@
+import { ApiError, isRecord } from "../api-route.utils";
+import type { ProjectSceneFile } from "./projects.types";
+
+const PROJECT_NAME_MAX_LENGTH = 100;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseProjectId(projectId: string): string {
+	// NOTE: Postgres fails with an invalid uuid, and it's a missing project for the client anyway
+	if (!UUID_REGEX.test(projectId)) {
+		throw new ApiError(404, "Project not found");
+	}
+
+	return projectId;
+}
+
+export function parseProjectName(body: unknown): string {
+	const name = isRecord(body) && typeof body["name"] === "string" ? body["name"].trim() : "";
+
+	if (name === "" || name.length > PROJECT_NAME_MAX_LENGTH) {
+		throw new ApiError(
+			400,
+			`The name is required, and has ${PROJECT_NAME_MAX_LENGTH} characters at most`,
+		);
+	}
+
+	return name;
+}
+
+// NOTE: Only the shape is checked. The editor validates the groups and objects when it opens the file,
+//       and its object registry can't be imported on the server (it includes the 3D components).
+export function parseProjectSceneFile(body: unknown): ProjectSceneFile {
+	if (isRecord(body) && body["app"] === "melamina-3d") {
+		const { version, groups, objects } = body;
+
+		if (typeof version === "number" && Array.isArray(groups) && Array.isArray(objects)) {
+			return { app: "melamina-3d", version, groups, objects };
+		}
+	}
+
+	throw new ApiError(400, "Invalid Melamina 3D scene file");
+}
