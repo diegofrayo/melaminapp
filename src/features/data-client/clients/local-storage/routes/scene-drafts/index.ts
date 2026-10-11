@@ -1,24 +1,19 @@
-import type {
-	ISceneDraftsRepository,
-	SaveSceneDraftParams,
-	SceneDraft,
-	SceneDraftOwner,
-} from "../../../../common/types";
+import type { ISceneDraftsRepository, SaveSceneDraftParams, SceneDraft } from "../../../../common/types";
 import deleteSceneDraft from "./endpoints/delete";
-import findByOwner from "./endpoints/find-by-owner";
+import findByProjectId from "./endpoints/find-by-project-id";
 import saveSceneDraft from "./endpoints/save";
 
 class SceneDraftsRepository implements ISceneDraftsRepository {
-	findByOwner(owner: SceneDraftOwner): Promise<SceneDraft | null> {
-		return findByOwner(owner);
+	findByProjectId(projectId: string | null): Promise<SceneDraft | null> {
+		return findByProjectId(projectId);
 	}
 
-	save(owner: SceneDraftOwner, params: SaveSceneDraftParams): Promise<SceneDraft> {
-		return saveSceneDraft(owner, params);
+	save(projectId: string | null, params: SaveSceneDraftParams): Promise<SceneDraft> {
+		return saveSceneDraft(projectId, params);
 	}
 
-	delete(owner: SceneDraftOwner): Promise<void> {
-		return deleteSceneDraft(owner);
+	delete(projectId: string | null): Promise<void> {
+		return deleteSceneDraft(projectId);
 	}
 }
 

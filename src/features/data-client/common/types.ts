@@ -9,10 +9,6 @@ export type SceneDraft = {
 	updatedAt: string;
 };
 
-// NOTE: Signed-in users have a draft per project (the id of the editor URL). Anonymous users can't
-//       save projects, so they have a single draft (`null`).
-export type SceneDraftOwner = string | null;
-
 // Project stored in Supabase. Its scene is a JSON file in the storage, not part of this model.
 export type CloudProject = {
 	id: string;
@@ -57,11 +53,13 @@ export type SendMagicLinkParams = {
 
 // --- REPOSITORIES ---
 
+// NOTE: Signed-in users have a draft per project (the id of the editor URL). Anonymous users can't
+//       save projects, so they have a single draft, read and written with a `null` project id.
 export interface ISceneDraftsRepository {
 	// Returns `null` when nothing was saved yet
-	findByOwner: (owner: SceneDraftOwner) => Promise<SceneDraft | null>;
-	save: (owner: SceneDraftOwner, params: SaveSceneDraftParams) => Promise<SceneDraft>;
-	delete: (owner: SceneDraftOwner) => Promise<void>;
+	findByProjectId: (projectId: string | null) => Promise<SceneDraft | null>;
+	save: (projectId: string | null, params: SaveSceneDraftParams) => Promise<SceneDraft>;
+	delete: (projectId: string | null) => Promise<void>;
 }
 
 // Projects of the signed-in user, stored in Supabase

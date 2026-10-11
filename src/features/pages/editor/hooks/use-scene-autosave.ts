@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import dataClient, { type SceneDraft, type SceneDraftOwner } from "~/features/data-client";
+import dataClient, { type SceneDraft } from "~/features/data-client";
 import { editorCommands, editorQueries, parseSceneDocument } from "~/features/editor-3d";
 
 import type { EditorPageProject } from "../editor.types";
@@ -23,7 +23,7 @@ type UseSceneAutosaveParams = {
 export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSceneAutosaveParams): void {
 	useEffect(
 		function restoreAndAutosaveScene() {
-			const draftOwner: SceneDraftOwner = isSignedIn ? projectId : null;
+			const draftProjectId = isSignedIn ? projectId : null;
 			let isUnmounted = false;
 			let saveTimeoutId: ReturnType<typeof setTimeout> | undefined;
 			let unsubscribeFromScene = (): void => undefined;
@@ -32,12 +32,12 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 				clearTimeout(saveTimeoutId);
 				saveTimeoutId = setTimeout(() => {
 					// NOTE: A failed autosave (e.g. storage full) must not break the editor
-					saveDraft(draftOwner).catch(() => undefined);
+					saveDraft(draftProjectId).catch(() => undefined);
 				}, AUTOSAVE_DELAY_MS);
 			}
 
 			async function start(): Promise<void> {
-				const draft = await findDraft({ draftOwner, isNewProject: savedProject === null });
+				const draft = await findDraft({ draftProjectId, isNewProject: savedProject === null });
 				const savedDocument =
 					savedProject === null
 						? null
@@ -73,29 +73,29 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 // --- UTILS ---
 
 type FindDraftParams = {
-	draftOwner: SceneDraftOwner;
+	draftProjectId: string | null;
 	isNewProject: boolean;
 };
 
 // NOTE: An anonymous user who signs in comes back to the same URL, so their draft moves to that
 //       project, and they can save it
-async function findDraft({ draftOwner, isNewProject }: FindDraftParams): Promise<SceneDraft | null> {
-	const draft = await dataClient.sceneDrafts.findByOwner(draftOwner);
+async function findDraft({ draftProjectId, isNewProject }: FindDraftParams): Promise<SceneDraft | null> {
+	const draft = await dataClient.sceneDrafts.findByProjectId(draftProjectId);
 
-	if (draft !== null || draftOwner === null || !isNewProject) return draft;
+	if (draft !== null || draftProjectId === null || !isNewProject) return draft;
 
-	const anonymousDraft = await dataClient.sceneDrafts.findByOwner(null);
+	const anonymousDraft = await dataClient.sceneDrafts.findByProjectId(null);
 
 	if (anonymousDraft === null) return null;
 
-	await dataClient.sceneDrafts.save(draftOwner, anonymousDraft);
+	await dataClient.sceneDrafts.save(draftProjectId, anonymousDraft);
 	await dataClient.sceneDrafts.delete(null);
 
 	return anonymousDraft;
 }
 
-async function saveDraft(draftOwner: SceneDraftOwner): Promise<void> {
+async function saveDraft(draftProjectId: string | null): Promise<void> {
 	const { groups, objects } = editorQueries.getSceneDocument();
 
-	await dataClient.sceneDrafts.save(draftOwner, { groups, objects });
+	await dataClient.sceneDrafts.save(draftProjectId, { groups, objects });
 }
