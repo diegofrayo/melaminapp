@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button, Icon, InlineText, Link } from "~/components/primitive";
+import { Box, Button, Icon, Link } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 
 import { setSessionUser, useSessionStore } from "../stores/session-store";
@@ -65,12 +65,6 @@ function AccountControls(): React.ReactElement {
 					>
 						<Icon icon="FOLDER" />
 					</Link>
-					<InlineText
-						className="truncate text-xs text-neutral-500"
-						title={user.email}
-					>
-						{user.email}
-					</InlineText>
 					<Button
 						aria-label={content.signOut.value}
 						size="sm"
