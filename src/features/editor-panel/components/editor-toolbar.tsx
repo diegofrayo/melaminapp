@@ -3,7 +3,7 @@ import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
 
-import { Box, Button, Icon, Text } from "~/components/primitive";
+import { AlertDialog, Box, Button, Icon, Text } from "~/components/primitive";
 import {
 	editorCommands,
 	editorQueries,
@@ -31,6 +31,7 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 
 	// --- STATES & REFS ---
 	const [importError, setImportError] = useState("");
+	const [isNewSceneDialogOpen, setIsNewSceneDialogOpen] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	// --- HANDLERS ---
@@ -47,8 +48,17 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 	}
 
 	function handleNewSceneClick(): void {
-		editorCommands.clearScene();
-		onNewScene?.();
+		setIsNewSceneDialogOpen(true);
+	}
+
+	// NOTE: When the page handles the new scene (e.g. opening a new project), the current scene isn't
+	//       cleared, otherwise its autosave could store an empty draft over the current project
+	function handleNewSceneConfirm(): void {
+		if (onNewScene === undefined) {
+			editorCommands.clearScene();
+		} else {
+			onNewScene();
+		}
 	}
 
 	function handleExportClick(): void {
@@ -119,6 +129,16 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 					icon="DOWNLOAD"
 					label={content.toolbar.exportScene.value}
 					onClick={handleExportClick}
+				/>
+				<AlertDialog
+					cancelLabel={content.toolbar.newSceneDialog.cancel.value}
+					confirmButtonClassName="bg-red-600 hover:bg-red-700"
+					confirmLabel={content.toolbar.newSceneDialog.confirm.value}
+					description={content.toolbar.newSceneDialog.description.value}
+					open={isNewSceneDialogOpen}
+					title={content.toolbar.newSceneDialog.title.value}
+					onConfirm={handleNewSceneConfirm}
+					onOpenChange={setIsNewSceneDialogOpen}
 				/>
 				<input
 					ref={fileInputRef}

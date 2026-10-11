@@ -1,3 +1,4 @@
+export { default as AlertDialog } from "./alert-dialog";
 export { default as Box } from "./box";
 export { default as Button } from "./button";
 export { default as Icon, IconCatalog } from "./icon";
