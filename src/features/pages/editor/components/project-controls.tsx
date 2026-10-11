@@ -22,14 +22,13 @@ type ProjectControlsProps = {
 };
 
 // Name of the open project, its save status and the Save button (also Ctrl/⌘ + S).
-// Only signed-in users can save. The first save asks for a name and creates the project in Supabase;
+// Only signed-in users can save, so the save status and the Save button are hidden for the rest. The first save asks for a name and creates the project in Supabase;
 // the next ones update its scene, also every 5 minutes when there are unsaved changes. Double-clicking the name renames the project (or sets the name for
 // its first save).
 function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("project-controls");
 	const user = useSessionStore((state) => state.user);
-	const isSessionLoaded = useSessionStore((state) => state.isLoaded);
 	const project = useCurrentProjectStore((state) => state.project);
 	const savedSnapshot = useCurrentProjectStore((state) => state.savedSnapshot);
 	const objects = useSceneObjects();
@@ -46,15 +45,12 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	const currentSnapshot = useMemo(() => serializeSceneDocument({ groups, objects }), [groups, objects]);
 	const hasUnsavedChanges = project === null ? objects.length > 0 : currentSnapshot !== savedSnapshot;
 	const canSave = user !== null;
-	const isSignedOut = isSessionLoaded && !canSave;
 	const statusLabel = getStatusLabel({
 		hasUnsavedChanges,
 		isSaved: project !== null,
-		isSignedOut,
 		labels: {
 			allSaved: content.status.allSaved.value,
 			notSaved: content.status.notSaved.value,
-			signInToSave: content.status.signInToSave.value,
 			unsavedChanges: content.status.unsavedChanges.value,
 		},
 	});
@@ -181,21 +177,24 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 							{projectName}
 						</button>
 					)}
-					<InlineText className="flex items-center gap-1 text-xs text-neutral-500">
-						{hasUnsavedChanges && <span className="size-1.5 rounded-full bg-amber-500" />}
-						{statusLabel}
-					</InlineText>
+					{canSave && (
+						<InlineText className="flex items-center gap-1 text-xs text-neutral-500">
+							{hasUnsavedChanges && <span className="size-1.5 rounded-full bg-amber-500" />}
+							{statusLabel}
+						</InlineText>
+					)}
 				</Box>
-				<Button
-					ref={saveButtonRef}
-					disabled={!canSave}
-					size="sm"
-					title={canSave ? content.saveTitle.value : content.status.signInToSave.value}
-					onClick={handleSaveClick}
-				>
-					<Icon icon="SAVE" />
-					{content.save}
-				</Button>
+				{canSave && (
+					<Button
+						ref={saveButtonRef}
+						size="sm"
+						title={content.saveTitle.value}
+						onClick={handleSaveClick}
+					>
+						<Icon icon="SAVE" />
+						{content.save}
+					</Button>
+				)}
 			</Box>
 			{errorMessage !== "" && <Text className="text-xs text-red-600">{errorMessage}</Text>}
 
@@ -275,17 +274,10 @@ function NewProjectPopover({
 type GetStatusLabelParams = {
 	hasUnsavedChanges: boolean;
 	isSaved: boolean;
-	isSignedOut: boolean;
-	labels: { allSaved: string; notSaved: string; signInToSave: string; unsavedChanges: string };
+	labels: { allSaved: string; notSaved: string; unsavedChanges: string };
 };
 
-function getStatusLabel({
-	hasUnsavedChanges,
-	isSaved,
-	isSignedOut,
-	labels,
-}: GetStatusLabelParams): string {
-	if (isSignedOut) return labels.signInToSave;
+function getStatusLabel({ hasUnsavedChanges, isSaved, labels }: GetStatusLabelParams): string {
 	if (!isSaved) return labels.notSaved;
 
 	return hasUnsavedChanges ? labels.unsavedChanges : labels.allSaved;

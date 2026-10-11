@@ -11,7 +11,6 @@ const projectControlsContent = {
 		saveError: t({ es: "No se pudo guardar el proyecto. Inténtalo de nuevo." }),
 		status: {
 			notSaved: t({ es: "Sin guardar" }),
-			signInToSave: t({ es: "Inicia sesión para guardar el proyecto" }),
 			unsavedChanges: t({ es: "Cambios sin guardar" }),
 			allSaved: t({ es: "Todos los cambios guardados" }),
 		},
