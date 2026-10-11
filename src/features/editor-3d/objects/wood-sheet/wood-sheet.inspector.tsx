@@ -1,11 +1,10 @@
 import { useIntlayer } from "next-intlayer";
 
-import cn from "@diegofrayo-pkg/cn";
-
-import { Box, Button, NumberInput, Text } from "~/components/primitive";
+import { Box, NumberInput } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
-import { MELAMINE_FINISHES, MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
+import { MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
+import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
 import type { WoodSheetObject } from "./wood-sheet.types";
 
 function WoodSheetInspector({
@@ -60,58 +59,12 @@ function WoodSheetInspector({
 					onValueChange={handleThicknessChange}
 				/>
 			</Box>
-			<Box className="flex flex-col gap-1">
-				<Text className="text-xs text-neutral-500">{content.finish}</Text>
-				<Box className="flex flex-wrap gap-1.5">
-					{MELAMINE_FINISHES.map((finish) => (
-						<FinishSwatch
-							key={finish.color}
-							color={finish.color}
-							isSelected={finish.color === color}
-							name={content.finishes[finish.id].value}
-							onSelect={handleColorChange}
-						/>
-					))}
-				</Box>
-			</Box>
+			<WoodSheetFinishPicker
+				selectedColor={color}
+				onColorChange={handleColorChange}
+			/>
 		</Box>
 	);
 }
 
 export default WoodSheetInspector;
-
-// --- COMPONENTS ---
-
-type FinishSwatchProps = {
-	color: string;
-	isSelected: boolean;
-	name: string;
-	onSelect: (color: string) => void;
-};
-
-function FinishSwatch({ color, isSelected, name, onSelect }: FinishSwatchProps): React.ReactElement {
-	// --- STYLES ---
-	const classes = {
-		swatch: cn(
-			"size-7 rounded-full border border-neutral-300 p-0 hover:bg-transparent",
-			isSelected && "ring-2 ring-sky-500 ring-offset-2",
-		),
-	};
-
-	// --- HANDLERS ---
-	function handleClick(): void {
-		onSelect(color);
-	}
-
-	return (
-		<Button
-			aria-label={name}
-			aria-pressed={isSelected}
-			className={classes.swatch}
-			style={{ backgroundColor: color }}
-			title={name}
-			variant="ghost"
-			onClick={handleClick}
-		/>
-	);
-}

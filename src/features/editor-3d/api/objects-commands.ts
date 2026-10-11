@@ -1,9 +1,10 @@
 import type { Axis, Vector3 } from "../core/types";
+import type { SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { createObjectCopies, getCopiesOffset, getWholeGroups } from "./copy-objects";
 import { rotateObjects } from "./rotate-objects";
-import { getObjectsBox, getObjectsByIds, updateObjects } from "./utils";
+import { getObjectsBox, getObjectsByIds, keepCornerInPlace, updateObjects } from "./utils";
 
 // Commands that change several objects at once, as a single piece (e.g. the current selection)
 export const objectsCommands = {
@@ -48,6 +49,18 @@ export const objectsCommands = {
 				z: object.position.z + offset.z,
 			},
 		}));
+	},
+
+	// Same as `updateObjectProps`, but for several objects of the same type (e.g. the finish of
+	// every selected wood sheet)
+	updateObjectsProps(objectIds: string[], props: Partial<SceneObject["props"]>): void {
+		recordChange({ coalesceKey: `props:${objectIds.join()}:${Object.keys(props).join()}` });
+		updateObjects(objectIds, (object) =>
+			keepCornerInPlace({
+				previous: object,
+				next: { ...object, props: { ...object.props, ...props } } as SceneObject,
+			}),
+		);
 	},
 
 	rotateObjects(objectIds: string[], axis: Axis, direction: 1 | -1): void {

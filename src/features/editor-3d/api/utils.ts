@@ -1,6 +1,6 @@
-import { getUnionBox } from "../core/bounds";
+import { getPositionFromCorner, getUnionBox } from "../core/bounds";
 import type { AxisAlignedBox } from "../core/types";
-import { getObjectBox } from "../objects/registry";
+import { getObjectBox, getObjectDefinition } from "../objects/registry";
 import type { SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 
@@ -30,4 +30,16 @@ export function createUniqueName({ label, usedNames }: CreateUniqueNameParams): 
 	while (usedNames.includes(`${label} ${index}`)) index += 1;
 
 	return `${label} ${index}`;
+}
+
+type KeepCornerInPlaceParams = {
+	next: SceneObject;
+	previous: SceneObject;
+};
+
+export function keepCornerInPlace({ next, previous }: KeepCornerInPlaceParams): SceneObject {
+	const corner = getObjectBox(previous).min;
+	const size = getObjectDefinition(next.type).getSize(next.props);
+
+	return { ...next, position: getPositionFromCorner({ corner, rotation: next.rotation, size }) };
 }

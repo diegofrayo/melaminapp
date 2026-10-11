@@ -14,6 +14,11 @@ export type ObjectInspectorProps<TObject extends SceneObjectBase<string, unknown
 	onPropsChange: (props: Partial<TObject["props"]>) => void;
 };
 
+export type MultipleObjectsInspectorProps<TObject extends SceneObjectBase<string, unknown>> = {
+	objects: TObject[];
+	onPropsChange: (props: Partial<TObject["props"]>) => void;
+};
+
 // The contract every object type (plugin) must implement to be usable in the editor
 export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> = {
 	type: TObject["type"];
@@ -42,4 +47,8 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 	// Form fields for the props specific to this object type. Position, rotation and the
 	// actions shared by every object (duplicate, delete...) are rendered by the editor panel.
 	Inspector: ComponentType<ObjectInspectorProps<TObject>>;
+
+	// Form fields for the props that can be changed on several objects of this type at once (e.g.
+	// when selecting multiple objects or a group). The changes are applied to all of them.
+	MultipleInspector?: ComponentType<MultipleObjectsInspectorProps<TObject>>;
 };

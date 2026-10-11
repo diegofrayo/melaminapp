@@ -1,12 +1,15 @@
 import { useIntlayer } from "next-intlayer";
 
+import { Box } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectBox,
+	getObjectDefinition,
 	getUnionBox,
 	type Axis,
 	type SceneGroup,
 	type SceneObject,
+	type SceneObjectType,
 	type Vector3,
 } from "~/features/editor-3d";
 
@@ -33,6 +36,11 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 	const objectIds = objects.map(({ id }) => id);
 	const box = getUnionBox(objects.map(getObjectBox));
 	const objectsCountLabel = `${objects.length} ${content.inspector.boards.value}`;
+	const editableObjectTypes = [...new Set(objects.map(({ type }) => type))].filter(
+		(type) => getObjectDefinition(type).MultipleInspector !== undefined,
+	);
+
+	// --- HANDLERS ---
 
 	function handleCornerChange(corner: Partial<Vector3>): void {
 		editorCommands.moveObjectsCorner(objectIds, corner);
@@ -49,6 +57,19 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 				subtitle={objectsCountLabel}
 				title={group ? group.name : content.inspector.multipleSelection.value}
 			></InspectorHeader>
+			{editableObjectTypes.length > 0 && (
+				<PanelSection title={content.inspector.properties.value}>
+					<Box className="flex flex-col gap-3">
+						{editableObjectTypes.map((type) => (
+							<MultipleObjectsProperties
+								key={type}
+								objects={objects.filter((object) => object.type === type)}
+								type={type}
+							/>
+						))}
+					</Box>
+				</PanelSection>
+			)}
 			<PanelSection title={content.inspector.position.value}>
 				<PositionFields
 					corner={box.min}
@@ -71,3 +92,36 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 }
 
 export default ObjectsInspector;
+
+// --- COMPONENTS ---
+
+type MultipleObjectsPropertiesProps = {
+	objects: SceneObject[];
+	type: SceneObjectType;
+};
+
+// Props of the objects of a single type, changed on all of them at once (e.g. the wood sheets finish)
+function MultipleObjectsProperties({
+	objects,
+	type,
+}: MultipleObjectsPropertiesProps): React.ReactElement | null {
+	// --- COMPUTED STATES ---
+	const { MultipleInspector } = getObjectDefinition(type);
+
+	// --- HANDLERS ---
+	function handlePropsChange(props: Partial<SceneObject["props"]>): void {
+		editorCommands.updateObjectsProps(
+			objects.map(({ id }) => id),
+			props,
+		);
+	}
+
+	if (MultipleInspector === undefined) return null;
+
+	return (
+		<MultipleInspector
+			objects={objects}
+			onPropsChange={handlePropsChange}
+		/>
+	);
+}

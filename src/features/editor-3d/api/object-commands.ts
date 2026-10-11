@@ -7,7 +7,7 @@ import type { SceneObject, SceneObjectType } from "../objects/scene-object.types
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { setRenamingObjectId } from "../store/interaction-store";
-import { createUniqueName, updateObjects } from "./utils";
+import { createUniqueName, keepCornerInPlace, updateObjects } from "./utils";
 
 type ResizeObjectParams = {
 	axis: Axis;
@@ -114,17 +114,3 @@ export const objectCommands = {
 		);
 	},
 };
-
-// --- UTILS ---
-
-type KeepCornerInPlaceParams = {
-	next: SceneObject;
-	previous: SceneObject;
-};
-
-function keepCornerInPlace({ next, previous }: KeepCornerInPlaceParams): SceneObject {
-	const corner = getObjectBox(previous).min;
-	const size = getObjectDefinition(next.type).getSize(next.props);
-
-	return { ...next, position: getPositionFromCorner({ corner, rotation: next.rotation, size }) };
-}
