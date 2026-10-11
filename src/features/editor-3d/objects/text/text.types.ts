@@ -1,7 +1,12 @@
 import type { SceneObjectBase } from "../../core/types";
 
 export type TextProps = {
-	// Dimensions in millimeters of the box the text is fitted into
+	color: string;
+
+	// Size in pixels of the letters
+	fontSize: number;
+
+	// Dimensions in millimeters of the box of the text. The text wraps at its width.
 	height: number;
 	width: number;
 };

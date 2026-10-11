@@ -1,6 +1,7 @@
 export { default as AlertDialog } from "./alert-dialog";
 export { default as Box } from "./box";
 export { default as Button } from "./button";
+export { default as ColorInput } from "./color-input";
 export { default as Dropdown } from "./dropdown";
 export { default as Icon, IconCatalog } from "./icon";
 export { default as InlineText } from "./inline-text";

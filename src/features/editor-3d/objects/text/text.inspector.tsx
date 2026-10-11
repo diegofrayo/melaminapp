@@ -1,14 +1,17 @@
 import { useIntlayer } from "next-intlayer";
 
-import { Box, NumberInput, Text } from "~/components/primitive";
+import { Box, ColorInput, NumberInput, Text } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
-import { MIN_TEXT_DIMENSION_MM } from "./text.constants";
+import { MIN_FONT_SIZE_PX, MIN_TEXT_DIMENSION_MM, MM_PER_PX, TEXT_LINE_HEIGHT } from "./text.constants";
 import type { TextObject } from "./text.types";
 
 function TextInspector({ object, onPropsChange }: ObjectInspectorProps<TextObject>): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("text");
+
+	// --- COMPUTED STATES ---
+	const { color, fontSize, height, width } = object.props;
 
 	// --- HANDLERS ---
 	function handleWidthChange(value: number): void {
@@ -19,6 +22,17 @@ function TextInspector({ object, onPropsChange }: ObjectInspectorProps<TextObjec
 		onPropsChange({ height: value });
 	}
 
+	function handleFontSizeChange(value: number): void {
+		// NOTE: Grows the box when needed, so it keeps covering at least one line of text
+		const lineHeight = Math.ceil(value * MM_PER_PX * TEXT_LINE_HEIGHT);
+
+		onPropsChange({ fontSize: value, height: Math.max(height, lineHeight) });
+	}
+
+	function handleColorChange(value: string): void {
+		onPropsChange({ color: value });
+	}
+
 	return (
 		<Box className="flex flex-col gap-3">
 			<Box className="grid grid-cols-2 gap-2">
@@ -26,15 +40,28 @@ function TextInspector({ object, onPropsChange }: ObjectInspectorProps<TextObjec
 					label={content.width.value}
 					min={MIN_TEXT_DIMENSION_MM}
 					unit="mm"
-					value={object.props.width}
+					value={width}
 					onValueChange={handleWidthChange}
 				/>
 				<NumberInput
 					label={content.height.value}
 					min={MIN_TEXT_DIMENSION_MM}
 					unit="mm"
-					value={object.props.height}
+					value={height}
 					onValueChange={handleHeightChange}
+				/>
+				<NumberInput
+					label={content.fontSize.value}
+					min={MIN_FONT_SIZE_PX}
+					unit="px"
+					value={fontSize}
+					step={30}
+					onValueChange={handleFontSizeChange}
+				/>
+				<ColorInput
+					label={content.color.value}
+					value={color}
+					onValueChange={handleColorChange}
 				/>
 			</Box>
 			<Text className="text-xs text-neutral-500">{content.hint}</Text>
