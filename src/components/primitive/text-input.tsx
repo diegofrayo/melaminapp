@@ -6,11 +6,14 @@ type TextInputProps = {
 	label: string;
 	value: string;
 
+	// Optional props
+	type?: "email" | "text";
+
 	// Event handlers
 	onValueChange: (value: string) => void;
 };
 
-function TextInput({ label, value, onValueChange }: TextInputProps): React.ReactElement {
+function TextInput({ label, value, type = "text", onValueChange }: TextInputProps): React.ReactElement {
 	// --- HOOKS ---
 	const inputId = useId();
 
@@ -30,6 +33,7 @@ function TextInput({ label, value, onValueChange }: TextInputProps): React.React
 			<Input
 				className="h-8 rounded-md border border-neutral-300 bg-white px-2 text-sm outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
 				id={inputId}
+				type={type}
 				value={value}
 				onValueChange={handleValueChange}
 			/>

@@ -1,0 +1,34 @@
+import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+
+import { throwError } from "@diegofrayo-pkg/utilities/errors";
+
+import { EnvVars } from "~/constants";
+
+export function getWebsiteURL(path: string): URL {
+	return new URL(path, EnvVars.WEBSITE_URL);
+}
+
+// Supabase client for the API routes. The session lives in cookies, so it's shared with the browser
+// that sent the request, and the PKCE code verifier of a magic link is stored there until it's opened.
+export async function createSupabaseServerClient(): Promise<SupabaseClient> {
+	const cookieStore = await cookies();
+
+	return createServerClient(
+		EnvVars.SUPABASE_URL || throwError("Invalid 'SUPABASE_URL' env var."),
+		EnvVars.SUPABASE_PUBLISHABLE_KEY || throwError("Invalid 'SUPABASE_PUBLISHABLE_KEY' env var."),
+		{
+			cookies: {
+				getAll() {
+					return cookieStore.getAll();
+				},
+				setAll(cookiesToSet) {
+					cookiesToSet.forEach(({ name, value, options }) => {
+						cookieStore.set(name, value, options);
+					});
+				},
+			},
+		},
+	);
+}

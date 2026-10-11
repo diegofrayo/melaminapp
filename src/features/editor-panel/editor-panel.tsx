@@ -2,7 +2,7 @@
 
 import { useIntlayer } from "next-intlayer";
 
-import { Title } from "~/components/primitive";
+import { Box, Title } from "~/components/primitive";
 
 import EditorShortcuts from "./components/editor-shortcuts";
 import EditorToolbar from "./components/editor-toolbar";
@@ -13,6 +13,7 @@ import SelectionInspector from "./components/selection-inspector";
 type EditorPanelProps = {
 	// Optional props
 	// NOTE: Slots filled by the page, so the panel doesn't depend on how projects are stored
+	accountControls?: React.ReactNode;
 	exportFileName?: string;
 	projectControls?: React.ReactNode;
 
@@ -21,6 +22,7 @@ type EditorPanelProps = {
 };
 
 function EditorPanel({
+	accountControls,
 	exportFileName,
 	projectControls,
 	onNewScene,
@@ -31,7 +33,10 @@ function EditorPanel({
 	return (
 		<aside className="flex h-full flex-col overflow-y-auto border-l border-neutral-200 bg-white">
 			<header className="flex flex-col gap-2 border-b border-neutral-200 p-4">
-				<Title className="text-base font-semibold">{content.appTitle}</Title>
+				<Box className="flex items-center justify-between gap-2">
+					<Title className="shrink-0 text-base font-semibold">{content.appTitle}</Title>
+					{accountControls}
+				</Box>
 				{projectControls}
 				<EditorToolbar
 					{...(exportFileName === undefined ? {} : { exportFileName })}

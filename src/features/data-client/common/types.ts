@@ -20,6 +20,11 @@ export type Project = {
 	updatedAt: string;
 };
 
+export type User = {
+	id: string;
+	email: string;
+};
+
 // --- ENDPOINTS ---
 
 export type SaveSceneDraftParams = {
@@ -34,6 +39,10 @@ export type CreateProjectParams = {
 };
 
 export type UpdateProjectParams = Partial<CreateProjectParams>;
+
+export type SendMagicLinkParams = {
+	email: User["email"];
+};
 
 // --- REPOSITORIES ---
 
@@ -52,11 +61,20 @@ export interface IProjectsRepository {
 	delete: (projectId: Project["id"]) => Promise<void>;
 }
 
+export interface IAuthRepository {
+	// The signed-in user. Returns `null` when nobody is signed in.
+	findCurrentUser: () => Promise<User | null>;
+	// Emails a link that signs the user in when it's opened in this browser
+	sendMagicLink: (params: SendMagicLinkParams) => Promise<void>;
+	signOut: () => Promise<void>;
+}
+
 // --- UTILS ---
 
 export type DataSource = "local-storage";
 
 export type DataClient = {
+	auth: IAuthRepository;
 	projects: IProjectsRepository;
 	scenes: IScenesRepository;
 };

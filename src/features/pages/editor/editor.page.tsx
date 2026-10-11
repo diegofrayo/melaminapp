@@ -3,6 +3,7 @@
 import { EditorCanvas } from "~/features/editor-3d";
 import { EditorPanel } from "~/features/editor-panel";
 
+import AccountControls from "./components/account-controls";
 import ProjectControls from "./components/project-controls";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
 import { clearCurrentProject, useCurrentProjectStore } from "./stores/current-project-store";
@@ -27,6 +28,7 @@ function EditorPage(): React.ReactElement {
 				<EditorCanvas />
 			</section>
 			<EditorPanel
+				accountControls={<AccountControls />}
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				projectControls={<ProjectControls />}
 				onNewScene={handleNewScene}
