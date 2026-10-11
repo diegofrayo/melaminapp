@@ -6,6 +6,9 @@ import { throwError } from "@diegofrayo-pkg/utilities/errors";
 
 import { EnvVars } from "~/constants";
 
+// NOTE: Every refresh of the session sets the cookies again, so it lasts this long since the last visit
+const SESSION_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
 export function getWebsiteURL(path: string): URL {
 	return new URL(path, EnvVars.WEBSITE_URL);
 }
@@ -19,6 +22,7 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient> {
 		EnvVars.SUPABASE_URL || throwError("Invalid 'SUPABASE_URL' env var."),
 		EnvVars.SUPABASE_PUBLISHABLE_KEY || throwError("Invalid 'SUPABASE_PUBLISHABLE_KEY' env var."),
 		{
+			cookieOptions: { maxAge: SESSION_COOKIE_MAX_AGE_SECONDS },
 			cookies: {
 				getAll() {
 					return cookieStore.getAll();
