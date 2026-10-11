@@ -133,6 +133,7 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 				<AlertDialog
 					cancelLabel={content.toolbar.newSceneDialog.cancel.value}
 					confirmButtonClassName="bg-red-600 hover:bg-red-700"
+					cancelButtonClassName="shrink-0 flex-none"
 					confirmLabel={content.toolbar.newSceneDialog.confirm.value}
 					description={content.toolbar.newSceneDialog.description.value}
 					open={isNewSceneDialogOpen}

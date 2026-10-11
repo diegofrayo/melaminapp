@@ -11,7 +11,7 @@ const editorPanelContent = {
 			newSceneDialog: {
 				title: t({ es: "¿Crear una nueva escena?" }),
 				description: t({
-					es: "La escena actual se cerrará y se abrirá una vacía. Los cambios que no hayas guardado en un proyecto se perderán y no se podrán deshacer.",
+					es: "La escena actual se borrará y se creará una vacía, puedes perder el trabajo realizado en la escena y no se podrá recuperar.",
 				}),
 				cancel: t({ es: "Cancelar" }),
 				confirm: t({ es: "Crear nueva escena" }),
