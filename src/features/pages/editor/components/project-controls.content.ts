@@ -8,11 +8,10 @@ const projectControlsContent = {
 		doubleClickToRename: t({ es: "Doble clic para renombrar" }),
 		save: t({ es: "Guardar" }),
 		saveTitle: t({ es: "Guardar proyecto (Ctrl/⌘ + S)" }),
-		saveError: t({
-			es: "No se pudo guardar el proyecto. Es posible que el almacenamiento del navegador esté lleno.",
-		}),
+		saveError: t({ es: "No se pudo guardar el proyecto. Inténtalo de nuevo." }),
 		status: {
 			notSaved: t({ es: "Sin guardar" }),
+			signInToSave: t({ es: "Inicia sesión para guardar el proyecto" }),
 			unsavedChanges: t({ es: "Cambios sin guardar" }),
 			allSaved: t({ es: "Todos los cambios guardados" }),
 		},

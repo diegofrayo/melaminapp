@@ -5,6 +5,7 @@ import { generateSlug } from "@diegofrayo-pkg/utilities/strings";
 import { ApiError } from "../api-route.utils";
 import StorageService from "../supabase.storage";
 import type { ProjectDetails, ProjectSceneFile, RawProject } from "./projects.types";
+import { parseProjectSceneFile } from "./projects.validators";
 
 // NOTE: The database calls use the client of the signed-in user, so Row Level Security makes sure they
 //       only reach their own projects. The files are stored with the service role (private bucket),
@@ -12,13 +13,72 @@ import type { ProjectDetails, ProjectSceneFile, RawProject } from "./projects.ty
 
 const STORAGE_CONFIG = { isPublicBucket: false, contentType: "application/json" } as const;
 
+type FindAllProjectsParams = {
+	supabase: SupabaseClient;
+};
+
+// Projects of the signed-in user, without the archived ones. Sorted by the last update, most recent first.
+async function findAllProjects({ supabase }: FindAllProjectsParams): Promise<ProjectDetails[]> {
+	const { data, error } = await projectsTable(supabase)
+		.select()
+		.is("archived_at", null)
+		.order("updated_at", { ascending: false })
+		.overrideTypes<RawProject[], { merge: false }>();
+
+	if (error) throw error;
+
+	return data.map((rawProject) => ProjectsDataMapper.toDomain(rawProject));
+}
+
+type FindProjectWithSceneParams = {
+	supabase: SupabaseClient;
+	projectId: string;
+};
+
+type FindProjectWithSceneReturn = {
+	project: ProjectDetails;
+	// `null` when the project was created but its scene was never saved
+	sceneFile: ProjectSceneFile | null;
+};
+
+// Returns `null` when the project doesn't exist, belongs to another user or is archived
+async function findProjectWithScene({
+	supabase,
+	projectId,
+}: FindProjectWithSceneParams): Promise<FindProjectWithSceneReturn | null> {
+	const rawProject = await findActiveProject(supabase, projectId).catch((error: unknown) => {
+		if (error instanceof ApiError && error.status === 404) return null;
+		throw error;
+	});
+
+	if (rawProject === null) return null;
+
+	const sceneFilePath = getSceneFilePath(rawProject);
+	const sceneFile = (await StorageService.fileExists(sceneFilePath, STORAGE_CONFIG))
+		? parseProjectSceneFile(await StorageService.downloadFile<unknown>(sceneFilePath, STORAGE_CONFIG))
+		: null;
+
+	return { project: ProjectsDataMapper.toDomain(rawProject), sceneFile };
+}
+
 type CreateProjectParams = {
 	supabase: SupabaseClient;
+	id?: string;
 	name: string;
 };
 
-async function createProject({ supabase, name }: CreateProjectParams): Promise<ProjectDetails> {
-	const { data, error } = await projectsTable(supabase).insert({ name }).select().single<RawProject>();
+const UNIQUE_VIOLATION_ERROR_CODE = "23505";
+
+async function createProject({ supabase, id, name }: CreateProjectParams): Promise<ProjectDetails> {
+	const { data, error } = await projectsTable(supabase)
+		.insert(id === undefined ? { name } : { id, name })
+		.select()
+		.single<RawProject>();
+
+	// NOTE: The id can belong to an archived project, or to a project of another user (hidden by RLS)
+	if (error?.code === UNIQUE_VIOLATION_ERROR_CODE) {
+		throw new ApiError(409, "A project with this id already exists");
+	}
 
 	if (error) throw error;
 
@@ -108,6 +168,8 @@ async function saveProjectScene({
 }
 
 const ProjectsService = {
+	findAll: findAllProjects,
+	findWithScene: findProjectWithScene,
 	create: createProject,
 	rename: renameProject,
 	archive: archiveProject,

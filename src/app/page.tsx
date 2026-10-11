@@ -1,5 +1,18 @@
-import EditorPage from "~/features/pages/editor";
+import type { Metadata } from "next";
+import { getLocale } from "next-intlayer/server";
+import { redirect } from "next/navigation";
 
-export default function HomePage(): React.ReactElement {
-	return <EditorPage />;
+import HomePage, { getHomePageMetadata, loadHomePage } from "~/features/pages/home";
+
+export async function generateMetadata(): Promise<Metadata> {
+	return getHomePageMetadata(await getLocale());
+}
+
+// Projects of the signed-in user. Anonymous users go straight to a new project in the editor.
+export default async function HomeRoute(): Promise<React.ReactElement> {
+	const data = await loadHomePage();
+
+	if (data === null) redirect(`/project/${crypto.randomUUID()}`);
+
+	return <HomePage projects={data.projects} />;
 }

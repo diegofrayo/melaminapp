@@ -7,7 +7,7 @@ export type Scene = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
 
-	// Project the scene belongs to, when it was opened from (or saved as) a project
+	// Project of the editor URL the scene belongs to (saved or not)
 	projectId: string | null;
 	updatedAt: string;
 };
@@ -18,6 +18,15 @@ export type Project = {
 	document: SceneDocument;
 	createdAt: string;
 	updatedAt: string;
+};
+
+// Project stored in Supabase. Its scene is a JSON file in the storage, not part of this model.
+export type CloudProject = {
+	id: string;
+	name: string;
+	createdAt: string;
+	updatedAt: string;
+	archivedAt: string | null;
 };
 
 export type User = {
@@ -40,8 +49,25 @@ export type CreateProjectParams = {
 
 export type UpdateProjectParams = Partial<CreateProjectParams>;
 
+export type CreateCloudProjectParams = {
+	// The id of the editor URL, so the project keeps it once it's saved
+	id: CloudProject["id"];
+	name: CloudProject["name"];
+};
+
+export type UpdateCloudProjectParams = {
+	name: CloudProject["name"];
+};
+
+export type SaveCloudProjectSceneParams = {
+	// Scene file, as exported by the editor
+	sceneFileContent: string;
+};
+
 export type SendMagicLinkParams = {
 	email: User["email"];
+	// Page where the user lands after opening the link. The home when it's omitted.
+	redirectPath?: string;
 };
 
 // --- REPOSITORIES ---
@@ -61,6 +87,16 @@ export interface IProjectsRepository {
 	delete: (projectId: Project["id"]) => Promise<void>;
 }
 
+// Projects of the signed-in user, stored in Supabase
+export interface ICloudProjectsRepository {
+	create: (params: CreateCloudProjectParams) => Promise<CloudProject>;
+	update: (projectId: CloudProject["id"], params: UpdateCloudProjectParams) => Promise<CloudProject>;
+	saveScene: (
+		projectId: CloudProject["id"],
+		params: SaveCloudProjectSceneParams,
+	) => Promise<CloudProject>;
+}
+
 export interface IAuthRepository {
 	// The signed-in user. Returns `null` when nobody is signed in.
 	findCurrentUser: () => Promise<User | null>;
@@ -75,6 +111,7 @@ export type DataSource = "local-storage";
 
 export type DataClient = {
 	auth: IAuthRepository;
+	cloudProjects: ICloudProjectsRepository;
 	projects: IProjectsRepository;
 	scenes: IScenesRepository;
 };

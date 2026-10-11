@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isAppPath } from "~/features/server/api-route.utils";
 import { createSupabaseServerClient, getWebsiteURL } from "~/features/server/supabase.server";
 
-// Target of the magic link. Exchanges its code for a session (stored in cookies) and goes back to the editor.
+// Target of the magic link. Exchanges its code for a session (stored in cookies) and goes to the page
+// where the user signed in (the `next` param), or to the home.
 export async function GET(request: NextRequest): Promise<NextResponse> {
 	const code = request.nextUrl.searchParams.get("code");
 
@@ -16,5 +18,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 		if (error) console.error("Magic link code not exchanged:", error.message);
 	}
 
-	return NextResponse.redirect(getWebsiteURL("/"));
+	const nextPath = request.nextUrl.searchParams.get("next");
+
+	return NextResponse.redirect(getWebsiteURL(isAppPath(nextPath) ? nextPath : "/"));
 }

@@ -1,0 +1,26 @@
+import type {
+	CloudProject,
+	CreateCloudProjectParams,
+	ICloudProjectsRepository,
+	SaveCloudProjectSceneParams,
+	UpdateCloudProjectParams,
+} from "../../../../common/types";
+import createCloudProject from "./endpoints/create";
+import saveScene from "./endpoints/save-scene";
+import updateCloudProject from "./endpoints/update";
+
+class CloudProjectsRepository implements ICloudProjectsRepository {
+	create(params: CreateCloudProjectParams): Promise<CloudProject> {
+		return createCloudProject(params);
+	}
+
+	update(projectId: CloudProject["id"], params: UpdateCloudProjectParams): Promise<CloudProject> {
+		return updateCloudProject(projectId, params);
+	}
+
+	saveScene(projectId: CloudProject["id"], params: SaveCloudProjectSceneParams): Promise<CloudProject> {
+		return saveScene(projectId, params);
+	}
+}
+
+export default CloudProjectsRepository;

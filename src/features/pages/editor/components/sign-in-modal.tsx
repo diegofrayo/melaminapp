@@ -56,7 +56,8 @@ function SignInModal({ visible, onClose }: SignInModalProps): React.ReactElement
 	// --- UTILS ---
 	async function sendMagicLink(): Promise<void> {
 		setStatus("sending");
-		await dataClient.auth.sendMagicLink({ email: email.trim() });
+		// NOTE: Comes back to this project, so an anonymous user can save it after signing in
+		await dataClient.auth.sendMagicLink({ email: email.trim(), redirectPath: window.location.pathname });
 		setStatus("sent");
 	}
 

@@ -1,12 +1,12 @@
 import { create } from "zustand";
 
-import type { Project } from "~/features/data-client";
+import type { CloudProject } from "~/features/data-client";
 import type { SceneDocument } from "~/features/editor-3d";
 
-type CurrentProject = Pick<Project, "id" | "name">;
+type CurrentProject = Pick<CloudProject, "id" | "name">;
 
-// The project opened in the editor. It's not part of the scene document, so it's never included in
-// the undo history. `savedSnapshot` is the scene as it was last saved, to detect unsaved changes.
+// The project opened in the editor, once it's saved in Supabase (`null` before the first save).
+// It's not part of the scene document, so it's never included in the undo history. `savedSnapshot` is the scene as it was last saved, to detect unsaved changes.
 type CurrentProjectState = {
 	project: CurrentProject | null;
 	savedSnapshot: string | null;
@@ -17,7 +17,11 @@ export const useCurrentProjectStore = create<CurrentProjectState>()(() => ({
 	savedSnapshot: null,
 }));
 
-export function setCurrentProject(project: Pick<Project, "id" | "name" | "document">): void {
+type SetCurrentProjectParams = Pick<CloudProject, "id" | "name"> & {
+	document: SceneDocument;
+};
+
+export function setCurrentProject(project: SetCurrentProjectParams): void {
 	useCurrentProjectStore.setState({
 		project: { id: project.id, name: project.name },
 		savedSnapshot: serializeSceneDocument(project.document),

@@ -4,13 +4,28 @@ import type { ProjectSceneFile } from "./projects.types";
 const PROJECT_NAME_MAX_LENGTH = 100;
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function isProjectId(projectId: string): boolean {
+	return UUID_REGEX.test(projectId);
+}
+
 export function parseProjectId(projectId: string): string {
 	// NOTE: Postgres fails with an invalid uuid, and it's a missing project for the client anyway
-	if (!UUID_REGEX.test(projectId)) {
+	if (!isProjectId(projectId)) {
 		throw new ApiError(404, "Project not found");
 	}
 
 	return projectId;
+}
+
+// NOTE: The editor sends the id of its URL, so the project keeps that URL once it's saved
+export function parseNewProjectId(body: unknown): string | undefined {
+	if (!isRecord(body) || body["id"] === undefined) return undefined;
+
+	if (typeof body["id"] !== "string" || !isProjectId(body["id"])) {
+		throw new ApiError(400, "Invalid project id");
+	}
+
+	return body["id"];
 }
 
 export function parseProjectName(body: unknown): string {

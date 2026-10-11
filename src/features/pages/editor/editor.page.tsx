@@ -5,18 +5,26 @@ import { EditorPanel } from "~/features/editor-panel";
 
 import AccountControls from "./components/account-controls";
 import ProjectControls from "./components/project-controls";
+import type { EditorPageProject } from "./editor.types";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
-import { clearCurrentProject, useCurrentProjectStore } from "./stores/current-project-store";
+import { useCurrentProjectStore } from "./stores/current-project-store";
 
-function EditorPage(): React.ReactElement {
+type EditorPageProps = {
+	// Required props
+	// NOTE: Id of the editor URL (`/project/<projectId>`), the project may not be saved yet
+	projectId: string;
+	savedProject: EditorPageProject | null;
+};
+
+function EditorPage({ projectId, savedProject }: EditorPageProps): React.ReactElement {
 	// --- HOOKS ---
-	useSceneAutosave();
+	useSceneAutosave({ projectId, savedProject });
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
 
 	// --- HANDLERS ---
-	// NOTE: A new scene is not linked to the open project, so saving it creates a new project
+	// NOTE: A new scene gets its own URL, so it's never saved over the current project
 	function handleNewScene(): void {
-		clearCurrentProject();
+		window.location.assign("/project/new");
 	}
 
 	return (
@@ -28,9 +36,9 @@ function EditorPage(): React.ReactElement {
 				<EditorCanvas />
 			</section>
 			<EditorPanel
-				accountControls={<AccountControls />}
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
-				projectControls={<ProjectControls />}
+				accountControls={<AccountControls />}
+				projectControls={<ProjectControls projectId={projectId} />}
 				onNewScene={handleNewScene}
 			/>
 		</main>

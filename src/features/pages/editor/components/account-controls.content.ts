@@ -3,6 +3,7 @@ import { t, type Dictionary } from "intlayer";
 const accountControlsContent = {
 	key: "account-controls",
 	content: {
+		projects: t({ es: "Mis proyectos" }),
 		signIn: t({ es: "Iniciar sesión" }),
 		signOut: t({ es: "Cerrar sesión" }),
 		signInModal: {

@@ -24,9 +24,15 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient> {
 					return cookieStore.getAll();
 				},
 				setAll(cookiesToSet) {
-					cookiesToSet.forEach(({ name, value, options }) => {
-						cookieStore.set(name, value, options);
-					});
+					// NOTE: Server Components can't set cookies, only the API routes can. It's fine to skip it
+					//       there, the session cookies are refreshed by the next call to an auth API route.
+					try {
+						cookiesToSet.forEach(({ name, value, options }) => {
+							cookieStore.set(name, value, options);
+						});
+					} catch {
+						// Called from a Server Component
+					}
 				},
 			},
 		},

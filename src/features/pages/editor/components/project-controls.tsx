@@ -12,13 +12,23 @@ import {
 	setCurrentProject,
 	useCurrentProjectStore,
 } from "../stores/current-project-store";
+import { useSessionStore } from "../stores/session-store";
+
+type ProjectControlsProps = {
+	// Required props
+	// NOTE: Id of the editor URL, the project is created with it on its first save
+	projectId: string;
+};
 
 // Name of the open project, its save status and the Save button (also Ctrl/⌘ + S).
-// The first save asks for a name and creates the project; the next ones update it.
-// Double-clicking the name renames the project (or sets the name for its first save).
-function ProjectControls(): React.ReactElement {
+// Only signed-in users can save. The first save asks for a name and creates the project in Supabase;
+// the next ones update its scene. Double-clicking the name renames the project (or sets the name for
+// its first save).
+function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("project-controls");
+	const user = useSessionStore((state) => state.user);
+	const isSessionLoaded = useSessionStore((state) => state.isLoaded);
 	const project = useCurrentProjectStore((state) => state.project);
 	const savedSnapshot = useCurrentProjectStore((state) => state.savedSnapshot);
 	const objects = useSceneObjects();
@@ -34,12 +44,16 @@ function ProjectControls(): React.ReactElement {
 	// --- COMPUTED STATES ---
 	const currentSnapshot = useMemo(() => serializeSceneDocument({ groups, objects }), [groups, objects]);
 	const hasUnsavedChanges = project === null ? objects.length > 0 : currentSnapshot !== savedSnapshot;
+	const canSave = user !== null;
+	const isSignedOut = isSessionLoaded && !canSave;
 	const statusLabel = getStatusLabel({
 		hasUnsavedChanges,
 		isSaved: project !== null,
+		isSignedOut,
 		labels: {
 			allSaved: content.status.allSaved.value,
 			notSaved: content.status.notSaved.value,
+			signInToSave: content.status.signInToSave.value,
 			unsavedChanges: content.status.unsavedChanges.value,
 		},
 	});
@@ -86,6 +100,8 @@ function ProjectControls(): React.ReactElement {
 
 	// --- UTILS ---
 	function save(): void {
+		if (!canSave) return;
+
 		if (project === null) {
 			setIsNamePopoverOpen(true);
 			return;
@@ -95,24 +111,31 @@ function ProjectControls(): React.ReactElement {
 	}
 
 	async function createProject(name: string): Promise<void> {
-		setCurrentProject(
-			await dataClient.projects.create({ name, document: editorQueries.getSceneDocument() }),
-		);
+		const createdProject = await dataClient.cloudProjects.create({ id: projectId, name });
+
+		await saveScene(createdProject.id, createdProject.name);
 		setIsNamePopoverOpen(false);
-		setErrorMessage("");
 	}
 
 	// NOTE: Only the name is updated, so unsaved changes in the scene stay unsaved
-	async function renameProject(projectId: string, name: string): Promise<void> {
-		await dataClient.projects.update(projectId, { name });
+	async function renameProject(savedProjectId: string, name: string): Promise<void> {
+		await dataClient.cloudProjects.update(savedProjectId, { name });
 		renameCurrentProject(name);
 		setErrorMessage("");
 	}
 
-	async function updateProject(projectId: string): Promise<void> {
-		setCurrentProject(
-			await dataClient.projects.update(projectId, { document: editorQueries.getSceneDocument() }),
-		);
+	async function updateProject(savedProjectId: string): Promise<void> {
+		await saveScene(savedProjectId, projectName);
+	}
+
+	// NOTE: The document is read before the request, so the changes made while saving stay unsaved
+	async function saveScene(savedProjectId: string, name: string): Promise<void> {
+		const document = editorQueries.getSceneDocument();
+
+		await dataClient.cloudProjects.saveScene(savedProjectId, {
+			sceneFileContent: editorQueries.exportSceneFile(),
+		});
+		setCurrentProject({ id: savedProjectId, name, document });
 		setErrorMessage("");
 	}
 
@@ -161,8 +184,9 @@ function ProjectControls(): React.ReactElement {
 				</Box>
 				<Button
 					ref={saveButtonRef}
+					disabled={!canSave}
 					size="sm"
-					title={content.saveTitle.value}
+					title={canSave ? content.saveTitle.value : content.status.signInToSave.value}
 					onClick={handleSaveClick}
 				>
 					<Icon icon="SAVE" />
@@ -247,10 +271,17 @@ function NewProjectPopover({
 type GetStatusLabelParams = {
 	hasUnsavedChanges: boolean;
 	isSaved: boolean;
-	labels: { allSaved: string; notSaved: string; unsavedChanges: string };
+	isSignedOut: boolean;
+	labels: { allSaved: string; notSaved: string; signInToSave: string; unsavedChanges: string };
 };
 
-function getStatusLabel({ hasUnsavedChanges, isSaved, labels }: GetStatusLabelParams): string {
+function getStatusLabel({
+	hasUnsavedChanges,
+	isSaved,
+	isSignedOut,
+	labels,
+}: GetStatusLabelParams): string {
+	if (isSignedOut) return labels.signInToSave;
 	if (!isSaved) return labels.notSaved;
 
 	return hasUnsavedChanges ? labels.unsavedChanges : labels.allSaved;

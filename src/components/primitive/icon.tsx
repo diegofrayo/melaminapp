@@ -1,5 +1,6 @@
 import {
 	Armchair,
+	ArrowLeft,
 	Box as BoxIcon,
 	ChevronDown,
 	Copy,
@@ -7,6 +8,7 @@ import {
 	Eye,
 	EyeOff,
 	FilePlus,
+	FolderOpen,
 	GripVertical,
 	Group,
 	Keyboard,
@@ -27,6 +29,7 @@ import {
 } from "lucide-react";
 
 export const IconCatalog = {
+	ARROW_LEFT: ArrowLeft,
 	BOX: BoxIcon,
 	CHEVRON_DOWN: ChevronDown,
 	COPY: Copy,
@@ -34,6 +37,7 @@ export const IconCatalog = {
 	EYE: Eye,
 	EYE_OFF: EyeOff,
 	FILE_PLUS: FilePlus,
+	FOLDER: FolderOpen,
 	FURNITURE: Armchair,
 	DRAG_HANDLE: GripVertical,
 	GROUP: Group,

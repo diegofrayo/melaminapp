@@ -1,6 +1,6 @@
 // Calls the app's own API routes (`/api/*`). Throws with the message of the error response.
 async function request<Response>(
-	method: "GET" | "POST",
+	method: "GET" | "PATCH" | "POST" | "PUT",
 	path: string,
 	body?: unknown,
 ): Promise<Response> {
@@ -8,7 +8,7 @@ async function request<Response>(
 		method,
 		...(body === undefined
 			? {}
-			: { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } }),
+			: { body: serializeBody(body), headers: { "Content-Type": "application/json" } }),
 	});
 
 	if (!response.ok) {
@@ -24,7 +24,22 @@ export const apiClient = {
 		return request<Response>("GET", path);
 	},
 
+	patch<Response>(path: string, body: unknown): Promise<Response> {
+		return request<Response>("PATCH", path, body);
+	},
+
 	post<Response>(path: string, body?: unknown): Promise<Response> {
 		return request<Response>("POST", path, body);
 	},
+
+	put<Response>(path: string, body: unknown): Promise<Response> {
+		return request<Response>("PUT", path, body);
+	},
 };
+
+// --- UTILS ---
+
+// NOTE: A string body is sent as it is, because it's already JSON (e.g. an exported scene file)
+function serializeBody(body: unknown): string {
+	return typeof body === "string" ? body : JSON.stringify(body);
+}
