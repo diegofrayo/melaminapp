@@ -5,6 +5,7 @@ import type {
 	SaveCloudProjectSceneParams,
 	UpdateCloudProjectParams,
 } from "../../../../common/types";
+import archiveCloudProject from "./endpoints/archive";
 import createCloudProject from "./endpoints/create";
 import saveScene from "./endpoints/save-scene";
 import updateCloudProject from "./endpoints/update";
@@ -16,6 +17,10 @@ class CloudProjectsRepository implements ICloudProjectsRepository {
 
 	update(projectId: CloudProject["id"], params: UpdateCloudProjectParams): Promise<CloudProject> {
 		return updateCloudProject(projectId, params);
+	}
+
+	archive(projectId: CloudProject["id"]): Promise<CloudProject> {
+		return archiveCloudProject(projectId);
 	}
 
 	saveScene(projectId: CloudProject["id"], params: SaveCloudProjectSceneParams): Promise<CloudProject> {

@@ -1,10 +1,12 @@
 import {
+	Archive,
 	Armchair,
 	ArrowLeft,
 	Box as BoxIcon,
 	ChevronDown,
 	Copy,
 	Download,
+	EllipsisVertical,
 	Eye,
 	EyeOff,
 	FilePlus,
@@ -14,6 +16,7 @@ import {
 	Keyboard,
 	LogIn,
 	LogOut,
+	Pencil,
 	Plus,
 	RectangleVertical,
 	Redo2,
@@ -29,6 +32,7 @@ import {
 } from "lucide-react";
 
 export const IconCatalog = {
+	ARCHIVE: Archive,
 	ARROW_LEFT: ArrowLeft,
 	BOX: BoxIcon,
 	CHEVRON_DOWN: ChevronDown,
@@ -45,6 +49,8 @@ export const IconCatalog = {
 	LOG_IN: LogIn,
 	LOG_OUT: LogOut,
 	MEASURING_TAPE: Ruler,
+	MORE: EllipsisVertical,
+	PENCIL: Pencil,
 	PLUS: Plus,
 	REDO: Redo2,
 	ROTATE_CCW: RotateCcw,

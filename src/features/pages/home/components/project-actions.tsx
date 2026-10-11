@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { useIntlayer } from "next-intlayer";
+
+import { AlertDialog, Dropdown, Icon } from "~/components/primitive";
+import dataClient, { type CloudProject } from "~/features/data-client";
+
+import RenameProjectModal from "./rename-project-modal";
+
+type ProjectActionsProps = {
+	// Required props
+	project: CloudProject;
+
+	// Event handlers
+	onArchive: (projectId: CloudProject["id"]) => void;
+	onArchiveError: () => void;
+	onRename: (project: CloudProject) => void;
+};
+
+// Menu with the actions of a project of the list: rename it (in a modal) and archive it (after a confirmation)
+function ProjectActions({
+	project,
+	onArchive,
+	onArchiveError,
+	onRename,
+}: ProjectActionsProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("home-page");
+
+	// --- STATES & REFS ---
+	const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+	const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+
+	// --- HANDLERS ---
+	function handleRenameClick(): void {
+		setIsRenameModalOpen(true);
+	}
+
+	function handleRenameModalClose(): void {
+		setIsRenameModalOpen(false);
+	}
+
+	function handleArchiveClick(): void {
+		setIsArchiveDialogOpen(true);
+	}
+
+	function handleArchiveConfirm(): void {
+		archiveProject().catch(onArchiveError);
+	}
+
+	// --- UTILS ---
+	async function archiveProject(): Promise<void> {
+		await dataClient.cloudProjects.archive(project.id);
+		onArchive(project.id);
+	}
+
+	return (
+		<>
+			<Dropdown>
+				<Dropdown.Trigger
+					aria-label={`${content.actions.label.value}: ${project.name}`}
+					className="size-9"
+					title={content.actions.label.value}
+				>
+					<Icon icon="MORE" />
+				</Dropdown.Trigger>
+				<Dropdown.Popup>
+					<Dropdown.Item onClick={handleRenameClick}>
+						<Icon icon="PENCIL" />
+						{content.actions.rename}
+					</Dropdown.Item>
+					<Dropdown.Item
+						variant={Dropdown.ItemVariant.DANGER}
+						onClick={handleArchiveClick}
+					>
+						<Icon icon="ARCHIVE" />
+						{content.actions.archive}
+					</Dropdown.Item>
+				</Dropdown.Popup>
+			</Dropdown>
+
+			<RenameProjectModal
+				project={project}
+				visible={isRenameModalOpen}
+				onClose={handleRenameModalClose}
+				onRename={onRename}
+			/>
+			<AlertDialog
+				cancelLabel={content.archiveDialog.cancel.value}
+				confirmButtonClassName="bg-red-600 hover:bg-red-700"
+				confirmLabel={content.archiveDialog.confirm.value}
+				description={content.archiveDialog.description.value}
+				open={isArchiveDialogOpen}
+				title={`${content.archiveDialog.title.value} "${project.name}"?`}
+				onConfirm={handleArchiveConfirm}
+				onOpenChange={setIsArchiveDialogOpen}
+			/>
+		</>
+	);
+}
+
+export default ProjectActions;

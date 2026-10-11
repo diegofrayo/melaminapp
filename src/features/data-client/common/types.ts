@@ -91,6 +91,8 @@ export interface IProjectsRepository {
 export interface ICloudProjectsRepository {
 	create: (params: CreateCloudProjectParams) => Promise<CloudProject>;
 	update: (projectId: CloudProject["id"], params: UpdateCloudProjectParams) => Promise<CloudProject>;
+	// Archived projects are hidden from the projects list, and can't be renamed or saved
+	archive: (projectId: CloudProject["id"]) => Promise<CloudProject>;
 	saveScene: (
 		projectId: CloudProject["id"],
 		params: SaveCloudProjectSceneParams,

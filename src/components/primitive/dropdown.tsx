@@ -32,7 +32,7 @@ Dropdown.Trigger = function DropdownTrigger({
 	return (
 		<MenuPrimitive.Trigger
 			className={cn(
-				"text-foreground hover:bg-surface flex shrink-0 items-center justify-center rounded-full",
+				"flex shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-sky-500 data-popup-open:bg-neutral-100",
 				className,
 			)}
 			{...rest}
@@ -62,7 +62,7 @@ Dropdown.Popup = function DropdownPopup({
 			>
 				<MenuPrimitive.Popup
 					className={cn(
-						"bg-background border-border w-56 rounded-lg border py-1 shadow-lg outline-hidden",
+						"w-48 rounded-lg border border-neutral-200 bg-white py-1 shadow-lg outline-hidden",
 						"transition-[transform,opacity] duration-150 ease-out",
 						"data-ending-style:scale-95 data-ending-style:opacity-0",
 						"data-starting-style:scale-95 data-starting-style:opacity-0",
@@ -99,8 +99,8 @@ Dropdown.Item = function DropdownItem({
 		<MenuPrimitive.Item
 			className={cn(
 				"flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm outline-hidden",
-				"data-highlighted:bg-surface",
-				isDangerVariant && "text-danger-foreground",
+				"data-highlighted:bg-neutral-100",
+				isDangerVariant && "text-red-600",
 				className,
 			)}
 			onClick={onClick}

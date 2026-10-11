@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
 import { Box, Icon, Link, Text, Title } from "~/components/primitive";
@@ -17,6 +18,28 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("home-page");
 
+	// --- STATES & REFS ---
+	// NOTE: Renamed and archived projects are updated here, so the list doesn't need to be loaded again
+	const [currentProjects, setCurrentProjects] = useState(projects);
+	const [errorMessage, setErrorMessage] = useState("");
+
+	// --- HANDLERS ---
+	function handleProjectRename(renamedProject: CloudProject): void {
+		setCurrentProjects((prevProjects) =>
+			prevProjects.map((project) => (project.id === renamedProject.id ? renamedProject : project)),
+		);
+		setErrorMessage("");
+	}
+
+	function handleProjectArchive(projectId: CloudProject["id"]): void {
+		setCurrentProjects((prevProjects) => prevProjects.filter((project) => project.id !== projectId));
+		setErrorMessage("");
+	}
+
+	function handleProjectArchiveError(): void {
+		setErrorMessage(content.archiveError.value);
+	}
+
 	return (
 		<main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8">
 			<header className="flex items-center justify-between gap-4">
@@ -31,9 +54,19 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 				</Link>
 			</header>
 
-			<Box>
-				{projects.length === 0 && <Text className="text-sm text-neutral-500">{content.empty}</Text>}
-				{projects.length > 0 && <ProjectsList projects={projects} />}
+			<Box className="flex flex-col gap-2">
+				{errorMessage !== "" && <Text className="text-sm text-red-600">{errorMessage}</Text>}
+				{currentProjects.length === 0 && (
+					<Text className="text-sm text-neutral-500">{content.empty}</Text>
+				)}
+				{currentProjects.length > 0 && (
+					<ProjectsList
+						projects={currentProjects}
+						onArchive={handleProjectArchive}
+						onArchiveError={handleProjectArchiveError}
+						onRename={handleProjectRename}
+					/>
+				)}
 			</Box>
 		</main>
 	);
