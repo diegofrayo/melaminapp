@@ -9,7 +9,7 @@ const measuringTapeDefinition: ObjectDefinition<MeasuringTapeObject> = {
 	type: "measuring-tape",
 	label: getIntlayer("measuring-tape").label,
 	icon: "MEASURING_TAPE",
-	createProps: () => ({ length: 1000 }),
+	createProps: () => ({ length: 1000, labelsInterval: 100 }),
 	// NOTE: The tape is a line, so it has no thickness. Its box is flat, which lets other objects
 	//       snap to its ends and use it as a guide.
 	getSize: (props) => ({ x: props.length, y: 0, z: 0 }),

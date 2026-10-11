@@ -9,6 +9,7 @@ export { default as Link } from "./link";
 export { default as Modal } from "./modal";
 export { default as NumberInput } from "./number-input";
 export { default as RenameInput } from "./rename-input";
+export { default as Select } from "./select";
 export { default as Text } from "./text";
 export { default as TextInput } from "./text-input";
 export { default as Title } from "./title";
