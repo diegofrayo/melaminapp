@@ -15,6 +15,8 @@ const textDefinition: ObjectDefinition<TextObject> = {
 	getSize: (props) => ({ x: props.width, y: props.height, z: 0 }),
 	setSize: (props, size) => ({ ...props, width: size.x, height: size.y }),
 	resizableAxes: ["x", "y"],
+	// NOTE: The text it shows is its name
+	isRenamedOnDoubleClick: true,
 	Component: Text,
 	Inspector: TextInspector,
 };

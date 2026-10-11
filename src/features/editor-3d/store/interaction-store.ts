@@ -18,12 +18,16 @@ type InteractionState = {
 	// While active, dragging on the 3D view draws a rectangle that selects the objects inside it
 	isBoxSelectionActive: boolean;
 	selectionRectangle: ScreenRectangle | null;
+
+	// Object whose name is being edited in the objects list
+	renamingObjectId: string | null;
 };
 
 export const useInteractionStore = create<InteractionState>()(() => ({
 	snapGuides: [],
 	isBoxSelectionActive: false,
 	selectionRectangle: null,
+	renamingObjectId: null,
 }));
 
 export function setSnapGuides(snapGuides: SnapGuide[]): void {
@@ -36,4 +40,8 @@ export function clearSnapGuides(): void {
 
 export function setSelectionRectangle(selectionRectangle: ScreenRectangle | null): void {
 	useInteractionStore.setState({ selectionRectangle });
+}
+
+export function setRenamingObjectId(renamingObjectId: string | null): void {
+	useInteractionStore.setState({ renamingObjectId });
 }

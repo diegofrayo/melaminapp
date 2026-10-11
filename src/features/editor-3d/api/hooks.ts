@@ -40,3 +40,7 @@ export function useCanRedo(): boolean {
 export function useIsBoxSelectionActive(): boolean {
 	return useInteractionStore((state) => state.isBoxSelectionActive);
 }
+
+export function useRenamingObjectId(): string | null {
+	return useInteractionStore((state) => state.renamingObjectId);
+}

@@ -7,6 +7,7 @@ import { Box, Button, Icon, RenameInput, Text } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectDefinition,
+	useRenamingObjectId,
 	useSceneGroups,
 	useSceneObjects,
 	useSelectedObjectIds,
@@ -239,11 +240,11 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 		onMove: handleMove,
 	});
 
-	// --- STATES & REFS ---
-	const [isRenaming, setIsRenaming] = useState(false);
+	const renamingObjectId = useRenamingObjectId();
 
 	// --- COMPUTED STATES ---
 	const { icon } = getObjectDefinition(object.type);
+	const isRenaming = renamingObjectId === object.id;
 
 	// --- STYLES ---
 	const classes = {
@@ -263,7 +264,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 	}
 
 	function handleDoubleClick(): void {
-		setIsRenaming(true);
+		editorCommands.startObjectRename(object.id);
 	}
 
 	function handleRename(name: string): void {
@@ -271,7 +272,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 	}
 
 	function handleRenameFinish(): void {
-		setIsRenaming(false);
+		editorCommands.finishObjectRename();
 	}
 
 	function handleMove(draggedId: string, position: ListDropPosition): void {

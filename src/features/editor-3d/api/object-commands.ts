@@ -6,6 +6,7 @@ import { getObjectBox, getObjectDefinition } from "../objects/registry";
 import type { SceneObject, SceneObjectType } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
+import { setRenamingObjectId } from "../store/interaction-store";
 import { createUniqueName, updateObjects } from "./utils";
 
 type ResizeObjectParams = {
@@ -37,6 +38,15 @@ export const objectCommands = {
 
 		recordChange();
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectIds: [newObject.id] });
+	},
+
+	// Shows the input to rename the object in the objects list
+	startObjectRename(objectId: string): void {
+		setRenamingObjectId(objectId);
+	},
+
+	finishObjectRename(): void {
+		setRenamingObjectId(null);
 	},
 
 	renameObject(objectId: string, name: string): void {

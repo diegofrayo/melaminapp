@@ -23,13 +23,15 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 	useCursor(isHovered, "grab");
 
 	// --- COMPUTED STATES ---
-	const { Component } = getObjectDefinition(object.type);
+	const { Component, isRenamedOnDoubleClick } = getObjectDefinition(object.type);
 
 	// --- HANDLERS ---
 	// NOTE: A double click selects only this object, even if it belongs to a group, to edit it alone
 	function handleDoubleClick(event: ThreeEvent<MouseEvent>): void {
 		event.stopPropagation();
 		editorCommands.selectObject(object.id, { mode: "single" });
+
+		if (isRenamedOnDoubleClick === true) editorCommands.startObjectRename(object.id);
 	}
 
 	function handlePointerOver(event: ThreeEvent<PointerEvent>): void {
