@@ -21,6 +21,7 @@ import { useSortableListItem } from "../hooks/use-sortable-list-item";
 import { scrollIntoViewWithin } from "../utils/scroll-into-view-within";
 import DragHandle from "./drag-handle";
 import DropIndicator from "./drop-indicator";
+import ListItemLabel from "./list-item-label";
 import PanelSection from "./panel-section";
 import VisibilityToggle from "./visibility-toggle";
 
@@ -201,8 +202,10 @@ function GroupListItem({
 						onClick={handleClick}
 						onDoubleClick={handleDoubleClick}
 					>
-						<Icon icon="FURNITURE" />
-						{group.name}
+						<ListItemLabel
+							icon="FURNITURE"
+							name={group.name}
+						/>
 					</Button>
 				)}
 				<VisibilityToggle
@@ -305,8 +308,10 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 					onClick={handleClick}
 					onDoubleClick={handleDoubleClick}
 				>
-					<Icon icon={icon} />
-					{object.name}
+					<ListItemLabel
+						icon={icon}
+						name={object.name}
+					/>
 				</Button>
 			)}
 			<VisibilityToggle
