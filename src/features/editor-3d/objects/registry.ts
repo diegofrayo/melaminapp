@@ -3,6 +3,7 @@ import type { Axis, AxisAlignedBox } from "../core/types";
 import measuringTapeDefinition from "./measuring-tape/measuring-tape.definition";
 import type { ObjectDefinition } from "./object-definition.types";
 import type { SceneObject, SceneObjectType } from "./scene-object.types";
+import textDefinition from "./text/text.definition";
 import woodSheetDefinition from "./wood-sheet/wood-sheet.definition";
 
 type ObjectRegistry = {
@@ -13,6 +14,7 @@ type ObjectRegistry = {
 const objectRegistry: ObjectRegistry = {
 	"wood-sheet": woodSheetDefinition,
 	"measuring-tape": measuringTapeDefinition,
+	text: textDefinition,
 };
 
 export function getObjectDefinition(type: SceneObjectType): ObjectDefinition<SceneObject> {
