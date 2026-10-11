@@ -2,7 +2,7 @@ import { getIntlayer } from "intlayer";
 
 import { getAxisMapping } from "../core/bounds";
 import { SPAWN_GAP_MM } from "../core/placement";
-import type { Axis, Vector3 } from "../core/types";
+import type { Axis, AxisAlignedBox, Vector3 } from "../core/types";
 import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { createUniqueName, getObjectsBox } from "./utils";
 
@@ -97,28 +97,64 @@ type GetCopiesOffsetParams = {
 // - rotated around y: the depth is on the x axis, so the copies go to the left
 // - rotated around x: the depth is on the y axis, so the copies go up (higher elevation)
 // NOTE: Objects with different depth axes (e.g. a piece of furniture) are placed to the right
+// NOTE: Flat objects (e.g. texts) have no depth, so stacking them would only move the copies a bit
+//       closer to the camera. They're placed below the originals instead, like the next line of a
+//       text, or above them when going below would sink them under the floor.
 export function getCopiesOffset({ copyIndex, objects }: GetCopiesOffsetParams): Vector3 {
 	const box = getObjectsBox(objects);
-	const depthAxes = new Set(objects.map(({ rotation }) => getDepthAxis(rotation)));
-	const [depthAxis] = depthAxes;
-	const { axis, direction } =
-		depthAxes.size === 1 && depthAxis !== undefined
-			? { axis: depthAxis, direction: COPIES_DIRECTIONS[depthAxis] }
-			: { axis: "x" as const, direction: 1 };
-	const distance = (box.max[axis] - box.min[axis] + SPAWN_GAP_MM) * (copyIndex + 1) * direction;
+	const { axis, direction } = getCopiesDirection({ box, objects });
+	const distance = (box.max[axis] - box.min[axis] + SPAWN_GAP_MM) * (copyIndex + 1);
+	const isBelowFloor = axis === "y" && direction === -1 && box.min.y - distance < 0;
 
-	return { x: 0, y: 0, z: 0, [axis]: distance };
+	return { x: 0, y: 0, z: 0, [axis]: distance * (isBelowFloor ? 1 : direction) };
 }
 
 // --- UTILS ---
 
-// World axis where the depth (local z) of an object ends up after its rotation
-function getDepthAxis(rotation: Vector3): Axis {
+type GetCopiesDirectionParams = {
+	box: AxisAlignedBox;
+	objects: SceneObject[];
+};
+
+type GetCopiesDirectionReturn = {
+	axis: Axis;
+	direction: 1 | -1;
+};
+
+function getCopiesDirection({ box, objects }: GetCopiesDirectionParams): GetCopiesDirectionReturn {
+	const depthAxes = new Set(objects.map(({ rotation }) => getWorldAxis({ localAxis: "z", rotation })));
+	const [depthAxis] = depthAxes;
+
+	if (depthAxes.size !== 1 || depthAxis === undefined) return { axis: "x", direction: 1 };
+
+	const isFlat = box.max[depthAxis] - box.min[depthAxis] === 0;
+	const heightAxes = new Set(objects.map(({ rotation }) => getWorldAxis({ localAxis: "y", rotation })));
+	const [heightAxis] = heightAxes;
+
+	if (isFlat && heightAxes.size === 1 && heightAxis !== undefined) {
+		return { axis: heightAxis, direction: FLAT_COPIES_DIRECTIONS[heightAxis] };
+	}
+
+	return { axis: depthAxis, direction: COPIES_DIRECTIONS[depthAxis] };
+}
+
+type GetWorldAxisParams = {
+	localAxis: Axis;
+	rotation: Vector3;
+};
+
+// World axis where a local axis of an object ends up after its rotation
+function getWorldAxis({ localAxis, rotation }: GetWorldAxisParams): Axis {
 	const axisMapping = getAxisMapping(rotation);
 
-	return (["x", "y", "z"] as const).find((worldAxis) => axisMapping[worldAxis] === "z") ?? "z";
+	return (
+		(["x", "y", "z"] as const).find((worldAxis) => axisMapping[worldAxis] === localAxis) ?? localAxis
+	);
 }
 
 // --- CONSTANTS ---
 
 const COPIES_DIRECTIONS: Record<Axis, 1 | -1> = { x: -1, y: 1, z: 1 };
+
+// The copies of flat objects go down when standing (y), and to the front when lying (z)
+const FLAT_COPIES_DIRECTIONS: Record<Axis, 1 | -1> = { x: 1, y: -1, z: 1 };
