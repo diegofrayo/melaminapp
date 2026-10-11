@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import dataClient from "~/features/data-client";
+import dataClient, { type SceneDraft, type SceneDraftOwner } from "~/features/data-client";
 import { editorCommands, editorQueries, parseSceneDocument } from "~/features/editor-3d";
 
 import type { EditorPageProject } from "../editor.types";
@@ -9,6 +9,7 @@ import { clearCurrentProject, setCurrentProject } from "../stores/current-projec
 const AUTOSAVE_DELAY_MS = 500;
 
 type UseSceneAutosaveParams = {
+	isSignedIn: boolean;
 	// Id of the editor URL
 	projectId: string;
 	// The project saved in Supabase, `null` when it's new or the user is anonymous
@@ -17,10 +18,12 @@ type UseSceneAutosaveParams = {
 
 // Opens the scene of the editor URL, and saves it as a draft in the browser after every change, so a
 // reload doesn't lose the work. The draft wins over the saved project, because it has its unsaved changes.
+// Signed-in users have a draft per project; anonymous users have a single one, whatever the URL is.
 // It connects the editor with the data client, so neither knows about the other.
-export function useSceneAutosave({ projectId, savedProject }: UseSceneAutosaveParams): void {
+export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSceneAutosaveParams): void {
 	useEffect(
 		function restoreAndAutosaveScene() {
+			const draftOwner: SceneDraftOwner = isSignedIn ? projectId : null;
 			let isUnmounted = false;
 			let saveTimeoutId: ReturnType<typeof setTimeout> | undefined;
 			let unsubscribeFromScene = (): void => undefined;
@@ -29,12 +32,12 @@ export function useSceneAutosave({ projectId, savedProject }: UseSceneAutosavePa
 				clearTimeout(saveTimeoutId);
 				saveTimeoutId = setTimeout(() => {
 					// NOTE: A failed autosave (e.g. storage full) must not break the editor
-					saveDraft(projectId).catch(() => undefined);
+					saveDraft(draftOwner).catch(() => undefined);
 				}, AUTOSAVE_DELAY_MS);
 			}
 
 			async function start(): Promise<void> {
-				const draft = await dataClient.scenes.findDraft();
+				const draft = await findDraft({ draftOwner, isNewProject: savedProject === null });
 				const savedDocument =
 					savedProject === null
 						? null
@@ -50,11 +53,7 @@ export function useSceneAutosave({ projectId, savedProject }: UseSceneAutosavePa
 
 				// NOTE: The editor store outlives the page, so the scene is always replaced (also with an
 				//       empty one), otherwise the scene of the previous project would stay
-				if (draft?.projectId === projectId) {
-					editorCommands.restoreScene(draft);
-				} else {
-					editorCommands.restoreScene(savedDocument ?? { groups: [], objects: [] });
-				}
+				editorCommands.restoreScene(draft ?? savedDocument ?? { groups: [], objects: [] });
 
 				unsubscribeFromScene = editorQueries.subscribeToScene(scheduleDraftSave);
 			}
@@ -67,14 +66,36 @@ export function useSceneAutosave({ projectId, savedProject }: UseSceneAutosavePa
 				unsubscribeFromScene();
 			};
 		},
-		[projectId, savedProject],
+		[isSignedIn, projectId, savedProject],
 	);
 }
 
 // --- UTILS ---
 
-async function saveDraft(projectId: string): Promise<void> {
+type FindDraftParams = {
+	draftOwner: SceneDraftOwner;
+	isNewProject: boolean;
+};
+
+// NOTE: An anonymous user who signs in comes back to the same URL, so their draft moves to that
+//       project, and they can save it
+async function findDraft({ draftOwner, isNewProject }: FindDraftParams): Promise<SceneDraft | null> {
+	const draft = await dataClient.sceneDrafts.findByOwner(draftOwner);
+
+	if (draft !== null || draftOwner === null || !isNewProject) return draft;
+
+	const anonymousDraft = await dataClient.sceneDrafts.findByOwner(null);
+
+	if (anonymousDraft === null) return null;
+
+	await dataClient.sceneDrafts.save(draftOwner, anonymousDraft);
+	await dataClient.sceneDrafts.delete(null);
+
+	return anonymousDraft;
+}
+
+async function saveDraft(draftOwner: SceneDraftOwner): Promise<void> {
 	const { groups, objects } = editorQueries.getSceneDocument();
 
-	await dataClient.scenes.saveDraft({ groups, objects, projectId });
+	await dataClient.sceneDrafts.save(draftOwner, { groups, objects });
 }

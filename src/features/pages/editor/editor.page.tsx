@@ -11,18 +11,20 @@ import { useCurrentProjectStore } from "./stores/current-project-store";
 
 type EditorPageProps = {
 	// Required props
+	isSignedIn: boolean;
 	// NOTE: Id of the editor URL (`/project/<projectId>`), the project may not be saved yet
 	projectId: string;
 	savedProject: EditorPageProject | null;
 };
 
-function EditorPage({ projectId, savedProject }: EditorPageProps): React.ReactElement {
+function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): React.ReactElement {
 	// --- HOOKS ---
-	useSceneAutosave({ projectId, savedProject });
+	useSceneAutosave({ isSignedIn, projectId, savedProject });
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
 
 	// --- HANDLERS ---
-	// NOTE: A new scene gets its own URL, so it's never saved over the current project
+	// NOTE: A new scene of a signed-in user gets its own URL, so it's never saved over the current
+	//       project. Anonymous users have a single draft, so the editor just clears their scene.
 	function handleNewScene(): void {
 		window.location.assign("/project/new");
 	}
@@ -39,7 +41,7 @@ function EditorPage({ projectId, savedProject }: EditorPageProps): React.ReactEl
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				accountControls={<AccountControls />}
 				projectControls={<ProjectControls projectId={projectId} />}
-				onNewScene={handleNewScene}
+				{...(isSignedIn ? { onNewScene: handleNewScene } : {})}
 			/>
 		</main>
 	);

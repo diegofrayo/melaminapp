@@ -1,14 +1,14 @@
 import { BrowserStorageManager } from "@diegofrayo-pkg/browser-storage";
 
-import type { RawProject, RawScene } from "./local-storage.types";
+import type { SceneDraftOwner } from "../../../common/types";
+import type { RawSceneDraft } from "./local-storage.types";
 
-// NOTE: Never change these keys once released, or the data already saved in the users' browsers is lost
-export const sceneDraftStorage = BrowserStorageManager.createItem<RawScene | null>({
-	key: "melamina-3d:db:scene-draft",
-	value: null,
-});
+type SceneDraftStorage = ReturnType<typeof BrowserStorageManager.createItem<RawSceneDraft | null>>;
 
-export const projectsStorage = BrowserStorageManager.createItem<RawProject[]>({
-	key: "melamina-3d:db:projects",
-	value: [],
-});
+// NOTE: Never change these keys once released, or the drafts already saved in the users' browsers are lost
+export function getSceneDraftStorage(owner: SceneDraftOwner): SceneDraftStorage {
+	return BrowserStorageManager.createItem<RawSceneDraft | null>({
+		key: owner === null ? "melamina-3d:draft" : `melamina-3d:draft:${owner}`,
+		value: null,
+	});
+}

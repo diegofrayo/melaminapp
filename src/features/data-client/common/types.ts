@@ -1,24 +1,17 @@
-import type { SceneDocument, SceneGroup, SceneObject } from "~/features/editor-3d";
+import type { SceneGroup, SceneObject } from "~/features/editor-3d";
 
 // --- DOMAIN MODELS ---
 
-export type Scene = {
-	id: string;
+// Scene autosaved in the browser after every change, so a reload doesn't lose the work
+export type SceneDraft = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
-
-	// Project of the editor URL the scene belongs to (saved or not)
-	projectId: string | null;
 	updatedAt: string;
 };
 
-export type Project = {
-	id: string;
-	name: string;
-	document: SceneDocument;
-	createdAt: string;
-	updatedAt: string;
-};
+// NOTE: Signed-in users have a draft per project (the id of the editor URL). Anonymous users can't
+//       save projects, so they have a single draft (`null`).
+export type SceneDraftOwner = string | null;
 
 // Project stored in Supabase. Its scene is a JSON file in the storage, not part of this model.
 export type CloudProject = {
@@ -39,15 +32,7 @@ export type User = {
 export type SaveSceneDraftParams = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
-	projectId: string | null;
 };
-
-export type CreateProjectParams = {
-	name: string;
-	document: SceneDocument;
-};
-
-export type UpdateProjectParams = Partial<CreateProjectParams>;
 
 export type CreateCloudProjectParams = {
 	// The id of the editor URL, so the project keeps it once it's saved
@@ -72,19 +57,11 @@ export type SendMagicLinkParams = {
 
 // --- REPOSITORIES ---
 
-export interface IScenesRepository {
-	// The scene being edited, autosaved on every change. Returns `null` when nothing was saved yet.
-	findDraft: () => Promise<Scene | null>;
-	saveDraft: (params: SaveSceneDraftParams) => Promise<Scene>;
-}
-
-export interface IProjectsRepository {
-	// Sorted by the last update, most recent first
-	findAll: () => Promise<Project[]>;
-	findById: (projectId: Project["id"]) => Promise<Project>;
-	create: (params: CreateProjectParams) => Promise<Project>;
-	update: (projectId: Project["id"], params: UpdateProjectParams) => Promise<Project>;
-	delete: (projectId: Project["id"]) => Promise<void>;
+export interface ISceneDraftsRepository {
+	// Returns `null` when nothing was saved yet
+	findByOwner: (owner: SceneDraftOwner) => Promise<SceneDraft | null>;
+	save: (owner: SceneDraftOwner, params: SaveSceneDraftParams) => Promise<SceneDraft>;
+	delete: (owner: SceneDraftOwner) => Promise<void>;
 }
 
 // Projects of the signed-in user, stored in Supabase
@@ -114,6 +91,5 @@ export type DataSource = "local-storage";
 export type DataClient = {
 	auth: IAuthRepository;
 	cloudProjects: ICloudProjectsRepository;
-	projects: IProjectsRepository;
-	scenes: IScenesRepository;
+	sceneDrafts: ISceneDraftsRepository;
 };

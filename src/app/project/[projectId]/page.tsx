@@ -12,12 +12,13 @@ export default async function ProjectRoute({ params }: ProjectRouteProps): Promi
 
 	if (!isProjectId(projectId)) notFound();
 
-	const { project } = await loadEditorPage(projectId);
+	const { isSignedIn, project } = await loadEditorPage(projectId);
 
 	// NOTE: The key resets the editor page state when going from one project to another
 	return (
 		<EditorPage
 			key={projectId}
+			isSignedIn={isSignedIn}
 			projectId={projectId}
 			savedProject={project}
 		/>

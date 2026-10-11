@@ -6,6 +6,7 @@ import { Box, Button, Icon, InlineText, RenameInput, Text, TextInput } from "~/c
 import dataClient from "~/features/data-client";
 import { editorQueries, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
 
+import { useCloudAutosave } from "../hooks/use-cloud-autosave";
 import {
 	renameCurrentProject,
 	serializeSceneDocument,
@@ -22,7 +23,7 @@ type ProjectControlsProps = {
 
 // Name of the open project, its save status and the Save button (also Ctrl/⌘ + S).
 // Only signed-in users can save. The first save asks for a name and creates the project in Supabase;
-// the next ones update its scene. Double-clicking the name renames the project (or sets the name for
+// the next ones update its scene, also every 5 minutes when there are unsaved changes. Double-clicking the name renames the project (or sets the name for
 // its first save).
 function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElement {
 	// --- HOOKS ---
@@ -140,6 +141,9 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	}
 
 	// --- EFFECTS ---
+	// NOTE: Only saved projects are autosaved, because the first save asks for the name
+	useCloudAutosave({ canAutosave: canSave && project !== null && hasUnsavedChanges, onAutosave: save });
+
 	useEffect(function registerSaveShortcut() {
 		function handleKeyDown(event: KeyboardEvent): void {
 			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {

@@ -50,6 +50,8 @@ function ProjectActions({
 	// --- UTILS ---
 	async function archiveProject(): Promise<void> {
 		await dataClient.cloudProjects.archive(project.id);
+		// NOTE: An archived project can't be opened again, so its draft would never be used
+		await dataClient.sceneDrafts.delete(project.id);
 		onArchive(project.id);
 	}
 
