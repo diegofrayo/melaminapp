@@ -25,7 +25,7 @@ function ProjectsList({
 	const content = useIntlayer("home-page");
 
 	return (
-		<ul className="flex flex-col divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+		<ul className="flex flex-col divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-white">
 			{projects.map((project) => (
 				<li
 					key={project.id}
