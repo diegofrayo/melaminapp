@@ -3,7 +3,7 @@ import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
 
-import { AlertDialog, Box, Button, Icon, Text } from "~/components/primitive";
+import { AlertDialog, Box, Button, Icon, Paragraph, type IconName } from "~/components/primitive";
 import {
 	editorCommands,
 	editorQueries,
@@ -151,7 +151,7 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 					onChange={handleFileChangeEvent}
 				/>
 			</Box>
-			{importError !== "" && <Text className="text-xs text-red-600">{importError}</Text>}
+			{importError !== "" && <Paragraph className="text-xs text-red-600">{importError}</Paragraph>}
 		</Box>
 	);
 }
@@ -161,7 +161,7 @@ export default EditorToolbar;
 // --- COMPONENTS ---
 
 type ToolbarButtonProps = {
-	icon: React.ComponentProps<typeof Icon>["icon"];
+	icon: IconName;
 	label: string;
 
 	// Optional props
@@ -192,12 +192,12 @@ function ToolbarButton({
 			aria-label={label}
 			className={classes.button}
 			disabled={isDisabled}
-			size="sm"
+			size="SM"
 			title={label}
-			variant="ghost"
+			variant="GHOST"
 			onClick={onClick}
 		>
-			<Icon icon={icon} />
+			<Icon name={icon} />
 		</Button>
 	);
 }

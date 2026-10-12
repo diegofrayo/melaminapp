@@ -5,8 +5,10 @@ import type ReactTypes from "@diegofrayo-pkg/types/react";
 import { keyMirror } from "@diegofrayo-pkg/utilities/arrays-and-objects";
 import { isNonEmptyString } from "@diegofrayo-pkg/validator";
 
-import Box from "./box";
-import Icon from "./icon";
+import Box from "../box";
+import Icon from "../icon";
+import { IconCatalog } from "../icon/icon-catalog";
+import { selectStyles } from "./select.styles";
 
 // --- PROPS & TYPES ---
 
@@ -52,24 +54,32 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 
 	// --- STYLES ---
 	const classes = {
-		container: cn(`dr-select dr-select--${variant.toLowerCase()}`, containerProps.className),
-		label: cn("mb-1 block cursor-pointer text-base font-bold", labelProps.className),
+		container: cn(
+			`dr-select dr-select--${variant.toLowerCase()}`,
+			selectStyles.container,
+			containerProps.className,
+		),
+		label: cn("mb-1 block cursor-pointer text-base font-bold", selectStyles.label, labelProps.className),
 		trigger: cn(
 			"flex w-full cursor-pointer items-center justify-between gap-2 text-left text-sm",
 			"data-disabled:pointer-events-none data-disabled:opacity-40",
+			selectStyles.trigger,
 			isStyledVariant &&
 				cn(
-					"h-9 rounded-md border border-olive-200 bg-olive-100 px-2",
-					"focus:rounded-md focus:outline-1 focus:outline-olive-500",
-					"data-popup-open:rounded-md data-popup-open:outline-1 data-popup-open:outline-olive-500",
-					"data-disabled:text-black data-disabled:opacity-40",
+					"h-9 rounded-md border px-2",
+					"focus:rounded-md focus:outline-1",
+					"data-popup-open:rounded-md data-popup-open:outline-1",
+					"data-disabled:opacity-40",
+					selectStyles.triggerStyled,
 				),
 			className,
 		),
-		icon: "flex items-center text-inherit",
-		value: cn("truncate"),
-		popup:
-			"z-50 w-(--anchor-width) max-h-[min(var(--available-height),20rem)] overflow-y-auto border border-olive-400 bg-white shadow-md shadow-olive-400",
+		icon: cn("flex items-center text-inherit", selectStyles.icon),
+		value: cn("truncate", selectStyles.value),
+		popup: cn(
+			"z-50 max-h-[min(var(--available-height),20rem)] w-(--anchor-width) overflow-y-auto border",
+			selectStyles.popup,
+		),
 	};
 
 	// --- COMPUTED STATES ---
@@ -108,7 +118,7 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 				<SelectPrimitive.Trigger className={classes.trigger}>
 					<SelectPrimitive.Value className={classes.value}>{displayValue}</SelectPrimitive.Value>
 					<SelectPrimitive.Icon className={classes.icon}>
-						<Icon icon="CHEVRON_DOWN" />
+						<Icon name={IconCatalog.CHEVRON_DOWN} />
 					</SelectPrimitive.Icon>
 				</SelectPrimitive.Trigger>
 
@@ -145,14 +155,15 @@ Select.Item = function SelectItem({
 	value: string;
 	className?: string;
 } & Omit<ReactTypes.DOM.HTMLElementAttributes["div"], "children" | "value">): ReactTypes.JSXElement {
+	// --- STYLES ---
+	const classes = {
+		item: cn("flex cursor-pointer items-center gap-1 px-2 py-1 text-base", selectStyles.item, className),
+	};
+
 	return (
 		<SelectPrimitive.Item
 			value={value}
-			className={cn(
-				"flex cursor-pointer items-center gap-1 px-2 py-1 text-base text-black",
-				"data-highlighted:bg-olive-200 data-selected:bg-olive-300",
-				className,
-			)}
+			className={classes.item}
 			{...rest}
 		>
 			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button, Modal, Text, TextInput, Title } from "~/components/primitive";
+import { Box, Button, Modal, Paragraph, TextInput, Title } from "~/components/primitive";
 import dataClient, { type CloudProject } from "~/features/data-client";
 
 type RenameProjectModalProps = {
@@ -83,7 +83,7 @@ function RenameProjectModal({
 			>
 				<Title
 					as="h2"
-					className="text-base font-semibold"
+					className="text-base"
 				>
 					{content.renameModal.title}
 				</Title>
@@ -92,11 +92,13 @@ function RenameProjectModal({
 					value={name}
 					onValueChange={handleNameChange}
 				/>
-				{status === "error" && <Text className="text-xs text-red-600">{content.renameModal.error}</Text>}
+				{status === "error" && (
+					<Paragraph className="text-xs text-red-600">{content.renameModal.error}</Paragraph>
+				)}
 				<Box className="flex justify-end gap-2">
 					<Button
 						type="button"
-						variant="ghost"
+						variant="GHOST"
 						onClick={handleClose}
 					>
 						{content.renameModal.cancel}
@@ -104,6 +106,7 @@ function RenameProjectModal({
 					<Button
 						disabled={isSaveDisabled}
 						type="submit"
+						variant="PRIMARY"
 					>
 						{isSaving ? content.renameModal.saving : content.renameModal.save}
 					</Button>

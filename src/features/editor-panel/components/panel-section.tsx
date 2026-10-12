@@ -10,7 +10,7 @@ function PanelSection({ children, title }: PanelSectionProps): React.ReactElemen
 		<section className="flex flex-col gap-2 border-b border-neutral-200 p-4">
 			<Title
 				as="h2"
-				className="text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+				className="text-xs tracking-wide text-neutral-500 uppercase"
 			>
 				{title}
 			</Title>

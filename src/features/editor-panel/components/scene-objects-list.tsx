@@ -3,7 +3,7 @@ import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
 
-import { Box, Button, Icon, RenameInput, Text } from "~/components/primitive";
+import { Box, Button, Icon, Paragraph, RenameInput } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectDefinition,
@@ -67,7 +67,7 @@ function SceneObjectsList(): React.ReactElement {
 	return (
 		<PanelSection title={content.objectsList.title.value}>
 			{objects.length === 0 && (
-				<Text className="text-sm text-neutral-500">{content.objectsList.emptyScene}</Text>
+				<Paragraph className="text-sm text-neutral-500">{content.objectsList.emptyScene}</Paragraph>
 			)}
 			<ul
 				ref={listRef}
@@ -94,12 +94,12 @@ function SceneObjectsList(): React.ReactElement {
 			{hiddenObjectsCount > 0 && (
 				<Button
 					className="self-start"
-					size="sm"
+					size="SM"
 					title={content.objectsList.showAllTitle.value}
-					variant="ghost"
+					variant="GHOST"
 					onClick={handleShowAllClick}
 				>
-					<Icon icon="EYE" />
+					<Icon name="EYE" />
 					{content.objectsList.showAll} ({hiddenObjectsCount} {content.objectsList.hiddenCount})
 				</Button>
 			)}
@@ -196,9 +196,9 @@ function GroupListItem({
 					<Button
 						aria-pressed={isSelected}
 						className={classes.button}
-						size="sm"
+						size="SM"
 						title={content.objectsList.doubleClickToRename.value}
-						variant="ghost"
+						variant="GHOST"
 						onClick={handleClick}
 						onDoubleClick={handleDoubleClick}
 					>
@@ -302,9 +302,9 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 				<Button
 					aria-pressed={isSelected}
 					className={classes.button}
-					size="sm"
+					size="SM"
 					title={content.objectsList.doubleClickToRename.value}
-					variant="ghost"
+					variant="GHOST"
 					onClick={handleClick}
 					onDoubleClick={handleDoubleClick}
 				>

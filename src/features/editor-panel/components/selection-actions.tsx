@@ -48,9 +48,10 @@ function SelectionActions({
 				<Button
 					className="col-span-2"
 					title={content.actions.groupTitle.value}
+					variant="PRIMARY"
 					onClick={handleGroupClick}
 				>
-					<Icon icon="GROUP" />
+					<Icon name="GROUP" />
 					{content.actions.group}
 				</Button>
 			)}
@@ -58,37 +59,37 @@ function SelectionActions({
 				<Button
 					className="col-span-2"
 					title={content.actions.ungroupTitle.value}
-					variant="ghost"
+					variant="GHOST"
 					onClick={handleUngroupClick}
 				>
-					<Icon icon="UNGROUP" />
+					<Icon name="UNGROUP" />
 					{content.actions.ungroup}
 				</Button>
 			)}
 			<Button
 				className="col-span-2"
 				title={`${areHidden ? content.actions.show.value : content.actions.hide.value} (H)`}
-				variant="ghost"
+				variant="GHOST"
 				onClick={handleVisibilityClick}
 			>
-				<Icon icon={areHidden ? "EYE" : "EYE_OFF"} />
+				<Icon name={areHidden ? "EYE" : "EYE_OFF"} />
 				{areHidden ? content.actions.show : content.actions.hide}
 			</Button>
 			<Button
 				title={content.actions.duplicateTitle.value}
-				variant="ghost"
+				variant="GHOST"
 				onClick={handleDuplicateClick}
 			>
-				<Icon icon="COPY" />
+				<Icon name="COPY" />
 				{content.actions.duplicate}
 			</Button>
 			<Button
 				className="text-red-600 hover:bg-red-50"
 				title={content.actions.deleteTitle.value}
-				variant="ghost"
+				variant="GHOST"
 				onClick={handleDeleteClick}
 			>
-				<Icon icon="TRASH" />
+				<Icon name="TRASH" />
 				{content.actions.delete}
 			</Button>
 		</Box>

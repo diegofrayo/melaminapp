@@ -3,8 +3,9 @@ import { AlertDialog as AlertDialogBaseUI } from "@base-ui/react/alert-dialog";
 import cn from "@diegofrayo-pkg/cn";
 import type ReactTypes from "@diegofrayo-pkg/types/react";
 
-import Box from "./box";
-import Button from "./button";
+import Box from "../box";
+import Button from "../button";
+import { alertDialogStyles } from "./alert-dialog.styles";
 
 // --- PROPS & TYPES ---
 
@@ -39,21 +40,27 @@ function AlertDialog({
 }: AlertDialogProps): ReactTypes.JSXElement {
 	// --- STYLES ---
 	const classes = {
-		backdrop:
-			"fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm transition-opacity duration-200 data-open:opacity-100 data-closed:opacity-0 data-starting-style:opacity-0",
-		popup: cn([
+		backdrop: cn(
+			"dr-alert-dialog__backdrop",
+			"fixed inset-0 z-50 transition-opacity duration-200",
+			"data-closed:opacity-0 data-open:opacity-100 data-starting-style:opacity-0",
+			alertDialogStyles.backdrop,
+		),
+		popup: cn(
+			"dr-alert-dialog",
 			"fixed top-1/2 left-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 px-4",
 			"transition-all duration-200",
 			"data-open:scale-100 data-open:opacity-100",
 			"data-closed:scale-95 data-closed:opacity-0",
 			"data-starting-style:scale-95 data-starting-style:opacity-0",
-		]),
-		popupInner: "rounded-lg border border-neutral-200 bg-white p-6 shadow-lg",
-		title: "text-lg font-semibold text-neutral-900",
-		description: "mt-2 text-sm leading-relaxed text-neutral-600",
-		actions: "mt-6 flex gap-3",
-		cancelButton: cn("flex-1 border border-neutral-300", cancelButtonClassName),
-		confirmButton: cn("flex-1", confirmButtonClassName),
+			alertDialogStyles.popup,
+		),
+		popupInner: cn("rounded-2xl p-6", alertDialogStyles.popupInner),
+		title: cn("text-lg font-bold", alertDialogStyles.title),
+		description: cn("mt-2 text-sm leading-relaxed", alertDialogStyles.description),
+		actions: cn("mt-6 flex gap-3", alertDialogStyles.actions),
+		cancelButton: cn("flex-1", alertDialogStyles.cancelButton, cancelButtonClassName),
+		confirmButton: cn("flex-1", alertDialogStyles.confirmButton, confirmButtonClassName),
 	};
 
 	// --- HANDLERS ---
@@ -88,7 +95,6 @@ function AlertDialog({
 									<Button
 										className={classes.cancelButton}
 										disabled={disabled}
-										variant="ghost"
 									/>
 								}
 								onClick={handleCancelClick}

@@ -1,6 +1,6 @@
 import { useIntlayer } from "next-intlayer";
 
-import { Box, ColorInput, NumberInput, Text } from "~/components/primitive";
+import { Box, ColorInput, NumberInput, Paragraph } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { MIN_FONT_SIZE_PX, MIN_TEXT_DIMENSION_MM, MM_PER_PX, TEXT_LINE_HEIGHT } from "./text.constants";
@@ -64,7 +64,7 @@ function TextInspector({ object, onPropsChange }: ObjectInspectorProps<TextObjec
 					onValueChange={handleColorChange}
 				/>
 			</Box>
-			<Text className="text-xs text-neutral-500">{content.hint}</Text>
+			<Paragraph className="text-xs text-neutral-500">{content.hint}</Paragraph>
 		</Box>
 	);
 }

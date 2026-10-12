@@ -60,22 +60,22 @@ function RotationAxisRow({ axis, degrees, onRotate }: RotationAxisRowProps): Rea
 			<InlineText className="w-4 text-xs font-medium text-neutral-500">{axisLabel}</InlineText>
 			<Button
 				aria-label={`${content.rotation.rotateAround.value} ${axisLabel} -90°`}
-				size="sm"
-				variant="ghost"
+				size="SM"
+				variant="GHOST"
 				onClick={handleRotateCounterClockwiseClick}
 			>
-				<Icon icon="ROTATE_CCW" />
+				<Icon name="ROTATE_CCW" />
 			</Button>
 			{degrees !== undefined && (
 				<InlineText className="w-10 text-center text-sm tabular-nums">{degrees}°</InlineText>
 			)}
 			<Button
 				aria-label={`${content.rotation.rotateAround.value} ${axisLabel} +90°`}
-				size="sm"
-				variant="ghost"
+				size="SM"
+				variant="GHOST"
 				onClick={handleRotateClockwiseClick}
 			>
-				<Icon icon="ROTATE_CW" />
+				<Icon name="ROTATE_CW" />
 			</Button>
 		</Box>
 	);

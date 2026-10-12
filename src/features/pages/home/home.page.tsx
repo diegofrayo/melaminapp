@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Icon, Link, Text, Title } from "~/components/primitive";
+import { Box, Icon, Link, Paragraph, Title } from "~/components/primitive";
 import type { CloudProject } from "~/features/data-client";
 
 import ProjectsList from "./components/projects-list";
@@ -43,21 +43,26 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 	return (
 		<main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8">
 			<header className="flex items-center justify-between gap-4">
-				<Title className="text-2xl font-semibold">{content.title}</Title>
+				<Title
+					as="h1"
+					className="text-2xl"
+				>
+					{content.title}
+				</Title>
 				<Link
 					className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-neutral-900 px-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
 					href="/project/new"
 					prefetch={false}
 				>
-					<Icon icon="PLUS" />
+					<Icon name="PLUS" />
 					{content.newProject}
 				</Link>
 			</header>
 
 			<Box className="flex flex-col gap-2">
-				{errorMessage !== "" && <Text className="text-sm text-red-600">{errorMessage}</Text>}
+				{errorMessage !== "" && <Paragraph className="text-sm text-red-600">{errorMessage}</Paragraph>}
 				{currentProjects.length === 0 && (
-					<Text className="text-sm text-neutral-500">{content.empty}</Text>
+					<Paragraph className="text-sm text-neutral-500">{content.empty}</Paragraph>
 				)}
 				{currentProjects.length > 0 && (
 					<ProjectsList

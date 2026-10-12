@@ -34,12 +34,12 @@ function VisibilityToggle({ isHidden, label, objectIds }: VisibilityToggleProps)
 			aria-label={actionLabel}
 			aria-pressed={isHidden}
 			className={classes.button}
-			size="sm"
+			size="SM"
 			title={actionLabel}
-			variant="ghost"
+			variant="GHOST"
 			onClick={handleClick}
 		>
-			<Icon icon={isHidden ? "EYE_OFF" : "EYE"} />
+			<Icon name={isHidden ? "EYE_OFF" : "EYE"} />
 		</Button>
 	);
 }

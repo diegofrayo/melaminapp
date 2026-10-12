@@ -1,6 +1,6 @@
 import { useIntlayer } from "next-intlayer";
 
-import { Box, NumberInput, Text } from "~/components/primitive";
+import { Box, NumberInput, Paragraph } from "~/components/primitive";
 import { formatCentimeters, type Vector3 } from "~/features/editor-3d";
 
 type PositionFieldsProps = {
@@ -59,7 +59,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 					onValueChange={handleZChange}
 				/>
 			</Box>
-			<Text className="text-xs text-neutral-400">{content.position.cornerHint}</Text>
+			<Paragraph className="text-xs text-neutral-400">{content.position.cornerHint}</Paragraph>
 		</Box>
 	);
 }

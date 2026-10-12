@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button, Icon, Modal, Text, TextInput, Title } from "~/components/primitive";
+import { Box, Button, Icon, Modal, Paragraph, TextInput, Title } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 
 type SignInModalProps = {
@@ -70,18 +70,23 @@ function SignInModal({ visible, onClose }: SignInModalProps): React.ReactElement
 			<Box className="flex flex-col gap-3">
 				<Title
 					as="h2"
-					className="text-base font-semibold"
+					className="text-base"
 				>
 					{content.signInModal.title}
 				</Title>
 
 				{isSent && (
 					<>
-						<Text className={classes.description}>
+						<Paragraph className={classes.description}>
 							{content.signInModal.sent} <strong>{email.trim()}</strong>
-						</Text>
+						</Paragraph>
 						<Box className={classes.actions}>
-							<Button onClick={handleClose}>{content.signInModal.close}</Button>
+							<Button
+								variant="PRIMARY"
+								onClick={handleClose}
+							>
+								{content.signInModal.close}
+							</Button>
 						</Box>
 					</>
 				)}
@@ -91,7 +96,7 @@ function SignInModal({ visible, onClose }: SignInModalProps): React.ReactElement
 						className="flex flex-col gap-3"
 						onSubmit={handleSubmit}
 					>
-						<Text className={classes.description}>{content.signInModal.description}</Text>
+						<Paragraph className={classes.description}>{content.signInModal.description}</Paragraph>
 						<TextInput
 							label={content.signInModal.email.value}
 							type="email"
@@ -99,12 +104,12 @@ function SignInModal({ visible, onClose }: SignInModalProps): React.ReactElement
 							onValueChange={handleEmailChange}
 						/>
 						{status === "error" && (
-							<Text className="text-xs text-red-600">{content.signInModal.sendError}</Text>
+							<Paragraph className="text-xs text-red-600">{content.signInModal.sendError}</Paragraph>
 						)}
 						<Box className={classes.actions}>
 							<Button
 								type="button"
-								variant="ghost"
+								variant="GHOST"
 								onClick={handleClose}
 							>
 								{content.signInModal.cancel}
@@ -112,8 +117,9 @@ function SignInModal({ visible, onClose }: SignInModalProps): React.ReactElement
 							<Button
 								disabled={isSendDisabled}
 								type="submit"
+								variant="PRIMARY"
 							>
-								<Icon icon="LOG_IN" />
+								<Icon name="LOG_IN" />
 								{isSending ? content.signInModal.sending : content.signInModal.send}
 							</Button>
 						</Box>

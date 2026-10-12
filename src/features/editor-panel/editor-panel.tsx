@@ -34,7 +34,12 @@ function EditorPanel({
 		<aside className="flex h-full flex-col overflow-y-auto border-l border-neutral-200 bg-white">
 			<header className="flex flex-col gap-2 border-b border-neutral-200 p-4">
 				<Box className="flex items-center justify-between gap-2">
-					<Title className="shrink-0 text-base font-semibold">{content.appTitle}</Title>
+					<Title
+						as="h1"
+						className="shrink-0 text-base"
+					>
+						{content.appTitle}
+					</Title>
 					{accountControls}
 				</Box>
 				{projectControls}

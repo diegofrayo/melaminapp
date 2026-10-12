@@ -18,7 +18,7 @@ function DragHandle(props: DragHandleProps): React.ReactElement {
 			{...props}
 		>
 			<Icon
-				icon="DRAG_HANDLE"
+				name="DRAG_HANDLE"
 				size={14}
 			/>
 		</Box>

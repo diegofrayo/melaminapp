@@ -1,7 +1,7 @@
-import { Box, Icon, InlineText } from "~/components/primitive";
+import { Box, Icon, InlineText, type IconName } from "~/components/primitive";
 
 type InspectorHeaderProps = {
-	icon: React.ComponentProps<typeof Icon>["icon"];
+	icon: IconName;
 	title: string;
 
 	// Optional props
@@ -13,7 +13,7 @@ function InspectorHeader({ children, icon, subtitle, title }: InspectorHeaderPro
 	return (
 		<header className="flex flex-col gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-3">
 			<Box className="flex items-center gap-2">
-				<Icon icon={icon} />
+				<Icon name={icon} />
 				<InlineText className="text-sm font-semibold">{title}</InlineText>
 				{subtitle !== undefined && (
 					<InlineText className="ml-auto text-xs text-neutral-500">{subtitle}</InlineText>

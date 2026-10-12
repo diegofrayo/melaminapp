@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { NumberField } from "@base-ui/react/number-field";
 
-import Text from "./text";
+import Paragraph from "./paragraph";
 
 // NOTE: These interactions update the value immediately. Typing only updates it on blur or Enter,
 //       so intermediate values (e.g. "6" while typing "600") don't affect the scene.
@@ -113,7 +113,9 @@ function NumberInput({
 				/>
 				{unit !== undefined && <span className="pr-2 text-xs text-neutral-400">{unit}</span>}
 			</NumberField.Group>
-			{hint !== null && <Text className="text-[11px] text-neutral-400 tabular-nums">{hint}</Text>}
+			{hint !== null && (
+				<Paragraph className="text-[11px] text-neutral-400 tabular-nums">{hint}</Paragraph>
+			)}
 		</NumberField.Root>
 	);
 }

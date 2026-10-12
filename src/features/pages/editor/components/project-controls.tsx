@@ -2,7 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button, Icon, InlineText, RenameInput, Text, TextInput } from "~/components/primitive";
+import {
+	Box,
+	Button,
+	Icon,
+	InlineText,
+	Paragraph,
+	RenameInput,
+	TextInput,
+} from "~/components/primitive";
 import dataClient from "~/features/data-client";
 import { editorQueries, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
 
@@ -150,9 +158,7 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 
 		window.addEventListener("keydown", handleKeyDown);
 
-		return (): void => {
-			window.removeEventListener("keydown", handleKeyDown);
-		};
+		return (): void => window.removeEventListener("keydown", handleKeyDown);
 	}, []);
 
 	return (
@@ -188,16 +194,17 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 					<Button
 						ref={saveButtonRef}
 						disabled={!hasUnsavedChanges}
-						size="sm"
+						size="SM"
 						title={content.saveTitle.value}
+						variant="PRIMARY"
 						onClick={handleSaveClick}
 					>
-						<Icon icon="SAVE" />
+						<Icon name="SAVE" />
 						{content.save}
 					</Button>
 				)}
 			</Box>
-			{errorMessage !== "" && <Text className="text-xs text-red-600">{errorMessage}</Text>}
+			{errorMessage !== "" && <Paragraph className="text-xs text-red-600">{errorMessage}</Paragraph>}
 
 			<NewProjectPopover
 				anchorRef={saveButtonRef}
@@ -258,8 +265,11 @@ function NewProjectPopover({
 								value={name}
 								onValueChange={onNameChange}
 							/>
-							<Button type="submit">
-								<Icon icon="SAVE" />
+							<Button
+								type="submit"
+								variant="PRIMARY"
+							>
+								<Icon name="SAVE" />
 								{content.newProject.save}
 							</Button>
 						</form>

@@ -1,9 +1,15 @@
-import type { ComponentProps } from "react";
+import type ReactTypes from "@diegofrayo-pkg/types/react";
 
-type InlineTextProps = ComponentProps<"span">;
+// --- PROPS & TYPES ---
 
-function InlineText(props: InlineTextProps): React.ReactElement {
-	return <span {...props} />;
+type InlineTextProps = ReactTypes.DOM.HTMLElementAttributes["span"] & {
+	as?: "span" | "strong";
+};
+
+// --- COMPONENT DEFINITION ---
+
+function InlineText({ as: Tag = "span", children, ...rest }: InlineTextProps): ReactTypes.JSXElement {
+	return <Tag {...rest}>{children}</Tag>;
 }
 
 export default InlineText;

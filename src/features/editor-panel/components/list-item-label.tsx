@@ -12,7 +12,7 @@ function ListItemLabel({ icon, name }: ListItemLabelProps): React.ReactElement {
 		<>
 			<Icon
 				className="shrink-0"
-				icon={icon}
+				name={icon}
 			/>
 			<InlineText
 				className="truncate"

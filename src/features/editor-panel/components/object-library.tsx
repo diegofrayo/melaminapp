@@ -41,13 +41,14 @@ function LibraryItem({ type }: LibraryItemProps): React.ReactElement {
 	return (
 		<Button
 			className="justify-start"
+			variant="PRIMARY"
 			onClick={handleClick}
 		>
-			<Icon icon="PLUS" />
+			<Icon name="PLUS" />
 			{label}
 			<Icon
 				className="ml-auto opacity-60"
-				icon={icon}
+				name={icon}
 			/>
 		</Button>
 	);

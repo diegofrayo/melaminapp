@@ -63,26 +63,26 @@ function AccountControls(): React.ReactElement {
 						href="/"
 						title={content.projects.value}
 					>
-						<Icon icon="FOLDER" />
+						<Icon name="FOLDER" />
 					</Link>
 					<Button
 						aria-label={content.signOut.value}
-						size="sm"
+						size="SM"
 						title={content.signOut.value}
-						variant="ghost"
+						variant="GHOST"
 						onClick={handleSignOutClick}
 					>
-						<Icon icon="LOG_OUT" />
+						<Icon name="LOG_OUT" />
 					</Button>
 				</>
 			)}
 			{isSignedOut && (
 				<Button
-					size="sm"
-					variant="ghost"
+					size="SM"
+					variant="GHOST"
 					onClick={handleSignInClick}
 				>
-					<Icon icon="LOG_IN" />
+					<Icon name="LOG_IN" />
 					{content.signIn}
 				</Button>
 			)}

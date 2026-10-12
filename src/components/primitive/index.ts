@@ -1,15 +1,15 @@
 export { default as AlertDialog } from "./alert-dialog";
 export { default as Box } from "./box";
-export { default as Button } from "./button";
+export { default as Button, ButtonSize, ButtonVariant } from "./button";
 export { default as ColorInput } from "./color-input";
 export { default as Dropdown } from "./dropdown";
-export { default as Icon, IconCatalog } from "./icon";
+export { default as Icon, IconCatalog, type IconName } from "./icon";
 export { default as InlineText } from "./inline-text";
 export { default as Link } from "./link";
 export { default as Modal } from "./modal";
 export { default as NumberInput } from "./number-input";
+export { default as Paragraph } from "./paragraph";
 export { default as RenameInput } from "./rename-input";
 export { default as Select } from "./select";
-export { default as Text } from "./text";
 export { default as TextInput } from "./text-input";
 export { default as Title } from "./title";

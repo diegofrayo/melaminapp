@@ -2,7 +2,7 @@ import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
 
-import { Box, Button, Text } from "~/components/primitive";
+import { Box, Button, Paragraph } from "~/components/primitive";
 
 import { MELAMINE_FINISHES } from "./wood-sheet.constants";
 
@@ -22,7 +22,7 @@ function WoodSheetFinishPicker({
 
 	return (
 		<Box className="flex flex-col gap-1">
-			<Text className="text-xs text-neutral-500">{content.finish}</Text>
+			<Paragraph className="text-xs text-neutral-500">{content.finish}</Paragraph>
 			<Box className="flex flex-wrap gap-1.5">
 				{MELAMINE_FINISHES.map((finish) => (
 					<FinishSwatch
@@ -70,7 +70,7 @@ function FinishSwatch({ color, isSelected, name, onSelect }: FinishSwatchProps):
 			className={classes.swatch}
 			style={{ backgroundColor: color }}
 			title={name}
-			variant="ghost"
+			variant="GHOST"
 			onClick={handleClick}
 		/>
 	);

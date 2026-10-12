@@ -6,6 +6,8 @@ import cn from "@diegofrayo-pkg/cn";
 import type ReactTypes from "@diegofrayo-pkg/types/react";
 import { keyMirror } from "@diegofrayo-pkg/utilities/arrays-and-objects";
 
+import { dropdownStyles } from "./dropdown.styles";
+
 // --- PROPS & TYPES ---
 
 type DropdownProps = {
@@ -29,12 +31,18 @@ Dropdown.Trigger = function DropdownTrigger({
 	className = "",
 	...rest
 }: DropdownTriggerProps): ReactTypes.JSXElement {
+	// --- STYLES ---
+	const classes = {
+		trigger: cn(
+			"flex shrink-0 items-center justify-center rounded-full",
+			dropdownStyles.trigger,
+			className,
+		),
+	};
+
 	return (
 		<MenuPrimitive.Trigger
-			className={cn(
-				"flex shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-sky-500 data-popup-open:bg-neutral-100",
-				className,
-			)}
+			className={classes.trigger}
 			{...rest}
 		>
 			{children}
@@ -53,23 +61,26 @@ Dropdown.Popup = function DropdownPopup({
 	align = "end",
 	sideOffset = 8,
 }: DropdownPopupProps): ReactTypes.JSXElement {
+	// --- STYLES ---
+	const classes = {
+		positioner: cn("z-50 outline-hidden", dropdownStyles.positioner),
+		popup: cn(
+			"w-56 rounded-lg border py-1 outline-hidden",
+			"transition-[transform,opacity] duration-150 ease-out",
+			"data-ending-style:scale-95 data-ending-style:opacity-0",
+			"data-starting-style:scale-95 data-starting-style:opacity-0",
+			dropdownStyles.popup,
+		),
+	};
+
 	return (
 		<MenuPrimitive.Portal>
 			<MenuPrimitive.Positioner
-				className="z-50 outline-hidden"
+				className={classes.positioner}
 				align={align}
 				sideOffset={sideOffset}
 			>
-				<MenuPrimitive.Popup
-					className={cn(
-						"w-48 rounded-lg border border-neutral-200 bg-white py-1 shadow-lg outline-hidden",
-						"transition-[transform,opacity] duration-150 ease-out",
-						"data-ending-style:scale-95 data-ending-style:opacity-0",
-						"data-starting-style:scale-95 data-starting-style:opacity-0",
-					)}
-				>
-					{children}
-				</MenuPrimitive.Popup>
+				<MenuPrimitive.Popup className={classes.popup}>{children}</MenuPrimitive.Popup>
 			</MenuPrimitive.Positioner>
 		</MenuPrimitive.Portal>
 	);
@@ -95,14 +106,19 @@ Dropdown.Item = function DropdownItem({
 	// --- COMPUTED STATES ---
 	const isDangerVariant = variant === DropdownItemVariant.DANGER;
 
+	// --- STYLES ---
+	const classes = {
+		item: cn(
+			"flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm outline-hidden",
+			dropdownStyles.item,
+			isDangerVariant && dropdownStyles.itemDanger,
+			className,
+		),
+	};
+
 	return (
 		<MenuPrimitive.Item
-			className={cn(
-				"flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm outline-hidden",
-				"data-highlighted:bg-neutral-100",
-				isDangerVariant && "text-red-600",
-				className,
-			)}
+			className={classes.item}
 			onClick={onClick}
 		>
 			{children}

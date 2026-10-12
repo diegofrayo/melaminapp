@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, NumberInput, Select, Text } from "~/components/primitive";
+import { Box, NumberInput, Paragraph, Select } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { LABELS_INTERVALS, MIN_TAPE_LENGTH_MM } from "./measuring-tape.constants";
@@ -65,7 +65,7 @@ function MeasuringTapeInspector({
 					</Select.Item>
 				))}
 			</Select>
-			<Text className="text-xs text-neutral-500">{content.hint}</Text>
+			<Paragraph className="text-xs text-neutral-500">{content.hint}</Paragraph>
 		</Box>
 	);
 }

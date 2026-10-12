@@ -23,23 +23,23 @@ function ZoomButtons(): React.ReactElement {
 			<Button
 				aria-label={content.zoomIn.value}
 				className="rounded-none"
-				size="sm"
+				size="SM"
 				title={content.zoomIn.value}
-				variant="ghost"
+				variant="GHOST"
 				onClick={handleZoomInClick}
 			>
-				<Icon icon="ZOOM_IN" />
+				<Icon name="ZOOM_IN" />
 			</Button>
 			<span className="h-px bg-neutral-200" />
 			<Button
 				aria-label={content.zoomOut.value}
 				className="rounded-none"
-				size="sm"
+				size="SM"
 				title={content.zoomOut.value}
-				variant="ghost"
+				variant="GHOST"
 				onClick={handleZoomOutClick}
 			>
-				<Icon icon="ZOOM_OUT" />
+				<Icon name="ZOOM_OUT" />
 			</Button>
 		</Box>
 	);

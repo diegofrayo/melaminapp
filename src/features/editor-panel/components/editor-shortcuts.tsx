@@ -12,11 +12,11 @@ function EditorShortcuts(): React.ReactElement {
 	return (
 		<Collapsible.Root className="mt-auto border-t border-neutral-200">
 			<Collapsible.Trigger className="group flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-xs font-semibold tracking-wide text-neutral-500 uppercase hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500">
-				<Icon icon="KEYBOARD" />
+				<Icon name="KEYBOARD" />
 				{content.shortcuts.title}
 				<Icon
 					className="ml-auto transition-transform group-data-panel-open:rotate-180"
-					icon="CHEVRON_DOWN"
+					name="CHEVRON_DOWN"
 				/>
 			</Collapsible.Trigger>
 			<Collapsible.Panel className="flex flex-col gap-6 px-4 pb-4">

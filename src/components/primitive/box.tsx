@@ -1,9 +1,27 @@
-import type { ComponentProps } from "react";
+import { forwardRef } from "react";
 
-type BoxProps = ComponentProps<"div">;
+import type ReactTypes from "@diegofrayo-pkg/types/react";
 
-function Box(props: BoxProps): React.ReactElement {
-	return <div {...props} />;
-}
+// --- PROPS & TYPES ---
+
+type BoxProps = ReactTypes.DOM.HTMLElementAttributes["div"] & {
+	as?: "main" | "div" | "section" | "article" | "header" | "aside" | "footer" | "span" | "nav";
+};
+
+// --- COMPONENT DEFINITION ---
+
+const Box = forwardRef<HTMLDivElement, BoxProps>(function Box(
+	{ as: Tag = "div", children, ...rest },
+	ref,
+) {
+	return (
+		<Tag
+			ref={ref}
+			{...rest}
+		>
+			{children}
+		</Tag>
+	);
+});
 
 export default Box;

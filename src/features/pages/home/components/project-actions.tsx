@@ -63,18 +63,18 @@ function ProjectActions({
 					className="size-9"
 					title={content.actions.label.value}
 				>
-					<Icon icon="MORE" />
+					<Icon name="MORE" />
 				</Dropdown.Trigger>
 				<Dropdown.Popup>
 					<Dropdown.Item onClick={handleRenameClick}>
-						<Icon icon="PENCIL" />
+						<Icon name="PENCIL" />
 						{content.actions.rename}
 					</Dropdown.Item>
 					<Dropdown.Item
 						variant={Dropdown.ItemVariant.DANGER}
 						onClick={handleArchiveClick}
 					>
-						<Icon icon="ARCHIVE" />
+						<Icon name="ARCHIVE" />
 						{content.actions.archive}
 					</Dropdown.Item>
 				</Dropdown.Popup>
