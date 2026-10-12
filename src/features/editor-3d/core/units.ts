@@ -16,6 +16,11 @@ export function vectorToRadians(vector: Vector3): [number, number, number] {
 	return [degreesToRadians(vector.x), degreesToRadians(vector.y), degreesToRadians(vector.z)];
 }
 
+// e.g. 600 -> "60 cm", 18 -> "1,8 cm"
+export function formatCentimeters(millimeters: number): string {
+	return `${(millimeters / 10).toLocaleString("es", { maximumFractionDigits: 2 })} cm`;
+}
+
 // --- UTILS ---
 
 function degreesToRadians(degrees: number): number {

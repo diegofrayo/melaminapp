@@ -14,6 +14,7 @@ export {
 } from "./api";
 export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
 export { getUnionBox } from "./core/bounds";
+export { formatCentimeters } from "./core/units";
 export { getObjectBox, getObjectDefinition, getObjectDefinitions } from "./objects/registry";
 export { parseSceneDocument } from "./objects/scene-file";
 export type {

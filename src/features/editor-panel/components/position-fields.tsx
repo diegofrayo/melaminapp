@@ -1,7 +1,7 @@
 import { useIntlayer } from "next-intlayer";
 
 import { Box, NumberInput, Text } from "~/components/primitive";
-import type { Vector3 } from "~/features/editor-3d";
+import { formatCentimeters, type Vector3 } from "~/features/editor-3d";
 
 type PositionFieldsProps = {
 	// Min corner (left, bottom, back) of the object or set of objects
@@ -35,6 +35,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 			<Box className="grid grid-cols-3 gap-2">
 				<NumberInput
 					label="X"
+					formatHint={formatCentimeters}
 					step={1}
 					unit="mm"
 					value={corner.x}
@@ -43,6 +44,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 				<NumberInput
 					label={content.position.elevation.value}
 					min={0}
+					formatHint={formatCentimeters}
 					step={1}
 					unit="mm"
 					value={corner.y}
@@ -50,6 +52,7 @@ function PositionFields({ corner, onCornerChange }: PositionFieldsProps): React.
 				/>
 				<NumberInput
 					label="Z"
+					formatHint={formatCentimeters}
 					step={1}
 					unit="mm"
 					value={corner.z}

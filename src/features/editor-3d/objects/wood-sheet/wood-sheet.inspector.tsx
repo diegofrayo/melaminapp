@@ -2,6 +2,7 @@ import { useIntlayer } from "next-intlayer";
 
 import { Box, NumberInput } from "~/components/primitive";
 
+import { formatCentimeters } from "../../core/units";
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
 import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
@@ -40,6 +41,7 @@ function WoodSheetInspector({
 				<NumberInput
 					label={content.width.value}
 					min={MIN_SHEET_DIMENSION_MM}
+					formatHint={formatCentimeters}
 					unit="mm"
 					value={width}
 					onValueChange={handleWidthChange}
@@ -47,6 +49,7 @@ function WoodSheetInspector({
 				<NumberInput
 					label={content.height.value}
 					min={MIN_SHEET_DIMENSION_MM}
+					formatHint={formatCentimeters}
 					unit="mm"
 					value={height}
 					onValueChange={handleHeightChange}
@@ -54,6 +57,7 @@ function WoodSheetInspector({
 				<NumberInput
 					label={content.thickness.value}
 					min={MIN_SHEET_DIMENSION_MM}
+					formatHint={formatCentimeters}
 					unit="mm"
 					value={thickness}
 					onValueChange={handleThicknessChange}

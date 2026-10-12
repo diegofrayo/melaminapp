@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { NumberField } from "@base-ui/react/number-field";
 
+import Text from "./text";
+
 // NOTE: These interactions update the value immediately. Typing only updates it on blur or Enter,
 //       so intermediate values (e.g. "6" while typing "600") don't affect the scene.
 const LIVE_CHANGE_REASONS = new Set<NumberField.Root.ChangeEventReason>([
@@ -17,6 +19,8 @@ type NumberInputProps = {
 	value: number;
 
 	// Optional props
+	// NOTE: Returns a short text shown below the input (e.g. the value in another unit)
+	formatHint?: (value: number) => string;
 	min?: number;
 	step?: number;
 	unit?: string;
@@ -31,6 +35,7 @@ function NumberInput({
 	min,
 	step = 1,
 	unit,
+	formatHint,
 	onValueChange,
 }: NumberInputProps): React.ReactElement {
 	// --- HOOKS ---
@@ -46,6 +51,9 @@ function NumberInput({
 		setSyncedValue(value);
 		setDraftValue(value);
 	}
+
+	// NOTE: Uses the draft so the hint follows what is being typed
+	const hint = formatHint === undefined ? null : formatHint(draftValue ?? value);
 
 	// --- HANDLERS ---
 	function handleValueChange(
@@ -64,6 +72,16 @@ function NumberInput({
 			setDraftValue(value);
 			return;
 		}
+
+		if (newValue !== value) onValueChange(newValue);
+	}
+
+	// NOTE: Base UI only commits the typed value on blur, so Enter applies it here while keeping
+	//       the focus on the input
+	function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>): void {
+		if (event.key !== "Enter" || draftValue === null) return;
+
+		const newValue = min === undefined ? draftValue : Math.max(min, draftValue);
 
 		if (newValue !== value) onValueChange(newValue);
 	}
@@ -91,9 +109,11 @@ function NumberInput({
 				<NumberField.Input
 					className="w-full min-w-0 bg-transparent px-2 text-sm tabular-nums outline-none"
 					id={inputId}
+					onKeyDown={handleInputKeyDown}
 				/>
 				{unit !== undefined && <span className="pr-2 text-xs text-neutral-400">{unit}</span>}
 			</NumberField.Group>
+			{hint !== null && <Text className="text-[11px] text-neutral-400 tabular-nums">{hint}</Text>}
 		</NumberField.Root>
 	);
 }
