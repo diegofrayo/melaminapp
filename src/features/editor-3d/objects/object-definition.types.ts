@@ -37,10 +37,6 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 	// Local axes that can be resized by dragging the handles in the 3D view
 	resizableAxes: Axis[];
 
-	// Whether a double click on the object in the 3D view starts renaming it (e.g. objects that
-	// show their name, like texts)
-	isRenamedOnDoubleClick?: boolean;
-
 	// Renders the object centered at the origin. Position and rotation are applied by the editor.
 	Component: ComponentType<SceneObjectComponentProps<TObject>>;
 
