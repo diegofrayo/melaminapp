@@ -30,6 +30,8 @@ import {
 	Undo2,
 	Ungroup,
 	Upload,
+	ZoomIn,
+	ZoomOut,
 } from "lucide-react";
 
 export const IconCatalog = {
@@ -64,6 +66,8 @@ export const IconCatalog = {
 	UNGROUP: Ungroup,
 	UPLOAD: Upload,
 	WOOD_SHEET: RectangleVertical,
+	ZOOM_IN: ZoomIn,
+	ZOOM_OUT: ZoomOut,
 } as const;
 
 type IconProps = {

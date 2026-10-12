@@ -12,6 +12,7 @@ import SelectionRectangle from "../interactions/box-selection/selection-rectangl
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
 import SceneEnvironment from "./scene-environment";
 import SceneObjects from "./scene-objects";
+import ZoomButtons from "./zoom-buttons";
 
 const CAMERA_SETTINGS = { fov: 45, near: 0.01, far: 100, position: [1.6, 1.2, 2] } as const;
 
@@ -42,6 +43,7 @@ function EditorCanvas(): React.ReactElement {
 				<BoxSelection />
 			</Canvas>
 			<SelectionRectangle />
+			<ZoomButtons />
 		</Box>
 	);
 }

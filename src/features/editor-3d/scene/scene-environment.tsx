@@ -1,5 +1,7 @@
 import { GizmoHelper, GizmoViewcube, Grid, OrbitControls } from "@react-three/drei";
 
+import { setCameraControls } from "./camera-zoom";
+
 const SHADOW_AREA_SIZE = 6;
 
 // Everything in the scene that is not a user object: lights, floor, camera controls and view cube
@@ -49,6 +51,7 @@ function SceneEnvironment(): React.ReactElement {
 			</mesh>
 
 			<OrbitControls
+				ref={setCameraControls}
 				makeDefault
 				maxPolarAngle={Math.PI / 2}
 				target={[0, 0.2, 0]}
