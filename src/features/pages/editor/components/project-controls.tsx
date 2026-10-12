@@ -187,6 +187,7 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 				{canSave && (
 					<Button
 						ref={saveButtonRef}
+						disabled={!hasUnsavedChanges}
 						size="sm"
 						title={content.saveTitle.value}
 						onClick={handleSaveClick}
