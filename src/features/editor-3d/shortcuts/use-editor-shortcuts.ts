@@ -33,9 +33,6 @@ export function useEditorShortcuts(): void {
 			} else if (isModifierPressed && key === "y") {
 				event.preventDefault();
 				editorCommands.redo();
-			} else if (isModifierPressed && key === "v") {
-				event.preventDefault();
-				editorCommands.pasteObjects();
 			} else if (isModifierPressed && key === "a") {
 				event.preventDefault();
 				editorCommands.selectAll();
@@ -53,10 +50,25 @@ export function useEditorShortcuts(): void {
 			}
 		}
 
+		// NOTE: Ctrl+V is handled with the paste event instead of the keydown one, because it gives
+		//       access to the system clipboard without asking the user for permission
+		function handlePaste(event: ClipboardEvent): void {
+			if (isTypingInFormField(event.target)) return;
+
+			const text = event.clipboardData?.getData("text/plain") ?? "";
+
+			if (text === "") return;
+
+			event.preventDefault();
+			editorCommands.pasteObjects(text);
+		}
+
 		window.addEventListener("keydown", handleKeyDown);
+		window.addEventListener("paste", handlePaste);
 
 		return (): void => {
 			window.removeEventListener("keydown", handleKeyDown);
+			window.removeEventListener("paste", handlePaste);
 		};
 	}, []);
 }

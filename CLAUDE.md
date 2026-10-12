@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Melamina 3D is a browser-based 3D editor for designing melamine furniture (a simpler SketchUp for personal projects). Next.js 16 + React 19, Three.js via React Three Fiber + drei, Zustand, Tailwind 4 + Base UI, Intlayer (Spanish only, no locale prefix in URLs), Supabase for auth and cloud projects. Package manager is pnpm. `docs/implementation-plan.md` has the original design rationale, roadmap and known issues.
+
+## Commands
+
+- `pnpm dev`: dev server through `portless` (served at `melamina-3d.local`). Without portless: `pnpm exec next dev`.
+- `pnpm build:ts`: type-check (uses TypeScript 7 from the `typescript-7` alias package, `tsc --noEmit`).
+- `pnpm lint`: ESLint. `pnpm format`: Prettier on `src/`.
+- `pnpm build`: production build.
+- `pnpm script:detect-dead-code`: knip.
+
+There is no test suite yet. The Husky pre-commit hook runs `build:ts`, then lint-staged (Prettier + ESLint on staged `src/**/*.{ts,tsx}`), then `build`, so all three must pass for a commit to go through.
+
+Required env vars (validated in `src/constants/index.ts`): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `WEBSITE_URL`.
+
+## Lint rules that shape the code
+
+ESLint is strict (`eslint.config.mts`): kebab-case filenames everywhere under `src/` (middle extensions like `.definition.ts` are allowed), explicit function return types, `import type` for types, max 3 params per function (use an object param), max 300 lines per file and 150 per function, no negated conditions / `else` after `return`. Path aliases: `~/*` → `src/*`, `@diegofrayo-pkg/*` → `src/lib/@diegofrayo-pkg/*` (a vendored copy of the author's shared utilities package).
+
+## Architecture
+
+### Editor (`src/features/editor-3d/`)
+
+- **The scene is plain data**: `SceneObject`s and `SceneGroup`s (types in `objects/scene-object.types.ts`), all sizes and positions in **millimeters**, rotations in 90° steps. The UI displays centimeters (`core/units.ts`).
+- **`core/`** is pure TypeScript (no React/Three): box math, rotation/axis mapping, snapping, placement.
+- **`store/`** holds Zustand stores (`editor-store` = scene + selection, `history-store` = undo/redo, `interaction-store`, clipboard). History snapshots the immutable `objects`/`groups` arrays; every scene mutation must call `recordChange()` first (optionally with a `coalesceKey` to merge rapid edits), or wrap multi-step changes like drags in `beginTransaction()`/`endTransaction()`.
+- **`api/` is the only way to read or change the scene.** `editorCommands`, `editorQueries` and the hooks in `api/hooks.ts` are the public API; nothing outside `api/` (including the editor panel and pages) should touch the stores directly. Code outside the feature imports from `~/features/editor-3d` (its `index.ts`).
+- **`objects/` is the plugin point.** Each object type (`wood-sheet`, `measuring-tape`, `text`) is a self-contained folder with `*.definition.ts` implementing `ObjectDefinition` (`objects/object-definition.types.ts`: defaults, `getSize`/`setSize`, resizable axes, 3D `Component` rendered at the origin, `Inspector`, optional `MultipleInspector`), plus its types, constants and `*.content.ts`. A new type is added by creating the folder, adding it to the `SceneObject` union and registering it in `objects/registry.ts`. `objects/scene-file.ts` parses/validates imported scene JSON.
+- **`interactions/`**: direct manipulation in the 3D view (move, resize handles, box selection, snapping guides), built on the generic `use-drag-interaction.ts`.
+- **`scene/`**: the R3F canvas, environment, per-object nodes, selection box/dimension labels, zoom.
+- **`shortcuts/`**: keyboard shortcuts and their displayed list.
+
+### Editor panel (`src/features/editor-panel/`)
+
+DOM side panel (object library, objects list with drag-to-reorder, inspectors, toolbar). It never touches Three.js; it talks to the editor only through `editorCommands`/queries/hooks.
+
+### Pages and routes
+
+- `src/app/` routes are thin: they call a server loader and render a page component from `src/features/pages/<page>/` (`*.loader.server.ts`, `*.page.tsx`, page-specific components, hooks and stores).
+- `/` lists the signed-in user's projects; anonymous users are redirected to `/project/<new uuid>`. `/project/[projectId]` is the editor; the page is keyed by `projectId` so its state resets between projects.
+- The editor page autosaves a local draft after every change (`use-scene-autosave`) and, for signed-in users with an existing cloud project, saves to Supabase every 5 minutes while there are unsaved changes (`use-cloud-autosave`).
+
+### Data access
+
+- **Client side**: everything goes through the `dataClient` facade in `src/features/data-client/` (see the `data-layer` skill). Repositories are defined as interfaces in `common/types.ts` (`auth`, `cloudProjects`, `sceneDrafts`). Scene drafts live in local storage (signed-in users get one per project id; anonymous users share a single draft keyed by `null`); auth and cloud projects always go through the app's Next.js API routes via the `next-api` client.
+- **Server side**: `src/app/api/**/route.ts` handlers use `src/features/server/` — `createSupabaseServerClient()` (cookie-based session), `getAuthenticatedUser`, `parseJSONBody`, `ApiError` + `handleApiError`, validators and `ProjectsService`. Auth is Supabase magic links.
+- **Supabase**: projects live in the `"melamina-3d".projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melamina-3d/projects/<user_id>/<project-name>-<project-id>.json`. Migrations are in `supabase/migrations/`.
+
+### i18n
+
+User-facing text lives in Intlayer `*.content.ts` files next to the code that uses it, not inline in components.
+
+## Project skills
+
+Skills in this setup encode the author's conventions and should be applied when relevant: `react-guidelines` (any `.tsx`), `typescript-guidelines` (file naming, object params/returns), `data-layer` (anything in `src/features/data-client/`). Custom agents live in `.claude/agents/` (`code-reviewer`, `commit-and-push`, frontend developer).
