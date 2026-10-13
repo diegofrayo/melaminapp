@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
+import { copyToClipboard } from "@diegofrayo-pkg/utilities/browser/clipboard";
 
 import { AlertDialog, Box, Button, Icon, Paragraph, type IconName } from "~/components/primitive";
 import {
@@ -39,10 +40,27 @@ function EditorToolbar({
 	// --- STATES & REFS ---
 	const [importError, setImportError] = useState("");
 	const [isNewSceneDialogOpen, setIsNewSceneDialogOpen] = useState(false);
+	const [isSceneJSONCopied, setIsSceneJSONCopied] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	// --- COMPUTED STATES ---
 	const errorMessage = importError === "" ? actionsErrorMessage : importError;
+
+	// --- EFFECTS ---
+	useEffect(
+		function resetSceneJSONCopiedFeedback() {
+			if (!isSceneJSONCopied) return undefined;
+
+			const timeoutId = window.setTimeout(() => {
+				setIsSceneJSONCopied(false);
+			}, 2000);
+
+			return (): void => {
+				window.clearTimeout(timeoutId);
+			};
+		},
+		[isSceneJSONCopied],
+	);
 
 	// --- HANDLERS ---
 	function handleUndoClick(): void {
@@ -79,6 +97,11 @@ function EditorToolbar({
 		});
 	}
 
+	async function handleCopySceneJSONClick(): Promise<void> {
+		await copyToClipboard(editorQueries.exportSceneFile());
+		setIsSceneJSONCopied(true);
+	}
+
 	function handleImportClick(): void {
 		fileInputRef.current?.click();
 	}
@@ -98,6 +121,10 @@ function EditorToolbar({
 	}
 
 	// --- UTILS ---
+	function handleCopySceneJSONClickEvent(): void {
+		handleCopySceneJSONClick().catch(() => undefined);
+	}
+
 	function handleFileChangeEvent(event: React.ChangeEvent<HTMLInputElement>): void {
 		handleFileChange(event).catch(() => undefined);
 	}
@@ -139,6 +166,15 @@ function EditorToolbar({
 					icon="DOWNLOAD"
 					label={content.toolbar.exportScene.value}
 					onClick={handleExportClick}
+				/>
+				<ToolbarButton
+					icon={isSceneJSONCopied ? "CHECK" : "COPY"}
+					label={
+						isSceneJSONCopied
+							? content.toolbar.sceneJSONCopied.value
+							: content.toolbar.copySceneJSON.value
+					}
+					onClick={handleCopySceneJSONClickEvent}
 				/>
 				{actions}
 				<AlertDialog

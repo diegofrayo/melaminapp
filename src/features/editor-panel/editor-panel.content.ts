@@ -18,6 +18,8 @@ const editorPanelContent = {
 			},
 			importScene: t({ es: "Importar escena (.json)" }),
 			exportScene: t({ es: "Exportar escena (.json)" }),
+			copySceneJSON: t({ es: "Copiar el JSON de la escena al portapapeles" }),
+			sceneJSONCopied: t({ es: "JSON copiado" }),
 			boxSelection: t({
 				es: "Selección por área (B): arrastra en la vista 3D para seleccionar varios objetos",
 			}),
