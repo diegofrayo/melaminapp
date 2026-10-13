@@ -3,6 +3,7 @@ import { useIntlayer } from "next-intlayer";
 
 import { Box, NumberInput, Paragraph, Select } from "~/components/primitive";
 
+import { formatCentimeters } from "../../core/units";
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { LABELS_INTERVALS, MIN_TAPE_LENGTH_MM } from "./measuring-tape.constants";
 import type { MeasuringTapeObject } from "./measuring-tape.types";
@@ -41,6 +42,7 @@ function MeasuringTapeInspector({
 			<NumberInput
 				label={content.length.value}
 				min={MIN_TAPE_LENGTH_MM}
+				formatHint={formatCentimeters}
 				unit="mm"
 				value={length}
 				onValueChange={handleLengthChange}
