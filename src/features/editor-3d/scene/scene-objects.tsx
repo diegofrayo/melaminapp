@@ -32,8 +32,9 @@ function SceneObjects(): React.ReactElement {
 					/>
 				))}
 			{selection.kind === "object" && !selection.object.isHidden && (
-				<ResizeHandles object={selection.object} />
+				<ResizeHandles objects={[selection.object]} />
 			)}
+			{selection.kind === "group" && <ResizeHandles objects={selection.objects} />}
 			{isSetOfObjectsSelected && selectionBox !== null && <SelectionBox box={selectionBox} />}
 			{selectionBox !== null && <SelectionDimensions box={selectionBox} />}
 			<SnapGuides selectionBox={selectionBox} />

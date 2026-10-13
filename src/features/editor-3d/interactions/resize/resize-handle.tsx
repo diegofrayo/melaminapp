@@ -22,12 +22,13 @@ const HANDLE_SCREEN_SIZE_FACTOR = 0.009;
 type ResizeHandleProps = {
 	axis: Axis;
 	box: AxisAlignedBox;
-	objectId: string;
+	objectIds: string[];
 	side: 1 | -1;
 };
 
-// Handle placed at the center of one face of the object. Dragging it moves that face along its axis.
-function ResizeHandle({ axis, box, objectId, side }: ResizeHandleProps): React.ReactElement {
+// Handle placed at the center of one face of an object, or of a set of objects (e.g. a group).
+// Dragging it moves that face along its axis.
+function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.ReactElement {
 	// --- HOOKS ---
 	const { startDrag } = useDragInteraction();
 
@@ -63,7 +64,7 @@ function ResizeHandle({ axis, box, objectId, side }: ResizeHandleProps): React.R
 		const axisDirection = new THREE.Vector3().setComponent(AXIS_INDEX[axis], side);
 		const axisOrigin = new THREE.Vector3(...facePosition);
 
-		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: [objectId] });
+		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: objectIds });
 
 		startDrag(event, {
 			onDragMove({ nativeEvent, ray }) {
@@ -90,7 +91,7 @@ function ResizeHandle({ axis, box, objectId, side }: ResizeHandleProps): React.R
 				else if (isSnappingEnabled) size = startSize + snapToStep(distance, DRAG_SNAP_STEP_MM);
 
 				setSnapGuides(guides);
-				editorCommands.resizeObject(objectId, { axis, side, size: Math.max(MIN_SIZE_MM, size) });
+				editorCommands.resizeObjects(objectIds, { axis, side, size: Math.max(MIN_SIZE_MM, size) });
 			},
 			onDragEnd: clearSnapGuides,
 		});

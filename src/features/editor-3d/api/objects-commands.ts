@@ -3,8 +3,15 @@ import type { SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { createObjectCopies, getCopiesOffset, getWholeGroups } from "./copy-objects";
+import { resizeObjects } from "./resize-objects";
 import { rotateObjects } from "./rotate-objects";
 import { getObjectsBox, getObjectsByIds, keepCornerInPlace, updateObjects } from "./utils";
+
+type ResizeObjectsParams = {
+	axis: Axis;
+	side: 1 | -1;
+	size: number;
+};
 
 // Commands that change several objects at once, as a single piece (e.g. the current selection)
 export const objectsCommands = {
@@ -61,6 +68,14 @@ export const objectsCommands = {
 				next: { ...object, props: { ...object.props, ...props } } as SceneObject,
 			}),
 		);
+	},
+
+	// Resizes the objects as a single piece along a world axis (see `resizeObjects`)
+	resizeObjects(objectIds: string[], { axis, side, size }: ResizeObjectsParams): void {
+		const resizedObjects = resizeObjects({ axis, objects: getObjectsByIds(objectIds), side, size });
+
+		recordChange({ coalesceKey: `resize-objects:${objectIds.join()}` });
+		updateObjects(objectIds, (object) => resizedObjects.find(({ id }) => id === object.id) ?? object);
 	},
 
 	rotateObjects(objectIds: string[], axis: Axis, direction: 1 | -1): void {

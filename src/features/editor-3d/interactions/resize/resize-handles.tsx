@@ -1,17 +1,24 @@
+import { getUnionBox } from "../../core/bounds";
 import { getObjectBox, getResizableWorldAxes } from "../../objects/registry";
 import type { SceneObject } from "../../objects/scene-object.types";
 import ResizeHandle from "./resize-handle";
 
+const AXES = ["x", "y", "z"] as const;
 const SIDES = [1, -1] as const;
 
 type ResizeHandlesProps = {
-	object: SceneObject;
+	// A single object, or a set of objects resized as a single piece (e.g. a group)
+	objects: SceneObject[];
 };
 
-function ResizeHandles({ object }: ResizeHandlesProps): React.ReactElement {
+function ResizeHandles({ objects }: ResizeHandlesProps): React.ReactElement {
 	// --- COMPUTED STATES ---
-	const box = getObjectBox(object);
-	const axes = getResizableWorldAxes(object);
+	const box = getUnionBox(objects.map(getObjectBox));
+	const objectIds = objects.map(({ id }) => id);
+	// NOTE: A set of objects can be resized along an axis if any of them can stretch along it
+	const axes = AXES.filter((axis) =>
+		objects.some((object) => getResizableWorldAxes(object).includes(axis)),
+	);
 
 	return (
 		<group>
@@ -21,7 +28,7 @@ function ResizeHandles({ object }: ResizeHandlesProps): React.ReactElement {
 						key={`${axis}${side}`}
 						axis={axis}
 						box={box}
-						objectId={object.id}
+						objectIds={objectIds}
 						side={side}
 					/>
 				)),
