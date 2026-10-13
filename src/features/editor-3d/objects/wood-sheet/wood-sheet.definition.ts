@@ -14,7 +14,7 @@ const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
 	createProps: () => ({
 		color: MELAMINE_FINISHES[0].color,
 		height: 400,
-		thickness: 18,
+		thickness: 16,
 		width: 600,
 	}),
 	getSize: (props) => ({ x: props.width, y: props.height, z: props.thickness }),
