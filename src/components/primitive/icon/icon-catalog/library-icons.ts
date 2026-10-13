@@ -25,6 +25,7 @@ export { RotateCcwIcon as ROTATE_CCW } from "lucide-react";
 export { RotateCwIcon as ROTATE_CW } from "lucide-react";
 export { RulerIcon as MEASURING_TAPE } from "lucide-react";
 export { SaveIcon as SAVE } from "lucide-react";
+export { ShapesIcon as SHAPE } from "lucide-react";
 export { SquareDashedMousePointerIcon as BOX_SELECTION } from "lucide-react";
 export { Trash2Icon as TRASH } from "lucide-react";
 export { TypeIcon as TEXT } from "lucide-react";
