@@ -37,6 +37,8 @@ const prettierConfig = {
 	importOrderParserPlugins: ["typescript", "jsx", "decorators"],
 
 	// plugin: prettier-plugin-tailwindcss
+	// NOTE: The stylesheet has the theme, so the custom utilities (e.g. `text-2xs`) are sorted like the built-in ones
+	tailwindStylesheet: "./src/app/globals.css",
 	tailwindFunctions: ["cva", "cn", "clsx", "tw"],
 	tailwindAttributes: ["wrapperClassName", "contentClassName", "containerClassName"],
 	tailwindPreserveWhitespace: false,

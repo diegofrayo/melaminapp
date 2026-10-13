@@ -113,9 +113,7 @@ function NumberInput({
 				/>
 				{unit !== undefined && <span className="pr-2 text-xs text-neutral-400">{unit}</span>}
 			</NumberField.Group>
-			{hint !== null && (
-				<Paragraph className="text-[11px] text-neutral-400 tabular-nums">{hint}</Paragraph>
-			)}
+			{hint !== null && <Paragraph className="text-2xs text-neutral-400 tabular-nums">{hint}</Paragraph>}
 		</NumberField.Root>
 	);
 }

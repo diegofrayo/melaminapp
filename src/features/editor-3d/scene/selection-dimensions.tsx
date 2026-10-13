@@ -69,7 +69,7 @@ function DimensionLabel({ offset, position, value }: DimensionLabelProps): React
 			style={{ pointerEvents: "none", transform: offset }}
 			zIndexRange={[10, 0]}
 		>
-			<InlineText className="block rounded bg-neutral-900/85 px-1.5 py-0.5 text-[11px] whitespace-nowrap text-white tabular-nums">
+			<InlineText className="block rounded bg-neutral-900/85 px-1.5 py-0.5 text-2xs whitespace-nowrap text-white tabular-nums">
 				{formatMillimeters(value)}
 			</InlineText>
 		</Html>

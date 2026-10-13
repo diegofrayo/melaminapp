@@ -97,7 +97,7 @@ function TapeLabel({ color, isEnd, position, x }: TapeLabelProps): React.ReactEl
 	const classes = {
 		label: cn(
 			"block rounded px-1.5 py-0.5 whitespace-nowrap text-neutral-900 tabular-nums",
-			isEnd ? "text-[11px] font-semibold" : "border bg-white/90 text-[10px] font-medium",
+			isEnd ? "text-2xs font-semibold" : "border bg-white/90 text-3xs font-medium",
 		),
 	};
 	const style = isEnd ? { backgroundColor: color } : { borderColor: color };

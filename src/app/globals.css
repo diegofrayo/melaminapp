@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@theme {
+	/* Sizes below `text-xs` (12px), for small labels like the input hints and the 3D view labels */
+	--text-2xs: 0.6875rem; /* 11px */
+	--text-3xs: 0.625rem; /* 10px */
+}
