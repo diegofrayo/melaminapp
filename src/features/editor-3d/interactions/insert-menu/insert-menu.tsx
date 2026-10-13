@@ -1,0 +1,101 @@
+import { useIntlayer } from "next-intlayer";
+
+import { Dropdown, Icon, InlineText } from "~/components/primitive";
+
+import { editorCommands } from "../../api";
+import { getObjectDefinitions } from "../../objects/registry";
+import type { SceneObjectType } from "../../objects/scene-object.types";
+import { setInsertMenu, useInteractionStore, type InsertMenu } from "../../store/interaction-store";
+
+// Objects that can be inserted where the 3D view was right-clicked. It's rendered over the canvas, as HTML.
+function InsertMenuPopup(): React.ReactElement | null {
+	// --- HOOKS ---
+	const insertMenu = useInteractionStore((state) => state.insertMenu);
+
+	if (insertMenu === null) return null;
+
+	return <InsertMenuContent insertMenu={insertMenu} />;
+}
+
+export default InsertMenuPopup;
+
+// --- COMPONENTS ---
+
+type InsertMenuContentProps = {
+	insertMenu: InsertMenu;
+};
+
+function InsertMenuContent({ insertMenu }: InsertMenuContentProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("insert-menu");
+
+	// --- COMPUTED STATES ---
+	const anchor = getPointAnchor(insertMenu.screenPoint);
+
+	// --- HANDLERS ---
+	function handleOpenChange(isOpen: boolean): void {
+		if (!isOpen) setInsertMenu(null);
+	}
+
+	return (
+		<Dropdown
+			open
+			onOpenChange={handleOpenChange}
+		>
+			<Dropdown.Popup
+				align="start"
+				anchor={anchor}
+				sideOffset={4}
+			>
+				<InlineText className="block px-4 pt-1.5 pb-1 text-xs font-medium text-neutral-500">
+					{content.title}
+				</InlineText>
+				{getObjectDefinitions().map((definition) => (
+					<InsertMenuItem
+						key={definition.type}
+						insertMenu={insertMenu}
+						type={definition.type}
+					/>
+				))}
+			</Dropdown.Popup>
+		</Dropdown>
+	);
+}
+
+type InsertMenuItemProps = {
+	insertMenu: InsertMenu;
+	type: SceneObjectType;
+};
+
+function InsertMenuItem({ insertMenu, type }: InsertMenuItemProps): React.ReactElement {
+	// --- COMPUTED STATES ---
+	const { icon, label } = getObjectDefinitions().find((definition) => definition.type === type)!;
+
+	// --- HANDLERS ---
+	// NOTE: Without a target (e.g. a click on the sky), the object is placed as from the objects library
+	function handleClick(): void {
+		if (insertMenu.target === null) {
+			editorCommands.addObject(type);
+		} else {
+			editorCommands.addObject(type, insertMenu.target);
+		}
+
+		setInsertMenu(null);
+	}
+
+	return (
+		<Dropdown.Item onClick={handleClick}>
+			<Icon name={icon} />
+			{label}
+		</Dropdown.Item>
+	);
+}
+
+// --- UTILS ---
+
+// Zero-size virtual element at the click point, so the menu opens where the pointer is
+function getPointAnchor(point: InsertMenu["screenPoint"]): { getBoundingClientRect: () => DOMRect } {
+	return {
+		getBoundingClientRect: (): DOMRect => new DOMRect(point.x, point.y, 0, 0),
+	};
+}

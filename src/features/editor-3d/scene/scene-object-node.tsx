@@ -7,6 +7,7 @@ import { vectorToRadians, vectorToSceneUnits } from "../core/units";
 import { useMoveInteraction } from "../interactions/move/use-move-interaction";
 import { getObjectDefinition } from "../objects/registry";
 import type { SceneObject } from "../objects/scene-object.types";
+import { SCENE_OBJECT_ID_KEY } from "./scene-object-node.constants";
 
 type SceneObjectNodeProps = {
 	isSelected: boolean;
@@ -48,6 +49,7 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 		<group
 			position={vectorToSceneUnits(object.position)}
 			rotation={vectorToRadians(object.rotation)}
+			userData={{ [SCENE_OBJECT_ID_KEY]: object.id }}
 			onDoubleClick={handleDoubleClick}
 			onPointerDown={handlePointerDown}
 			onPointerOut={handlePointerOut}

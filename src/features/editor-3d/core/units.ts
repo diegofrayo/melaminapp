@@ -8,6 +8,10 @@ export function mmToSceneUnits(millimeters: number): number {
 	return millimeters / MILLIMETERS_PER_SCENE_UNIT;
 }
 
+export function sceneUnitsToMm(sceneUnits: number): number {
+	return sceneUnits * MILLIMETERS_PER_SCENE_UNIT;
+}
+
 export function vectorToSceneUnits(vector: Vector3): [number, number, number] {
 	return [mmToSceneUnits(vector.x), mmToSceneUnits(vector.y), mmToSceneUnits(vector.z)];
 }

@@ -12,12 +12,22 @@ import { dropdownStyles } from "./dropdown.styles";
 
 type DropdownProps = {
 	children: ReactTypes.Children;
+	// Controlled mode, e.g. for a menu opened without a trigger (like a context menu)
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
 };
 
 // --- COMPONENT DEFINITION ---
 
-function Dropdown({ children }: DropdownProps): ReactTypes.JSXElement {
-	return <MenuPrimitive.Root>{children}</MenuPrimitive.Root>;
+function Dropdown({ children, open, onOpenChange }: DropdownProps): ReactTypes.JSXElement {
+	return (
+		<MenuPrimitive.Root
+			{...(open === undefined ? {} : { open })}
+			{...(onOpenChange === undefined ? {} : { onOpenChange })}
+		>
+			{children}
+		</MenuPrimitive.Root>
+	);
 }
 
 export default Dropdown;
@@ -50,15 +60,21 @@ Dropdown.Trigger = function DropdownTrigger({
 	);
 };
 
+// Element or virtual element (e.g. a point of the screen) the popup is positioned against
+type DropdownPopupAnchor = Element | { getBoundingClientRect: () => DOMRect };
+
 type DropdownPopupProps = {
 	children: ReactTypes.Children;
 	align?: "start" | "center" | "end";
+	// The trigger when it's omitted
+	anchor?: DropdownPopupAnchor;
 	sideOffset?: number;
 };
 
 Dropdown.Popup = function DropdownPopup({
 	children,
 	align = "end",
+	anchor,
 	sideOffset = 8,
 }: DropdownPopupProps): ReactTypes.JSXElement {
 	// --- STYLES ---
@@ -78,6 +94,7 @@ Dropdown.Popup = function DropdownPopup({
 			<MenuPrimitive.Positioner
 				className={classes.positioner}
 				align={align}
+				{...(anchor === undefined ? {} : { anchor })}
 				sideOffset={sideOffset}
 			>
 				<MenuPrimitive.Popup className={classes.popup}>{children}</MenuPrimitive.Popup>

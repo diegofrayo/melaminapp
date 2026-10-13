@@ -9,6 +9,8 @@ import { Box } from "~/components/primitive";
 import { editorCommands, useIsBoxSelectionActive } from "../api";
 import BoxSelection from "../interactions/box-selection/box-selection";
 import SelectionRectangle from "../interactions/box-selection/selection-rectangle";
+import InsertMenuPopup from "../interactions/insert-menu/insert-menu";
+import InsertMenuTrigger from "../interactions/insert-menu/insert-menu-trigger";
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
 import SceneEnvironment from "./scene-environment";
 import SceneObjects from "./scene-objects";
@@ -41,9 +43,11 @@ function EditorCanvas(): React.ReactElement {
 				<SceneEnvironment />
 				<SceneObjects />
 				<BoxSelection />
+				<InsertMenuTrigger />
 			</Canvas>
 			<SelectionRectangle />
 			<ZoomButtons />
+			<InsertMenuPopup />
 		</Box>
 	);
 }

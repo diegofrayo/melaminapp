@@ -1,5 +1,5 @@
 import { getAxisMapping, getPositionFromCorner, getRotatedSize } from "../core/bounds";
-import { getSpawnPosition } from "../core/placement";
+import { getInsertionPosition, getSpawnPosition, type InsertionTarget } from "../core/placement";
 import { rotateQuarterTurn } from "../core/rotation";
 import type { Axis, Vector3 } from "../core/types";
 import { getObjectBox, getObjectDefinition } from "../objects/registry";
@@ -17,21 +17,23 @@ type ResizeObjectParams = {
 
 // Commands that change a single object
 export const objectCommands = {
-	addObject(type: SceneObjectType): void {
+	// Without a target, the object is placed on the floor, to the right of the rest of the scene
+	addObject(type: SceneObjectType, target?: InsertionTarget): void {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition(type);
 		const props = definition.createProps();
 		const rotation = definition.defaultRotation ?? { x: 0, y: 0, z: 0 };
+		const size = getRotatedSize({ size: definition.getSize(props), rotation });
 		// NOTE: TypeScript can't correlate the type with the props of its definition, so it needs a cast
 		const newObject = {
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: definition.label, usedNames: objects.map(({ name }) => name) }),
 			type,
 			props,
-			position: getSpawnPosition({
-				existingBoxes: objects.map(getObjectBox),
-				size: getRotatedSize({ size: definition.getSize(props), rotation }),
-			}),
+			position:
+				target === undefined
+					? getSpawnPosition({ existingBoxes: objects.map(getObjectBox), size })
+					: getInsertionPosition({ size, target }),
 			rotation,
 			groupId: null,
 			isHidden: false,
