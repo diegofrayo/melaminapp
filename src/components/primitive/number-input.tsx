@@ -88,7 +88,7 @@ function NumberInput({
 
 	return (
 		<NumberField.Root
-			className="flex min-w-0 flex-col gap-1"
+			className="flex min-w-0 flex-col"
 			format={{ maximumFractionDigits: 1 }}
 			largeStep={step * 10}
 			step={step}
@@ -105,7 +105,7 @@ function NumberInput({
 					{label}
 				</label>
 			</NumberField.ScrubArea>
-			<NumberField.Group className="flex h-8 items-center rounded-md border border-neutral-300 bg-white focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500">
+			<NumberField.Group className="mt-1 flex h-8 items-center rounded-md border border-neutral-300 bg-white focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500">
 				<NumberField.Input
 					className="w-full min-w-0 bg-transparent px-2 text-sm tabular-nums outline-none"
 					id={inputId}
@@ -113,7 +113,11 @@ function NumberInput({
 				/>
 				{unit !== undefined && <span className="pr-2 text-xs text-neutral-400">{unit}</span>}
 			</NumberField.Group>
-			{hint !== null && <Paragraph className="text-2xs text-neutral-400 tabular-nums">{hint}</Paragraph>}
+			{hint !== null && (
+				<Paragraph className="mt-0.5 ml-auto pr-1 text-2xs text-neutral-400 tabular-nums">
+					{hint}
+				</Paragraph>
+			)}
 		</NumberField.Root>
 	);
 }
