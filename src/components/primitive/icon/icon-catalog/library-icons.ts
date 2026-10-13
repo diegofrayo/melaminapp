@@ -16,6 +16,7 @@ export { GroupIcon as GROUP } from "lucide-react";
 export { KeyboardIcon as KEYBOARD } from "lucide-react";
 export { LogInIcon as LOG_IN } from "lucide-react";
 export { LogOutIcon as LOG_OUT } from "lucide-react";
+export { MoveHorizontalIcon as TELESCOPIC_RAIL } from "lucide-react";
 export { PencilIcon as PENCIL } from "lucide-react";
 export { PlusIcon as PLUS } from "lucide-react";
 export { RectangleVerticalIcon as WOOD_SHEET } from "lucide-react";

@@ -1,11 +1,11 @@
 import type { MultipleObjectsInspectorProps } from "../object-definition.types";
 import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
-import type { WoodSheetObject } from "./wood-sheet.types";
+import type { SheetLikeObject } from "./wood-sheet.types";
 
 function WoodSheetMultipleInspector({
 	objects,
 	onPropsChange,
-}: MultipleObjectsInspectorProps<WoodSheetObject>): React.ReactElement {
+}: MultipleObjectsInspectorProps<SheetLikeObject>): React.ReactElement {
 	// --- COMPUTED STATES ---
 	const firstColor = objects[0]?.props.color ?? null;
 	const sharedColor = objects.every(({ props }) => props.color === firstColor) ? firstColor : null;

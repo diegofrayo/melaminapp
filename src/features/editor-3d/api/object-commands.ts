@@ -1,4 +1,4 @@
-import { getAxisMapping, getPositionFromCorner } from "../core/bounds";
+import { getAxisMapping, getPositionFromCorner, getRotatedSize } from "../core/bounds";
 import { getSpawnPosition } from "../core/placement";
 import { rotateQuarterTurn } from "../core/rotation";
 import type { Axis, Vector3 } from "../core/types";
@@ -21,6 +21,7 @@ export const objectCommands = {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition(type);
 		const props = definition.createProps();
+		const rotation = definition.defaultRotation ?? { x: 0, y: 0, z: 0 };
 		// NOTE: TypeScript can't correlate the type with the props of its definition, so it needs a cast
 		const newObject = {
 			id: crypto.randomUUID(),
@@ -29,9 +30,9 @@ export const objectCommands = {
 			props,
 			position: getSpawnPosition({
 				existingBoxes: objects.map(getObjectBox),
-				size: definition.getSize(props),
+				size: getRotatedSize({ size: definition.getSize(props), rotation }),
 			}),
-			rotation: { x: 0, y: 0, z: 0 },
+			rotation,
 			groupId: null,
 			isHidden: false,
 		} as SceneObject;

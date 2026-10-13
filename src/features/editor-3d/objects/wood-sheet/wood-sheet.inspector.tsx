@@ -6,12 +6,12 @@ import { formatCentimeters } from "../../core/units";
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
 import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
-import type { WoodSheetObject } from "./wood-sheet.types";
+import type { SheetLikeObject } from "./wood-sheet.types";
 
 function WoodSheetInspector({
 	object,
 	onPropsChange,
-}: ObjectInspectorProps<WoodSheetObject>): React.ReactElement {
+}: ObjectInspectorProps<SheetLikeObject>): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("wood-sheet");
 

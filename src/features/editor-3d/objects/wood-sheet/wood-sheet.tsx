@@ -2,7 +2,7 @@ import { Edges } from "@react-three/drei";
 
 import { mmToSceneUnits } from "../../core/units";
 import type { SceneObjectComponentProps } from "../object-definition.types";
-import type { WoodSheetObject } from "./wood-sheet.types";
+import type { SheetLikeObject } from "./wood-sheet.types";
 
 const EDGE_COLOR = "#71717a";
 const SELECTED_EDGE_COLOR = "#0ea5e9";
@@ -10,7 +10,7 @@ const SELECTED_EDGE_COLOR = "#0ea5e9";
 function WoodSheet({
 	object,
 	isSelected,
-}: SceneObjectComponentProps<WoodSheetObject>): React.ReactElement {
+}: SceneObjectComponentProps<SheetLikeObject>): React.ReactElement {
 	// --- COMPUTED STATES ---
 	const { color, height, thickness, width } = object.props;
 	const geometrySize: [number, number, number] = [

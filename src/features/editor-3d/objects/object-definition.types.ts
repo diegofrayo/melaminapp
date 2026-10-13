@@ -28,6 +28,9 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 	// Default props used when a new object of this type is added to the scene
 	createProps: () => TObject["props"];
 
+	// Rotation (in degrees, multiples of 90) of a new object of this type. No rotation when omitted.
+	defaultRotation?: Vector3;
+
 	// Size of the object (in millimeters) before applying its rotation
 	getSize: (props: TObject["props"]) => Vector3;
 

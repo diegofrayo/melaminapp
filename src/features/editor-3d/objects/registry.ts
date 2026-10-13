@@ -3,6 +3,7 @@ import type { Axis, AxisAlignedBox } from "../core/types";
 import measuringTapeDefinition from "./measuring-tape/measuring-tape.definition";
 import type { ObjectDefinition } from "./object-definition.types";
 import type { SceneObject, SceneObjectType } from "./scene-object.types";
+import telescopicRailDefinition from "./telescopic-rail/telescopic-rail.definition";
 import textDefinition from "./text/text.definition";
 import woodSheetDefinition from "./wood-sheet/wood-sheet.definition";
 
@@ -13,6 +14,7 @@ type ObjectRegistry = {
 // NOTE: Register every new object type here
 const objectRegistry: ObjectRegistry = {
 	"wood-sheet": woodSheetDefinition,
+	"telescopic-rail": telescopicRailDefinition,
 	"measuring-tape": measuringTapeDefinition,
 	text: textDefinition,
 };
