@@ -16,13 +16,20 @@ import { downloadTextFile } from "../utils/download-text-file";
 
 type EditorToolbarProps = {
 	// Optional props
+	actions?: React.ReactNode;
+	actionsErrorMessage?: string;
 	exportFileName?: string;
 
 	// Event handlers
 	onNewScene?: () => void;
 };
 
-function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): React.ReactElement {
+function EditorToolbar({
+	actions,
+	actionsErrorMessage = "",
+	exportFileName,
+	onNewScene,
+}: EditorToolbarProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
 	const canUndo = useCanUndo();
@@ -33,6 +40,9 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 	const [importError, setImportError] = useState("");
 	const [isNewSceneDialogOpen, setIsNewSceneDialogOpen] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+
+	// --- COMPUTED STATES ---
+	const errorMessage = importError === "" ? actionsErrorMessage : importError;
 
 	// --- HANDLERS ---
 	function handleUndoClick(): void {
@@ -130,6 +140,7 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 					label={content.toolbar.exportScene.value}
 					onClick={handleExportClick}
 				/>
+				{actions}
 				<AlertDialog
 					cancelLabel={content.toolbar.newSceneDialog.cancel.value}
 					confirmButtonClassName="bg-red-600 hover:bg-red-700"
@@ -151,7 +162,7 @@ function EditorToolbar({ exportFileName, onNewScene }: EditorToolbarProps): Reac
 					onChange={handleFileChangeEvent}
 				/>
 			</Box>
-			{importError !== "" && <Paragraph className="text-xs text-red-600">{importError}</Paragraph>}
+			{errorMessage !== "" && <Paragraph className="text-xs text-red-600">{errorMessage}</Paragraph>}
 		</Box>
 	);
 }

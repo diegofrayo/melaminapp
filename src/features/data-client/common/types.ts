@@ -18,6 +18,12 @@ export type CloudProject = {
 	archivedAt: string | null;
 };
 
+// Scene of a cloud project, as it was last saved
+export type CloudProjectScene = {
+	groups: SceneGroup[];
+	objects: SceneObject[];
+};
+
 export type User = {
 	id: string;
 	email: string;
@@ -68,6 +74,7 @@ export interface ICloudProjectsRepository {
 	update: (projectId: CloudProject["id"], params: UpdateCloudProjectParams) => Promise<CloudProject>;
 	// Archived projects are hidden from the projects list, and can't be renamed or saved
 	archive: (projectId: CloudProject["id"]) => Promise<CloudProject>;
+	findScene: (projectId: CloudProject["id"]) => Promise<CloudProjectScene>;
 	saveScene: (
 		projectId: CloudProject["id"],
 		params: SaveCloudProjectSceneParams,

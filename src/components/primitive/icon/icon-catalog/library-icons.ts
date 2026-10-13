@@ -3,6 +3,7 @@ export { ArmchairIcon as FURNITURE } from "lucide-react";
 export { ArrowLeftIcon as ARROW_LEFT } from "lucide-react";
 export { BoxIcon as BOX } from "lucide-react";
 export { ChevronDownIcon as CHEVRON_DOWN } from "lucide-react";
+export { CloudDownloadIcon as CLOUD_DOWNLOAD } from "lucide-react";
 export { CopyIcon as COPY } from "lucide-react";
 export { DownloadIcon as DOWNLOAD } from "lucide-react";
 export { EllipsisVerticalIcon as MORE } from "lucide-react";

@@ -16,6 +16,9 @@ type EditorPanelProps = {
 	accountControls?: React.ReactNode;
 	exportFileName?: string;
 	projectControls?: React.ReactNode;
+	// Buttons added to the toolbar, after the export button, and the error of their actions
+	toolbarActions?: React.ReactNode;
+	toolbarErrorMessage?: string;
 
 	// Event handlers
 	onNewScene?: () => void;
@@ -25,6 +28,8 @@ function EditorPanel({
 	accountControls,
 	exportFileName,
 	projectControls,
+	toolbarActions,
+	toolbarErrorMessage,
 	onNewScene,
 }: EditorPanelProps): React.ReactElement {
 	// --- HOOKS ---
@@ -44,6 +49,8 @@ function EditorPanel({
 				</Box>
 				{projectControls}
 				<EditorToolbar
+					actions={toolbarActions}
+					{...(toolbarErrorMessage === undefined ? {} : { actionsErrorMessage: toolbarErrorMessage })}
 					{...(exportFileName === undefined ? {} : { exportFileName })}
 					{...(onNewScene === undefined ? {} : { onNewScene })}
 				/>

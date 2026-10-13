@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
+
 import { EditorCanvas } from "~/features/editor-3d";
 import { EditorPanel } from "~/features/editor-panel";
 
 import AccountControls from "./components/account-controls";
 import ProjectControls from "./components/project-controls";
+import SyncProjectButton from "./components/sync-project-button";
 import type { EditorPageProject } from "./editor.types";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
 import { useCurrentProjectStore } from "./stores/current-project-store";
@@ -21,6 +24,9 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 	// --- HOOKS ---
 	useSceneAutosave({ isSignedIn, projectId, savedProject });
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
+
+	// --- STATES & REFS ---
+	const [syncErrorMessage, setSyncErrorMessage] = useState("");
 
 	// --- HANDLERS ---
 	// NOTE: A new scene of a signed-in user gets its own URL, so it's never saved over the current
@@ -41,6 +47,8 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				accountControls={<AccountControls />}
 				projectControls={<ProjectControls projectId={projectId} />}
+				toolbarActions={<SyncProjectButton onErrorMessageChange={setSyncErrorMessage} />}
+				toolbarErrorMessage={syncErrorMessage}
 				{...(isSignedIn ? { onNewScene: handleNewScene } : {})}
 			/>
 		</main>
