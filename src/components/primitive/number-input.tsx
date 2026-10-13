@@ -16,7 +16,8 @@ const LIVE_CHANGE_REASONS = new Set<NumberField.Root.ChangeEventReason>([
 type NumberInputProps = {
 	// Required props
 	label: string;
-	value: number;
+	// NOTE: `null` leaves the input empty (e.g. when several objects with different values are selected)
+	value: number | null;
 
 	// Optional props
 	// NOTE: Returns a short text shown below the input (e.g. the value in another unit)
@@ -53,7 +54,8 @@ function NumberInput({
 	}
 
 	// NOTE: Uses the draft so the hint follows what is being typed
-	const hint = formatHint === undefined ? null : formatHint(draftValue ?? value);
+	const hintValue = draftValue ?? value;
+	const hint = formatHint === undefined || hintValue === null ? null : formatHint(hintValue);
 
 	// --- HANDLERS ---
 	function handleValueChange(
