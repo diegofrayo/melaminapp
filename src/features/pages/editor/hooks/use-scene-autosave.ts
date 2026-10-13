@@ -4,7 +4,12 @@ import dataClient, { type SceneDraft } from "~/features/data-client";
 import { editorCommands, editorQueries, parseSceneDocument } from "~/features/editor-3d";
 
 import type { EditorPageProject } from "../editor.types";
-import { clearCurrentProject, setCurrentProject } from "../stores/current-project-store";
+import {
+	clearCurrentProject,
+	markCurrentProjectAsOutOfSync,
+	serializeSceneDocument,
+	setCurrentProject,
+} from "../stores/current-project-store";
 
 const AUTOSAVE_DELAY_MS = 500;
 
@@ -47,6 +52,13 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 
 				if (savedProject !== null && savedDocument !== null) {
 					setCurrentProject({ id: savedProject.id, name: savedProject.name, document: savedDocument });
+
+					if (
+						draft !== null &&
+						serializeSceneDocument(draft) !== serializeSceneDocument(savedDocument)
+					) {
+						markCurrentProjectAsOutOfSync();
+					}
 				} else {
 					clearCurrentProject();
 				}

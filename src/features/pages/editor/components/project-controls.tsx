@@ -39,6 +39,7 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	const user = useSessionStore((state) => state.user);
 	const project = useCurrentProjectStore((state) => state.project);
 	const savedSnapshot = useCurrentProjectStore((state) => state.savedSnapshot);
+	const isOutOfSync = useCurrentProjectStore((state) => state.isOutOfSync);
 	const objects = useSceneObjects();
 	const groups = useSceneGroups();
 
@@ -53,15 +54,8 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	const currentSnapshot = useMemo(() => serializeSceneDocument({ groups, objects }), [groups, objects]);
 	const hasUnsavedChanges = project === null ? objects.length > 0 : currentSnapshot !== savedSnapshot;
 	const canSave = user !== null;
-	const statusLabel = getStatusLabel({
-		hasUnsavedChanges,
-		isSaved: project !== null,
-		labels: {
-			allSaved: content.status.allSaved.value,
-			notSaved: content.status.notSaved.value,
-			unsavedChanges: content.status.unsavedChanges.value,
-		},
-	});
+	const statusLabel =
+		content.status[getStatusKey({ hasUnsavedChanges, isOutOfSync, isSaved: project !== null })].value;
 	const projectName = project?.name ?? newProjectName;
 
 	// --- HANDLERS ---
@@ -145,8 +139,12 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	}
 
 	// --- EFFECTS ---
-	// NOTE: Only saved projects are autosaved, because the first save asks for the name
-	useCloudAutosave({ canAutosave: canSave && project !== null && hasUnsavedChanges, onAutosave: save });
+	// NOTE: Only saved projects are autosaved, because the first save asks for the name. An out of sync
+	//       project isn't autosaved either, so an old draft never overwrites a newer cloud version by itself
+	useCloudAutosave({
+		canAutosave: canSave && project !== null && hasUnsavedChanges && !isOutOfSync,
+		onAutosave: save,
+	});
 
 	useEffect(function registerSaveShortcut() {
 		function handleKeyDown(event: KeyboardEvent): void {
@@ -184,8 +182,10 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 						</button>
 					)}
 					{canSave && (
-						<InlineText className="flex items-center gap-1 text-xs text-neutral-500">
-							{hasUnsavedChanges && <span className="size-1.5 rounded-full bg-amber-500" />}
+						<InlineText className="flex items-start gap-1 text-xs text-neutral-500">
+							{hasUnsavedChanges && (
+								<span className="relative top-1 size-1.5 shrink-0 rounded-full bg-amber-500" />
+							)}
 							{statusLabel}
 						</InlineText>
 					)}
@@ -282,14 +282,19 @@ function NewProjectPopover({
 
 // --- UTILS ---
 
-type GetStatusLabelParams = {
+type GetStatusKeyParams = {
 	hasUnsavedChanges: boolean;
+	isOutOfSync: boolean;
 	isSaved: boolean;
-	labels: { allSaved: string; notSaved: string; unsavedChanges: string };
 };
 
-function getStatusLabel({ hasUnsavedChanges, isSaved, labels }: GetStatusLabelParams): string {
-	if (!isSaved) return labels.notSaved;
+function getStatusKey({
+	hasUnsavedChanges,
+	isOutOfSync,
+	isSaved,
+}: GetStatusKeyParams): "allSaved" | "notSaved" | "outOfSync" | "unsavedChanges" {
+	if (!isSaved) return "notSaved";
+	if (isOutOfSync) return "outOfSync";
 
-	return hasUnsavedChanges ? labels.unsavedChanges : labels.allSaved;
+	return hasUnsavedChanges ? "unsavedChanges" : "allSaved";
 }

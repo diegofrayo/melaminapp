@@ -16,12 +16,13 @@ type SyncProjectButtonProps = {
 
 // Replaces the scene and its local draft with the scene saved in Supabase, e.g. to continue in this
 // browser a project saved from another one. It asks first, because the unsaved changes are lost.
-// Only a signed-in user's saved project can be synced, so it's hidden for the rest.
+// Only a signed-in user's saved project can be synced, so it's hidden for the rest. It pings while the opened draft differs from the cloud version.
 function SyncProjectButton({ onErrorMessageChange }: SyncProjectButtonProps): React.ReactElement | null {
 	// --- HOOKS ---
 	const content = useIntlayer("sync-project-button");
 	const user = useSessionStore((state) => state.user);
 	const project = useCurrentProjectStore((state) => state.project);
+	const isOutOfSync = useCurrentProjectStore((state) => state.isOutOfSync);
 
 	// --- STATES & REFS ---
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -68,6 +69,7 @@ function SyncProjectButton({ onErrorMessageChange }: SyncProjectButtonProps): Re
 		<>
 			<Button
 				aria-label={content.title.value}
+				className="relative"
 				disabled={isSyncing}
 				size="SM"
 				title={content.title.value}
@@ -75,6 +77,12 @@ function SyncProjectButton({ onErrorMessageChange }: SyncProjectButtonProps): Re
 				onClick={handleSyncClick}
 			>
 				<Icon name="CLOUD_DOWNLOAD" />
+				{isOutOfSync && (
+					<span className="absolute top-0.5 right-0.5 flex size-2">
+						<span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-75" />
+						<span className="relative inline-flex size-2 rounded-full bg-amber-500" />
+					</span>
+				)}
 			</Button>
 			<AlertDialog
 				cancelLabel={content.dialog.cancel.value}

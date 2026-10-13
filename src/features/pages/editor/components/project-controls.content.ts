@@ -13,6 +13,7 @@ const projectControlsContent = {
 			notSaved: t({ es: "Sin guardar" }),
 			unsavedChanges: t({ es: "Cambios sin guardar" }),
 			allSaved: t({ es: "Todos los cambios guardados" }),
+			outOfSync: t({ es: "El proyecto actual no está sincronizado con su versión en la nube" }),
 		},
 		newProject: {
 			title: t({ es: "Guardar como un proyecto nuevo" }),
