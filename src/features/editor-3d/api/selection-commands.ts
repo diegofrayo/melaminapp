@@ -72,4 +72,13 @@ export const selectionCommands = {
 	toggleBoxSelection(): void {
 		selectionCommands.setBoxSelectionActive(!useInteractionStore.getState().isBoxSelectionActive);
 	},
+
+	// NOTE: The moving mode is UI state, so changing it doesn't record a change in the history
+	setMovingModeActive(isActive: boolean): void {
+		useInteractionStore.setState({ isMovingModeActive: isActive });
+	},
+
+	toggleMovingMode(): void {
+		selectionCommands.setMovingModeActive(!useInteractionStore.getState().isMovingModeActive);
+	},
 };
