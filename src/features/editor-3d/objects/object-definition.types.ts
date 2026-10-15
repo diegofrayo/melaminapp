@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import type { IconCatalog } from "~/components/primitive";
+import type { IconCatalog } from "~/components/primitive/icon";
 
 import type { Axis, SceneObjectBase, Vector3 } from "../core/types";
 

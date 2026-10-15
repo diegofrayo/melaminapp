@@ -4,7 +4,8 @@ import { useIntlayer } from "next-intlayer";
 import cn from "@diegofrayo-pkg/cn";
 import { copyToClipboard } from "@diegofrayo-pkg/utilities/browser/clipboard";
 
-import { AlertDialog, Box, Button, Icon, Paragraph, type IconName } from "~/components/primitive";
+import { AlertDialog, Box, Button, Icon, Paragraph } from "~/components/primitive";
+import type { IconName } from "~/components/primitive/icon";
 import {
 	editorCommands,
 	editorQueries,

@@ -3,7 +3,7 @@ export { default as Box } from "./box";
 export { default as Button } from "./button";
 export { default as ColorInput } from "./color-input";
 export { default as Dropdown } from "./dropdown";
-export { default as Icon, IconCatalog, type IconName } from "./icon";
+export { default as Icon } from "./icon";
 export { default as InlineText } from "./inline-text";
 export { default as Link } from "./link";
 export { default as Modal } from "./modal";

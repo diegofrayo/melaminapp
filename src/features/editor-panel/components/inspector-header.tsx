@@ -1,4 +1,5 @@
-import { Box, Icon, InlineText, type IconName } from "~/components/primitive";
+import { Box, Icon, InlineText } from "~/components/primitive";
+import type { IconName } from "~/components/primitive/icon";
 
 type InspectorHeaderProps = {
 	icon: IconName;

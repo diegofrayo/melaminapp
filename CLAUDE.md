@@ -57,4 +57,13 @@ User-facing text lives in Intlayer `*.content.ts` files next to the code that us
 
 ## Project skills
 
-Skills in this setup encode the author's conventions and should be applied when relevant: `react-guidelines` (any `.tsx`), `typescript-guidelines` (file naming, object params/returns), `data-layer` (anything in `src/features/data-client/`). Custom agents live in `.claude/agents/` (`code-reviewer`, `commit-and-push`, frontend developer).
+Skills in this setup encode the author's conventions and should be applied when relevant: `react-guidelines` (any `.tsx`), `typescript-guidelines` (file naming, object params/returns), `data-layer` (anything in `src/features/data-client/`).
+
+## Agents
+
+Sessions start as the `coordinator` agent (`.claude/settings.json`), which delegates to the project agents in `.claude/agents/`. Files are the hand-off between them:
+
+- `project-manager` → plans with tasks and acceptance criteria in `docs/plans/<slug>.md`.
+- `developer` → implements plan tasks in `src/`, marks them done in the plan, documents how the app works in `docs/specs/`.
+- `qa` → reviews against the plan, writes the plan's "QA review" section and manual test cases in `docs/qa/`.
+- `commit-and-push` (global, from `@diegofrayo-pkg`) → commits on request.

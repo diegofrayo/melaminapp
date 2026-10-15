@@ -1,4 +1,5 @@
-import { Icon, InlineText, type IconCatalog } from "~/components/primitive";
+import { Icon, InlineText } from "~/components/primitive";
+import type { IconCatalog } from "~/components/primitive/icon";
 
 type ListItemLabelProps = {
 	// Required props
