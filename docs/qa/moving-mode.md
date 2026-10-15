@@ -54,7 +54,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, tw
   4. Click the group (A + C) from TC-04 and drag a handle of the group.
   5. Double click A (inside the group), then click (no drag) on a resize handle of A.
   6. Select a sheet that has another object right behind its right handle (from the camera's view) and click (no drag) the outer half of that handle.
-- **Expected**: 1: A grows, with snapping; the cursor is `grabbing` while dragging. 2: the cursor is `ew-resize` again (restored after the drag). 3: a single undo restores the size. 4: the group resizes as a whole. 5 and 6: the selection doesn't change (regression check for QA round 1 issue 1: today the click passes through the handle and re-selects the object behind it, which turns a single group member into the whole group, or selects the other object).
+- **Expected**: 1: A grows, with snapping; the cursor is `grabbing` while dragging. 2: the cursor is `ew-resize` again (restored after the drag). 3: a single undo restores the size. 4: the group resizes as a whole. 5 and 6: the selection doesn't change and the handles stay on the same box (regression check for QA round 1 issue 1, fixed in 901aaa2: the click used to pass through the handle and re-select the object behind it, which turned a single group member into the whole group, or selected the other object).
 - **Automation notes**: dispatch pointer events on the handle mesh; assert `resizeObjects` effect on the size and one history entry; for 5/6 dispatch a click with `delta = 0` whose hits include the handle and an object and assert `selectedObjectIds` unchanged.
 
 ## TC-moving-mode-06: Mode on, dragging moves the selection
