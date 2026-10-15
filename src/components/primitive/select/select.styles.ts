@@ -1,4 +1,14 @@
 import cn from "@diegofrayo-pkg/cn";
+import { keyMirror } from "@diegofrayo-pkg/utilities/arrays-and-objects";
+
+// --- PROPS ---
+
+const SelectVariants = keyMirror(["UNSTYLED", "STYLED"]);
+type SelectVariant = keyof typeof SelectVariants;
+
+export { SelectVariants, type SelectVariant };
+
+// --- STYLES ---
 
 export const selectStyles = {
 	container: cn(),

@@ -2,55 +2,59 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 
 import cn from "@diegofrayo-pkg/cn";
 import type ReactTypes from "@diegofrayo-pkg/types/react";
-import { keyMirror } from "@diegofrayo-pkg/utilities/arrays-and-objects";
 import { isNonEmptyString } from "@diegofrayo-pkg/validator";
 
 import Box from "../box";
 import Icon from "../icon";
 import { IconCatalog } from "../icon/icon-catalog";
-import { selectStyles } from "./select.styles";
+import { selectStyles, SelectVariants, type SelectVariant } from "./select.styles";
 
 // --- PROPS & TYPES ---
 
-const VARIANTS = keyMirror(["UNSTYLED", "STYLED"]);
-type Variant = keyof typeof VARIANTS;
+type SelectValue<Value extends string, Multiple extends boolean> = Multiple extends true
+	? Array<Value>
+	: Value;
+
 type SelectProps<Value extends string, Multiple extends boolean = false> = {
 	children: ReactTypes.Children;
-	variant?: Variant;
 	id: string;
 	className?: string;
-	multiple?: Multiple;
-	defaultValue?: Multiple extends true ? Array<Value> : Value;
-	value?: Multiple extends true ? Array<Value> : Value;
-	disabled?: boolean;
-	formattedValue?: string;
 	componentProps?: {
 		label?: string;
 	};
 	containerProps?: ReactTypes.DOM.HTMLElementAttributes["div"];
+	defaultValue?: SelectValue<Value, Multiple>;
+	disabled?: boolean;
+	formattedValue?: string;
 	labelProps?: ReactTypes.DOM.HTMLElementAttributes["div"];
-	onValueChange?: (value: Multiple extends true ? Array<Value> : Value) => void;
+	multiple?: Multiple;
+	value?: SelectValue<Value, Multiple>;
+	variant?: SelectVariant;
+	onValueChange?: (value: SelectValue<Value, Multiple>) => void;
 };
 
 // --- COMPONENT DEFINITION ---
 
 function Select<Value extends string = string, Multiple extends boolean = false>({
 	children,
-	variant = VARIANTS.UNSTYLED,
 	id,
 	className = "",
-	multiple,
-	defaultValue,
-	formattedValue,
-	value,
-	disabled,
 	componentProps: { label = "" } = {},
 	containerProps = {},
+	defaultValue,
+	disabled,
+	formattedValue,
 	labelProps = {},
+	multiple,
+	value,
+	variant = SelectVariants.UNSTYLED,
 	onValueChange,
 }: SelectProps<Value, Multiple>): ReactTypes.JSXElement {
 	// --- COMPUTED STATES ---
-	const isStyledVariant = variant === VARIANTS.STYLED;
+	const isStyledVariant = variant === SelectVariants.STYLED;
+	const hasLabel = isNonEmptyString(label);
+	const displayValue =
+		formattedValue || (Array.isArray(value) ? `${value[0]} +${value.length - 1}` : value);
 
 	// --- STYLES ---
 	const classes = {
@@ -82,12 +86,8 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 		),
 	};
 
-	// --- COMPUTED STATES ---
-	const displayValue =
-		formattedValue || (Array.isArray(value) ? `${value[0]} +${value.length - 1}` : value);
-
 	// --- HANDLERS ---
-	function handleValueChange(newValue: (Multiple extends true ? Array<Value> : Value) | null): void {
+	function handleValueChange(newValue: SelectValue<Value, Multiple> | null): void {
 		if (newValue === null) return;
 
 		onValueChange?.(newValue);
@@ -106,14 +106,14 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 				{...containerProps}
 				className={classes.container}
 			>
-				{isNonEmptyString(label) ? (
+				{hasLabel && (
 					<SelectPrimitive.Label
 						{...labelProps}
 						className={classes.label}
 					>
 						{label}
 					</SelectPrimitive.Label>
-				) : null}
+				)}
 
 				<SelectPrimitive.Trigger className={classes.trigger}>
 					<SelectPrimitive.Value className={classes.value}>{displayValue}</SelectPrimitive.Value>
@@ -139,25 +139,30 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 	);
 }
 
-Select.variant = VARIANTS;
-
 export default Select;
 
 // --- COMPONENTS ---
+
+type SelectItemProps = Omit<ReactTypes.DOM.HTMLElementAttributes["div"], "children" | "value"> & {
+	children: ReactTypes.Children;
+	value: string;
+	className?: string;
+};
 
 Select.Item = function SelectItem({
 	children,
 	value,
 	className,
 	...rest
-}: {
-	children: ReactTypes.Children;
-	value: string;
-	className?: string;
-} & Omit<ReactTypes.DOM.HTMLElementAttributes["div"], "children" | "value">): ReactTypes.JSXElement {
+}: SelectItemProps): ReactTypes.JSXElement {
 	// --- STYLES ---
 	const classes = {
-		item: cn("flex cursor-pointer items-center gap-1 px-2 py-1 text-base", selectStyles.item, className),
+		item: cn(
+			"dr-select__item",
+			"flex cursor-pointer items-center gap-1 px-2 py-1 text-base",
+			selectStyles.item,
+			className,
+		),
 	};
 
 	return (

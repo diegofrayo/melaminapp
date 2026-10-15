@@ -1,4 +1,14 @@
 import cn from "@diegofrayo-pkg/cn";
+import { keyMirror } from "@diegofrayo-pkg/utilities/arrays-and-objects";
+
+// --- PROPS ---
+
+const DropdownItemVariants = keyMirror(["DEFAULT", "DANGER"]);
+type DropdownItemVariant = keyof typeof DropdownItemVariants;
+
+export { DropdownItemVariants, type DropdownItemVariant };
+
+// --- STYLES ---
 
 export const dropdownStyles = {
 	trigger: cn(

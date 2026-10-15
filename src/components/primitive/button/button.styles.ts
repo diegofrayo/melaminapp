@@ -4,13 +4,13 @@ import { keyMirror } from "@diegofrayo-pkg/utilities/arrays-and-objects";
 
 // --- PROPS ---
 
-const ButtonVariant = keyMirror(["UNSTYLED", "PRIMARY", "GHOST"]);
-type ButtonVariant = keyof typeof ButtonVariant;
+const ButtonVariants = keyMirror(["UNSTYLED", "PRIMARY", "GHOST"]);
+type ButtonVariant = keyof typeof ButtonVariants;
 
-const ButtonSize = keyMirror(["BASE", "SM"]);
-type ButtonSize = keyof typeof ButtonSize;
+const ButtonSizes = keyMirror(["BASE", "SM"]);
+type ButtonSize = keyof typeof ButtonSizes;
 
-export { ButtonVariant, ButtonSize };
+export { ButtonVariants, ButtonSizes, type ButtonVariant, type ButtonSize };
 
 // --- STYLES ---
 
@@ -22,13 +22,13 @@ export const buttonStyles = cva(
 				true: "pointer-events-none opacity-50",
 			},
 			size: {
-				[ButtonSize.BASE]: "h-9 px-3",
-				[ButtonSize.SM]: "h-8 px-2",
+				[ButtonSizes.BASE]: "h-9 px-3",
+				[ButtonSizes.SM]: "h-8 px-2",
 			},
 			variant: {
-				[ButtonVariant.UNSTYLED]: "",
-				[ButtonVariant.PRIMARY]: "bg-neutral-900 text-white hover:bg-neutral-700",
-				[ButtonVariant.GHOST]: "text-neutral-700 hover:bg-neutral-100",
+				[ButtonVariants.UNSTYLED]: "",
+				[ButtonVariants.PRIMARY]: "bg-neutral-900 text-white hover:bg-neutral-700",
+				[ButtonVariants.GHOST]: "text-neutral-700 hover:bg-neutral-100",
 			},
 		},
 		compoundVariants: [],

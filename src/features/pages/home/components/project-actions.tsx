@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
 import { AlertDialog, Dropdown, Icon } from "~/components/primitive";
+import { DropdownItemVariants } from "~/components/primitive/dropdown";
 import dataClient, { type CloudProject } from "~/features/data-client";
 
 import RenameProjectModal from "./rename-project-modal";
@@ -71,7 +72,7 @@ function ProjectActions({
 						{content.actions.rename}
 					</Dropdown.Item>
 					<Dropdown.Item
-						variant={Dropdown.ItemVariant.DANGER}
+						variant={DropdownItemVariants.DANGER}
 						onClick={handleArchiveClick}
 					>
 						<Icon name="ARCHIVE" />
