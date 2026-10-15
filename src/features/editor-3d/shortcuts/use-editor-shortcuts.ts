@@ -40,6 +40,8 @@ export function useEditorShortcuts(): void {
 				editorCommands.showAllObjects();
 			} else if (!isModifierPressed && key === "b") {
 				editorCommands.toggleBoxSelection();
+			} else if (!isModifierPressed && key === "m") {
+				editorCommands.toggleMovingMode();
 			} else if (key === "escape") {
 				// NOTE: The first Esc leaves the box selection, the next one clears the selection
 				if (useInteractionStore.getState().isBoxSelectionActive)

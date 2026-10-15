@@ -23,6 +23,9 @@ const editorPanelContent = {
 			boxSelection: t({
 				es: "Selección por área (B): arrastra en la vista 3D para seleccionar varios objetos",
 			}),
+			movingMode: t({
+				es: "Modo mover (M): arrastra los objetos seleccionados para moverlos",
+			}),
 			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melamina 3D." }),
 		},
 		library: {

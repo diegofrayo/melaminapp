@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-02-moving-mode.md`
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: in-review
 - **Created**: 2026-10-15
 - **Branch**: feat/mlm-02-moving-mode
 - **Ship**: branch + PR
@@ -107,7 +107,7 @@ None of these block T1–T3; T4 and T5 implement the planned defaults and are ea
 - **Notes**: drei's `useCursor` only reacts to `hovered`, not to the cursor value, so `SceneObjectNode` sets the cursor in its own effect keyed on `[isHovered, hoverCursor]` (resets to `auto` on leave, like `useCursor`).
 
 ### T4: `M` shortcut and shortcuts list
-- **Status**: todo
+- **Status**: done
 - **Files**: `src/features/editor-3d/shortcuts/use-editor-shortcuts.ts` (edit), `src/features/editor-3d/shortcuts/editor-shortcuts-list.content.ts` (edit)
 - **Depends on**: T1
 - **Steps**:
@@ -116,9 +116,10 @@ None of these block T1–T3; T4 and T5 implement the planned defaults and are ea
 - **Acceptance criteria**:
   - [ ] `M` toggles the mode (verify with the toolbar button state after T5); Ctrl/⌘ + M does nothing new; `M` typed in an input field doesn't toggle it.
   - [ ] The shortcuts panel lists `M` and the mouse items reflect that dragging moves objects only in moving mode.
+- **Notes**: "Mayús + arrastrar" and "Alt + arrastrar" also got the "(modo mover)" suffix, and "Arrastrar un tirador" became "Arrastrar un tirador (sin modo mover)". `M` is placed between `B` and `H` in the "Teclado" list.
 
 ### T5: Toolbar toggle button
-- **Status**: todo
+- **Status**: done
 - **Files**: `src/features/editor-panel/components/editor-toolbar.tsx` (edit), `src/features/editor-panel/editor-panel.content.ts` (edit), `src/components/primitive/icon/icon-catalog/library-icons.ts` (edit: add a `MOVE` icon, e.g. lucide `Move`)
 - **Depends on**: T1
 - **Steps**:
@@ -128,18 +129,20 @@ None of these block T1–T3; T4 and T5 implement the planned defaults and are ea
 - **Acceptance criteria**:
   - [ ] The button appears right after the box selection button, with the move icon and the tooltip/`aria-label` text.
   - [ ] Clicking it toggles the mode; it has the pressed style and `aria-pressed="true"` while on, and follows the `M` shortcut too.
-  - [ ] `editor-toolbar.tsx` imports nothing from `editor-3d` internals (only `~/features/editor-3d`).
+  - [x] `editor-toolbar.tsx` imports nothing from `editor-3d` internals (only `~/features/editor-3d`).
+- **Notes**: adding the button pushed `EditorToolbar` over the 150-line function limit, so the box selection and moving mode buttons (with their hooks and handlers) moved to a small `InteractionModeButtons` component in the same file; the rendered markup and order are unchanged. The `MOVE` icon (lucide `MoveIcon`) was added to `src/components/primitive/icon/icon-catalog/library-icons.ts` as the plan says; that catalog is project-specific (it's edited per feature), but it lives under `src/components/primitive/`, so keep it in mind if the primitives get re-synced from `@diegofrayo-pkg`.
 
 ### T6: Documentation
-- **Status**: todo
+- **Status**: done
 - **Files**: `docs/specs/editor-interactions.md` (create, or edit if a spec covering the 3D interactions exists by then)
 - **Depends on**: T2, T3, T4, T5
 - **Steps**:
   1. Document the moving mode: default off, how to toggle it (button, `M`), what dragging does in each mode (orbit vs move), when selection happens (click without drag), resize handles only with the mode off, cursors, interaction with box selection, and that the flag is transient (`interaction-store`, not saved nor in history).
   2. Run `pnpm build:ts`, `pnpm lint` and `pnpm build`.
 - **Acceptance criteria**:
-  - [ ] The spec describes both modes and the toggles, matching the implemented behaviour.
-  - [ ] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+  - [x] The spec describes both modes and the toggles, matching the implemented behaviour.
+  - [x] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+- **Notes**: created `docs/specs/editor-interactions.md` (first spec file). It also documents the cursor restore in `use-drag-interaction.ts` (from T2) and the `SceneObjectNode` cursor effect (from T3). Checks pass (`lint` reports only the 10 pre-existing warnings).
 
 ## QA review
 

@@ -12,6 +12,7 @@ import {
 	useCanRedo,
 	useCanUndo,
 	useIsBoxSelectionActive,
+	useIsMovingModeActive,
 } from "~/features/editor-3d";
 
 import { downloadTextFile } from "../utils/download-text-file";
@@ -36,7 +37,6 @@ function EditorToolbar({
 	const content = useIntlayer("editor-panel");
 	const canUndo = useCanUndo();
 	const canRedo = useCanRedo();
-	const isBoxSelectionActive = useIsBoxSelectionActive();
 
 	// --- STATES & REFS ---
 	const [importError, setImportError] = useState("");
@@ -70,10 +70,6 @@ function EditorToolbar({
 
 	function handleRedoClick(): void {
 		editorCommands.redo();
-	}
-
-	function handleBoxSelectionClick(): void {
-		editorCommands.toggleBoxSelection();
 	}
 
 	function handleNewSceneClick(): void {
@@ -146,12 +142,7 @@ function EditorToolbar({
 					onClick={handleRedoClick}
 				/>
 				<span className="mx-1 h-5 w-px bg-neutral-200" />
-				<ToolbarButton
-					icon="BOX_SELECTION"
-					isPressed={isBoxSelectionActive}
-					label={content.toolbar.boxSelection.value}
-					onClick={handleBoxSelectionClick}
-				/>
+				<InteractionModeButtons />
 				<span className="mx-1 h-5 w-px bg-neutral-200" />
 				<ToolbarButton
 					icon="FILE_PLUS"
@@ -207,6 +198,40 @@ function EditorToolbar({
 export default EditorToolbar;
 
 // --- COMPONENTS ---
+
+// Toggles of the 3D view interaction modes
+function InteractionModeButtons(): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+	const isBoxSelectionActive = useIsBoxSelectionActive();
+	const isMovingModeActive = useIsMovingModeActive();
+
+	// --- HANDLERS ---
+	function handleBoxSelectionClick(): void {
+		editorCommands.toggleBoxSelection();
+	}
+
+	function handleMovingModeClick(): void {
+		editorCommands.toggleMovingMode();
+	}
+
+	return (
+		<>
+			<ToolbarButton
+				icon="BOX_SELECTION"
+				isPressed={isBoxSelectionActive}
+				label={content.toolbar.boxSelection.value}
+				onClick={handleBoxSelectionClick}
+			/>
+			<ToolbarButton
+				icon="MOVE"
+				isPressed={isMovingModeActive}
+				label={content.toolbar.movingMode.value}
+				onClick={handleMovingModeClick}
+			/>
+		</>
+	);
+}
 
 type ToolbarButtonProps = {
 	icon: IconName;

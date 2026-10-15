@@ -2,14 +2,14 @@
 
 - **ID**: mlm-02
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: in-review
 - **Created**: 2026-10-15
 - **Source**: user request
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-02-moving-mode
 - **Plan**: `docs/plans/mlm-02-moving-mode.md`
-- **Shipped**:
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/1 (T1-T3)
 
 ## Request
 
@@ -65,8 +65,8 @@ Alternatives rejected:
 - [ ] The mode stays on after clearing the selection, selecting other objects, undo/redo, and is not saved in the scene file nor in the undo history.
 - [ ] Dragging on empty space orbits the camera in both modes; with box selection active, left drags draw the selection rectangle in both modes.
 - [ ] The shortcuts list in the editor panel shows the `M` shortcut and says that dragging moves objects only in moving mode.
-- [ ] The editor panel only uses `editorCommands` / the new hook from `~/features/editor-3d`; all new user-facing text is in `*.content.ts` files.
-- [ ] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+- [x] The editor panel only uses `editorCommands` / the new hook from `~/features/editor-3d`; all new user-facing text is in `*.content.ts` files.
+- [x] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
 
 ## Open questions
 

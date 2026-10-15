@@ -7,10 +7,19 @@ const editorShortcutsListContent = {
 			{
 				title: t({ es: "Ratón" }),
 				items: [
-					{ keys: t({ es: "Arrastrar" }), action: t({ es: "Mover" }) },
-					{ keys: t({ es: "Mayús + arrastrar" }), action: t({ es: "Mover arriba / abajo" }) },
-					{ keys: t({ es: "Arrastrar un tirador" }), action: t({ es: "Redimensionar" }) },
-					{ keys: t({ es: "Alt + arrastrar" }), action: t({ es: "Mover sin imán" }) },
+					{ keys: t({ es: "Arrastrar (modo mover)" }), action: t({ es: "Mover" }) },
+					{
+						keys: t({ es: "Mayús + arrastrar (modo mover)" }),
+						action: t({ es: "Mover arriba / abajo" }),
+					},
+					{
+						keys: t({ es: "Arrastrar un tirador (sin modo mover)" }),
+						action: t({ es: "Redimensionar" }),
+					},
+					{
+						keys: t({ es: "Alt + arrastrar (modo mover)" }),
+						action: t({ es: "Mover sin imán" }),
+					},
 					{ keys: t({ es: "Ctrl/⌘ + clic" }), action: t({ es: "Añadir a la selección" }) },
 					{ keys: t({ es: "Doble clic" }), action: t({ es: "Seleccionar un tablero de un grupo" }) },
 					{
@@ -29,6 +38,7 @@ const editorShortcutsListContent = {
 					{ keys: t({ es: "Ctrl/⌘ + G" }), action: t({ es: "Agrupar (Mayús: desagrupar)" }) },
 					{ keys: t({ es: "Ctrl/⌘ + A" }), action: t({ es: "Seleccionar todo" }) },
 					{ keys: t({ es: "B" }), action: t({ es: "Activar / desactivar la selección por área" }) },
+					{ keys: t({ es: "M" }), action: t({ es: "Activar / desactivar el modo mover" }) },
 					{ keys: t({ es: "H" }), action: t({ es: "Ocultar / mostrar (Mayús: mostrar todo)" }) },
 					{ keys: t({ es: "Supr" }), action: t({ es: "Eliminar" }) },
 					{ keys: t({ es: "Ctrl/⌘ + Z" }), action: t({ es: "Deshacer (Mayús: rehacer)" }) },
