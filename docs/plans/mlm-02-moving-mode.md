@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-02-moving-mode.md`
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-15
 - **Branch**: feat/mlm-02-moving-mode
 - **Ship**: branch + PR
@@ -91,7 +91,7 @@ None of these block T1–T3; T4 and T5 implement the planned defaults and are ea
   - [ ] Mode off: resize handles are shown and resizing works as today.
   - [ ] Mode on: dragging moves a single object, a multiple selection or a group exactly as before this change (snapping, Shift vertical, Alt no snap, floor limit, one undo step per drag); resize handles are not rendered.
   - [ ] With box selection active, left drags draw the rectangle in both modes.
-- **Notes**: `onPointerMissed` (clears the selection) only fires for clicks with `delta <= 2`, so a mode-off orbit that ends on empty space doesn't clear the selection either. Also `use-drag-interaction.ts` now restores the cursor it had before the drag (when it's still `grabbing` at the end) instead of resetting it to `""`, so the hover cursor (`move`, or the resize cursors) comes back after a drag (needed for T3). Edge case to check: in mode off, a click (no drag) on a resize handle isn't stopped by the handle (it has no `onClick`), so it reaches the object behind it and re-selects it with "replace"; for the handle's own object/group that leaves the selection unchanged.
+- **Notes**: `onPointerMissed` (clears the selection) only fires for clicks with `delta <= 2`, so a mode-off orbit that ends on empty space doesn't clear the selection either. Also `use-drag-interaction.ts` now restores the cursor it had before the drag (when it's still `grabbing` at the end) instead of resetting it to `""`, so the hover cursor (`move`, or the resize cursors) comes back after a drag (needed for T3). Resize handles stop the `click` event too (`onClick` on the handle mesh, added after QA round 1), so in mode off a click without drag on a handle never reaches the object behind it and never changes the selection.
 
 ### T3: Cursor feedback in the 3D view
 - **Status**: done
@@ -146,4 +146,11 @@ None of these block T1–T3; T4 and T5 implement the planned defaults and are ea
 
 ## QA review
 
-(filled by qa)
+### Round 1: 2026-10-15: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors, the 10 pre-existing warnings), build ✅
+- Criteria (task): first load off ✅ (code) · mode off orbit/click selection ✅ (code) 🖐 · mode off resize 🖐 (see issue 1) · button/`M` toggle and form fields ✅ (code) 🖐 · mode on move/multi/group/snapping/undo ✅ (code, path unchanged) 🖐 · mode on no handles ✅ · cursors ✅ (code) 🖐 · persistence/not saved/not in history ✅ · empty space and box selection ✅ (code) 🖐 · shortcuts list ✅ · API boundary and content files ✅ · checks ✅
+- Criteria (plan): T1 ✅ · T2 ✅ (code) 🖐 (manual, issue 1) · T3 ✅ (code) 🖐 · T4 ✅ · T5 ✅ (code) 🖐 · T6 ✅
+- Issues:
+  1. **[minor]** `src/features/editor-3d/interactions/resize/resize-handle.tsx:109-113` (with `src/features/editor-3d/interactions/move/use-move-interaction.ts:124-136`): in mode off, a click without drag on a resize handle isn't stopped by the handle (it only stops `pointerdown`; R3F dispatches `click` to every object hit on pointer down), so the object behind runs `handleClick` with "replace". Repro: double click a board inside a group (only that board selected, its handles shown), then click one of its handles without moving: the whole group gets selected and the handles jump to the group box. Same when another object is behind the outer half of a handle: that object gets selected. Before the change the selection didn't change. Expected: a click on a handle never changes the selection (e.g. an `onClick` on the handle mesh that calls `event.stopPropagation()`). The plan note for T2 assumed the selection stays the same for the handle's own object/group, which isn't true for a single group member.
+- Developer fix (after round 1): issue 1 fixed. `ResizeHandle` now has an `onClick` on the handle mesh that calls `event.stopPropagation()`, so a click on a handle never changes the selection. T2 note and `docs/specs/editor-interactions.md` updated.
+- Out of scope (sent to backlog): the moving mode and box selection persist across client-side project navigation (module-level store); Ctrl + click toggle on macOS may not fire `click` in mode off (manual check); cursor flips to `auto` mid-drag when the pointer leaves the object (pre-existing).

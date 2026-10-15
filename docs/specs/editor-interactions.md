@@ -27,7 +27,7 @@ Objects can only be dragged around the 3D view while the **moving mode** is on, 
 - `handlePointerDown` returns before `stopPropagation()` and never calls `startDrag`, so a drag that starts on an object orbits the camera (the `OrbitControls` listen to DOM events on the canvas and are only blocked when `startDrag` disables them).
 - Selection happens on **click** (`handleClick`): left button only, ignored when the pointer moved more than `DRAG_THRESHOLD_PX` (R3F's `event.delta`), so orbiting doesn't change the selection. It stops propagation so only the front-most object reacts; Ctrl/⌘ + click toggles the object, a plain click replaces the selection (selecting the object's whole group).
 - Clicking empty space clears the selection (`onPointerMissed` in `scene/editor-canvas.tsx`, which R3F only fires for clicks, not drags).
-- Resize handles are shown and work as before (they call `startDrag` themselves).
+- Resize handles are shown and work as before (they call `startDrag` themselves). They also stop the `click` event, so a click without dragging on a handle never reaches the object behind it and never changes the selection.
 - Hover cursor: `pointer`.
 
 ### Mode on

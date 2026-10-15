@@ -2,14 +2,14 @@
 
 - **ID**: mlm-02
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-15
 - **Source**: user request
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-02-moving-mode
 - **Plan**: `docs/plans/mlm-02-moving-mode.md`
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/1 (T1-T3)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/1 (T1-T3 in 92dd7a5, T4-T6 in cb3705e)
 
 ## Request
 
@@ -80,4 +80,4 @@ All resolved on 2026-10-15: the user accepted the planned default for each one.
 
 ## QA review
 
-(qa writes it in the plan)
+Round 1 (2026-10-15): PASS, see the plan's QA review section.
