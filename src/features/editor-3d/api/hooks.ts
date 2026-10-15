@@ -41,6 +41,10 @@ export function useIsBoxSelectionActive(): boolean {
 	return useInteractionStore((state) => state.isBoxSelectionActive);
 }
 
+export function useIsMovingModeActive(): boolean {
+	return useInteractionStore((state) => state.isMovingModeActive);
+}
+
 export function useRenamingObjectId(): string | null {
 	return useInteractionStore((state) => state.renamingObjectId);
 }

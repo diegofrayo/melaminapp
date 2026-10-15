@@ -10,7 +10,7 @@ import type { SceneObject } from "../../objects/scene-object.types";
 import { clearSnapGuides, setSnapGuides } from "../../store/interaction-store";
 import { createVerticalPlaneFacingCamera, intersectRayWithPlane } from "../ray-math";
 import { computeSnappedPosition } from "../snapping/compute-snapped-position";
-import { useDragInteraction } from "../use-drag-interaction";
+import { DRAG_THRESHOLD_PX, useDragInteraction } from "../use-drag-interaction";
 
 const MILLIMETERS_PER_SCENE_UNIT = 1 / mmToSceneUnits(1);
 
@@ -27,12 +27,17 @@ type MoveAnchor = {
 };
 
 type UseMoveInteractionReturn = {
+	handleClick: (event: ThreeEvent<MouseEvent>) => void;
 	handlePointerDown: (event: ThreeEvent<PointerEvent>) => void;
 };
 
-// Drag an object to move it, together with the rest of the selection (e.g. its whole group), on the
-// floor plane, or up and down while holding Shift. Movement snaps to nearby objects and to a 10 mm
-// grid, unless Alt is pressed. Ctrl/⌘ + click adds or removes the object from the selection instead.
+// Selects an object and, while the moving mode is active, drags it to move it.
+// - Moving mode active: pressing on the object selects it (if needed) and dragging moves it together
+//   with the rest of the selection (e.g. its whole group), on the floor plane, or up and down while
+//   holding Shift. Movement snaps to nearby objects and to a 10 mm grid, unless Alt is pressed.
+// - Moving mode inactive: pressing does nothing, so a drag that starts on the object orbits the camera.
+//   A click (a press without dragging) selects the object instead.
+// In both modes, Ctrl/⌘ + click adds or removes the object from the selection.
 export function useMoveInteraction(object: SceneObject): UseMoveInteractionReturn {
 	// --- HOOKS ---
 	const get = useThree((state) => state.get);
@@ -42,7 +47,7 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 	function handlePointerDown(event: ThreeEvent<PointerEvent>): void {
 		const { nativeEvent } = event;
 
-		if (nativeEvent.button !== 0) return;
+		if (nativeEvent.button !== 0 || !editorQueries.isMovingModeActive()) return;
 
 		event.stopPropagation();
 
@@ -115,6 +120,21 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		});
 	}
 
+	// NOTE: With the moving mode active, the selection already happened on pointer down
+	function handleClick(event: ThreeEvent<MouseEvent>): void {
+		const { nativeEvent } = event;
+
+		if (editorQueries.isMovingModeActive() || nativeEvent.button !== 0) return;
+
+		// NOTE: The press was a drag that orbited the camera, which mustn't change the selection
+		if (event.delta > DRAG_THRESHOLD_PX) return;
+
+		event.stopPropagation();
+
+		const isToggleClick = nativeEvent.metaKey || nativeEvent.ctrlKey;
+		editorCommands.selectObject(object.id, { mode: isToggleClick ? "toggle" : "replace" });
+	}
+
 	// --- UTILS ---
 	type CreateAnchorParams = Omit<MoveAnchor, "plane">;
 
@@ -127,7 +147,7 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		return { grabPoint, mode, plane, position };
 	}
 
-	return { handlePointerDown };
+	return { handleClick, handlePointerDown };
 }
 
 // --- UTILS ---

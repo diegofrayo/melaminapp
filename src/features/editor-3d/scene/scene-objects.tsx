@@ -1,4 +1,10 @@
-import { useSceneObjects, useSelectedObjectIds, useSelection, type Selection } from "../api";
+import {
+	useIsMovingModeActive,
+	useSceneObjects,
+	useSelectedObjectIds,
+	useSelection,
+	type Selection,
+} from "../api";
 import { getUnionBox } from "../core/bounds";
 import ResizeHandles from "../interactions/resize/resize-handles";
 import SnapGuides from "../interactions/snapping/snap-guides";
@@ -13,12 +19,17 @@ function SceneObjects(): React.ReactElement {
 	const objects = useSceneObjects();
 	const selectedObjectIds = useSelectedObjectIds();
 	const selection = useSelection();
+	const isMovingModeActive = useIsMovingModeActive();
 
 	// --- COMPUTED STATES ---
 	const selectedObjects = getSelectedObjects(selection);
 	const selectionBox =
 		selectedObjects.length > 0 ? getUnionBox(selectedObjects.map(getObjectBox)) : null;
 	const isSetOfObjectsSelected = selection.kind === "group" || selection.kind === "multiple";
+	// NOTE: The moving mode only allows moving, so the resize handles are hidden while it's active
+	const isObjectResizable =
+		!isMovingModeActive && selection.kind === "object" && !selection.object.isHidden;
+	const isGroupResizable = !isMovingModeActive && selection.kind === "group";
 
 	return (
 		<group>
@@ -31,10 +42,8 @@ function SceneObjects(): React.ReactElement {
 						object={object}
 					/>
 				))}
-			{selection.kind === "object" && !selection.object.isHidden && (
-				<ResizeHandles objects={[selection.object]} />
-			)}
-			{selection.kind === "group" && <ResizeHandles objects={selection.objects} />}
+			{isObjectResizable && <ResizeHandles objects={[selection.object]} />}
+			{isGroupResizable && <ResizeHandles objects={selection.objects} />}
 			{isSetOfObjectsSelected && selectionBox !== null && <SelectionBox box={selectionBox} />}
 			{selectionBox !== null && <SelectionDimensions box={selectionBox} />}
 			<SnapGuides selectionBox={selectionBox} />

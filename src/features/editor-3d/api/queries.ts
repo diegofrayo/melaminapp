@@ -3,6 +3,7 @@ import { getObjectBox } from "../objects/registry";
 import { serializeSceneFile } from "../objects/scene-file";
 import type { SceneDocument, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
+import { useInteractionStore } from "../store/interaction-store";
 
 type GetObjectBoxesParams = {
 	excludeObjectIds: string[];
@@ -26,6 +27,10 @@ export const editorQueries = {
 
 	getSelectedObjectIds(): string[] {
 		return useEditorStore.getState().selectedObjectIds;
+	},
+
+	isMovingModeActive(): boolean {
+		return useInteractionStore.getState().isMovingModeActive;
 	},
 
 	getSceneDocument(): SceneDocument {

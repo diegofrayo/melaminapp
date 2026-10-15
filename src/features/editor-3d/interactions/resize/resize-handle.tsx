@@ -97,6 +97,12 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 		});
 	}
 
+	// NOTE: R3F dispatches the click to every object under the pointer, so without this the object
+	// behind the handle would run its click selection (with the moving mode off) and change the selection
+	function handleClick(event: ThreeEvent<MouseEvent>): void {
+		event.stopPropagation();
+	}
+
 	function handlePointerOver(event: ThreeEvent<PointerEvent>): void {
 		event.stopPropagation();
 		setIsHovered(true);
@@ -112,6 +118,7 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 			position={facePosition}
 		>
 			<mesh
+				onClick={handleClick}
 				onPointerDown={handlePointerDown}
 				onPointerOut={handlePointerOut}
 				onPointerOver={handlePointerOver}

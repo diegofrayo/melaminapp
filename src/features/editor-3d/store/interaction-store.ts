@@ -28,6 +28,10 @@ type InteractionState = {
 	isBoxSelectionActive: boolean;
 	selectionRectangle: ScreenRectangle | null;
 
+	// While active, dragging the selected objects moves them and the resize handles are hidden.
+	// While inactive, dragging over an object orbits the camera, so exploring can't move anything.
+	isMovingModeActive: boolean;
+
 	// Object whose name is being edited in the objects list
 	renamingObjectId: string | null;
 
@@ -38,6 +42,7 @@ export const useInteractionStore = create<InteractionState>()(() => ({
 	snapGuides: [],
 	isBoxSelectionActive: false,
 	selectionRectangle: null,
+	isMovingModeActive: false,
 	renamingObjectId: null,
 	insertMenu: null,
 }));

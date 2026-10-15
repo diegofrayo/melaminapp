@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { useCursor } from "@react-three/drei";
+import { useEffect, useState } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 
-import { editorCommands } from "../api";
+import { editorCommands, useIsMovingModeActive } from "../api";
 import { vectorToRadians, vectorToSceneUnits } from "../core/units";
 import { useMoveInteraction } from "../interactions/move/use-move-interaction";
 import { getObjectDefinition } from "../objects/registry";
@@ -20,11 +19,13 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 	const [isHovered, setIsHovered] = useState(false);
 
 	// --- HOOKS ---
-	const { handlePointerDown } = useMoveInteraction(object);
-	useCursor(isHovered, "grab");
+	const { handleClick, handlePointerDown } = useMoveInteraction(object);
+	const isMovingModeActive = useIsMovingModeActive();
 
 	// --- COMPUTED STATES ---
 	const { Component } = getObjectDefinition(object.type);
+	// NOTE: "move" only where a drag moves the object, "pointer" where a click just selects it
+	const hoverCursor = isMovingModeActive && isSelected ? "move" : "pointer";
 
 	// --- HANDLERS ---
 	// NOTE: A double click selects only this object, even if it belongs to a group, to edit it alone,
@@ -45,11 +46,28 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 		setIsHovered(false);
 	}
 
+	// --- EFFECTS ---
+	// NOTE: Unlike drei's `useCursor`, it also updates the cursor when it changes while hovering
+	//       (e.g. toggling the moving mode or selecting the object)
+	useEffect(
+		function updateHoverCursor() {
+			if (!isHovered) return;
+
+			document.body.style.cursor = hoverCursor;
+
+			return (): void => {
+				document.body.style.cursor = "auto";
+			};
+		},
+		[isHovered, hoverCursor],
+	);
+
 	return (
 		<group
 			position={vectorToSceneUnits(object.position)}
 			rotation={vectorToRadians(object.rotation)}
 			userData={{ [SCENE_OBJECT_ID_KEY]: object.id }}
+			onClick={handleClick}
 			onDoubleClick={handleDoubleClick}
 			onPointerDown={handlePointerDown}
 			onPointerOut={handlePointerOut}

@@ -6,6 +6,7 @@ export {
 	useCanRedo,
 	useCanUndo,
 	useIsBoxSelectionActive,
+	useIsMovingModeActive,
 	useRenamingObjectId,
 	useSceneGroups,
 	useSceneObjects,

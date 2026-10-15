@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { editorCommands } from "../api";
 
 // Pixels the pointer must travel before a press becomes a drag, so simple clicks don't move anything
-const DRAG_THRESHOLD_PX = 3;
+export const DRAG_THRESHOLD_PX = 3;
 
 export type DragMoveEvent = {
 	nativeEvent: PointerEvent;
@@ -42,6 +42,7 @@ export function useDragInteraction(): UseDragInteractionReturn {
 		const raycaster = new THREE.Raycaster();
 		const pointer = new THREE.Vector2();
 		let isDragging = false;
+		let previousCursor = "";
 
 		if (cameraControls) cameraControls.enabled = false;
 
@@ -51,6 +52,7 @@ export function useDragInteraction(): UseDragInteractionReturn {
 				if (distance < DRAG_THRESHOLD_PX) return;
 
 				isDragging = true;
+				previousCursor = document.body.style.cursor;
 				document.body.style.cursor = "grabbing";
 				editorCommands.beginTransaction();
 			}
@@ -72,7 +74,9 @@ export function useDragInteraction(): UseDragInteractionReturn {
 			if (cameraControls) cameraControls.enabled = true;
 
 			if (isDragging) {
-				document.body.style.cursor = "";
+				// NOTE: Restores the hover cursor (e.g. "move") when the pointer is still over the same thing.
+				//       If something else changed the cursor during the drag (the pointer left it), keep that one
+				if (document.body.style.cursor === "grabbing") document.body.style.cursor = previousCursor;
 				editorCommands.endTransaction();
 				callbacks.onDragEnd?.();
 			}
