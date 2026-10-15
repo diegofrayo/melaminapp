@@ -61,8 +61,8 @@ Skills in this setup encode the author's conventions and should be applied when 
 
 ## Agents
 
-Sessions start as the `coordinator` agent (`.claude/settings.json`), which delegates to the project agents in `.claude/agents/`. Files are the hand-off between them:
+Sessions start as the `coordinator` agent (`.claude/settings.json`), which delegates to the project agents in `.claude/agents/`. The coordinator never writes code or docs, but it owns the agent setup: it maintains `.claude/agents/*.md` and this file's Agents section. Files are the hand-off between them:
 
-- `project-manager` → plans with tasks and acceptance criteria in `docs/plans/<slug>.md`.
-- `developer` → implements plan tasks in `src/`, marks them done in the plan, documents how the app works in `docs/specs/`, and ships with the `ship-changes` skill (global, from `@diegofrayo-pkg`): a branch named from the plan's **Branch** field plus a PR by default, or a commit on `main` for small tasks/hotfixes. It hands back the PR link or the commit hash.
-- `qa` → reviews that PR/branch or commit against the plan, writes the plan's "QA review" section and manual test cases in `docs/qa/` (left uncommitted for the developer's next ship). QA fixes go on the same branch and update the PR. PRs are never merged by the agents.
+- `project-manager` → records every implementation request as a task spec in `docs/tasks/<slug>.md` (status, request, problem, approach, acceptance criteria). Larger work also gets a plan with tasks in `docs/plans/<slug>.md`, linked from the task. It also turns QA's out-of-scope findings into backlog tasks (`Status: todo`) in `docs/tasks/`.
+- `developer` → implements the task spec (and plan tasks) in `src/`, keeps the task/plan status current, documents how the app works in `docs/specs/`, and ships with the `ship-changes` skill (global, from `@diegofrayo-pkg`): a branch named from the plan's **Branch** field plus a PR by default, or a commit on `main` for small tasks/hotfixes. Task and plan files ship with the code. It hands back the PR link or the commit hash.
+- `qa` → reviews that PR/branch or commit against the task spec and plan, writes the "QA review" section (in the plan, or in the task file when there's no plan), marks the task `done` on PASS, writes manual test cases in `docs/qa/` (left uncommitted for the developer's next ship), and reports out-of-scope findings separately for the backlog. QA fixes go on the same branch and update the PR. PRs are never merged by the agents.
