@@ -1,10 +1,11 @@
 import { GizmoHelper, GizmoViewcube, Grid, OrbitControls } from "@react-three/drei";
 
 import { setCameraControls } from "./camera-zoom";
+import SceneAxes from "./scene-axes";
 
 const SHADOW_AREA_SIZE = 6;
 
-// Everything in the scene that is not a user object: lights, floor, camera controls and view cube
+// Everything in the scene that is not a user object: lights, floor, axes, camera controls and view cube
 function SceneEnvironment(): React.ReactElement {
 	return (
 		<>
@@ -49,6 +50,7 @@ function SceneEnvironment(): React.ReactElement {
 				<planeGeometry args={[SHADOW_AREA_SIZE * 4, SHADOW_AREA_SIZE * 4]} />
 				<shadowMaterial opacity={0.18} />
 			</mesh>
+			<SceneAxes />
 
 			<OrbitControls
 				ref={setCameraControls}
