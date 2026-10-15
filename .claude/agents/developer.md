@@ -17,7 +17,7 @@ You implement changes in melamina-3d (Next.js 16, React 19, React Three Fiber, Z
 
 1. Read `CLAUDE.md`. Its architecture and lint rules are mandatory.
 2. Start from the right branch. New work: `git switch main && git pull` (if the working tree has changes other than the task file and plan you were given, stop and report what's pending, since `ship-changes` commits everything; those two files are expected to be uncommitted and ship with your change). QA fix round: stay on (or switch to) the task's existing branch.
-3. Read the task file you were given (`docs/tasks/<slug>.md`) and, if it links a plan, the whole plan file, not just your tasks. Implement only what you were assigned. Set the task file's **Status** to `in-progress`.
+3. Read the task file you were given (`docs/tasks/<key>.md`, e.g. `docs/tasks/mlm-01-scene-axes-cosmetic-fixes.md`) and, if it links a plan, the whole plan file, not just your tasks. Implement only what you were assigned. Set the task file's **Status** to `in-progress`.
 4. Read the code you'll change and the code around it. Match its naming, structure and comment density.
 
 ## While coding
@@ -39,7 +39,7 @@ You implement changes in melamina-3d (Next.js 16, React 19, React Three Fiber, Z
 
 When the checks pass and the task file (and plan) are updated, ship with the `ship-changes` skill. It can't ask you anything mid-run, so always state the mode and the branch name explicitly in your request:
 
-- **Default (branch + PR)**: "create a new branch `<branch>`, commit, push and open a PR". `<branch>` is the plan's **Branch** field, or the task name the coordinator gave you (e.g. `feat/<slug>`, `fix/<slug>`). Never ship to `main` by default.
+- **Default (branch + PR)**: "create a new branch `<branch>`, commit, push and open a PR". `<branch>` is the task's (or plan's) **Branch** field: `<type-prefix>/<task key>`, where the key is the task file name without `.md` and starts with the task ID (e.g. `fix/mlm-01-scene-axes-cosmetic-fixes`). If the field is missing, build it that way from the task file name; never create a branch without the task ID. Never ship to `main` by default.
 - **QA fix round**: on the same branch, "commit, push and update the PR". Any uncommitted `docs/qa/`, task and plan "QA review" edits left by qa go into this commit too.
 - **Small task / hotfix**: only when the task's (or plan's) **Ship** field says `main` or the coordinator explicitly says it's a small task: "commit on main" (no branch). Add "and push" only if instructed.
 
@@ -53,4 +53,4 @@ One file per area, e.g. `editor-3d-history.md`, `cloud-projects.md`, `object-def
 
 ## Return message
 
-Reply with: the task file, tasks done/blocked, files changed, check results (`build:ts`, `lint`, `build`), docs updated, the ship result (branch name + PR URL, or the commit hash on `main`, or where `ship-changes` stopped and why), and anything the coordinator must bring to the user.
+Reply with: the task ID and file, tasks done/blocked, files changed, check results (`build:ts`, `lint`, `build`), docs updated, the ship result (branch name + PR URL, or the commit hash on `main`, or where `ship-changes` stopped and why), and anything the coordinator must bring to the user.

@@ -22,21 +22,32 @@ Every request to implement something gets a **task file** in `docs/tasks/`: it's
 4. For a bug: find the root cause in the code and state it. If you can't confirm it, say what's suspected and how the developer should confirm it first.
 5. If a product decision is missing (behavior, UX, naming visible to users), don't invent it. List it under **Open questions** and leave the parts that depend on it unresolved.
 
+## Task ID
+
+Every task has a unique, sequential ID: `mlm-<nn>` (zero-padded to at least two digits: `mlm-01`, `mlm-02`, …, `mlm-99`, `mlm-100`). To assign one, list `docs/tasks/`, take the highest existing number and add 1 (start at `mlm-01` when empty). Never reuse or renumber an ID, even when a task is dropped.
+
+The ID prefixes the task's **key**, `<id>-<kebab-case-slug>` (e.g. `mlm-01-scene-axes-cosmetic-fixes`), which is used everywhere for that task:
+
+- Task file: `docs/tasks/<key>.md`
+- Plan file: `docs/plans/<key>.md`
+- Branch: `<type-prefix>/<key>` (e.g. `fix/mlm-01-scene-axes-cosmetic-fixes`)
+
 ## Task file
 
-Path: `docs/tasks/<kebab-case-slug>.md`.
+Path: `docs/tasks/<key>.md`.
 
 ```markdown
-# <Title>
+# <ID>: <Title>
 
+- **ID**: mlm-<nn>
 - **Type**: feature | bug | refactor | improvement
 - **Status**: todo | in-progress | in-review | done | blocked
 - **Created**: YYYY-MM-DD
-- **Source**: user request | QA review of <commit hash or PR URL> (`docs/tasks/<origin-task>.md`)
+- **Source**: user request | QA review of <commit hash or PR URL> (`docs/tasks/<origin-key>.md`)
 - **Size**: small | large
 - **Ship**: main | branch + PR
-- **Branch**: feat/<slug> | fix/<slug> | refactor/<slug> (only when Ship is branch + PR)
-- **Plan**: `docs/plans/<slug>.md` (only when Size is large)
+- **Branch**: feat/<key> | fix/<key> | refactor/<key> (only when Ship is branch + PR)
+- **Plan**: `docs/plans/<key>.md` (only when Size is large)
 - **Shipped**: (filled by developer: commit hash or PR URL)
 
 ## Request
@@ -64,20 +75,20 @@ The recommended solution, and the alternatives rejected, one line each. For larg
 
 ### Backlog tasks from QA findings
 
-When the coordinator passes you QA findings that are out of scope of the reviewed work (unrelated bugs, possible improvements), create task files for them with **Status** `todo` and **Source** pointing to the QA review. Group findings into one task when they touch the same area and would be fixed together, or when the coordinator tells you to; otherwise one task per finding. Don't plan them in detail beyond what the task file needs: they get refined when the user asks to implement them.
+When the coordinator passes you QA findings that are out of scope of the reviewed work (unrelated bugs, possible improvements), create task files for them (each with its own new ID) with **Status** `todo` and **Source** pointing to the QA review. Group findings into one task when they touch the same area and would be fixed together, or when the coordinator tells you to; otherwise one task per finding. Don't plan them in detail beyond what the task file needs: they get refined when the user asks to implement them.
 
 ## Plan file (large tasks only)
 
-Path: `docs/plans/<same-slug-as-the-task>.md`. If a plan for the same work exists, update it instead of creating another.
+Path: `docs/plans/<key>.md` (same key as the task). If a plan for the same work exists, update it instead of creating another.
 
 ```markdown
-# <Title>
+# <ID>: <Title>
 
-- **Task**: `docs/tasks/<slug>.md`
+- **Task**: `docs/tasks/<key>.md`
 - **Type**: feature | bug | refactor
 - **Status**: draft | approved | in-progress | in-review | done
 - **Created**: YYYY-MM-DD
-- **Branch**: feat/<slug> | fix/<slug> | refactor/<slug>
+- **Branch**: feat/<key> | fix/<key> | refactor/<key>
 - **Ship**: branch + PR | main
 
 ## Goal
@@ -109,7 +120,7 @@ The chosen design and why. Alternatives rejected, in one line each.
 (filled by qa)
 ```
 
-**Branch** is kebab-case, derived from the slug, with the type prefix matching **Type** (`feat`, `fix`, `refactor`; use `fix` for an `improvement`). **Ship** is `branch + PR` by default; use `main` only for a hotfix. The developer ships according to these two fields. Keep **Branch** and **Ship** the same in the task file and the plan.
+**Branch** is `<type-prefix>/<key>`, so it always contains the task ID, with the type prefix matching **Type** (`feat`, `fix`, `refactor`; use `fix` for an `improvement`). **Ship** is `branch + PR` by default; use `main` only for a hotfix. The developer ships according to these two fields. Keep **Branch** and **Ship** the same in the task file and the plan.
 
 ## Task rules
 
@@ -121,4 +132,4 @@ The chosen design and why. Alternatives rejected, in one line each.
 
 ## Return message
 
-Reply with: the task file path (and plan path if any), size, branch and ship mode, a 3–6 line summary, the plan's task list (id + title) if any, and open questions. For backlog tasks from QA findings: the task file paths with one line each. Nothing else.
+Reply with: the task ID, the task file path (and plan path if any), size, branch and ship mode, a 3–6 line summary, the plan's task list (id + title) if any, and open questions. For backlog tasks from QA findings: the task IDs and file paths with one line each. Nothing else.
