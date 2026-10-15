@@ -64,6 +64,5 @@ Skills in this setup encode the author's conventions and should be applied when 
 Sessions start as the `coordinator` agent (`.claude/settings.json`), which delegates to the project agents in `.claude/agents/`. Files are the hand-off between them:
 
 - `project-manager` → plans with tasks and acceptance criteria in `docs/plans/<slug>.md`.
-- `developer` → implements plan tasks in `src/`, marks them done in the plan, documents how the app works in `docs/specs/`.
-- `qa` → reviews against the plan, writes the plan's "QA review" section and manual test cases in `docs/qa/`.
-- `commit-and-push` (global, from `@diegofrayo-pkg`) → commits on request.
+- `developer` → implements plan tasks in `src/`, marks them done in the plan, documents how the app works in `docs/specs/`, and ships with the `ship-changes` skill (global, from `@diegofrayo-pkg`): a branch named from the plan's **Branch** field plus a PR by default, or a commit on `main` for small tasks/hotfixes. It hands back the PR link or the commit hash.
+- `qa` → reviews that PR/branch or commit against the plan, writes the plan's "QA review" section and manual test cases in `docs/qa/` (left uncommitted for the developer's next ship). QA fixes go on the same branch and update the PR. PRs are never merged by the agents.
