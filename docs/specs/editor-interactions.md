@@ -45,6 +45,7 @@ Objects can only be dragged around the 3D view while the **moving mode** is on, 
 - Arrow keys (Shift: ×10) nudge the selection.
 - Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle. That's why it's mutually exclusive with the moving mode: turning box selection on turns the moving mode off, and vice versa.
 - Dragging on empty space orbits the camera; right drag pans.
+- Camera controls (`scene/scene-environment.tsx`, values in `scene-environment.constants.ts`): drei `OrbitControls` with the full polar range (`CAMERA_MAX_POLAR_ANGLE = Math.PI`, so the camera can orbit below the floor), half-speed rotation (`CAMERA_ROTATE_SPEED`), damping (`CAMERA_DAMPING_FACTOR`) and a maximum distance (`CAMERA_MAX_DISTANCE`). Because the camera can look from below, the floor axes sit 1 mm above the floor (`scene-axes.tsx`) so they never coincide with the bottom faces of objects resting on it.
 
 ## Right-click menu
 

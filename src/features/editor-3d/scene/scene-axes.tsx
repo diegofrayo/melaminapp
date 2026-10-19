@@ -12,9 +12,12 @@ const AXIS_LINE_WIDTH = 1.5;
 const AXIS_SOLID_LENGTH = 5;
 const AXIS_FADE_END = 20;
 
-// NOTE: The horizontal axes lie on the floor (y = 0), 1 mm above the grid (y = -0.001) and 0.5 mm above the
-// invisible shadow floor (y = -0.0005), so they look like they are drawn on the floor at every zoom level
-const HORIZONTAL_AXIS_HEIGHT = 0;
+// NOTE: The horizontal axes lie 1 mm above the floor (y = 0.001), 2 mm above the grid (y = -0.001) and 1.5 mm
+// above the invisible shadow floor (y = -0.0005), so they look like they are drawn on the floor at every zoom
+// level. They are not exactly at y = 0 because that is the height of the bottom face of the objects resting on the
+// floor: seen from below the floor, the coplanar lines would flicker across those faces. 1 mm up, the faces hide
+// them from below, and from above they are hidden by the objects as before
+const HORIZONTAL_AXIS_HEIGHT = 0.001;
 
 const BACKGROUND_COLOR = new Color(SCENE_BACKGROUND_COLOR);
 
