@@ -2,15 +2,15 @@
 
 - **ID**: mlm-01
 - **Type**: bug
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-15
 - **Source**: QA review of commit 0f51096
 - **Size**: small
 - **Ship**: main
-- **Shipped**: ecdb92d
+- **Shipped**: ecdb92d, bc0fb06 (QA round 1 fix)
 - **Started**: 2026-10-19 11:29
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 11:41
+- **Duration**: 12m
 
 ## Problem
 
@@ -99,4 +99,16 @@ Alternatives considered:
   1. **[major]** `src/features/editor-3d/scene/scene-axes.tsx:48-55`: the faded ends never reach the background color, so the lines still end with a visible edge. The `<Line>` material is tone-mapped: R3F's `Canvas` (no `flat` prop in `editor-canvas.tsx:38`) sets `ACESFilmicToneMapping`, `LineMaterial`'s fragment shader includes `<tonemapping_fragment>`, and `toneMapped` defaults to `true`. The background `<color attach="background">` is applied as the clear color, which three.js doesn't tone-map. So the end vertex color `#f4f4f5` comes out as about `#dfdfdf` on screen, against a `#f4f4f5` background. Repro: zoom out to the maximum distance at a low angle and look at the far end of the green line, or the ends of the red line, where the grid has already faded: a light gray line stops abruptly at 20 m. Expected: the line blends exactly into the background. Suggested fix: pass `toneMapped={false}` to the `<Line>`. drei forwards it to the material, so vertex colors go straight through the sRGB output conversion and the ends match the clear color. Side effect: near the origin the axes render with the exact hex colors (`#ef4444`, `#3b82f6`, `#22c55e`) instead of their tone-mapped versions (about `#ef4d47`, `#4c90df`, `#5bcb72`). That matches C4 literally; the user should confirm in the browser that they like it.
   2. **[minor]** `src/features/editor-3d/scene/scene-axes.tsx:12-13`: the fade is measured from the origin, but the grid's fade is measured from the camera (horizontal distance, 25 m). At the maximum distance and a low angle (camera about 20 m from the origin), the grid is gone 5 m past the origin on the far side, while the line there is still fully colored and only reaches the background at 20 m. So the far half of the line along the view direction stays visible past the area where the grid has faded (C3's second clause). This comes from the approved approach (the camera-relative shader fade was rejected) and it's squeezed near the horizon on screen, so it doesn't change the verdict. The user should judge it during the manual check (TC-axes-08).
 - Manual checks still needed (browser): TC-axes-01 (lines still look like they lie on the floor at close zoom with the 5 mm lift; colors near the origin), TC-axes-02 (no flicker at low angles up to 20 m; also check whether the grid's z = 0 / x = 0 section line covers the lower edge of the line at far zoom: Line2 quad edges use the centerline depth), TC-axes-03 (objects still hide the axes), TC-axes-08 (the ends blend into the background, after the fix for issue 1).
+- Out of scope (sent to backlog): none.
+
+### Round 2: 2026-10-19: PASS
+- Commit reviewed: `bc0fb06` on `main`.
+- Checks: build:ts ✅, lint ✅ (0 errors; the same 10 warnings as before, none in files this change touches), build ✅
+- Criteria: C1 (20 m zoom limit) ✅ · C2 (no flicker, TC-axes-02) ✅ by reasoning + 🖐 · C3 (gradual fade, no hard edge) ✅ by code + 🖐 · C4 (full colors near the origin, lines lie on the floor) ✅ by code (exact hex colors) + 🖐 · C5 (TC-axes-01, 03-07 still pass) ✅ by code + 🖐 · C6 (QA doc updated) ✅ · C7 (build checks) ✅
+- Notes on the criteria:
+  - Round 1 issue 1 is fixed: `scene-axes.tsx:56` passes `toneMapped={false}`. drei's `Line` spreads its remaining props onto both the `Line2` object and the `LineMaterial`, so `material.toneMapped` is `false` (on the `Line2` it is just an unused property). Color path at the line end: `new Color("#f4f4f5")` is stored in linear working space as the vertex color; with tone mapping off, `LineMaterial`'s `<tonemapping_fragment>` is a no-op and `<colorspace_fragment>` converts it back to sRGB, giving `#f4f4f5`. The `<color attach="background">` clear color is converted from the working space to sRGB the same way (unlit), so it is also `#f4f4f5`. The end vertex therefore matches the background exactly (within 8-bit rounding), and the interpolation between 5 m and 20 m ends on that value, so there is no visible edge. There is no post-processing (`EffectComposer`) in the canvas that could change this.
+  - Near the origin the vertex colors now come out as the exact hex values `#ef4444`, `#3b82f6`, `#22c55e` (previously tone-mapped to about `#ef4d47`, `#4c90df`, `#5bcb72`), which matches C4 literally.
+  - Nothing else changed: the other `<Line>` users (`selection-box.tsx`, `snap-guides.tsx`, `measuring-tape.tsx`) and the rest of the scene (meshes, grid, shadows) keep ACES tone mapping. Depth writing and raycasting of the axes are unchanged, so TC-axes-03 to TC-axes-07 are unaffected.
+- Issues: none new. Round 1 issue 2 (**minor**, fade measured from the origin instead of the camera) is left as is on purpose, per the approved approach; the user judges it in TC-axes-08.
+- Manual checks still needed (browser): TC-axes-01 (lines look like they lie on the floor at close zoom; the untone-mapped colors look right), TC-axes-02 (no flicker at low angles up to 20 m), TC-axes-03 (objects still hide the axes), TC-axes-08 (ends blend into the background; the far side at a low angle), TC-axes-09 (zoom limit).
 - Out of scope (sent to backlog): none.
