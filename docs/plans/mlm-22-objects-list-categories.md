@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-22-objects-list-categories.md`
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: done
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-22-objects-list-categories
 - **Ship**: branch + PR
@@ -309,4 +309,10 @@ None. The user approved the plan: the defaults in the task's "Open questions" (p
 
 ## QA review
 
-(filled by qa)
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors; the 10 warnings are pre-existing, none in changed files), build ✅, knip ✅ (same unused files/exports as `main`; unused exported types 20 → 19, no new entries)
+- Criteria: T1 ✅ · T2 ✅ · T3 ✅ · T4 ✅ (code) 🖐 (manual: reveal + scroll, indentation) · T5 ✅ (code) 🖐 (manual: modal/inline error layout) · T6 ✅ (code) 🖐 (manual: native DnD feedback in Chrome/Firefox/Safari) · T7 ✅
+- Reported deviations, all accepted: (1) no primitive edited (`CHEVRON_DOWN` rotated, `PLUS` icon, local `category-rename-input.tsx` with the planned validation behaviour) is required by the vendored-primitives rule and meets the criteria; (2) reveal during render via `revealedItemId` is the React "adjust state on change" pattern, the expanded rows are committed before the scroll effect on `selectedItemId` runs, and manual toggles never change `selectedItemId`, so they never scroll; (3) drops calling `listDragState.endDrag()` is needed because a row moved to another container remounts; dropping on the item's own container is a no-op without history entry, consistent with "every successful drop is one undo step"; (4) the ~22px offset of object rows next to group rows is cosmetic, still "indented" (manual check).
+- Issues:
+  1. **[minor]** `src/features/editor-panel/components/category-rename-input.tsx:40`: `useRef(false)` without a type argument; `react-guidelines` requires `useRef<boolean>(false)`.
+- Out of scope (sent to backlog): double click on a category name toggles it twice before renaming (children flash); anonymous users get a new `sceneId` per visit to `/` while sharing one draft, so a copy before and a paste after counts as cross-project; delete dialog title built by concatenation.

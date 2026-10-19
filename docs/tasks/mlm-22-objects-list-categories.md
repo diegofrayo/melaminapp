@@ -2,7 +2,7 @@
 
 - **ID**: mlm-22
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
@@ -11,8 +11,8 @@
 - **Plan**: `docs/plans/mlm-22-objects-list-categories.md`
 - **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/6
 - **Started**: 2026-10-19 17:35
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 17:58
+- **Duration**: 23m
 
 ## Request
 
@@ -97,4 +97,4 @@ None. All resolved; the user approved the plan with these decisions:
 
 ## QA review
 
-(qa writes it in the plan)
+See the plan: `docs/plans/mlm-22-objects-list-categories.md` (Round 1: PASS).

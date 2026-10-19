@@ -1,0 +1,136 @@
+# Objects list: categories and collapsible groups
+
+Manual test cases for the folder tree of the "Objetos" column (mlm-22). Spec: `docs/specs/objects-list.md`.
+
+Common setup ("base scene"): a new project with four wood sheets A, B, C, D; C and D grouped (Ctrl/⌘ + G) as "Mueble 1"; one more group "Mueble 2" made of two shapes E, F.
+
+## TC-objects-list-01: Old scenes load without categories
+- **Preconditions**: a scene file exported before mlm-22 (`"version": 2`, no `categories`), a local draft saved before mlm-22, and (signed in) a cloud project saved before mlm-22.
+- **Steps**:
+  1. Import the v2 file.
+  2. Reload a project whose draft is from before mlm-22.
+  3. Open the old cloud project.
+  4. Export the scene file.
+- **Expected**: Steps 1-3: every object and group is listed at the root, in the same order as before, no folder rows; the cloud project shows no unsaved changes right after opening. Step 4: the file has `"version": 3`, `"categories": []`, and every group and object has `"categoryId": null`.
+- **Automation notes**: unit-test `parseSceneDocument` with v1/v2 payloads and with `categories` missing; jsdom test of the list with a draft fixture in local storage; mock the `/projects/<id>/scene` response without `categories`.
+
+## TC-objects-list-02: Hand-edited v3 file keeps valid references only
+- **Preconditions**: a v3 file with category `{ id: "k1", name: "Cocina" }`, a group referencing `k1`, an ungrouped object referencing `k1`, an ungrouped object referencing `"missing"`, and a grouped object with `"categoryId": "k1"`.
+- **Steps**:
+  1. Import the file and expand "Cocina".
+- **Expected**: "Cocina" contains the group (with all its objects, including the one that had its own `categoryId`) and the first ungrouped object; the object referencing `"missing"` is at the root.
+- **Automation notes**: unit-test `parseSceneDocument` invariants (dangling id → `null`, grouped object → `null`, first category wins on a repeated id).
+
+## TC-objects-list-03: Create a category
+- **Preconditions**: base scene, no categories.
+- **Steps**:
+  1. Click "Nueva categoría" in the "Objetos" header.
+  2. Click "Crear" with the name empty, then type only spaces and press Enter.
+  3. Type "  Cocina " and press Enter.
+  4. Open the modal again, type "cocina" and click "Crear".
+  5. Press Escape; reopen the modal.
+  6. Undo, then redo.
+  7. Start a new empty scene and check the header.
+- **Expected**: Step 2: "Escribe un nombre" under the input, modal stays open, nothing created. Step 3: modal closes, a collapsed folder "Cocina" appears at the top of the list. Step 4: "Ya existe una categoría con ese nombre", nothing created. Step 5: the modal closes; reopening shows an empty input with no error. Step 6: undo removes "Cocina", redo brings it back. Step 7: the button is visible with no objects; the scene has no categories.
+- **Automation notes**: jsdom: query the button by name, the dialog by role, assert `role="alert"` text; spy `editorCommands.createCategory`; assert the history (`useCanUndo`).
+
+## TC-objects-list-04: Tree order and collapse defaults
+- **Preconditions**: base scene; categories "Cocina" and "Baño" created in that order; "Mueble 1" and A dragged into "Cocina".
+- **Steps**:
+  1. Look at the list.
+  2. Expand "Cocina" with its chevron, then click the "Cocina" name.
+  3. Collapse "Mueble 2" with its chevron; click the "Mueble 2" name.
+  4. Expand "Baño".
+  5. Reload the page.
+- **Expected**: Step 1: "Cocina", "Baño" (both collapsed, folder icons), then "Mueble 2" (expanded, its objects indented), then B. Step 2: the chevron shows "Cocina" with "Mueble 1" (expanded) then A, indented; clicking the name collapses it again. Step 3: the objects of "Mueble 2" hide; clicking the name selects the group (3D selection box) and the group stays collapsed. Step 4: "Baño" shows the empty hint "Categoría vacía. Arrastra aquí muebles u objetos.". Step 5: categories collapsed, groups expanded again. No step adds an undo entry.
+- **Automation notes**: jsdom: assert `aria-expanded` and the accessible names "Expandir …"/"Contraer …"; assert row order by `data-list-item-id`.
+
+## TC-objects-list-05: Reveal and scroll on selection from the 3D view
+- **Preconditions**: a long scene (30+ root objects so the list scrolls), category "Cocina" (collapsed) containing "Mueble 1" (collapsed by hand after expanding "Cocina", then "Cocina" collapsed), the list scrolled to the bottom.
+- **Steps**:
+  1. Click C in the 3D view (selects the whole group).
+  2. Collapse "Cocina" by hand, click empty space, then double-click C in the 3D view (selects only C).
+  3. Collapse "Cocina" by hand again while C is still selected.
+- **Expected**: Step 1: "Cocina" expands and the list scrolls to the "Mueble 1" row (highlighted). Step 2: "Cocina" and "Mueble 1" expand and the list scrolls to the C row. Step 3: the category collapses and stays collapsed, the list doesn't scroll.
+- **Automation notes**: Playwright (WebGL click). Alternatively jsdom: call `editorCommands.selectObject`/`selectGroup` and assert the rows exist and `scrollIntoViewWithin` was called with them.
+
+## TC-objects-list-06: Rename a category
+- **Preconditions**: categories "Cocina" and "Baño".
+- **Steps**:
+  1. Double-click "Cocina".
+  2. Clear the field and press Enter.
+  3. Type "baño" and press Enter.
+  4. Click outside the field.
+  5. Double-click "Cocina", type "Cocina 2", press Enter; double-click again, type "Cocina 3", press Enter (within a second).
+  6. Undo once.
+  7. Double-click "Baño", type "X", press Escape.
+  8. Rename a group and an object by double-click with an empty name.
+- **Expected**: Step 1: inline input with the name selected. Step 2: "Escribe un nombre", red border, input stays. Step 3: "Ya existe una categoría con ese nombre", input stays. Step 4: input closes, name is still "Cocina". Step 5: the name is "Cocina 3". Step 6: back to "Cocina" (one coalesced step). Step 7: name stays "Baño". Step 8: empty names are ignored as before, no error shown.
+- **Automation notes**: jsdom: `userEvent.dblClick`, assert `aria-invalid` and `role="alert"`; spy `editorCommands.renameCategory`.
+
+## TC-objects-list-07: Delete a category
+- **Preconditions**: "Cocina" containing "Mueble 1" and A; root has B.
+- **Steps**:
+  1. Click the trash button "Eliminar categoría Cocina", then "Cancelar".
+  2. Click it again, then "Eliminar".
+  3. Undo.
+  4. With the dialog open, press Delete and Ctrl/⌘ + Z.
+- **Expected**: Step 1: dialog `¿Eliminar la categoría "Cocina"?` with the "contents move to the root" text; cancel changes nothing. Step 2: the folder disappears; "Mueble 1" then A appear at the root (groups before objects); nothing moves in 3D. Step 3: "Cocina" is back with both items. Step 4: the scene is unchanged.
+- **Automation notes**: jsdom: role `alertdialog`; spy `editorCommands.deleteCategory`; assert the root rows.
+
+## TC-objects-list-08: Drag into and out of categories
+- **Preconditions**: base scene, empty category "Cocina" (collapsed) and "Baño" (expanded) containing E/F's group "Mueble 2".
+- **Steps**:
+  1. Drag B by its handle onto the "Cocina" header row and drop.
+  2. Drag "Mueble 1" onto the "Cocina" row and drop; expand "Cocina".
+  3. Drag A to the lower half of B (inside "Cocina") and drop.
+  4. Drag "Mueble 2" from "Baño" to the empty area below the last row and drop.
+  5. Drag B from "Cocina" onto the upper half of a root object row and drop.
+  6. Drag "Mueble 1" over its own "Cocina" header and drop.
+  7. Undo four times.
+- **Expected**: Step 1: "Cocina" highlights (sky ring) while hovered; B moves into it (still collapsed). Step 2: "Mueble 1" goes into "Cocina", shown before B. Step 3: drop indicator under B; A lands after B in "Cocina". Step 4: the list highlights; "Mueble 2" goes to the root (last of the root groups); "Baño" shows the empty hint. Step 5: indicator above the row; B is at the root at that position. Step 6: no change, no undo entry. Step 7: each undo reverts exactly one drop. Nothing moves in the 3D view at any step.
+- **Automation notes**: Playwright `dragTo` with native HTML DnD (or `fireEvent.dragStart/dragOver/drop` in jsdom); spy `editorCommands.moveItemToCategory`/`moveObjectInList`/`moveGroupInList`.
+
+## TC-objects-list-09: Grouped objects and categories can't be dropped where they don't belong
+- **Preconditions**: "Cocina" contains "Mueble 1"; categories "Cocina" and "Baño"; "Mueble 2" at the root.
+- **Steps**:
+  1. Drag C (inside "Mueble 1") onto "Baño", onto the empty list area and next to B.
+  2. Drag C below D and drop.
+  3. Drag "Baño" onto the upper half of "Cocina" and drop.
+  4. Drag "Cocina" over "Mueble 2" and B and drop.
+- **Expected**: Step 1: no indicator or highlight, drop does nothing, no undo entry. Step 2: C moves after D within "Mueble 1". Step 3: "Baño" is now first. Step 4: no indicator, nothing changes.
+- **Automation notes**: same as TC-objects-list-08; assert no history entry with `useCanUndo` before/after.
+
+## TC-objects-list-10: Duplicate, copy/paste and grouping keep categories
+- **Preconditions**: "Cocina" contains "Mueble 1" (C, D) and A; "Baño" contains B.
+- **Steps**:
+  1. Select "Mueble 1" and press Ctrl/⌘ + D.
+  2. Double-click C in 3D (only C) and press Ctrl/⌘ + D.
+  3. Select A, Ctrl/⌘ + C, Ctrl/⌘ + V.
+  4. Reload the page and press Ctrl/⌘ + V; open the same project in a second tab and paste there.
+  5. Delete "Cocina", then paste again.
+  6. Undo the paste and the deletion, select A and the copy of A from step 3 (both in "Cocina"), Ctrl/⌘ + G; undo, then group A with B.
+  7. Ungroup a group that is in "Cocina".
+- **Expected**: Steps 1-4: every copy appears in "Cocina" (the copy of C as an ungrouped object in "Cocina"). Step 5: the paste goes to the root. Step 6: the first group is created in "Cocina"; grouping A (Cocina) with B (Baño) creates the group at the root. Step 7: its objects stay in "Cocina" as ungrouped objects. Each step is one undo step.
+- **Automation notes**: unit-test `createObjectCopies`/`getCopySources` and `groupObjects`/`ungroupObjects`; mock `navigator.clipboard.readText` for paste.
+
+## TC-objects-list-11: Paste from another project goes to the root
+- **Preconditions**: project P1 with "Cocina" containing "Mueble 1" and A; project P2 created by importing P1's exported file (same category id and name).
+- **Steps**:
+  1. In P1 select "Mueble 1" and A, Ctrl/⌘ + C.
+  2. Navigate (same tab) to P2 and paste.
+  3. Open P2 in another tab and paste.
+  4. Paste into P2 a clipboard text copied before mlm-22 (no `sourceSceneId`).
+  5. Inspect the clipboard text.
+- **Expected**: Steps 2-4: every copy is at the root of P2; no category is created. Step 5: a valid scene file (`"app": "melamina-3d"`, `"version": 3`) with an extra top-level `"sourceSceneId"` equal to P1's project id.
+- **Automation notes**: unit-test `pasteObjects` with `setSceneId` set to different ids; parse the text with `parseSceneFile`.
+
+## TC-objects-list-12: Persistence and unsaved changes
+- **Preconditions**: signed in, a saved cloud project with no unsaved changes.
+- **Steps**:
+  1. Create "Cocina" and drag A into it.
+  2. Reload the page.
+  3. Save to the cloud, open another project, reopen this one (discard the local draft if asked, or clear it).
+  4. Export the file and import it into a new project.
+- **Expected**: Step 1: the project shows unsaved changes. Steps 2-4: "Cocina" with A is there each time; after step 3 there are no unsaved changes.
+- **Automation notes**: mock the Next.js API routes (`PUT/GET /projects/<id>/scene`); assert the PUT body includes `categories` and `categoryId`; assert the local storage draft has `version: 3`.
