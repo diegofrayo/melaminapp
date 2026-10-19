@@ -18,7 +18,7 @@ const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
 	createProps: () => ({
 		color: MELAMINE_FINISHES[0].color,
 		height: 400,
-		thickness: 16,
+		thickness: 15,
 		width: 600,
 		grainDirection: DEFAULT_GRAIN_DIRECTION,
 		edges: {
