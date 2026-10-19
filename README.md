@@ -21,7 +21,7 @@ What you can do:
 - Without signing in, the scene is saved as a draft in the browser.
 - Export/import scenes as JSON files, or copy the scene JSON to the clipboard.
 
-See [docs/implementation-plan.md](docs/implementation-plan.md) for the architecture and the roadmap.
+See [docs/plans/mlm-01-initial-implementation.md](docs/plans/mlm-01-initial-implementation.md) for the original architecture and roadmap.
 
 ## 🧰 Tech stack
 
