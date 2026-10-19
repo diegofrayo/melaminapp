@@ -1,59 +1,79 @@
 # Editor panel
 
-Manual test cases for the editor page's right side panel: the objects list ("Objetos"), the selection inspector and the shortcuts list ("Teclado y ratón"). Code: `src/features/editor-panel/`. Spec: `docs/specs/editor-layout.md` ("Side panel").
+Manual test cases for the editor page's right side panel (task `mlm-19`, two-column layout): the objects column ("Objetos", always shown, at the right edge) and the properties column ("Propiedades", the selection inspector, only with a selection, placed between the 3D view and the objects column). The keyboard and mouse reference is no longer in the panel (see `docs/qa/editor-toolbar.md`, TC-editor-toolbar-11). Code: `src/features/editor-panel/`, `src/features/pages/editor/editor.page.tsx`. Spec: `docs/specs/editor-layout.md` ("Side panel", "Canvas sizing").
 
-Unless a case says otherwise, the preconditions are: desktop window of at least 1440 × 900, `/project/<uuid>` open, shortcuts list collapsed.
+Unless a case says otherwise, the preconditions are: desktop window of at least 1440 × 900, `/project/<uuid>` open.
 
 A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood sheets with the toolbar, or import a scene JSON with 30+ objects, some of them grouped).
 
-## TC-editor-panel-01: Objects list fills the panel when nothing is selected (long scene)
+## TC-editor-panel-01: Only the objects column with nothing selected (long scene)
 - **Preconditions**: long scene, nothing selected (click empty space in the 3D view or press Escape).
 - **Steps**:
   1. Look at the side panel.
   2. Scroll with the mouse wheel over the objects list.
-  3. Scroll with the mouse wheel over the "Teclado y ratón" header.
-- **Expected**: Step 1: the objects section goes from "Objetos" down to just above the "Teclado y ratón" header, with no blank gap between the last visible row and the section's bottom border; the shortcuts header sits at the bottom of the panel. Step 2: only the list scrolls; the "Objetos" title and the shortcuts header stay in place. Step 3: nothing moves (the panel itself has no vertical scrollbar).
-- **Automation notes**: needs real CSS layout (Playwright, not jsdom). Assert `aside.scrollHeight === aside.clientHeight`, `ul.scrollHeight > ul.clientHeight`, and `section.getBoundingClientRect().bottom === shortcutsRoot.getBoundingClientRect().top` (±1 px).
+  3. Scroll with the mouse wheel over the "Objetos" title.
+- **Expected**: Step 1: the panel is 320 px wide and shows only the objects column; it spans from just below the toolbar to the bottom of the window; no "Teclado y ratón" anywhere in the panel. Step 2: only the list scrolls; the "Objetos" title stays in place. Step 3: nothing moves (neither the panel nor the page has a vertical scrollbar).
+- **Automation notes**: needs real CSS layout (Playwright, not jsdom). Assert `getByRole("complementary")` width is 320, `getByRole("region", { name: "Objetos" })` is the only region inside it, `queryByRole("region", { name: "Propiedades" })` is null, `ul.scrollHeight > ul.clientHeight`, the region's bottom equals `window.innerHeight` (±1 px) and `queryByText("Teclado y ratón")` inside the panel is null.
 
-## TC-editor-panel-02: Objects section fills the panel with few objects or an empty scene
+## TC-editor-panel-02: Objects column with few objects or an empty scene
 - **Preconditions**: nothing selected.
 - **Steps**:
   1. Start a new scene (empty).
   2. Add two objects with the toolbar, then click empty space in the 3D view.
-- **Expected**: Step 1: "Objetos" and the empty-scene message at the top; the section's bottom border sits right above the "Teclado y ratón" header at the bottom of the panel (the free space is inside the section). Step 2: the two rows at the top of the section, the same free space below them inside the section, shortcuts header still at the bottom.
-- **Automation notes**: Playwright. With an empty scene, assert the empty-scene text is visible and the section bottom equals the shortcuts top (±1 px).
+- **Expected**: Step 1: "Objetos" and the empty-scene message at the top of the column; the column still spans the full height (blank space below inside the section). Step 2: the two rows at the top of the column, the same blank space below them, still a single 320 px column.
+- **Automation notes**: Playwright. With an empty scene, assert the empty-scene text is visible inside the "Objetos" region and the region's height equals the viewport height minus the toolbar height (±1 px).
 
-## TC-editor-panel-03: With a selection the list is capped and the inspector shows below it
-- **Preconditions**: long scene.
+## TC-editor-panel-03: Properties column for each selection kind
+- **Preconditions**: long scene with at least one group, nothing selected.
 - **Steps**:
-  1. Click one object in the list.
-  2. Ctrl/⌘ + click a second object in the list.
+  1. Click one object row in the list.
+  2. Ctrl/⌘ + click a second object row.
   3. Click a group row.
-- **Expected**: In every step the list is 16rem (256 px) tall and scrolls internally, and the inspector for the selection (single object, multiple objects, group) is shown right below the objects section, as before mlm-18.
-- **Automation notes**: Playwright. Assert `ul.clientHeight === 256` and the inspector section is visible and placed below the objects section. In jsdom, assert the `ul` has class `max-h-64` and not `flex-1` for each selection kind.
+  4. Click empty space in the 3D view.
+- **Expected**: Steps 1–3: a 320 px "Propiedades" column appears to the left of the objects column (panel 640 px, the 3D view narrower) with the same inspector as before for a single object (step 1), several objects (step 2) and a group (step 3). The objects column keeps its left edge, width and list scroll position in every step. Step 4: the properties column disappears at once (no animation), the panel is 320 px again and the 3D view widens back.
+- **Automation notes**: drive selection with `editorCommands.selectObject(id)` / `selectGroup` / `clearSelection` or by clicking rows. Playwright: assert the objects region's `getBoundingClientRect().left` and `ul.scrollTop` are unchanged between steps, and the "Propiedades" region's width is 320. jsdom is enough for presence: `getByRole("region", { name: "Propiedades" })` exists for steps 1–3 and is absent after step 4, and it is the previous sibling of the "Objetos" region.
 
-## TC-editor-panel-04: Switching layouts and following the 3D selection
-- **Preconditions**: long scene, nothing selected, list scrolled to the top.
+## TC-editor-panel-04: Properties column scrolls on its own
+- **Preconditions**: a scene with a group of several objects; window about 700 px tall.
+- **Steps**:
+  1. Select the group (click its row).
+  2. Scroll with the mouse wheel over the properties column down to its last section.
+  3. Scroll with the mouse wheel over the objects list.
+- **Expected**: Step 2: only the properties column scrolls; the objects column and the page don't move. Step 3: only the list scrolls; the properties column keeps its scroll position.
+- **Automation notes**: Playwright with `page.setViewportSize({ height: 700 })`. Assert `propertiesRegion.scrollHeight > propertiesRegion.clientHeight`, scroll it with `mouse.wheel` and check the objects region's rect and `ul.scrollTop` are unchanged, and `document.scrollingElement.scrollTop === 0`.
+
+## TC-editor-panel-05: Selecting in the 3D view follows the list and resizes the 3D view
+- **Preconditions**: long scene, nothing selected, list scrolled to the top, moving mode off.
 - **Steps**:
   1. In the 3D view, click an object whose row is near the end of the list.
-  2. Press Escape (or click empty space in the 3D view).
-  3. Click an object in the 3D view again.
-- **Expected**: Step 1: the panel switches at once to the capped list with the inspector below, and the list scrolls so the selected row is visible. Step 2: the list grows back to fill the panel at once and the inspector disappears. Step 3: same as step 1.
-- **Automation notes**: drive selection with `editorCommands.selectObject(id)` / `clearSelection`. Assert the selected row (`[data-list-item-id="<id>"]`) is within the list's visible rect after selection, and the `ul` classes switch between `max-h-64` and `flex-1` (and the section gains/loses `min-h-80 flex-1`).
+  2. Press Escape.
+  3. Click the same object again in the 3D view.
+- **Expected**: Step 1: the properties column appears, the 3D view gets 320 px narrower and the list scrolls so the selected row is visible. Step 2: the selection clears, the properties column disappears and the 3D view widens back. Step 3: same as step 1. In every step a cube still looks like a cube (no stretching), and after each change clicking an object in the 3D view selects the object under the pointer.
+- **Automation notes**: Playwright only (WebGL). Assert the selected row (`[data-list-item-id="<id>"]`) is within the list's visible rect, the canvas width changes by 320 px, and `canvas.width / canvas.height` equals the canvas element's CSS aspect (times DPR) after each change.
 
-## TC-editor-panel-05: Minimum list height on short windows or with the shortcuts expanded
-- **Preconditions**: long scene, nothing selected.
+## TC-editor-panel-06: Press and drag an unselected object in moving mode (regression for mlm-19 round 1)
+- **Preconditions**: two wood sheets apart, nothing selected, moving mode on.
 - **Steps**:
-  1. Expand "Teclado y ratón".
-  2. Collapse it, and resize the browser window to about 600 px tall.
-- **Expected**: In both steps the objects section stays at least 20rem tall (the list about 16rem, a bit less if the "Mostrar todo" button is shown) and the list scrolls internally, the panel gets a vertical scrollbar to reach the shortcuts, and the list never overlaps the shortcuts header or the shortcuts content.
-- **Automation notes**: Playwright with `page.setViewportSize({ height: 600 })`. Assert `section.offsetHeight >= 320`, `ul.clientHeight >= 256` (no hidden objects), `aside.scrollHeight > aside.clientHeight`, and `ul.getBoundingClientRect().bottom <= shortcutsRoot.getBoundingClientRect().top`.
+  1. Press the left button on one wood sheet and, without releasing, move the pointer a few pixels, then hold still.
+  2. Release, then drag it a bit more.
+  3. Undo (Ctrl/⌘ + Z).
+- **Expected**: Step 1: the object is selected, the properties column appears and the 3D view narrows, but the object's position (see the inspector) only changes by the few pixels the pointer moved; it doesn't jump tens of centimeters. Step 2: the object follows the pointer. Step 3: one undo per drag restores the previous position.
+- **Automation notes**: Playwright only (WebGL). Read the object's position via `editorQueries.getObjects()` before pointerdown and after a 5 px `mouse.move`; assert the delta is below ~20 mm (the 10 mm snap grid allows one step).
 
-## TC-editor-panel-06: "Show all" button and empty-scene message stay in the objects section
+## TC-editor-panel-07: Box selection, resize handles and dragging after the width change
+- **Preconditions**: two wood sheets apart, one of them selected (panel at 640 px).
+- **Steps**:
+  1. Turn moving mode on and drag the selected sheet.
+  2. Turn moving mode off and drag a resize handle of the selected sheet.
+  3. Turn box selection on and drag a rectangle around only the other sheet; then click empty space and draw a rectangle around both.
+- **Expected**: Step 1: the sheet stays under the pointer. Step 2: the handle resizes the face under the pointer. Step 3: the rectangle selects exactly the sheets inside it, in both panel widths (640 px with a selection, 320 px after clearing it).
+- **Automation notes**: Playwright only (WebGL). Same assertions as TC-editor-toolbar-08 with the panel at 640 px.
+
+## TC-editor-panel-08: "Show all" button and empty-scene message stay in the objects column
 - **Preconditions**: a scene with a few objects, nothing selected.
 - **Steps**:
   1. Hide one object with its eye toggle.
   2. Click "Mostrar todo".
   3. Start a new scene.
-- **Expected**: Step 1: the "Mostrar todo (1 …)" button appears inside the objects section, below the list and above the section's bottom border. Step 2: the object is visible again and the button disappears. Step 3: the empty-scene message shows inside the objects section.
-- **Automation notes**: jsdom is enough: assert the button and the empty-scene paragraph are descendants of the "Objetos" `section`; spy `editorCommands.showAllObjects`.
+- **Expected**: Step 1: the "Mostrar todo (1 …)" button appears inside the objects column, below the list. Step 2: the object is visible again and the button disappears. Step 3: the empty-scene message shows inside the objects column.
+- **Automation notes**: jsdom is enough: assert the button and the empty-scene paragraph are descendants of the "Objetos" region; spy `editorCommands.showAllObjects`.

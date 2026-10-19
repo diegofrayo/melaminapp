@@ -34,7 +34,7 @@ Objects can only be dragged around the 3D view while the **moving mode** is on, 
 
 ### Mode on
 
-- `handlePointerDown` behaves as before the mode existed: Ctrl/⌘ + press toggles the object; otherwise it selects the object if it isn't selected, then dragging moves the whole selection (single object, multiple objects or groups) on the floor plane, or up and down while holding Shift, snapping to nearby objects and a 10 mm grid unless Alt is pressed, never below the floor. Each drag is one undo step.
+- `handlePointerDown` behaves as before the mode existed: Ctrl/⌘ + press toggles the object; otherwise it selects the object if it isn't selected, then dragging moves the whole selection (single object, multiple objects or groups) on the floor plane, or up and down while holding Shift, snapping to nearby objects and a 10 mm grid unless Alt is pressed, never below the floor. Each drag is one undo step. Switching between floor and vertical mode, or a canvas resize mid-drag (selecting on pointer down opens the panel's properties column and narrows the canvas), re-anchors the drag at the current position so the object doesn't jump.
 - `handleClick` does nothing (the pointer down already handled selection).
 - Resize handles aren't rendered (`SceneObjects` hides them), so the selection can't be resized from the 3D view. The inspector's size inputs still work.
 - Hover cursor: `move` over a selected object, `pointer` over an unselected one; `grabbing` while dragging.

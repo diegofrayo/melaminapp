@@ -26,6 +26,8 @@ type MoveAnchor = {
 	position: Vector3;
 };
 
+type ViewportSize = { height: number; width: number };
+
 type UseMoveInteractionReturn = {
 	handleClick: (event: ThreeEvent<MouseEvent>) => void;
 	handlePointerDown: (event: ThreeEvent<PointerEvent>) => void;
@@ -73,18 +75,31 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 			position: object.position,
 		});
 		let lastPosition = object.position;
+		let viewportSize = getViewportSize();
 
 		startDrag(event, {
 			onDragMove({ nativeEvent: moveEvent, ray }) {
 				const mode: MoveMode = moveEvent.shiftKey ? "vertical" : "horizontal";
+				const currentViewportSize = getViewportSize();
+				const hasViewportChanged =
+					currentViewportSize.width !== viewportSize.width ||
+					currentViewportSize.height !== viewportSize.height;
 
 				// NOTE: Switching modes mid-drag starts over from the current position, so the object doesn't jump
-				if (mode !== anchor.mode) {
+				if (mode !== anchor.mode || hasViewportChanged) {
 					anchor = createAnchor({
 						grabPoint: anchor.grabPoint.clone().add(toSceneOffset(anchor.position, lastPosition)),
 						mode,
 						position: lastPosition,
 					});
+				}
+
+				// NOTE: When the canvas is resized mid-drag (e.g. selecting the object on pointer down opens the
+				//       properties column), the camera projection changes and the point under the pointer is no
+				//       longer the grab point. Re-anchoring on the point under the pointer keeps the object still
+				if (hasViewportChanged) {
+					viewportSize = currentViewportSize;
+					anchor = reanchorUnderPointer(anchor, ray);
 				}
 
 				const hit = intersectRayWithPlane(ray, anchor.plane);
@@ -145,6 +160,19 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 				: createVerticalPlaneFacingCamera(get().camera, grabPoint);
 
 		return { grabPoint, mode, plane, position };
+	}
+
+	function reanchorUnderPointer(currentAnchor: MoveAnchor, ray: THREE.Ray): MoveAnchor {
+		const hit = intersectRayWithPlane(ray, currentAnchor.plane);
+		if (!hit) return currentAnchor;
+
+		return createAnchor({ grabPoint: hit, mode: currentAnchor.mode, position: currentAnchor.position });
+	}
+
+	function getViewportSize(): ViewportSize {
+		const { height, width } = get().size;
+
+		return { height, width };
 	}
 
 	return { handleClick, handlePointerDown };

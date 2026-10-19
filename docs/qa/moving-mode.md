@@ -107,7 +107,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, tw
 
 ## TC-moving-mode-11: Shortcuts list
 - **Steps**:
-  1. Open the shortcuts list in the editor panel.
+  1. Open the shortcuts modal with the keyboard button in the toolbar (since mlm-19).
 - **Expected**: "Ratón": "Arrastrar (modo mover)" → "Mover", "Mayús + arrastrar (modo mover)", "Alt + arrastrar (modo mover)", "Arrastrar un tirador (sin modo mover)" → "Redimensionar". "Teclado": `M` → "Activar / desactivar el modo mover", between `B` and `H`.
 - **Automation notes**: render the shortcuts list and assert the texts from `editor-shortcuts-list.content.ts`.
 
