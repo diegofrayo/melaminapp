@@ -2,13 +2,13 @@
 
 - **ID**: mlm-12
 - **Type**: improvement
-- **Status**: todo
+- **Status**: in-review
 - **Created**: 2026-10-19
 - **Source**: QA review of https://github.com/diegofrayo/melamina-3d/pull/3 (`docs/tasks/mlm-11-wood-sheet-textures.md`)
 - **Size**: small
 - **Ship**: main
 - **Shipped**: (filled by developer: commit hash or PR URL)
-- **Started**: (filled by developer: YYYY-MM-DD HH:MM)
+- **Started**: 2026-10-19 17:00
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)
 
@@ -43,8 +43,15 @@ Rejected:
 - [ ] Changing width, height or thickness (inspector or resize handle) still re-tiles the grain correctly: one tile keeps measuring `WOOD_GRAIN_TILE_SIZE_MM` on every textured face.
 - [ ] Changing the sheet's grain direction or an edge's grain direction still rotates the grain on the affected faces. Texturing or un-texturing an edge still adds or removes the grain on that edge.
 - [ ] Deleting a sheet or un-texturing a face still disposes its texture clone: the texture count in `renderer.info.memory.textures` doesn't grow after repeated add/delete cycles.
-- [ ] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+- [x] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
 
 ## Open questions
+
+## Notes
+
+- `SheetFaceMaterial` now memoizes the clone on `isTextured` and `texture` only, and a `useLayoutEffect` updates `repeat`/`rotation` in place (three.js recomputes the texture matrix from them in `refreshTransformUniform` on every render). The `disposeFaceTexture` effect is unchanged, so the clone is still disposed on unmount (sheet deleted, or the face remounted by its `plain`/`textured` key).
+- `needsUpdate` is no longer set explicitly: `texture.clone()` already sets it (`Texture.copy` ends with `this.needsUpdate = true`), and that is required, since a texture with `version === 0` is never uploaded/bound. So creating a clone still bumps the shared `Source` version once, which re-uploads the image once per clone creation (load, texturing an edge), but no longer on size or grain direction changes.
+- The in-place mutation goes through a small `setGrainTextureTransform` helper, because the React Compiler lint rule (`This value cannot be modified`) rejects mutating a `useMemo` result directly inside the component.
+- Not verified in a browser: the Performance recording, the re-tiling/rotation checks and the `renderer.info.memory.textures` count are left for QA's manual pass.
 
 ## QA review

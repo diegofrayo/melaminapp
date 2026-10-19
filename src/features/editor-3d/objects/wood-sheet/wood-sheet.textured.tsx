@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo } from "react";
 import { Edges, useTexture } from "@react-three/drei";
 import { RepeatWrapping, SRGBColorSpace, type Texture } from "three";
 
@@ -112,17 +112,31 @@ function SheetFaceMaterial({
 	const isTextured = transform !== null;
 
 	// NOTE: Each face gets its own clone (they share the image) because the repeat and the rotation
-	//       depend on the size and the grain direction of the face
+	//       depend on the size and the grain direction of the face. The clone lives as long as the face
+	//       is textured: creating one uploads the image to the GPU again, so it isn't recreated when the
+	//       size or the grain direction change
 	const faceTexture = useMemo(
 		function createFaceTexture() {
 			if (!isTextured) return null;
 
-			return createGrainTexture({ repeatX, repeatY, rotation, texture });
+			return createGrainTexture(texture);
 		},
-		[isTextured, repeatX, repeatY, rotation, texture],
+		[isTextured, texture],
 	);
 
 	// --- EFFECTS ---
+	// NOTE: Only the texture matrix depends on `repeat` and `rotation`, and three.js recomputes it on
+	//       every render, so updating them in place doesn't upload the image again (no `needsUpdate`).
+	//       A layout effect applies them before the next frame is rendered
+	useLayoutEffect(
+		function updateFaceTextureTransform() {
+			if (faceTexture === null) return;
+
+			setGrainTextureTransform({ faceTexture, repeatX, repeatY, rotation });
+		},
+		[faceTexture, repeatX, repeatY, rotation],
+	);
+
 	useEffect(
 		function disposeFaceTexture() {
 			return (): void => {
@@ -143,23 +157,35 @@ function SheetFaceMaterial({
 
 // --- UTILS ---
 
-type CreateGrainTextureParams = {
-	repeatX: number;
-	repeatY: number;
-	rotation: number;
-	texture: Texture;
-};
-
-function createGrainTexture({ repeatX, repeatY, rotation, texture }: CreateGrainTextureParams): Texture {
+// NOTE: `clone()` already marks the clone for upload (`Texture.copy` sets `needsUpdate`), so it isn't
+//       set again here. Every property that is part of the GPU texture (color space, wrapping) is set
+//       before the first render, so the image is uploaded once per clone
+function createGrainTexture(texture: Texture): Texture {
 	const faceTexture = texture.clone();
 
 	faceTexture.colorSpace = SRGBColorSpace;
 	faceTexture.wrapS = RepeatWrapping;
 	faceTexture.wrapT = RepeatWrapping;
 	faceTexture.center.set(0.5, 0.5);
-	faceTexture.rotation = rotation;
-	faceTexture.repeat.set(repeatX, repeatY);
-	faceTexture.needsUpdate = true;
 
 	return faceTexture;
+}
+
+// NOTE: The clone is a three.js object owned by this face, not React state, so it's mutated in place
+//       from the layout effect through this helper
+type SetGrainTextureTransformParams = {
+	faceTexture: Texture;
+	repeatX: number;
+	repeatY: number;
+	rotation: number;
+};
+
+function setGrainTextureTransform({
+	faceTexture,
+	repeatX,
+	repeatY,
+	rotation,
+}: SetGrainTextureTransformParams): void {
+	faceTexture.repeat.set(repeatX, repeatY);
+	faceTexture.rotation = rotation;
 }
