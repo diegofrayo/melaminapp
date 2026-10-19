@@ -11,6 +11,7 @@ All under `src/features/editor-3d/`:
 - `interactions/resize/resize-handles.tsx`, `resize-handle.tsx`: resize handles for a single selected object or a selected group, rendered by `scene/scene-objects.tsx`.
 - `interactions/box-selection/`: box (rectangle) selection mode.
 - `interactions/snapping/`: snapping and its guides while moving.
+- `interactions/insert-menu/`: the right-click menu (see below).
 - `store/interaction-store.ts`: transient interaction state (`isBoxSelectionActive`, `isMovingModeActive`, snap guides…). Never saved nor in the undo history.
 - `shortcuts/use-editor-shortcuts.ts` and `shortcuts/editor-shortcuts-list.content.ts`: keyboard shortcuts and the list shown in the editor panel.
 
@@ -44,6 +45,19 @@ Objects can only be dragged around the 3D view while the **moving mode** is on, 
 - Arrow keys (Shift: ×10) nudge the selection.
 - Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle. That's why it's mutually exclusive with the moving mode: turning box selection on turns the moving mode off, and vice versa.
 - Dragging on empty space orbits the camera; right drag pans.
+
+## Right-click menu
+
+A right click without dragging (`use-insert-menu-trigger.ts`) stores `{ screenPoint, target }` in `interaction-store.insertMenu`, and `insert-menu.tsx` renders a controlled `Dropdown` anchored at that point. A right drag still pans and never opens it; the browser context menu never appears. Right clicks don't change the selection.
+
+- **Selection actions** (`selection-menu-items.tsx`), on top, followed by a `Dropdown.Separator`. They act on the current selection wherever the click lands (selected or unselected object, floor, sky), mirror the editor panel's `SelectionActions`, call the same `editorCommands` (one undo step each) and close the menu:
+  - `none`: no items and no separator (the menu is just the insert section).
+  - `object` (a loose object, or one inside a group selected with a double click): Ocultar/Mostrar, Duplicar, Eliminar.
+  - `group` (one whole group): Desagrupar, Ocultar/Mostrar, Duplicar, Eliminar.
+  - `multiple` (any other set, including groups or parts of groups): Agrupar, Ocultar/Mostrar, Duplicar, Eliminar.
+  - "Mostrar" replaces "Ocultar" when every selected object is hidden. "Eliminar" uses the `DANGER` item variant.
+- **Insertar aquí**: one item per registered object type; it's added at the clicked point, or as from the objects library when the click has no target (the sky).
+- Texts live in `insert-menu.content.ts`. The files and store field keep the `insert-menu` name for historical reasons.
 
 ## Cursors
 

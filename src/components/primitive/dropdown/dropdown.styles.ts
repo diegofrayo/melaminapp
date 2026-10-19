@@ -19,4 +19,5 @@ export const dropdownStyles = {
 	popup: cn("w-48 border-neutral-200 bg-white shadow-lg"),
 	item: cn("data-highlighted:bg-neutral-100"),
 	itemDanger: cn("text-red-600"),
+	separator: cn("bg-neutral-200"),
 };
