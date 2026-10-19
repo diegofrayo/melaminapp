@@ -7,7 +7,7 @@
 - **Source**: QA review of commit 0f51096
 - **Size**: small
 - **Ship**: main
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: ecdb92d
 - **Started**: 2026-10-19 11:29
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)
@@ -73,6 +73,7 @@ Alternatives considered:
 - New `src/features/editor-3d/scene/scene-environment.constants.ts` holds `SCENE_BACKGROUND_COLOR` (`#f4f4f5`, shared by the background and the axes fade) and `CAMERA_MAX_DISTANCE` (20, used as `maxDistance` on `OrbitControls`).
 - The axes are now 40 m long (±20 m) instead of 50 m, and the Y line 20 m tall instead of 25 m: each line is solid up to 5 m from the origin and blends linearly into the background color at 20 m, so nothing is drawn past the fade end. `HORIZONTAL_AXIS_HEIGHT` is now `0.005`.
 - The fade uses three.js `Color` instances as vertex colors (so the sRGB hex values are converted to the linear working space correctly) with the material color set to white.
+- QA round 1 fix: the `<Line>` now has `toneMapped={false}`. The canvas applies ACES tone mapping to materials but not to the background clear color, so the faded end color rendered as about `#dfdfdf` against the `#f4f4f5` background. Without tone mapping the ends match the background, and the colors near the origin are the exact hex values (`#ef4444`, `#3b82f6`, `#22c55e`) instead of their tone-mapped versions; the user should confirm in the browser that they like them. QA's minor issue 2 (fade measured from the origin, not the camera) is left as is, per the approved approach.
 - The visual criteria (no flicker, gradual fade, full colors near the origin, lines still look like they lie on the floor) were not checked in a browser by the developer; only the zoom limit is verifiable from code. QA should check them manually (TC-axes-01 to TC-axes-03).
 
 ## Decisions
@@ -83,3 +84,19 @@ Alternatives considered:
 2. **Fade on the Y (blue) line**: fade all three lines (X, Y and Z) for consistency.
 
 ## Open questions
+
+## QA review
+
+### Round 1: 2026-10-19: FAIL
+- Commit reviewed: `ecdb92d` on `main`.
+- Checks: build:ts ✅, lint ✅ (0 errors; the 10 warnings were already there, in files this change doesn't touch), build ✅
+- Criteria: C1 (20 m zoom limit) ✅ · C2 (no flicker, TC-axes-02) ✅ by reasoning + 🖐 · C3 (gradual fade, no hard edge) ❌ · C4 (full colors near the origin, lines lie on the floor) 🖐 · C5 (TC-axes-01, 03-07 still pass) ✅ by code + 🖐 · C6 (QA doc updated) ✅ · C7 (build checks) ✅
+- Notes on the criteria:
+  - C1: `maxDistance={CAMERA_MAX_DISTANCE}` (`scene-environment.tsx:59`). The mouse wheel and three-stdlib's public `dollyOut()` (which `camera-zoom.ts:22` calls, and which runs `update()`) both clamp the camera to `[minDistance, maxDistance]` from the target. Nothing else in `src/` moves the camera.
+  - C2: with near 0.01, far 100 and a 24-bit depth buffer, each depth step is about z² / (near · 2²⁴): 1.3 mm at 15 m, 2.4 mm at 20 m, 3.7 mm at 25 m. The farthest solid part of a line (5 m from the origin, seen from 20 m) is about 25 m away. Its gap to the grid along the view ray is 6 mm / sin(elevation), so at least 6 mm (looking straight down) and more at low angles. That is ≥ 1.6 depth steps at 25 m and ≥ 2.5 at 20 m, so no flicker is expected. Farther away (up to 40 m), the grid fragments are discarded once they pass its 25 m fade (`if (a <= 0.0) discard` in drei's Grid shader), so nothing is left to fight with.
+  - Shortening the lines to ±20 m / 20 m is acceptable. Past the fade end a line would be background-colored, and drawing it would only hide the grid's center section lines (x = 0, z = 0) under it. The criteria don't require any length.
+- Issues:
+  1. **[major]** `src/features/editor-3d/scene/scene-axes.tsx:48-55`: the faded ends never reach the background color, so the lines still end with a visible edge. The `<Line>` material is tone-mapped: R3F's `Canvas` (no `flat` prop in `editor-canvas.tsx:38`) sets `ACESFilmicToneMapping`, `LineMaterial`'s fragment shader includes `<tonemapping_fragment>`, and `toneMapped` defaults to `true`. The background `<color attach="background">` is applied as the clear color, which three.js doesn't tone-map. So the end vertex color `#f4f4f5` comes out as about `#dfdfdf` on screen, against a `#f4f4f5` background. Repro: zoom out to the maximum distance at a low angle and look at the far end of the green line, or the ends of the red line, where the grid has already faded: a light gray line stops abruptly at 20 m. Expected: the line blends exactly into the background. Suggested fix: pass `toneMapped={false}` to the `<Line>`. drei forwards it to the material, so vertex colors go straight through the sRGB output conversion and the ends match the clear color. Side effect: near the origin the axes render with the exact hex colors (`#ef4444`, `#3b82f6`, `#22c55e`) instead of their tone-mapped versions (about `#ef4d47`, `#4c90df`, `#5bcb72`). That matches C4 literally; the user should confirm in the browser that they like it.
+  2. **[minor]** `src/features/editor-3d/scene/scene-axes.tsx:12-13`: the fade is measured from the origin, but the grid's fade is measured from the camera (horizontal distance, 25 m). At the maximum distance and a low angle (camera about 20 m from the origin), the grid is gone 5 m past the origin on the far side, while the line there is still fully colored and only reaches the background at 20 m. So the far half of the line along the view direction stays visible past the area where the grid has faded (C3's second clause). This comes from the approved approach (the camera-relative shader fade was rejected) and it's squeezed near the horizon on screen, so it doesn't change the verdict. The user should judge it during the manual check (TC-axes-08).
+- Manual checks still needed (browser): TC-axes-01 (lines still look like they lie on the floor at close zoom with the 5 mm lift; colors near the origin), TC-axes-02 (no flicker at low angles up to 20 m; also check whether the grid's z = 0 / x = 0 section line covers the lower edge of the line at far zoom: Line2 quad edges use the centerline depth), TC-axes-03 (objects still hide the axes), TC-axes-08 (the ends blend into the background, after the fix for issue 1).
+- Out of scope (sent to backlog): none.

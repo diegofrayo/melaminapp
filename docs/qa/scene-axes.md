@@ -10,7 +10,7 @@ Colors follow the user's mapping, not the Three.js convention: X red, Y blue, Z 
   2. Look at the 3D view with the default camera.
   3. Click the top face of the view cube, then the front face, then the right face.
 - **Expected**: A red horizontal line (X) and a green horizontal line (Z) lie on the floor and cross at the origin. A blue vertical line (Y) rises from the same point. From the top view the red line runs left to right and the green line runs top to bottom. From the front view the blue line is vertical and the red line is horizontal. The Y line does not go below the floor.
-- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0.005, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0.005`, and the Y points at `y = 0, 5, 20` with `x = z = 0`.
+- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color, `toneMapped === false` and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0.005, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0.005`, and the Y points at `y = 0, 5, 20` with `x = z = 0`.
 
 ## TC-axes-02: No flickering with the grid or the shadow floor
 - **Preconditions**: empty scene.
@@ -66,3 +66,23 @@ Colors follow the user's mapping, not the Three.js convention: X red, Y blue, Z 
   2. Export the scene JSON and reload the page.
 - **Expected**: The exported JSON and the draft contain only user objects. After reload the axes are still shown (they are part of the environment, not the scene).
 - **Automation notes**: mock `dataClient.sceneDrafts` and `dataClient.cloudProjects`; assert the saved payload has no axis entries.
+
+## TC-axes-08: Axis ends blend exactly into the background (regression for mlm-01)
+- **Preconditions**: signed out, new project (empty scene).
+- **Steps**:
+  1. Click the top face of the view cube, then zoom out with the mouse wheel until the camera stops (20 m from the orbit target).
+  2. Look at the four ends of the red and green lines, 20 m from the origin.
+  3. Orbit to a low angle (almost parallel to the floor), still at the maximum distance, and look at the far end of the line that points away from the camera, and at both ends of the line that crosses the view.
+  4. Zoom back in to the default distance and look at the lines near the origin.
+- **Expected**: In steps 2 and 3 each line goes smoothly from its color into the background (`#f4f4f5`). No light-gray stub, no visible end point, no line color left where the grid has already faded. In step 4 the three lines show their full colors (`#ef4444` red, `#3b82f6` blue, `#22c55e` green) and the red and green lines look like they lie on the floor.
+- **Automation notes**: render `SceneAxes` and assert each `Line2` material has `toneMapped === false` and `vertexColors === true` (the canvas uses ACES tone mapping by default, but the solid background is not tone-mapped, so a tone-mapped end color never matches it). For a visual check, take a Playwright screenshot at the maximum distance from the top and at a 5 degree elevation, and assert that the pixel at a line's end equals the background pixel next to it (tolerance of 1-2 levels per channel).
+
+## TC-axes-09: Zoom limit with the wheel and the zoom buttons
+- **Preconditions**: empty scene, default camera.
+- **Steps**:
+  1. Press the zoom-out button repeatedly (at least 20 times).
+  2. Scroll the mouse wheel to zoom out further.
+  3. Pan the view (right-drag) far away from the origin and repeat steps 1 and 2.
+  4. Press the zoom-in button once, then scroll to zoom in.
+- **Expected**: In steps 1 to 3 the camera stops at 20 m from the orbit target and doesn't move any farther, wherever the target is. In step 4 zooming in works right away (no dead zone left from the extra zoom-out input).
+- **Automation notes**: get the `OrbitControls` instance (through `setCameraControls`) and call `zoomCamera("out")` in a loop; assert `controls.getDistance() <= 20` (with a small tolerance), then call `zoomCamera("in")` once and assert the distance went down.

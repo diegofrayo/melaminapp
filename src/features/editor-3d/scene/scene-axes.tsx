@@ -21,7 +21,9 @@ const BACKGROUND_COLOR = new Color(SCENE_BACKGROUND_COLOR);
 
 // NOTE: Colors requested by the user (they differ from the Three.js convention of X red, Y green, Z blue).
 // The fade uses vertex colors that blend into the solid background instead of transparency, so the lines keep
-// writing depth and are still hidden by objects
+// writing depth and are still hidden by objects. The lines skip tone mapping because the canvas tone-maps
+// materials (ACES) but not the background clear color: tone-mapped, the end color would render darker than the
+// background and the lines would end with a visible edge. This also shows the axis colors with their exact values
 const AXES = [
 	createAxis({
 		color: "#ef4444",
@@ -51,6 +53,7 @@ function SceneAxes(): React.ReactElement {
 					lineWidth={AXIS_LINE_WIDTH}
 					points={axis.points}
 					raycast={ignoreRaycast}
+					toneMapped={false}
 					vertexColors={axis.colors}
 				/>
 			))}
