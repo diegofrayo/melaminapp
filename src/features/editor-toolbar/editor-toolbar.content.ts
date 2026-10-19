@@ -29,6 +29,10 @@ const editorToolbarContent = {
 			}),
 			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melamina 3D." }),
 		},
+		shortcuts: {
+			title: t({ es: "Teclado y ratón" }),
+			close: t({ es: "Cerrar" }),
+		},
 	},
 } satisfies Dictionary;
 

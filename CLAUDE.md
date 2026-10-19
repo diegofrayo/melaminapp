@@ -37,11 +37,11 @@ ESLint is strict (`eslint.config.mts`): kebab-case filenames everywhere under `s
 
 ### Editor panel (`src/features/editor-panel/`)
 
-DOM side panel on the right of the editor page: objects list with drag-to-reorder, inspectors and the shortcuts list. It never touches Three.js; it talks to the editor only through `editorCommands`/queries/hooks.
+DOM side panel on the right of the editor page, a row of 320px columns: the properties column (inspectors), shown only while something is selected, then the objects column (objects list with drag-to-reorder), always at the right edge; the panel sizes itself (320px or 640px) and the 3D view takes the rest. It never touches Three.js; it talks to the editor only through `editorCommands`/queries/hooks.
 
 ### Editor toolbar (`src/features/editor-toolbar/`)
 
-DOM top bar of the editor page, above the 3D view and the panel: app title, slots filled by the page (project controls, projects link, account controls, extra actions like sync, error message, export file name, `onNewScene`), the scene actions (new/import/export/copy JSON, undo/redo, box selection/moving mode), icon-only add buttons per object type, and a red error row below it. Icon-only buttons use the `Tooltip` primitive instead of `title`. Like the panel, it never touches Three.js and talks to the editor only through `~/features/editor-3d`. Layout details: `docs/specs/editor-layout.md`.
+DOM top bar of the editor page, above the 3D view and the panel: app title, slots filled by the page (project controls, projects link, account controls, extra actions like sync, error message, export file name, `onNewScene`), the scene actions (new/import/export/copy JSON, undo/redo, box selection/moving mode), icon-only add buttons per object type, a keyboard button that opens the keyboard and mouse shortcuts in a modal, and a red error row below it. Icon-only buttons use the `Tooltip` primitive instead of `title`. Like the panel, it never touches Three.js and talks to the editor only through `~/features/editor-3d`. Layout details: `docs/specs/editor-layout.md`.
 
 ### Pages and routes
 
