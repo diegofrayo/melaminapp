@@ -3,6 +3,7 @@ export {
 	editorCommands,
 	editorQueries,
 	getObjectCategoryId,
+	getSelectionItems,
 	type ListDropPosition,
 	type MoveItemToCategoryParams,
 	type Selection,

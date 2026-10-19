@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { ListDropPosition } from "~/features/editor-3d";
+import { editorQueries, getSelectionItems, type ListDropPosition } from "~/features/editor-3d";
 
 import { listDragState, type DraggedListItem, type ListDropTarget } from "../utils/list-drag-state";
 import { useListDropZone } from "./use-list-drop-zone";
@@ -12,6 +12,10 @@ type UseSortableListItemParams = {
 	listId: string;
 
 	onMove: (draggedId: string, position: ListDropPosition) => void;
+
+	// Optional: the row is a selected object, or a group with a selected object. Dragging it drags the
+	// whole selection when it has 2 or more items (see `DraggedListItem`).
+	isPartOfSelection?: boolean;
 
 	// Optional: items of other lists that can be dropped into this one (e.g. groups and objects
 	// dropped into a category), when no inner item handled the drag
@@ -45,12 +49,14 @@ type UseSortableListItemReturn = {
 export function useSortableListItem({
 	dropInto,
 	id,
+	isPartOfSelection = false,
 	listId,
 	onMove,
 }: UseSortableListItemParams): UseSortableListItemReturn {
 	// --- HOOKS ---
 	const dropZone = useListDropZone({
 		acceptedListIds: dropInto?.acceptedListIds ?? [],
+		acceptsSelectionDrags: dropInto !== undefined,
 		onDrop: handleDropInto,
 	});
 
@@ -67,7 +73,11 @@ export function useSortableListItem({
 	function handleDragStart(event: React.DragEvent<HTMLElement>): void {
 		const row = event.currentTarget.closest<HTMLElement>("[data-list-item-id]");
 
-		listDragState.startDrag({ id, listId });
+		listDragState.startDrag({
+			id,
+			isSelectionDrag: isPartOfSelection && hasMultipleSelectionItems(),
+			listId,
+		});
 		event.dataTransfer.effectAllowed = "move";
 		// NOTE: Firefox doesn't start the drag without data
 		event.dataTransfer.setData("text/plain", id);
@@ -80,7 +90,7 @@ export function useSortableListItem({
 		setIsDragged(false);
 	}
 
-	// NOTE: Not accepted drags are not handled, so they bubble up to the parent item (e.g. a group
+	// NOTE: Not accepted drags (including every selection drag) are not handled, so they bubble up to the parent item (e.g. a group
 	//       dragged over the objects of another group is dropped next to that group, and a group
 	//       dragged over the header of a category is dropped into it)
 	function handleDragOver(event: React.DragEvent<HTMLElement>): void {
@@ -126,7 +136,12 @@ export function useSortableListItem({
 	function canDrop(): boolean {
 		const draggedItem = listDragState.getDraggedItem();
 
-		return draggedItem !== null && draggedItem.listId === listId && draggedItem.id !== id;
+		return (
+			draggedItem !== null &&
+			!draggedItem.isSelectionDrag &&
+			draggedItem.listId === listId &&
+			draggedItem.id !== id
+		);
 	}
 
 	return {
@@ -145,4 +160,12 @@ function getDropPosition(event: React.DragEvent<HTMLElement>): ListDropPosition 
 	const { top, height } = event.currentTarget.getBoundingClientRect();
 
 	return event.clientY < top + height / 2 ? "before" : "after";
+}
+
+function hasMultipleSelectionItems(): boolean {
+	const { groups, objects } = editorQueries.getSceneDocument();
+	const selectedObjectIds = editorQueries.getSelectedObjectIds();
+	const { groupIds, objectIds } = getSelectionItems({ groups, objects, selectedObjectIds });
+
+	return groupIds.length + objectIds.length >= 2;
 }

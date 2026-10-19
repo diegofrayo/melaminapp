@@ -7,6 +7,7 @@ import {
 	editorCommands,
 	getObjectDefinition,
 	useRenamingObjectId,
+	useSelectedObjectIds,
 	type ListDropPosition,
 	type SceneObject,
 } from "~/features/editor-3d";
@@ -28,8 +29,11 @@ type ObjectListItemProps = {
 function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
+	const selectedObjectIds = useSelectedObjectIds();
+	// NOTE: Not `isSelected`, which is `false` for the objects of a selected group
 	const { dragHandleProps, dropPosition, dropTargetProps, isDragged } = useSortableListItem({
 		id: object.id,
+		isPartOfSelection: selectedObjectIds.includes(object.id),
 		listId,
 		onMove: handleMove,
 	});

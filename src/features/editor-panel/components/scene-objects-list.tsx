@@ -50,6 +50,7 @@ function SceneObjectsList(): React.ReactElement {
 	const expansion = useObjectsListExpansion();
 	const rootDropZone = useListDropZone({
 		acceptedListIds: CATEGORIZABLE_LIST_IDS,
+		acceptsSelectionDrags: true,
 		onDrop: handleRootDrop,
 	});
 

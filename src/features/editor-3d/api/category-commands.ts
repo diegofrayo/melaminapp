@@ -1,6 +1,6 @@
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
-import { getCategoryNameError } from "./category-utils";
+import { getCategoryNameError, getSelectionItems } from "./category-utils";
 import { moveItem, type MoveInListParams } from "./list-order-commands";
 
 export type MoveItemToCategoryParams = {
@@ -105,6 +105,25 @@ export const categoryCommands = {
 		recordChange();
 		useEditorStore.setState({ objects: newObjects });
 	},
+
+	// Moves the selection items (see `getSelectionItems`) into a category (or to the root), at its
+	// end, keeping their relative order, as a single undo step. Items already in the category keep
+	// their position. The selection doesn't change.
+	moveSelectionToCategory(categoryId: string | null): void {
+		const { categories, groups, objects, selectedObjectIds } = useEditorStore.getState();
+		const isValidCategory = categoryId === null || categories.some(({ id }) => id === categoryId);
+
+		if (!isValidCategory) return;
+
+		const { groupIds, objectIds } = getSelectionItems({ groups, objects, selectedObjectIds });
+		const newGroups = moveAllToCategory({ categoryId, itemIds: groupIds, items: groups });
+		const newObjects = moveAllToCategory({ categoryId, itemIds: objectIds, items: objects });
+
+		if (newGroups === groups && newObjects === objects) return;
+
+		recordChange();
+		useEditorStore.setState({ groups: newGroups, objects: newObjects });
+	},
 };
 
 // --- UTILS ---
@@ -127,4 +146,23 @@ function moveToCategory<TItem extends { categoryId: string | null; id: string }>
 	if (item === undefined || item.categoryId === categoryId) return items;
 
 	return [...items.filter(({ id }) => id !== itemId), { ...item, categoryId }];
+}
+
+type MoveAllToCategoryParams<TItem> = {
+	categoryId: string | null;
+	itemIds: string[];
+	items: TItem[];
+};
+
+// `moveToCategory` for several items, which keep their relative order when the ids follow the array
+// order. Returns the same array when none of them moves.
+function moveAllToCategory<TItem extends { categoryId: string | null; id: string }>({
+	categoryId,
+	itemIds,
+	items,
+}: MoveAllToCategoryParams<TItem>): TItem[] {
+	return itemIds.reduce(
+		(currentItems, itemId) => moveToCategory({ categoryId, itemId, items: currentItems }),
+		items,
+	);
 }

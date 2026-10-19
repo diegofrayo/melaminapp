@@ -6,6 +6,10 @@ export type DraggedListItem = {
 
 	// List the item belongs to (see `objects-list-ids.ts`)
 	listId: string;
+
+	// The row is part of a selection of 2 or more items (see `getSelectionItems`), so the whole
+	// selection is dragged: it's only dropped into a category or the root, never next to a row
+	isSelectionDrag: boolean;
 };
 
 export type ListDropTarget = {

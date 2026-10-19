@@ -49,6 +49,7 @@ function GroupListItem({
 
 	const { dragHandleProps, dropPosition, dropTargetProps, isDragged } = useSortableListItem({
 		id: group.id,
+		isPartOfSelection: objects.some((object) => selectedObjectIds.includes(object.id)),
 		listId: OBJECTS_LIST_IDS.groups,
 		onMove: handleMove,
 	});

@@ -24,6 +24,6 @@ export const editorCommands = {
 export { editorQueries } from "./queries";
 export type { ListDropPosition } from "./list-order-commands";
 export type { MoveItemToCategoryParams } from "./category-commands";
-export { type CategoryNameError, getObjectCategoryId } from "./category-utils";
+export { type CategoryNameError, getObjectCategoryId, getSelectionItems } from "./category-utils";
 export * from "./hooks";
 export type { Selection } from "../store/selection";

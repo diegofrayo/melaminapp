@@ -40,6 +40,33 @@ export function getObjectCategoryId({ groups, object }: GetObjectCategoryIdParam
 	return groups.find((group) => group.id === object.groupId)?.categoryId ?? null;
 }
 
+type GetSelectionItemsParams = {
+	groups: SceneGroup[];
+	objects: SceneObject[];
+	selectedObjectIds: string[];
+};
+
+type GetSelectionItemsReturn = {
+	groupIds: string[];
+	objectIds: string[];
+};
+
+// What a selection puts in a category: its ungrouped objects, and the groups of its grouped objects
+// (once each, however many of their objects are selected), in their array order
+export function getSelectionItems({
+	groups,
+	objects,
+	selectedObjectIds,
+}: GetSelectionItemsParams): GetSelectionItemsReturn {
+	const selectedObjects = objects.filter((object) => selectedObjectIds.includes(object.id));
+	const selectedGroupIds = new Set(selectedObjects.map((object) => object.groupId));
+
+	return {
+		groupIds: groups.filter((group) => selectedGroupIds.has(group.id)).map(({ id }) => id),
+		objectIds: selectedObjects.filter((object) => object.groupId === null).map(({ id }) => id),
+	};
+}
+
 // --- UTILS ---
 
 function normalizeCategoryName(name: string): string {

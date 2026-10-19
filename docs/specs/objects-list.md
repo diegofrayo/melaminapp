@@ -39,6 +39,7 @@ All call `recordChange()` and do nothing (no history entry) when the input is in
 - `deleteCategory(categoryId)`: removes it and sets `categoryId: null` on its groups and objects, keeping their order, in one undo step. Nothing is deleted from the scene.
 - `moveCategoryInList(categoryId, { position, targetId })`: reorders the categories (`moveItem` from `list-order-commands.ts`).
 - `moveItemToCategory({ itemId, itemKind: "group" | "object", categoryId })`: sets the category (`null` = root) and moves the item to the end of its array, so it shows last in the destination. No-op for a grouped object or a missing category.
+- `moveSelectionToCategory(categoryId)`: moves the **selection items** into the category (`null` = root) in one `recordChange()`/`setState` (one undo step). The selection items come from `getSelectionItems({ groups, objects, selectedObjectIds })` (`api/category-utils.ts`, exported from `~/features/editor-3d`): the selected ungrouped objects plus the group of each selected grouped object, once each, in array order. Each item not already in the category is moved to the end of its array, keeping their relative order; items already there keep their position. No-op for a missing category, an empty selection, or when every item is already there. The selection doesn't change.
 
 Existing commands keep the invariants:
 
@@ -73,7 +74,7 @@ When the selected row changes (the selected group, or the first selected object)
 
 ### Drag and drop
 
-Native HTML drag and drop. `utils/list-drag-state.ts` holds the dragged item (`{ id, listId }`) and the active drop target, shared by:
+Native HTML drag and drop. `utils/list-drag-state.ts` holds the dragged item (`{ id, listId, isSelectionDrag }`) and the active drop target, shared by:
 
 - `hooks/use-sortable-list-item.ts`: drop before/after an item of the **same list** (`DropIndicator`). Optional `dropInto` makes the same element also accept items of other lists dropped into it.
 - `hooks/use-list-drop-zone.ts`: drop "into" an element (highlight while hovered).
@@ -82,8 +83,11 @@ List ids (`utils/objects-list-ids.ts`): `"categories"` for categories, `"groups"
 
 Drags an item doesn't accept aren't handled, so they bubble to the parent: a category `li` (sortable among categories, and drop-into for `"groups"`/`"ungrouped-objects"` → `moveItemToCategory(..., categoryId)`, also when collapsed), then the root `<ul>` (drop-into for the same lists → `moveItemToCategory(..., null)`; it fills the column, so the empty space below the rows is a drop area). Only the target that last accepted the drag shows its feedback. A grouped object dragged out of its group, or a category dropped on groups/objects, is never accepted. Drops clear the drag state themselves, because an item moved to another container is mounted again and its `dragend` never reaches React.
 
+**Selection drags.** A row passes `isPartOfSelection` to `useSortableListItem` (an object row whose object is in `selectedObjectIds`, computed from the ids and not from the `isSelected` highlight; a group row with at least one selected object). Dragging such a row while the selection resolves to **2 or more** selection items sets `isSelectionDrag: true`; every other drag (unselected row, or a selection of one item: one object, one whole group, several objects of the same group) is a normal single-item drag. A selection drag never reorders: no row accepts it (`canDrop()` is `false`, so no `DropIndicator`), and it bubbles to the nearest drop zone created with `acceptsSelectionDrags: true` (a category row via `dropInto`, or the root `<ul>`), which accepts it whatever its `listId` and shows its "drop into" highlight. So dropping it on any row moves the selection into that row's container (the row's category, or the root). `moveDraggedItemToCategory` sends selection drags to `moveSelectionToCategory` and the rest to `moveItemToCategory`. Category drags are never selection drags. The drag image is still only the dragged row.
+
 ## Extending
 
-- Another way to assign a category (inspector, context menu…) should call `moveItemToCategory`, never set `categoryId` directly.
+- Another way to assign a category (inspector, context menu…) should call `moveItemToCategory` (one item) or `moveSelectionToCategory` (the selection), never set `categoryId` directly.
+- A new drop zone that should take the whole selection passes `acceptsSelectionDrags: true` to `useListDropZone` and calls `moveDraggedItemToCategory` on drop.
 - A new command that creates groups or objects must set `categoryId` following the invariants (grouped objects `null`).
 - Category-level actions (hide all, select contents) would go in `category-list-item.tsx`, using the tree's `groups`/`objects`.

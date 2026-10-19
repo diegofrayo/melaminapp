@@ -37,7 +37,7 @@ function CategoryRenameInput({
 
 	// --- STATES & REFS ---
 	const inputRef = useRef<HTMLInputElement>(null);
-	const isFinishedRef = useRef(false);
+	const isFinishedRef = useRef<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
 
 	// --- COMPUTED STATES ---

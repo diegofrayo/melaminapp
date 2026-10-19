@@ -20,11 +20,17 @@ type MoveDraggedItemToCategoryParams = {
 	draggedItem: DraggedListItem;
 };
 
-// Moves a dragged group or ungrouped object into a category (or to the root when `categoryId` is `null`)
+// Moves a dragged group or ungrouped object, or the whole selection for a selection drag, into a
+// category (or to the root when `categoryId` is `null`)
 export function moveDraggedItemToCategory({
 	categoryId,
 	draggedItem,
 }: MoveDraggedItemToCategoryParams): void {
+	if (draggedItem.isSelectionDrag) {
+		editorCommands.moveSelectionToCategory(categoryId);
+		return;
+	}
+
 	const itemKind = getItemKind(draggedItem.listId);
 
 	if (itemKind === null) return;

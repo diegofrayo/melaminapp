@@ -6,6 +6,9 @@ type UseListDropZoneParams = {
 	// Lists whose items can be dropped into the zone
 	acceptedListIds: string[];
 
+	// Selection drags (see `DraggedListItem`) are accepted whatever their list
+	acceptsSelectionDrags: boolean;
+
 	onDrop: (draggedItem: DraggedListItem) => void;
 };
 
@@ -26,6 +29,7 @@ type UseListDropZoneReturn = {
 // handled don't reach the zone, because the items stop their propagation.
 export function useListDropZone({
 	acceptedListIds,
+	acceptsSelectionDrags,
 	onDrop,
 }: UseListDropZoneParams): UseListDropZoneReturn {
 	// --- STATES & REFS ---
@@ -68,9 +72,13 @@ export function useListDropZone({
 	function getAcceptedDraggedItem(): DraggedListItem | null {
 		const draggedItem = listDragState.getDraggedItem();
 
-		if (draggedItem === null || !acceptedListIds.includes(draggedItem.listId)) return null;
+		if (draggedItem === null) return null;
 
-		return draggedItem;
+		const isAccepted = draggedItem.isSelectionDrag
+			? acceptsSelectionDrags
+			: acceptedListIds.includes(draggedItem.listId);
+
+		return isAccepted ? draggedItem : null;
 	}
 
 	return {
