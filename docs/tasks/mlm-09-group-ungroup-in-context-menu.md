@@ -2,17 +2,17 @@
 
 - **ID**: mlm-09
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-09-group-ungroup-in-context-menu
 - **Plan**: `docs/plans/mlm-09-group-ungroup-in-context-menu.md`
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/2
 - **Started**: 2026-10-19 11:06
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 11:12
+- **Duration**: 6m
 
 ## Request
 

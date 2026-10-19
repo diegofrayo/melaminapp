@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-09-group-ungroup-in-context-menu.md`
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-09-group-ungroup-in-context-menu
 - **Ship**: branch + PR
@@ -86,3 +86,11 @@ Rejected:
 - **Notes**: Added a "Right-click menu" section and a main-files bullet to `docs/specs/editor-interactions.md`.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors; 10 pre-existing warnings in untouched files), build ✅
+- Criteria: T1 ✅ · T2 ✅ · T3 ✅ · task criteria ✅ by code review; visual layout of the menu, separator and destructive item 🖐 (manual, see `docs/qa/context-menu.md`)
+- Issues: none.
+- Vendored primitive: `Dropdown.Separator` was added to `src/components/primitive/dropdown/dropdown.tsx:144-157` and `dropdown.styles.ts:22` as the plan asked. It is flagged in the T1 notes and the task notes; it must be ported upstream to `@diegofrayo-pkg` or the next copy of the primitives will drop it and break `selection-menu-items.tsx`. Not counted as a failure.
+- Out of scope (sent to backlog): PR #2 diff includes 3 unrelated commits because `origin/main` (301d5ca) is behind local `main` (c056ef2).
+
