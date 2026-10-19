@@ -10,7 +10,7 @@ Colors follow the user's mapping, not the Three.js convention: X red, Y blue, Z 
   2. Look at the 3D view with the default camera.
   3. Click the top face of the view cube, then the front face, then the right face.
 - **Expected**: A red horizontal line (X) and a green horizontal line (Z) lie on the floor and cross at the origin. A blue vertical line (Y) rises from the same point. From the top view the red line runs left to right and the green line runs top to bottom. From the front view the blue line is vertical and the red line is horizontal. The Y line does not go below the floor.
-- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color, `toneMapped === false` and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0.005, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0.005`, and the Y points at `y = 0, 5, 20` with `x = z = 0`.
+- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color, `toneMapped === false` and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0`, and the Y points at `y = 0, 5, 20` with `x = z = 0`.
 
 ## TC-axes-02: No flickering with the grid or the shadow floor
 - **Preconditions**: empty scene.
