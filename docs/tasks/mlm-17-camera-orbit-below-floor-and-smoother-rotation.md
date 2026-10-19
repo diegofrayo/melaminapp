@@ -2,15 +2,15 @@
 
 - **ID**: mlm-17
 - **Type**: improvement
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: small
 - **Ship**: main
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: dec1a47 (commit on main)
 - **Started**: 2026-10-19 15:22
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 15:26
+- **Duration**: 4m
 
 ## Request
 
@@ -67,3 +67,17 @@ Rejected:
 - The grid (y = -0.001) is between the camera and the bottom faces when looking from below, so its lines may show over the bottom faces; the task accepts that as long as it doesn't flicker.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors, 10 pre-existing warnings in vendored code), build ✅
+- Criteria: C1 orbit below the floor ✅ by code + 🖐 · C2 no flip/jump at the floor or the poles ✅ by code + 🖐 · C3 half rotation and easing ✅ by code + 🖐 (feel) · C4 zoom/pan/max distance/view cube ✅ by code + 🖐 · C5 bottom faces without flicker from below 🖐 · C6 same look from above 🖐 · C7 named constants ✅ · C8 build checks ✅
+- Notes on the criteria:
+  - C1/C2: `maxPolarAngle={CAMERA_MAX_POLAR_ANGLE}` (`Math.PI`, `scene-environment.tsx:68`). three-stdlib's `OrbitControls.update()` clamps phi to `[minPolarAngle, maxPolarAngle]` and then calls `spherical.makeSafe()` (keeps phi in `[1e-6, PI - 1e-6]`), so the camera reaches the bottom pole without flipping; crossing the floor plane is a continuous change of phi. `Math.PI` is also the library default, so the prop is equivalent to removing the old limit.
+  - C3: `rotateSpeed` 0.5 halves the angle per pixel. drei's `OrbitControls` already defaulted to `enableDamping` true with three's `dampingFactor` 0.05, so the easing is unchanged in practice, only made explicit. That matches the approach (the user should judge the feel; lowering the factor glides longer).
+  - C4: zoom (`camera-zoom.ts` `dollyIn`/`dollyOut`), pan and `maxDistance` are untouched. The view cube's bottom face now leaves the camera below the floor instead of being clamped back to it.
+  - Axes vs mlm-01: mlm-01's intent was that the X/Z lines look drawn on the floor (the user rejected the 5 mm lift and accepted a 1 mm gap to the grid). 1 mm up keeps that look (visually identical to y = 0) and doubles the gap to the grid (2 mm), so the from-above flicker margin improves; objects resting on the floor still hide the lines (they are 1 mm inside them). `docs/qa/scene-axes.md` TC-axes-01 automation notes updated to `y = 0.001`.
+  - C5: drei's `Grid` uses `side = BackSide` with an `xzy` swizzle, so it is visible from above only and culled from below; the shadow floor (`FrontSide`, rotated to face up) is culled from below too. From below, the axes are 1 mm behind the bottom faces: at 24-bit depth with near 0.01, a depth step is about 0.15 mm at 5 m and 2.4 mm at 20 m, so looking straight up at the maximum distance the lines could still show a faint flicker through the bottom faces (same margin the user accepted for axes vs grid in mlm-01). Check it in TC-axes-10 step 2.
+  - Other camera-dependent code works from below: `use-insert-menu-trigger.ts:92` intersects the floor plane from either side, and `ray-math.ts:43` (vertical drag plane) zeroes the camera direction's Y and falls back when looking straight up or down.
+- Issues: none.
+- Manual checks (browser): TC-camera-controls-01 to 09 in `docs/qa/camera-controls.md`, TC-axes-10 (and TC-axes-02/08 still pass) in `docs/qa/scene-axes.md`.
+- Out of scope (sent to backlog): none.
