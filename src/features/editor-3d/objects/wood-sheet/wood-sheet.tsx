@@ -2,11 +2,16 @@ import { Edges } from "@react-three/drei";
 
 import { mmToSceneUnits } from "../../core/units";
 import type { SceneObjectComponentProps } from "../object-definition.types";
+import {
+	SELECTED_SHEET_OUTLINE_COLOR,
+	SELECTED_SHEET_OUTLINE_WIDTH,
+	SHEET_OUTLINE_COLOR,
+	SHEET_OUTLINE_WIDTH,
+} from "./wood-sheet.constants";
 import type { SheetLikeObject } from "./wood-sheet.types";
 
-const EDGE_COLOR = "#71717a";
-const SELECTED_EDGE_COLOR = "#0ea5e9";
-
+// NOTE: Plain box with a single color. It's shared by telescopic rails and shapes, and it's also what a
+//       wood sheet shows while its wood grain texture is loading (see `wood-sheet.textured.tsx`).
 function WoodSheet({
 	object,
 	isSelected,
@@ -27,8 +32,8 @@ function WoodSheet({
 			<boxGeometry args={geometrySize} />
 			<meshStandardMaterial color={color} />
 			<Edges
-				color={isSelected ? SELECTED_EDGE_COLOR : EDGE_COLOR}
-				lineWidth={isSelected ? 2.5 : 1}
+				color={isSelected ? SELECTED_SHEET_OUTLINE_COLOR : SHEET_OUTLINE_COLOR}
+				lineWidth={isSelected ? SELECTED_SHEET_OUTLINE_WIDTH : SHEET_OUTLINE_WIDTH}
 			/>
 		</mesh>
 	);

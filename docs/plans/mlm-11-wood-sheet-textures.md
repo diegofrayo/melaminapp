@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-11-wood-sheet-textures.md`
 - **Type**: feature
-- **Status**: approved
+- **Status**: in-progress
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-11-wood-sheet-textures
 - **Ship**: branch + PR
@@ -71,7 +71,7 @@ Rejected:
 
 - Different textures per finish, or a texture picker.
 - Textures on telescopic rails and shapes.
-- Per-edge texture controls in the multiple inspector (confirmed by the user: "it's ok").
+- Per-edge texture controls in the multiple inspector (confirmed by the user: "ok").
 - Texture preview in the finish swatches.
 - Changing the finish palette or the edge outline (`<Edges>`) look.
 
@@ -80,15 +80,16 @@ Rejected:
 (none; resolved by the user, recorded verbatim in the task file under Request, answers 6-9)
 
 Resolved decisions:
-- Edge default look: "plain color, as today". Untextured edges use the sheet's plain finish color.
-- Edge direction labels: "i prefer "a lo largo" / "a lo ancho"". Edge directions are `lengthwise` ("A lo largo", default) / `crosswise` ("A lo ancho"); faces keep `vertical`/`horizontal`, default `vertical`.
-- Edge names relative to the unrotated sheet: "it's ok at the moment".
-- Multiple inspector only has the face direction, no per-edge controls: "it's ok".
+- Edge default look: "i mean, a plain color". Untextured edges use the sheet's plain finish color (today's look).
+- Edge direction labels: "i prefer: "a lo largo" / "a lo ancho"". Edge directions use their own type `EdgeGrainDirection` = `lengthwise` ("A lo largo", default, also for a newly textured edge) / `crosswise` ("A lo ancho"), not the face's `vertical`/`horizontal`; faces keep "Vertical"/"Horizontal", default `vertical`.
+- Edge names relative to the unrotated sheet: "yes, it's acceptable at the moment".
+- Multiple inspector only has the face direction, no per-edge controls: "ok".
 
 ## Tasks
 
 ### T1: Split sheet props and add texture props with defaults
-- **Status**: todo
+- **Status**: done
+- **Notes**: As planned. `createProps` builds each edge with a small `createEdgeFinish()` helper. Besides the planned files, the sheet outline colors/widths moved from `wood-sheet.tsx` to `wood-sheet.constants.ts` (`SHEET_OUTLINE_*`, `SELECTED_SHEET_OUTLINE_*`) so the plain and textured components share them (done as part of T3).
 - **Files**: `src/features/editor-3d/objects/wood-sheet/wood-sheet.types.ts` (edit), `src/features/editor-3d/objects/wood-sheet/wood-sheet.constants.ts` (edit), `src/features/editor-3d/objects/wood-sheet/wood-sheet.definition.ts` (edit), `src/features/editor-3d/objects/wood-sheet/wood-sheet.multiple-inspector.tsx` (edit, types only), `src/features/editor-3d/objects/telescopic-rail/telescopic-rail.types.ts` (edit), `src/features/editor-3d/objects/shape/shape.types.ts` (edit), `src/features/editor-3d/objects/scene-file.ts` (edit, comment only)
 - **Depends on**: none
 - **Steps**:
@@ -104,7 +105,8 @@ Resolved decisions:
   - [ ] `pnpm build:ts` and `pnpm lint` pass.
 
 ### T2: Add the CC0 wood grain texture
-- **Status**: todo
+- **Status**: done
+- **Notes**: Asset: ambientCG **Wood092** ("Wood 092"), 1K JPG color map, https://ambientcg.com/view?id=Wood092 (download https://ambientcg.com/get?file=Wood092_1K-JPG.zip), license **CC0 1.0** (all ambientCG assets are CC0). Its grain already runs vertically and the map is seamless, so no rotation or retiling was needed. Pre-processing (one-off, with `sharp` from `node_modules`, no new dependency): grayscale, then a linear levels remap to mean 226 / std 12 (light, low contrast), JPG quality 85 (mozjpeg), 1024 × 1024. Result: `public/textures/wood-grain.jpg`, 124 KB.
 - **Files**: `public/textures/wood-grain.jpg` (create)
 - **Depends on**: none
 - **Steps**:
@@ -116,7 +118,8 @@ Resolved decisions:
   - [ ] Source URL, asset name and CC0 license are recorded in the T2 notes.
 
 ### T3: Textured wood sheet component
-- **Status**: todo
+- **Status**: done
+- **Notes**: Pure UV mapping lives in a new `wood-sheet.texture.ts` (`BOX_GEOMETRY_FACES`, `getFaceTextureTransform`); the component file is `wood-sheet.textured.tsx`. Each face is a `SheetFaceMaterial` (`attach="material-<index>"`) that clones the texture in a `useMemo` and disposes the clone in an effect cleanup; it's keyed by plain/textured so the material remounts (and recompiles its shader) when an edge's texture is toggled. `WOOD_GRAIN_TILE_SIZE_MM` stays at 600: chosen from the image's grain spacing (about 20 mm between streaks at that scale), not tuned in the browser, so qa should check it on a 600 × 400 sheet and a 2440 × 1830 board and report if it looks off. The face/edge direction controls arrive in T4; until then, check directions with a crafted imported scene file.
 - **Files**: `src/features/editor-3d/objects/wood-sheet/wood-sheet.textured.tsx` (create), `src/features/editor-3d/objects/wood-sheet/wood-sheet.tsx` (edit, NOTE only), `src/features/editor-3d/objects/wood-sheet/wood-sheet.definition.ts` (edit), `src/features/editor-3d/objects/wood-sheet/wood-sheet.constants.ts` (edit, texture path)
 - **Depends on**: T1, T2
 - **Steps**:

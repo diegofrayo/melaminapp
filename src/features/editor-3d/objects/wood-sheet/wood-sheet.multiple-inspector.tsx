@@ -6,7 +6,7 @@ import { formatCentimeters } from "../../core/units";
 import type { MultipleObjectsInspectorProps } from "../object-definition.types";
 import { MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
 import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
-import type { SheetLikeObject, WoodSheetProps } from "./wood-sheet.types";
+import type { SheetLikeObject, SheetLikeProps } from "./wood-sheet.types";
 
 function WoodSheetMultipleInspector({
 	objects,
@@ -53,13 +53,13 @@ export default WoodSheetMultipleInspector;
 // --- UTILS ---
 
 // Value of the prop when it's the same on every object, `null` otherwise
-function getSharedProp<TProp extends keyof WoodSheetProps>({
+function getSharedProp<TProp extends keyof SheetLikeProps>({
 	objects,
 	prop,
 }: {
 	objects: SheetLikeObject[];
 	prop: TProp;
-}): WoodSheetProps[TProp] | null {
+}): SheetLikeProps[TProp] | null {
 	const firstValue = objects[0]?.props[prop] ?? null;
 
 	return objects.every(({ props }) => props[prop] === firstValue) ? firstValue : null;

@@ -2,7 +2,7 @@
 
 - **ID**: mlm-11
 - **Type**: feature
-- **Status**: todo
+- **Status**: in-progress
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
@@ -10,7 +10,7 @@
 - **Branch**: feat/mlm-11-wood-sheet-textures
 - **Plan**: `docs/plans/mlm-11-wood-sheet-textures.md`
 - **Shipped**: (filled by developer: commit hash or PR URL)
-- **Started**: (filled by developer: YYYY-MM-DD HH:MM)
+- **Started**: 2026-10-19 12:47
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)
 
@@ -28,10 +28,10 @@ Follow-up answers from the user (verbatim):
 
 Answers to the plan's open questions (verbatim), recorded as resolved decisions:
 
-6. Edge default look → "plain color, as today". Untextured edges keep the sheet's plain finish color (no texture).
-7. Edge direction labels → "i prefer "a lo largo" / "a lo ancho"". Edge direction options are "A lo largo" (`lengthwise`, grain along the edge) and "A lo ancho" (`crosswise`, grain across the edge, through the thickness). Default for every edge: `lengthwise`. Face direction stays `vertical`/`horizontal`, default `vertical`.
-8. Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the sheet's own unrotated orientation, so after rotating a sheet the "top" edge may not be on top in the scene → "it's ok at the moment".
-9. The multiple inspector only has the face grain direction, no per-edge controls → "it's ok".
+6. Edge default look → "i mean, a plain color". Untextured edges keep the sheet's plain finish color (no texture), as today.
+7. Edge direction labels → "i prefer: "a lo largo" / "a lo ancho"". Edge direction options are "A lo largo" (stored as `lengthwise`, grain along the edge) and "A lo ancho" (stored as `crosswise`, grain across the edge, through the thickness), with their own `EdgeGrainDirection` type instead of reusing the face's `vertical`/`horizontal`. Default for every edge (including a newly textured one): `lengthwise`. The face direction select stays "Vertical"/"Horizontal" (`vertical`/`horizontal`), default `vertical`.
+8. Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the sheet's own unrotated orientation, so after rotating a sheet the "top" edge may not be on top in the scene → "yes, it's acceptable at the moment".
+9. The multiple inspector only has the face grain direction, no per-edge controls → "ok".
 
 ## Problem
 
