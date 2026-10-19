@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { AlertDialog, Button, Icon } from "~/components/primitive";
+import { AlertDialog, Button, Icon, Tooltip } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 import { editorCommands } from "~/features/editor-3d";
 
@@ -67,23 +67,24 @@ function SyncProjectButton({ onErrorMessageChange }: SyncProjectButtonProps): Re
 
 	return (
 		<>
-			<Button
-				aria-label={content.title.value}
-				className="relative"
-				disabled={isSyncing}
-				size="SM"
-				title={content.title.value}
-				variant="GHOST"
-				onClick={handleSyncClick}
-			>
-				<Icon name="CLOUD_DOWNLOAD" />
-				{isOutOfSync && (
-					<span className="absolute top-0.5 right-0.5 flex size-2">
-						<span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-75" />
-						<span className="relative inline-flex size-2 rounded-full bg-amber-500" />
-					</span>
-				)}
-			</Button>
+			<Tooltip content={content.title.value}>
+				<Button
+					aria-label={content.title.value}
+					className="relative"
+					disabled={isSyncing}
+					size="SM"
+					variant="GHOST"
+					onClick={handleSyncClick}
+				>
+					<Icon name="CLOUD_DOWNLOAD" />
+					{isOutOfSync && (
+						<span className="absolute top-0.5 right-0.5 flex size-2">
+							<span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-75" />
+							<span className="relative inline-flex size-2 rounded-full bg-amber-500" />
+						</span>
+					)}
+				</Button>
+			</Tooltip>
 			<AlertDialog
 				cancelLabel={content.dialog.cancel.value}
 				confirmButtonClassName="bg-red-600 hover:bg-red-700"

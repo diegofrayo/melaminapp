@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button, Icon, Link } from "~/components/primitive";
+import { Box, Button, Icon, Tooltip } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 
 import { setSessionUser, useSessionStore } from "../stores/session-store";
 import SignInModal from "./sign-in-modal";
 
-// Signed-in user, with a link to their projects (the home) and the Sign out button, or the Sign in
-// button that opens the magic link modal. It loads the session for the whole editor.
+// Sign out button for a signed-in user, or the Sign in button that opens the magic link modal. It
+// loads the session for the whole editor (the link to the projects is `ProjectsLink`).
 function AccountControls(): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("account-controls");
@@ -56,25 +56,16 @@ function AccountControls(): React.ReactElement {
 	return (
 		<Box className="flex min-w-0 items-center gap-1">
 			{user !== null && (
-				<>
-					<Link
-						aria-label={content.projects.value}
-						className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-						href="/"
-						title={content.projects.value}
-					>
-						<Icon name="FOLDER" />
-					</Link>
+				<Tooltip content={content.signOut.value}>
 					<Button
 						aria-label={content.signOut.value}
 						size="SM"
-						title={content.signOut.value}
 						variant="GHOST"
 						onClick={handleSignOutClick}
 					>
 						<Icon name="LOG_OUT" />
 					</Button>
-				</>
+				</Tooltip>
 			)}
 			{isSignedOut && (
 				<Button
