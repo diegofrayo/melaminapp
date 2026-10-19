@@ -13,3 +13,4 @@ export { default as RenameInput } from "./rename-input";
 export { default as Select } from "./select";
 export { default as TextInput } from "./text-input";
 export { default as Title } from "./title";
+export { default as Tooltip } from "./tooltip";

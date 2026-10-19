@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { EditorCanvas } from "~/features/editor-3d";
 import { EditorPanel } from "~/features/editor-panel";
+import { EditorToolbar } from "~/features/editor-toolbar";
 
 import AccountControls from "./components/account-controls";
 import ProjectControls from "./components/project-controls";
@@ -36,21 +37,24 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 	}
 
 	return (
-		<main className="grid h-dvh grid-cols-[1fr_320px] overflow-hidden">
-			<section
-				aria-label="3D editor"
-				className="relative min-w-0"
-			>
-				<EditorCanvas />
-			</section>
-			<EditorPanel
+		<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">
+			<EditorToolbar
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				accountControls={<AccountControls />}
+				actions={<SyncProjectButton onErrorMessageChange={setSyncErrorMessage} />}
+				errorMessage={syncErrorMessage}
 				projectControls={<ProjectControls projectId={projectId} />}
-				toolbarActions={<SyncProjectButton onErrorMessageChange={setSyncErrorMessage} />}
-				toolbarErrorMessage={syncErrorMessage}
 				{...(isSignedIn ? { onNewScene: handleNewScene } : {})}
 			/>
+			<div className="grid min-h-0 grid-cols-[1fr_320px]">
+				<section
+					aria-label="3D editor"
+					className="relative min-w-0"
+				>
+					<EditorCanvas />
+				</section>
+				<EditorPanel />
+			</div>
 		</main>
 	);
 }

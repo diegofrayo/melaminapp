@@ -1,35 +1,40 @@
 import { useIntlayer } from "next-intlayer";
 
-import { Button, Icon } from "~/components/primitive";
+import { Box } from "~/components/primitive";
 import { editorCommands, getObjectDefinitions, type SceneObjectType } from "~/features/editor-3d";
 
-import PanelSection from "./panel-section";
+import ToolbarButton from "./toolbar-button";
 
-function ObjectLibrary(): React.ReactElement {
+// One icon-only button per object type, its name is shown in a tooltip
+function AddObjectButtons(): React.ReactElement {
 	// --- HOOKS ---
-	const content = useIntlayer("editor-panel");
+	const content = useIntlayer("editor-toolbar");
 
 	return (
-		<PanelSection title={content.library.title.value}>
+		<Box
+			aria-label={content.addObjects.value}
+			className="flex shrink-0 items-center gap-0.5"
+			role="group"
+		>
 			{getObjectDefinitions().map((definition) => (
-				<LibraryItem
+				<AddObjectButton
 					key={definition.type}
 					type={definition.type}
 				/>
 			))}
-		</PanelSection>
+		</Box>
 	);
 }
 
-export default ObjectLibrary;
+export default AddObjectButtons;
 
 // --- COMPONENTS ---
 
-type LibraryItemProps = {
+type AddObjectButtonProps = {
 	type: SceneObjectType;
 };
 
-function LibraryItem({ type }: LibraryItemProps): React.ReactElement {
+function AddObjectButton({ type }: AddObjectButtonProps): React.ReactElement {
 	// --- COMPUTED STATES ---
 	const { icon, label } = getObjectDefinitions().find((definition) => definition.type === type)!;
 
@@ -39,17 +44,10 @@ function LibraryItem({ type }: LibraryItemProps): React.ReactElement {
 	}
 
 	return (
-		<Button
-			className="justify-start"
-			variant="PRIMARY"
+		<ToolbarButton
+			icon={icon}
+			label={label}
 			onClick={handleClick}
-		>
-			<Icon name="PLUS" />
-			{label}
-			<Icon
-				className="ml-auto opacity-60"
-				name={icon}
-			/>
-		</Button>
+		/>
 	);
 }
