@@ -7,7 +7,7 @@
 - **Source**: QA review of commit 0f51096
 - **Size**: small
 - **Ship**: main
-- **Shipped**: ecdb92d, bc0fb06 (QA round 1 fix)
+- **Shipped**: ecdb92d, bc0fb06 (QA round 1 fix), 8f49b0b
 - **Started**: 2026-10-19 11:29
 - **Finished**: 2026-10-19 11:41
 - **Duration**: 12m
@@ -47,7 +47,7 @@ Commit 0f51096 added the X (red), Y (blue) and Z (green) axis lines in `src/feat
 All changes are in `scene-axes.tsx`, plus one prop in `scene-environment.tsx`.
 
 1. **Limit the zoom-out distance.** Add `maxDistance={20}` (20 m) to `OrbitControls` in `scene-environment.tsx` (decided, see Decisions). The zoom buttons use `dollyOut` on the same controls, so they respect the limit too. This keeps the camera in the range where depth precision is good and where the grid and axes are still visible, which a furniture editor doesn't need to go beyond.
-2. **Increase the gap to the grid.** Raise `HORIZONTAL_AXIS_HEIGHT` to about 5 mm (`0.005`), so the gap to the grid (6 mm) is well above the depth precision at the maximum distance. Update the existing `// NOTE:` to explain the value in terms of the camera's near plane and `maxDistance`. Check visually that the lines still look like they lie on the floor at close zoom.
+2. **Put the X and Z lines on the floor.** Set `HORIZONTAL_AXIS_HEIGHT` to `0`, so the red and green lines lie on the floor (y = 0), 1 mm above the grid (y = -0.001) and 0.5 mm above the invisible shadow floor (y = -0.0005), and look drawn on the floor at every zoom level. The `// NOTE:` above the constant explains these heights. The first fix (`ecdb92d`) raised the lines to 5 mm (`0.005`, a 6 mm gap to the grid) to stay above the depth precision at the maximum distance; the user then asked for them on the floor (`8f49b0b`), checked it in the browser and found any flicker with the grid negligible (not visible), so the 1 mm gap is accepted.
 3. **Fade the line ends.** Draw each axis with vertex colors that go from the axis color near the origin to the scene background color (`#f4f4f5`, `scene-environment.tsx:13`) at the ends, using a few points per line so the fade is smooth (drei `Line` supports `vertexColors` with one color per point; set `color` to white so it doesn't tint them). Because the background is a solid color, this looks like a transparency fade without making the lines transparent, so they keep writing depth and are still hidden by objects (TC-axes-03). Keep the fade's end at or within the grid's `fadeDistance` (25 m), for example solid up to about 5 m and fully faded at 20–25 m. Apply the fade to all three lines, including the Y (blue) line, so they look consistent (decided, see Decisions). Move the shared background color to a constant if both files need it.
 
 Alternatives considered:
@@ -61,7 +61,7 @@ Alternatives considered:
 ## Acceptance criteria
 
 - [x] In an empty project, orbiting almost parallel to the floor and zooming out with the mouse wheel and the zoom-out button, the camera stops at the maximum distance of 20 m from the target and can't zoom out further.
-- [ ] TC-axes-02 passes: at every zoom level up to the maximum, and at low angles, the red and green lines stay solid, with no dashes, flicker or grid lines drawn over them.
+- [x] TC-axes-02 passes with the red and green lines on the floor (y = 0, 1 mm above the grid): at every zoom level up to the maximum, and at low angles, they stay solid, with no visible dashes, flicker or grid lines drawn over them. Checked by the user in the browser on 2026-10-19: any flicker is negligible and not visible.
 - [ ] Zoomed out to the maximum distance, the ends of the red, green and blue lines fade into the background gradually; no line ends with a hard edge, and the lines are no longer visible past the area where the grid has faded.
 - [ ] Near the origin (default camera and close zoom), the three lines keep their full colors (`#ef4444`, `#3b82f6`, `#22c55e`), and the red and green lines still look like they lie on the floor.
 - [ ] TC-axes-01, TC-axes-03 and TC-axes-04 to TC-axes-07 in `docs/qa/scene-axes.md` still pass (objects still hide the axes; the axes still ignore clicks, box selection, drags and the insert menu, and aren't saved).
@@ -71,10 +71,10 @@ Alternatives considered:
 ## Notes
 
 - New `src/features/editor-3d/scene/scene-environment.constants.ts` holds `SCENE_BACKGROUND_COLOR` (`#f4f4f5`, shared by the background and the axes fade) and `CAMERA_MAX_DISTANCE` (20, used as `maxDistance` on `OrbitControls`).
-- The axes are now 40 m long (±20 m) instead of 50 m, and the Y line 20 m tall instead of 25 m: each line is solid up to 5 m from the origin and blends linearly into the background color at 20 m, so nothing is drawn past the fade end. `HORIZONTAL_AXIS_HEIGHT` is now `0.005`.
+- The axes are now 40 m long (±20 m) instead of 50 m, and the Y line 20 m tall instead of 25 m: each line is solid up to 5 m from the origin and blends linearly into the background color at 20 m, so nothing is drawn past the fade end. `HORIZONTAL_AXIS_HEIGHT` was raised to `0.005` in `ecdb92d` and later set to `0` (see the follow-up below).
 - The fade uses three.js `Color` instances as vertex colors (so the sRGB hex values are converted to the linear working space correctly) with the material color set to white.
 - QA round 1 fix: the `<Line>` now has `toneMapped={false}`. The canvas applies ACES tone mapping to materials but not to the background clear color, so the faded end color rendered as about `#dfdfdf` against the `#f4f4f5` background. Without tone mapping the ends match the background, and the colors near the origin are the exact hex values (`#ef4444`, `#3b82f6`, `#22c55e`) instead of their tone-mapped versions; the user should confirm in the browser that they like them. QA's minor issue 2 (fade measured from the origin, not the camera) is left as is, per the approved approach.
-- Follow-up after QA round 2 (user request, committed on `main`): `HORIZONTAL_AXIS_HEIGHT` is now `0`, so the X and Z lines lie on the floor (1 mm above the grid at y = -0.001) instead of 5 mm above it. This reverts approach step 2 (the 6 mm gap to the grid); TC-axes-02 (no flicker at low angles up to 20 m) should be rechecked in the browser with this value.
+- Follow-up after QA round 2 (user request, `8f49b0b` on `main`): `HORIZONTAL_AXIS_HEIGHT` is now `0`, so the X and Z lines lie on the floor (y = 0), 1 mm above the grid (y = -0.001) and 0.5 mm above the shadow floor, instead of 5 mm above the floor. The user checked it in the browser and accepted it: any flicker with the grid is minimal and not visible, so the task stays done.
 - The visual criteria (no flicker, gradual fade, full colors near the origin, lines still look like they lie on the floor) were not checked in a browser by the developer; only the zoom limit is verifiable from code. QA should check them manually (TC-axes-01 to TC-axes-03).
 
 ## Decisions
