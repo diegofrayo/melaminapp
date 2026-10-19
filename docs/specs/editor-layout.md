@@ -50,7 +50,7 @@ Browsers don't fire pointer events on `disabled` buttons, so a disabled button (
 
 ## Side panel
 
-`EditorPanel` takes no props and renders, top to bottom: the objects list ("Objetos", drag-to-reorder), the selection inspector and the shortcuts list ("Teclado y ratón"). It scrolls vertically on its own.
+`EditorPanel` takes no props and renders, top to bottom: the objects list ("Objetos", drag-to-reorder), the selection inspector and the shortcuts list ("Teclado y ratón"). It scrolls vertically on its own. With nothing selected, the objects section grows (`flex-1`) to fill the panel's free height down to the shortcuts, and its list (`flex-1`) scrolls internally. The height floor is on the section (`min-h-80`, 16rem of list plus title and padding), not on the list: the explicit min height replaces the flex item's default `min-height: auto`, so the section can shrink below its content instead of growing to the full list height, and on short windows it stops at that floor and the panel scrolls instead; with a selection, the list is capped at `max-h-64` and the inspector is shown below it.
 
 ## Canvas sizing
 

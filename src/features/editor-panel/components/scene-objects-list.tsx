@@ -6,8 +6,6 @@ import cn from "@diegofrayo-pkg/cn";
 import { Box, Button, Icon, Paragraph, RenameInput } from "~/components/primitive";
 import {
 	editorCommands,
-	getObjectDefinition,
-	useRenamingObjectId,
 	useSceneGroups,
 	useSceneObjects,
 	useSelectedObjectIds,
@@ -18,10 +16,12 @@ import {
 } from "~/features/editor-3d";
 
 import { useSortableListItem } from "../hooks/use-sortable-list-item";
+import { isToggleClick } from "../utils/is-toggle-click";
 import { scrollIntoViewWithin } from "../utils/scroll-into-view-within";
 import DragHandle from "./drag-handle";
 import DropIndicator from "./drop-indicator";
 import ListItemLabel from "./list-item-label";
+import ObjectListItem from "./object-list-item";
 import PanelSection from "./panel-section";
 import VisibilityToggle from "./visibility-toggle";
 
@@ -45,6 +45,17 @@ function SceneObjectsList(): React.ReactElement {
 	const hiddenObjectsCount = objects.filter((object) => object.isHidden).length;
 	const [firstSelectedObjectId] = selectedObjectIds;
 	const selectedItemId = selectedGroupId === null ? firstSelectedObjectId : selectedGroupId;
+	const isNothingSelected = selection.kind === "none";
+
+	// --- STYLES ---
+	// NOTE: With nothing selected there is no inspector below the list, so the section fills the free
+	// height and the list scrolls inside it. The height floor goes on the section, not the list: the
+	// section's explicit min height lets it shrink below its content (instead of the default `auto`),
+	// and on short windows it stops at 20rem (16rem of list + title + padding) so the panel scrolls
+	const classes = {
+		section: cn(isNothingSelected && "min-h-80 flex-1"),
+		list: cn("flex flex-col gap-0.5 overflow-y-auto pr-2", isNothingSelected ? "flex-1" : "max-h-64"),
+	};
 
 	// --- HANDLERS ---
 	function handleShowAllClick(): void {
@@ -65,13 +76,16 @@ function SceneObjectsList(): React.ReactElement {
 	);
 
 	return (
-		<PanelSection title={content.objectsList.title.value}>
+		<PanelSection
+			className={classes.section}
+			title={content.objectsList.title.value}
+		>
 			{objects.length === 0 && (
 				<Paragraph className="text-sm text-neutral-500">{content.objectsList.emptyScene}</Paragraph>
 			)}
 			<ul
 				ref={listRef}
-				className="flex max-h-64 flex-col gap-0.5 overflow-y-auto"
+				className={classes.list}
 			>
 				{groups.map((group) => (
 					<GroupListItem
@@ -228,108 +242,7 @@ function GroupListItem({
 	);
 }
 
-type ObjectListItemProps = {
-	isSelected: boolean;
-	listId: string;
-	object: SceneObject;
-};
-
-function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): React.ReactElement {
-	// --- HOOKS ---
-	const content = useIntlayer("editor-panel");
-	const { dragHandleProps, dropPosition, dropTargetProps, isDragged } = useSortableListItem({
-		id: object.id,
-		listId,
-		onMove: handleMove,
-	});
-
-	const renamingObjectId = useRenamingObjectId();
-
-	// --- COMPUTED STATES ---
-	const { icon } = getObjectDefinition(object.type);
-	const isRenaming = renamingObjectId === object.id;
-
-	// --- STYLES ---
-	const classes = {
-		row: cn(
-			"group/row relative flex items-center",
-			object.isHidden && "opacity-50",
-			isDragged && "opacity-40",
-			isRenaming && "pl-1",
-		),
-		button: cn("min-w-0 flex-1 justify-start", isSelected && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
-	};
-
-	// --- HANDLERS ---
-	// NOTE: From the list, a click selects only this object, even if it belongs to a group
-	function handleClick(event: React.MouseEvent): void {
-		editorCommands.selectObject(object.id, { mode: isToggleClick(event) ? "toggle" : "single" });
-	}
-
-	function handleDoubleClick(): void {
-		editorCommands.startObjectRename(object.id);
-	}
-
-	function handleRename(name: string): void {
-		editorCommands.renameObject(object.id, name);
-	}
-
-	function handleRenameFinish(): void {
-		editorCommands.finishObjectRename();
-	}
-
-	function handleMove(draggedId: string, position: ListDropPosition): void {
-		editorCommands.moveObjectInList(draggedId, { position, targetId: object.id });
-	}
-
-	return (
-		<li
-			className={classes.row}
-			data-list-item-id={object.id}
-			{...dropTargetProps}
-		>
-			{dropPosition !== null && <DropIndicator position={dropPosition} />}
-			<DragHandle {...dragHandleProps} />
-			{isRenaming && (
-				<RenameInput
-					label={`${content.objectsList.rename.value} ${object.name}`}
-					name={object.name}
-					onFinish={handleRenameFinish}
-					onRename={handleRename}
-				/>
-			)}
-			{!isRenaming && (
-				<Button
-					aria-pressed={isSelected}
-					className={classes.button}
-					size="SM"
-					title={content.objectsList.doubleClickToRename.value}
-					variant="GHOST"
-					onClick={handleClick}
-					onDoubleClick={handleDoubleClick}
-				>
-					<ListItemLabel
-						icon={icon}
-						name={object.name}
-					/>
-				</Button>
-			)}
-			<VisibilityToggle
-				isHidden={object.isHidden}
-				label={object.name}
-				objectIds={[object.id]}
-			/>
-		</li>
-	);
-}
-
 // --- CONSTANTS ---
 
 const GROUPS_LIST_ID = "groups";
 const UNGROUPED_OBJECTS_LIST_ID = "ungrouped-objects";
-
-// --- UTILS ---
-
-function isToggleClick(event: React.MouseEvent): boolean {
-	return event.metaKey || event.ctrlKey;
-}
