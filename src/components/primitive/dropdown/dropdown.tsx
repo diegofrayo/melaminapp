@@ -140,3 +140,18 @@ Dropdown.Item = function DropdownItem({
 		</MenuPrimitive.Item>
 	);
 };
+
+type DropdownSeparatorProps = {
+	className?: string;
+};
+
+Dropdown.Separator = function DropdownSeparator({
+	className = "",
+}: DropdownSeparatorProps): ReactTypes.JSXElement {
+	// --- STYLES ---
+	const classes = {
+		separator: cn("dr-dropdown__separator", "my-1 h-px", dropdownStyles.separator, className),
+	};
+
+	return <MenuPrimitive.Separator className={classes.separator} />;
+};
