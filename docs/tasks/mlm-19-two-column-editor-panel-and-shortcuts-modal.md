@@ -2,7 +2,7 @@
 
 - **ID**: mlm-19
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
@@ -11,8 +11,8 @@
 - **Plan**: `docs/plans/mlm-19-two-column-editor-panel-and-shortcuts-modal.md`
 - **Shipped**: (filled by developer: commit hash or PR URL)
 - **Started**: 2026-10-19 16:25
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 16:48
+- **Duration**: 23m
 
 ## Request
 

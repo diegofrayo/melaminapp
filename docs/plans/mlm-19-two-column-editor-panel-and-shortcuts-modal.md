@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-19-two-column-editor-panel-and-shortcuts-modal.md`
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-19-two-column-editor-panel-and-shortcuts-modal
 - **Ship**: branch + PR
@@ -146,3 +146,11 @@ All resolved (see the task file):
 - Manual checks for the user: cube not stretched after each width change (TC-editor-panel-05), modal look and short-window scrolling (TC-editor-toolbar-11), shortcuts blocked inside dialogs at runtime (TC-editor-toolbar-12), hit testing at 640px (TC-editor-panel-07).
 - Out of scope (sent to backlog): `src/features/editor-3d/shortcuts/use-editor-shortcuts.ts:119-134` only skips form fields and dialogs, not other Base UI popups: with a measuring tape selected, an open "labels interval" `Select` (`measuring-tape.inspector.tsx:50`, Base UI `role="listbox"`) likely also nudges the tape on ArrowUp/Down and clears the selection on the Esc that closes it (from code, not run; pre-existing).
 - QA docs: `docs/qa/editor-panel.md` rewritten (TC-editor-panel-01..08), `docs/qa/editor-toolbar.md` TC-01/02 updated and TC-11/12 added, `docs/qa/moving-mode.md` TC-11 step updated.
+
+### Round 2: 2026-10-19: PASS
+- Reviewed: fix commit b2e0a69 on local branch `feat/mlm-19-two-column-editor-panel-and-shortcuts-modal` (`git show b2e0a69`), on top of 820b580.
+- Checks: build:ts ✅, lint ✅, build ✅
+- Criteria (task): no distortion / hits after width change ✅ (round-1 issue 1 fixed; aspect itself 🖐) · all other criteria unchanged from round 1 ✅ (🖐 items as listed there) · plan tasks T1–T4 ✅.
+- Round-1 issue 1: fixed. `use-move-interaction.ts:83-103` compares `get().size` with the size at pointer down and, when it changed, re-anchors at the last position and takes the grab point from the current pointer ray, so the first drag move after the properties column opens gives a zero delta. Verified at runtime with headless Chromium (dev server, 1440x900, canvas 1120 → 800 px): press on an unselected sheet in moving mode, wait 400 ms, move 4 px: position unchanged (was a ~342 mm jump); +54 px: X -100 mm / Z -80 mm, follows the pointer; one undo restores it. Fast press + 40 px before the resize settles: ~70 mm, no jump. Shift mid-drag after the resize: no jump entering vertical mode (only Elevación changes, +110 mm), releasing Shift moves at most one 10 mm snap step (pre-existing mode-switch behaviour); one undo restores the whole drag. Drags with an existing selection (no resize) take the unchanged code path.
+- Issues: none.
+- Out of scope (sent to backlog): the travel of the first drag move after the resize is dropped (re-anchor uses the current ray), so the object ends up offset from the pointer by the canvas shift; minor polish, a few px with a real mouse.

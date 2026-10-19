@@ -57,8 +57,8 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
   1. Press the left button on one wood sheet and, without releasing, move the pointer a few pixels, then hold still.
   2. Release, then drag it a bit more.
   3. Undo (Ctrl/⌘ + Z).
-- **Expected**: Step 1: the object is selected, the properties column appears and the 3D view narrows, but the object's position (see the inspector) only changes by the few pixels the pointer moved; it doesn't jump tens of centimeters. Step 2: the object follows the pointer. Step 3: one undo per drag restores the previous position.
-- **Automation notes**: Playwright only (WebGL). Read the object's position via `editorQueries.getObjects()` before pointerdown and after a 5 px `mouse.move`; assert the delta is below ~20 mm (the 10 mm snap grid allows one step).
+- **Expected**: Step 1: the object is selected, the properties column appears and the 3D view narrows (the scene shifts on screen, so the object is no longer exactly under the pointer), but the object's position (see the inspector's Posición inputs) doesn't change by more than one 10 mm snap step; it doesn't jump tens of centimeters. Step 2: the object follows the pointer's travel (at the offset left by the narrowing). Step 3: one undo per drag restores the previous position.
+- **Automation notes**: Playwright only (WebGL). Read the inspector's X / Elevación / Z inputs right after pointerdown + a 400 ms wait and after a 4 px `mouse.move`; assert the delta is below ~20 mm. Then `mouse.move` 50 px more and assert the position changed (the drag still works). Verified in round 2 with headless Chromium at 1440x900: 0 mm after 4 px, then -100 / -80 mm (X / Z) after 54 px.
 
 ## TC-editor-panel-07: Box selection, resize handles and dragging after the width change
 - **Preconditions**: two wood sheets apart, one of them selected (panel at 640 px).
@@ -77,3 +77,13 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
   3. Start a new scene.
 - **Expected**: Step 1: the "Mostrar todo (1 …)" button appears inside the objects column, below the list. Step 2: the object is visible again and the button disappears. Step 3: the empty-scene message shows inside the objects column.
 - **Automation notes**: jsdom is enough: assert the button and the empty-scene paragraph are descendants of the "Objetos" region; spy `editorCommands.showAllObjects`.
+
+## TC-editor-panel-09: Shift and fast moves while the 3D view narrows (regression for mlm-19 round 1)
+- **Preconditions**: one wood sheet on the floor, nothing selected, moving mode on.
+- **Steps**:
+  1. Press the left button on the sheet and immediately move the pointer ~40 px to the right in one quick motion, then release.
+  2. Undo (Ctrl/⌘ + Z), click empty space to deselect.
+  3. Press on the sheet, wait until the properties column appears, move ~30 px, hold Shift and move the pointer ~40 px up, release Shift and move ~30 px to the right, release the button.
+  4. Undo once.
+- **Expected**: Step 1: the sheet moves a few centimeters to the right following the pointer, never a jump of tens of centimeters. Step 3: holding Shift doesn't make the sheet jump, it only goes up (Elevación grows, X/Z unchanged); releasing Shift doesn't jump either (at most one 10 mm snap step) and the sheet moves on the floor plane again at the new height. Step 4: the whole drag is undone in one step (Elevación 0, original X/Z).
+- **Automation notes**: Playwright only (WebGL). Same position reads as TC-editor-panel-06 (inspector inputs). Use `keyboard.down("Shift")`/`up("Shift")` between `mouse.move` calls; assert each mode switch changes the position by less than ~20 mm and the vertical phase only changes Elevación.
