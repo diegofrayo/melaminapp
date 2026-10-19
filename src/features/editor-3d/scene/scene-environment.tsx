@@ -2,6 +2,7 @@ import { GizmoHelper, GizmoViewcube, Grid, OrbitControls } from "@react-three/dr
 
 import { setCameraControls } from "./camera-zoom";
 import SceneAxes from "./scene-axes";
+import { CAMERA_MAX_DISTANCE, SCENE_BACKGROUND_COLOR } from "./scene-environment.constants";
 
 const SHADOW_AREA_SIZE = 6;
 
@@ -10,7 +11,7 @@ function SceneEnvironment(): React.ReactElement {
 	return (
 		<>
 			<color
-				args={["#f4f4f5"]}
+				args={[SCENE_BACKGROUND_COLOR]}
 				attach="background"
 			/>
 			<hemisphereLight args={["#ffffff", "#d4d4d8", 2]} />
@@ -55,6 +56,7 @@ function SceneEnvironment(): React.ReactElement {
 			<OrbitControls
 				ref={setCameraControls}
 				makeDefault
+				maxDistance={CAMERA_MAX_DISTANCE}
 				maxPolarAngle={Math.PI / 2}
 				target={[0, 0.2, 0]}
 			/>

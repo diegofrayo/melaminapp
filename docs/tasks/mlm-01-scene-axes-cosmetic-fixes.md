@@ -2,11 +2,15 @@
 
 - **ID**: mlm-01
 - **Type**: bug
-- **Status**: todo
+- **Status**: in-review
 - **Created**: 2026-10-15
 - **Source**: QA review of commit 0f51096
 - **Size**: small
 - **Ship**: main
+- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Started**: 2026-10-19 11:29
+- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
+- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
 
 ## Problem
 
@@ -42,9 +46,9 @@ Commit 0f51096 added the X (red), Y (blue) and Z (green) axis lines in `src/feat
 
 All changes are in `scene-axes.tsx`, plus one prop in `scene-environment.tsx`.
 
-1. **Limit the zoom-out distance.** Add `maxDistance` to `OrbitControls` in `scene-environment.tsx` (recommended: 20 m, see open questions). The zoom buttons use `dollyOut` on the same controls, so they respect the limit too. This keeps the camera in the range where depth precision is good and where the grid and axes are still visible, which a furniture editor doesn't need to go beyond.
+1. **Limit the zoom-out distance.** Add `maxDistance={20}` (20 m) to `OrbitControls` in `scene-environment.tsx` (decided, see Decisions). The zoom buttons use `dollyOut` on the same controls, so they respect the limit too. This keeps the camera in the range where depth precision is good and where the grid and axes are still visible, which a furniture editor doesn't need to go beyond.
 2. **Increase the gap to the grid.** Raise `HORIZONTAL_AXIS_HEIGHT` to about 5 mm (`0.005`), so the gap to the grid (6 mm) is well above the depth precision at the maximum distance. Update the existing `// NOTE:` to explain the value in terms of the camera's near plane and `maxDistance`. Check visually that the lines still look like they lie on the floor at close zoom.
-3. **Fade the line ends.** Draw each axis with vertex colors that go from the axis color near the origin to the scene background color (`#f4f4f5`, `scene-environment.tsx:13`) at the ends, using a few points per line so the fade is smooth (drei `Line` supports `vertexColors` with one color per point; set `color` to white so it doesn't tint them). Because the background is a solid color, this looks like a transparency fade without making the lines transparent, so they keep writing depth and are still hidden by objects (TC-axes-03). Keep the fade's end at or within the grid's `fadeDistance` (25 m), for example solid up to about 5 m and fully faded at 20–25 m. Apply it to the Y line too so all three look consistent. Move the shared background color to a constant if both files need it.
+3. **Fade the line ends.** Draw each axis with vertex colors that go from the axis color near the origin to the scene background color (`#f4f4f5`, `scene-environment.tsx:13`) at the ends, using a few points per line so the fade is smooth (drei `Line` supports `vertexColors` with one color per point; set `color` to white so it doesn't tint them). Because the background is a solid color, this looks like a transparency fade without making the lines transparent, so they keep writing depth and are still hidden by objects (TC-axes-03). Keep the fade's end at or within the grid's `fadeDistance` (25 m), for example solid up to about 5 m and fully faded at 20–25 m. Apply the fade to all three lines, including the Y (blue) line, so they look consistent (decided, see Decisions). Move the shared background color to a constant if both files need it.
 
 Alternatives considered:
 - Camera-relative fade in a custom shader (`onBeforeCompile` on `LineMaterial`) to match the grid exactly: more accurate but more complex and fragile across drei/three updates.
@@ -56,15 +60,26 @@ Alternatives considered:
 
 ## Acceptance criteria
 
-- [ ] In an empty project, orbiting almost parallel to the floor and zooming out with the mouse wheel and the zoom-out button, the camera stops at the agreed maximum distance (20 m from the target unless the open question decides otherwise).
+- [x] In an empty project, orbiting almost parallel to the floor and zooming out with the mouse wheel and the zoom-out button, the camera stops at the maximum distance of 20 m from the target and can't zoom out further.
 - [ ] TC-axes-02 passes: at every zoom level up to the maximum, and at low angles, the red and green lines stay solid, with no dashes, flicker or grid lines drawn over them.
 - [ ] Zoomed out to the maximum distance, the ends of the red, green and blue lines fade into the background gradually; no line ends with a hard edge, and the lines are no longer visible past the area where the grid has faded.
 - [ ] Near the origin (default camera and close zoom), the three lines keep their full colors (`#ef4444`, `#3b82f6`, `#22c55e`), and the red and green lines still look like they lie on the floor.
 - [ ] TC-axes-01, TC-axes-03 and TC-axes-04 to TC-axes-07 in `docs/qa/scene-axes.md` still pass (objects still hide the axes; the axes still ignore clicks, box selection, drags and the insert menu, and aren't saved).
-- [ ] `docs/qa/scene-axes.md` is updated where the values changed (TC-axes-01 automation notes mention the `0.002` height) and TC-axes-02 mentions the maximum zoom distance.
-- [ ] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+- [x] `docs/qa/scene-axes.md` is updated where the values changed (TC-axes-01 automation notes mention the `0.002` height) and TC-axes-02 mentions the maximum zoom distance.
+- [x] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+
+## Notes
+
+- New `src/features/editor-3d/scene/scene-environment.constants.ts` holds `SCENE_BACKGROUND_COLOR` (`#f4f4f5`, shared by the background and the axes fade) and `CAMERA_MAX_DISTANCE` (20, used as `maxDistance` on `OrbitControls`).
+- The axes are now 40 m long (±20 m) instead of 50 m, and the Y line 20 m tall instead of 25 m: each line is solid up to 5 m from the origin and blends linearly into the background color at 20 m, so nothing is drawn past the fade end. `HORIZONTAL_AXIS_HEIGHT` is now `0.005`.
+- The fade uses three.js `Color` instances as vertex colors (so the sRGB hex values are converted to the linear working space correctly) with the material color set to white.
+- The visual criteria (no flicker, gradual fade, full colors near the origin, lines still look like they lie on the floor) were not checked in a browser by the developer; only the zoom limit is verifiable from code. QA should check them manually (TC-axes-01 to TC-axes-03).
+
+## Decisions
+
+2026-10-19, answered by the user ("follow the suggestions"):
+
+1. **Maximum zoom-out distance**: add the limit, `maxDistance` = 20 m on `OrbitControls` (well beyond any piece of furniture, and within the grid's 25 m fade).
+2. **Fade on the Y (blue) line**: fade all three lines (X, Y and Z) for consistency.
 
 ## Open questions
-
-1. **Maximum zoom-out distance**: is a limit OK, and what value? Recommended 20 m (well beyond any piece of furniture, and within the grid's 25 m fade). If the user doesn't want a limit, the fix for issue 1 has to rely on a larger offset only, and the flicker can still appear when zoomed out further.
-2. **Fade on the Y (blue) line**: the recommendation fades all three lines for consistency. Confirm, or keep the blue line solid to its end.

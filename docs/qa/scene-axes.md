@@ -10,15 +10,15 @@ Colors follow the user's mapping, not the Three.js convention: X red, Y blue, Z 
   2. Look at the 3D view with the default camera.
   3. Click the top face of the view cube, then the front face, then the right face.
 - **Expected**: A red horizontal line (X) and a green horizontal line (Z) lie on the floor and cross at the origin. A blue vertical line (Y) rises from the same point. From the top view the red line runs left to right and the green line runs top to bottom. From the front view the blue line is vertical and the red line is horizontal. The Y line does not go below the floor.
-- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with colors `#ef4444`, `#3b82f6`, `#22c55e`, the X/Z endpoints at `(±25, 0.002, 0)` and `(0, 0.002, ±25)`, and the Y endpoints at `(0, 0, 0)` and `(0, 25, 0)`.
+- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0.005, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0.005`, and the Y points at `y = 0, 5, 20` with `x = z = 0`.
 
 ## TC-axes-02: No flickering with the grid or the shadow floor
 - **Preconditions**: empty scene.
 - **Steps**:
   1. Orbit the camera to a low angle, almost parallel to the floor.
-  2. Zoom out slowly until the grid fades out completely, then zoom back in.
+  2. Zoom out slowly with the mouse wheel until the camera stops at the maximum distance (20 m from the orbit target), then zoom back in. Repeat with the zoom-out button.
   3. Pan so the origin is near the edge of the view and repeat the orbit.
-- **Expected**: The red and green lines stay solid at every zoom level and angle. No dashes, no flicker, and the grid lines are never drawn on top of them.
+- **Expected**: The camera can't zoom out beyond 20 m from the target, with the wheel or the button. The red and green lines stay solid at every zoom level up to that maximum and at every angle. No dashes, no flicker, and the grid lines are never drawn on top of them. At the maximum distance the ends of the red, green and blue lines fade into the background gradually (no hard edge), together with the grid.
 - **Automation notes**: visual only. Use a screenshot comparison (Playwright) at fixed camera positions, e.g. distances of 2, 10 and 20 m at a 5 degree elevation.
 
 ## TC-axes-03: Objects hide the axes

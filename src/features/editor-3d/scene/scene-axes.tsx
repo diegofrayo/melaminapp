@@ -1,37 +1,44 @@
 import { Line } from "@react-three/drei";
+import { Color } from "three";
+
+import { SCENE_BACKGROUND_COLOR } from "./scene-environment.constants";
 
 // NOTE: Three.js units in the scene are meters
-const HORIZONTAL_AXIS_HALF_LENGTH = 25;
-const VERTICAL_AXIS_LENGTH = 25;
 const AXIS_LINE_WIDTH = 1.5;
 
-// NOTE: The horizontal axes are lifted slightly above the grid (y = -0.001) to avoid flickering with it
-const HORIZONTAL_AXIS_HEIGHT = 0.002;
+// NOTE: Each axis keeps its full color up to this distance from the origin and then fades into the background,
+// reaching it at the end of the line. The end stays within the grid's fade distance (25 m) and matches the
+// camera's maximum distance, so the lines disappear together with the grid instead of ending with a hard edge
+const AXIS_SOLID_LENGTH = 5;
+const AXIS_FADE_END = 20;
 
-// NOTE: Colors requested by the user (they differ from the Three.js convention of X red, Y green, Z blue)
+// NOTE: The horizontal axes are lifted above the grid (y = -0.001) to avoid flickering with it. With the camera's
+// near plane at 0.01 and its maximum distance of 20 m, the depth precision is about 2 mm at the farthest point,
+// so the 6 mm gap keeps the lines always drawn above the grid
+const HORIZONTAL_AXIS_HEIGHT = 0.005;
+
+const BACKGROUND_COLOR = new Color(SCENE_BACKGROUND_COLOR);
+
+// NOTE: Colors requested by the user (they differ from the Three.js convention of X red, Y green, Z blue).
+// The fade uses vertex colors that blend into the solid background instead of transparency, so the lines keep
+// writing depth and are still hidden by objects
 const AXES = [
-	{
+	createAxis({
 		color: "#ef4444",
-		points: [
-			[-HORIZONTAL_AXIS_HALF_LENGTH, HORIZONTAL_AXIS_HEIGHT, 0],
-			[HORIZONTAL_AXIS_HALF_LENGTH, HORIZONTAL_AXIS_HEIGHT, 0],
-		],
-	},
-	{
+		toPoint: (distance) => [distance, HORIZONTAL_AXIS_HEIGHT, 0],
+		twoSided: true,
+	}),
+	createAxis({
 		color: "#3b82f6",
-		points: [
-			[0, 0, 0],
-			[0, VERTICAL_AXIS_LENGTH, 0],
-		],
-	},
-	{
+		toPoint: (distance) => [0, distance, 0],
+		twoSided: false,
+	}),
+	createAxis({
 		color: "#22c55e",
-		points: [
-			[0, HORIZONTAL_AXIS_HEIGHT, -HORIZONTAL_AXIS_HALF_LENGTH],
-			[0, HORIZONTAL_AXIS_HEIGHT, HORIZONTAL_AXIS_HALF_LENGTH],
-		],
-	},
-] satisfies { color: string; points: [number, number, number][] }[];
+		toPoint: (distance) => [0, HORIZONTAL_AXIS_HEIGHT, distance],
+		twoSided: true,
+	}),
+];
 
 // X (red, horizontal), Y (blue, vertical) and Z (green, horizontal) axes through the origin
 function SceneAxes(): React.ReactElement {
@@ -39,11 +46,12 @@ function SceneAxes(): React.ReactElement {
 		<>
 			{AXES.map((axis) => (
 				<Line
-					key={axis.color}
-					color={axis.color}
+					key={axis.key}
+					color="#ffffff"
 					lineWidth={AXIS_LINE_WIDTH}
 					points={axis.points}
 					raycast={ignoreRaycast}
+					vertexColors={axis.colors}
 				/>
 			))}
 		</>
@@ -53,6 +61,40 @@ function SceneAxes(): React.ReactElement {
 export default SceneAxes;
 
 // --- UTILS ---
+
+type Point = [number, number, number];
+
+type CreateAxisParams = {
+	color: string;
+	toPoint: (distance: number) => Point;
+	twoSided: boolean;
+};
+
+type CreateAxisReturn = {
+	colors: Color[];
+	key: string;
+	points: Point[];
+};
+
+// Builds the points and vertex colors of an axis: solid near the origin and faded into the background at the
+// ends. Two-sided axes go through the origin in both directions; the vertical axis only goes up from the floor
+function createAxis({ color, toPoint, twoSided }: CreateAxisParams): CreateAxisReturn {
+	const axisColor = new Color(color);
+	const positiveSide = [
+		{ color: axisColor, distance: AXIS_SOLID_LENGTH },
+		{ color: BACKGROUND_COLOR, distance: AXIS_FADE_END },
+	];
+	const negativeSide = positiveSide.map((stop) => ({ ...stop, distance: -stop.distance })).reverse();
+	const stops = twoSided
+		? [...negativeSide, ...positiveSide]
+		: [{ color: axisColor, distance: 0 }, ...positiveSide];
+
+	return {
+		colors: stops.map((stop) => stop.color),
+		key: color,
+		points: stops.map((stop) => toPoint(stop.distance)),
+	};
+}
 
 // NOTE: The axes are decoration only, so they must never be hit by pointer events or raycasts
 function ignoreRaycast(): void {
