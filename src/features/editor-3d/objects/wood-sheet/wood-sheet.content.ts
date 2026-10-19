@@ -20,6 +20,23 @@ const woodSheetContent = {
 			cherry: t({ es: "Cerezo" }),
 			walnut: t({ es: "Nogal" }),
 		},
+		grainDirection: t({ es: "Dirección de la veta" }),
+		grainDirections: {
+			vertical: t({ es: "Vertical" }),
+			horizontal: t({ es: "Horizontal" }),
+		},
+		edges: t({ es: "Cantos" }),
+		edgeNames: {
+			top: t({ es: "Superior" }),
+			bottom: t({ es: "Inferior" }),
+			left: t({ es: "Izquierdo" }),
+			right: t({ es: "Derecho" }),
+		},
+		textured: t({ es: "Con textura" }),
+		edgeGrainDirections: {
+			lengthwise: t({ es: "A lo largo" }),
+			crosswise: t({ es: "A lo ancho" }),
+		},
 	},
 } satisfies Dictionary;
 

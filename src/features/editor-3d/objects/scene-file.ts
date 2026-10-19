@@ -8,6 +8,8 @@ const SCENE_FILE_APP = "melamina-3d";
 //       previous versions, so the files users already exported keep working.
 //       - v1: objects only
 //       - v2: adds groups (pieces of furniture)
+//       Props added to an object type with a default don't need a new version, because the missing props
+//       are filled by `createProps()` when parsing (e.g. the `grainDirection` and `edges` of wood sheets).
 const SCENE_FILE_VERSION = 2;
 
 type SceneFile = SceneDocument & {
