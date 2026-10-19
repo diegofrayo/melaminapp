@@ -10,7 +10,7 @@ Colors follow the user's mapping, not the Three.js convention: X red, Y blue, Z 
   2. Look at the 3D view with the default camera.
   3. Click the top face of the view cube, then the front face, then the right face.
 - **Expected**: A red horizontal line (X) and a green horizontal line (Z) lie on the floor and cross at the origin. A blue vertical line (Y) rises from the same point. From the top view the red line runs left to right and the green line runs top to bottom. From the front view the blue line is vertical and the red line is horizontal. The Y line does not go below the floor.
-- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color, `toneMapped === false` and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0`, and the Y points at `y = 0, 5, 20` with `x = z = 0`.
+- **Automation notes**: render `SceneAxes` in an R3F test renderer; assert three `Line2` children with a white material color, `toneMapped === false` and vertex colors `#ef4444`, `#3b82f6`, `#22c55e` up to 5 m from the origin that reach the background color `#f4f4f5` at the ends. The X points are at `x = -20, -5, 5, 20` with `y = 0.001, z = 0`, the Z points at `z = -20, -5, 5, 20` with `x = 0, y = 0.001` (1 mm above the floor since mlm-17, so they never coincide with the bottom faces of objects resting on the floor), and the Y points at `y = 0, 5, 20` with `x = z = 0`.
 
 ## TC-axes-02: No flickering with the grid or the shadow floor
 - **Preconditions**: empty scene.
@@ -86,3 +86,13 @@ Colors follow the user's mapping, not the Three.js convention: X red, Y blue, Z 
   4. Press the zoom-in button once, then scroll to zoom in.
 - **Expected**: In steps 1 to 3 the camera stops at 20 m from the orbit target and doesn't move any farther, wherever the target is. In step 4 zooming in works right away (no dead zone left from the extra zoom-out input).
 - **Automation notes**: get the `OrbitControls` instance (through `setCameraControls`) and call `zoomCamera("out")` in a loop; assert `controls.getDistance() <= 20` (with a small tolerance), then call `zoomCamera("in")` once and assert the distance went down.
+
+## TC-axes-10: Axes seen from below the floor (regression for mlm-17)
+- **Preconditions**: signed out, new project, one wood sheet added from the object library and left at the origin (resting on the floor, so its bottom face is at y = 0 and the red and green lines pass under it).
+- **Steps**:
+  1. Orbit the camera down past the floor until you look up at the bottom face of the sheet.
+  2. Orbit slowly around under the sheet, then zoom out with the mouse wheel until the camera stops (20 m) and zoom back in.
+  3. Click the bottom face of the view cube.
+  4. Orbit back above the floor and look at the sheet and the axes from a low angle and from the top (view cube top face).
+- **Expected**: In steps 1 to 3 the bottom face of the sheet is solid: the red and green lines are hidden where the sheet covers them and visible outside it, with no flickering, dashed or striped line segments across the face at any zoom level. In step 4 the axes look like they lie on the floor, exactly as before (no visible gap under them, no flicker with the grid at the maximum distance), and they are hidden inside the sheet.
+- **Automation notes**: assert the `Line2` X and Z points have `y === HORIZONTAL_AXIS_HEIGHT` (0.001) and that it is above 0 (the bottom face height of a resting object) and above the grid (-0.001). Visual part: Playwright screenshots with the camera below the floor (e.g. polar angle 170 degrees) at 2, 10 and 20 m, comparing two consecutive frames to detect flicker.

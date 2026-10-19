@@ -44,9 +44,6 @@ const editorPanelContent = {
 			delete: t({ es: "Eliminar" }),
 			deleteTitle: t({ es: "Eliminar (Supr / Retroceso)" }),
 		},
-		shortcuts: {
-			title: t({ es: "Teclado y ratón" }),
-		},
 	},
 } satisfies Dictionary;
 

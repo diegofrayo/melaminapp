@@ -4,15 +4,16 @@ How the editor page (`/project/[projectId]`) is laid out: a full-width toolbar o
 
 ## Main files
 
-- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_320px] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` and `EditorPanel`; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
+- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` (`min-w-0`) and `EditorPanel`; the `auto` column lets the panel size itself (320px or 640px) and the 3D view takes the rest; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
 - `src/features/editor-toolbar/`: the top bar (DOM only, imports the editor only from `~/features/editor-3d`).
   - `editor-toolbar.tsx`: `EditorToolbar`, the row layout, separators and the error row.
   - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode).
   - `components/add-object-buttons.tsx`: one icon-only button per `getObjectDefinitions()` entry, in registry order.
+  - `components/shortcuts-button.tsx`: `ShortcutsButton`, the keyboard `ToolbarButton` that opens the "Teclado y ratón" `Modal`; `components/shortcuts-list.tsx`: `ShortcutsList`, the sections and rows of `EDITOR_SHORTCUTS_LIST` (`~/features/editor-3d`) shown in it.
   - `components/toolbar-button.tsx`: icon-only `GHOST` `SM` button with `aria-label` and a `Tooltip`, optional `aria-pressed` for toggles. `components/toolbar-separator.tsx`: the thin vertical separator.
-  - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label.
+  - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label, `shortcuts.title`/`shortcuts.close` for the shortcuts button and modal.
 - `src/features/pages/editor/components/`: the page's slot contents: `project-controls.tsx`, `projects-link.tsx`, `sync-project-button.tsx`, `account-controls.tsx`.
-- `src/features/editor-panel/editor-panel.tsx`: `EditorPanel` (no props): objects list, selection inspector, shortcuts list.
+- `src/features/editor-panel/editor-panel.tsx`: `EditorPanel` (no props): the properties column (selection inspector, only with a selection) and the objects column.
 - `src/components/primitive/tooltip/`: the `Tooltip` primitive.
 
 ## Toolbar
@@ -26,7 +27,8 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 5. `HistoryButtons`: undo, redo (disabled when there's nothing to undo/redo).
 6. `InteractionModeButtons`: box selection, moving mode (pressed style + `aria-pressed`).
 7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.addObject(type)`.
-8. A flexible spacer, then the `accountControls` slot → `AccountControls`: sign out (icon) or "Iniciar sesión". It also loads the session for the whole editor and owns the sign-in modal.
+8. A flexible spacer, then `ShortcutsButton`: keyboard icon, tooltip and accessible name "Teclado y ratón", always rendered. It opens a `Modal` titled "Teclado y ratón" with `ShortcutsList` (scrolls inside the popup, which is capped at `max-h-[85dvh]`) and a "Cerrar" button; Esc and a backdrop click also close it.
+9. A separator, then the `accountControls` slot → `AccountControls`: sign out (icon) or "Iniciar sesión". It also loads the session for the whole editor and owns the sign-in modal.
 
 Other slots: `exportFileName` (the project name, used for the exported file; unsaved scenes use the date) and `onNewScene` (signed-in users only: opens `/project/new` instead of clearing the scene).
 
@@ -50,11 +52,22 @@ Browsers don't fire pointer events on `disabled` buttons, so a disabled button (
 
 ## Side panel
 
-`EditorPanel` takes no props and renders, top to bottom: the objects list ("Objetos", drag-to-reorder), the selection inspector and the shortcuts list ("Teclado y ratón"). It scrolls vertically on its own.
+`EditorPanel` takes no props and is a row of fixed-width columns (`w-80` = 320px, `shrink-0`, full height, `border-l`, each a `role="region"` with an `aria-label`):
+
+1. **Properties** ("Propiedades"), rendered only while `useSelection().kind !== "none"`: the `SelectionInspector` (single object, several objects or a group). It scrolls vertically on its own (`overflow-y-auto`).
+2. **Objects** ("Objetos"), always rendered: `SceneObjectsList` (drag-to-reorder). Its section always fills the column (`min-h-0 flex-1`) and the list takes the remaining height and scrolls inside it (`flex-1 overflow-y-auto`), so the "Objetos" title stays in place.
+
+The properties column goes before the objects column, so the objects column always stays at the right edge with the same position, width and scroll position; the panel is 320px wide with nothing selected and 640px with a selection, and the 3D view gets narrower. The switch is instant (no CSS width transition), see "Canvas sizing".
+
+The keyboard and mouse reference is not in the panel: it's the toolbar's shortcuts button and modal.
 
 ## Canvas sizing
 
-The 3D view starts below the toolbar. Interactions compute pointer positions from `gl.domElement.getBoundingClientRect()`, and R3F resizes the canvas with its container, so the toolbar's height (including the error row appearing) needs no special handling.
+The 3D view starts below the toolbar. Interactions compute pointer positions from `gl.domElement.getBoundingClientRect()`, and R3F resizes the canvas with its container, so the toolbar's height (including the error row appearing) and the panel's width (320px ↔ 640px when the selection appears or clears) need no special handling. The panel width changes without a transition on purpose: animating it would resize and re-render the WebGL canvas on every frame, an instant switch resizes it once.
+
+## Keyboard shortcuts and dialogs
+
+`useEditorShortcuts` (`editor-3d/shortcuts/use-editor-shortcuts.ts`) listens on `window` and ignores events from form fields and from inside an open dialog (an element with `role="dialog"` or `"alertdialog"`, which Base UI's `Dialog`/`AlertDialog` popups have). So the Esc that closes a modal doesn't also clear the selection, and no shortcut acts on the scene behind a dialog.
 
 ## Extending
 

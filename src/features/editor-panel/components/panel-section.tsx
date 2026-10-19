@@ -1,13 +1,22 @@
+import cn from "@diegofrayo-pkg/cn";
+
 import { Title } from "~/components/primitive";
 
 type PanelSectionProps = {
 	children: React.ReactNode;
 	title: string;
+
+	className?: string;
 };
 
-function PanelSection({ children, title }: PanelSectionProps): React.ReactElement {
+function PanelSection({ children, className, title }: PanelSectionProps): React.ReactElement {
+	// --- STYLES ---
+	const classes = {
+		section: cn("flex flex-col gap-2 border-b border-neutral-200 p-4", className),
+	};
+
 	return (
-		<section className="flex flex-col gap-2 border-b border-neutral-200 p-4">
+		<section className={classes.section}>
 			<Title
 				as="h2"
 				className="text-xs tracking-wide text-neutral-500 uppercase"
