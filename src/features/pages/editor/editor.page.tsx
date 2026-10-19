@@ -71,7 +71,7 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 				projectsLink={<ProjectsLink />}
 				{...(isSignedIn ? { onNewScene: handleNewScene } : {})}
 			/>
-			<div className="grid min-h-0 grid-cols-[1fr_320px] grid-rows-[minmax(0,1fr)]">
+			<div className="grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]">
 				<section
 					aria-label="3D editor"
 					className="relative min-w-0"

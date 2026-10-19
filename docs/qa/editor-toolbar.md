@@ -9,14 +9,14 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
 - **Steps**:
   1. Look at the top of the page from left to right.
   2. Look at the side panel.
-- **Expected**: Step 1: one row: "Melamina 3D", separator, the project name (no status line, no "Guardar"), separator, new scene, import, export, copy JSON (no sync button), separator, undo, redo, separator, box selection, moving mode, separator, five icon-only buttons (Tablero, Riel telescópico, Forma, Cinta métrica, Texto icons), empty space, "Iniciar sesión" at the far right. No projects link and never two separators next to each other. The toolbar spans the canvas and the panel. Step 2: the panel starts with "Objetos" (no "Melamina 3D", no icon row, no "Añadir" section) and ends with "Teclado y ratón". The page has no scrollbar.
+- **Expected**: Step 1: one row: "Melamina 3D", separator, the project name (no status line, no "Guardar"), separator, new scene, import, export, copy JSON (no sync button), separator, undo, redo, separator, box selection, moving mode, separator, five icon-only buttons (Tablero, Riel telescópico, Forma, Cinta métrica, Texto icons), empty space, the keyboard button ("Teclado y ratón", since mlm-19), separator, "Iniciar sesión" at the far right. No projects link and never two separators next to each other. The toolbar spans the canvas and the panel. Step 2: the panel starts with "Objetos" (no "Melamina 3D", no icon row, no "Añadir" section) and has no "Teclado y ratón" (since mlm-19 it is in the toolbar). The page has no scrollbar.
 - **Automation notes**: render `EditorPage` with `isSignedIn=false`, mock `dataClient.auth.findCurrentUser` → `null`. Assert the `banner` (`header`) contains the buttons in that DOM order; `queryByRole("link", { name: "Mis proyectos" })` is null; the separators (`[aria-hidden]` spans) that are visible (`toBeVisible` needs real CSS; in jsdom assert the projects-link wrapper is `:empty`). The panel `complementary` landmark's first heading is "Objetos".
 
 ## TC-editor-toolbar-02: Layout and order, signed in
 - **Preconditions**: signed in, an existing cloud project open, with a local draft that differs from the cloud version (so the sync ping shows).
 - **Steps**:
   1. Look at the toolbar from left to right.
-- **Expected**: "Melamina 3D" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, sync (with the amber ping dot) | undo, redo | box selection, moving mode | the five add buttons ... sign out icon at the far right. One separator between each group.
+- **Expected**: "Melamina 3D" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, sync (with the amber ping dot) | undo, redo | box selection, moving mode | the five add buttons ... keyboard button ("Teclado y ratón") | sign out icon at the far right. One separator between each group.
 - **Automation notes**: mock `findCurrentUser` → user, `useCurrentProjectStore` with a project and `isOutOfSync: true`. Assert DOM order of the controls by accessible name; the sync button contains the ping span.
 
 ## TC-editor-toolbar-03: Add buttons are icon-only, named and show a tooltip
@@ -96,3 +96,23 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
   3. Toggle box selection and moving mode with the buttons and with `B` / `M`.
 - **Expected**: Step 1: the dialog opens; signed out, confirm clears the scene; signed in, it goes to `/project/new`. Step 2: a `<project name or melamina-3d-date>.json` file downloads; the copy icon turns into a check for 2 s and its tooltip reads "JSON copiado". Step 3: the buttons' pressed state follows and the modes are exclusive.
 - **Automation notes**: spy `editorCommands.clearScene`, `window.location.assign`, `copyToClipboard`; fake timers for the 2 s reset.
+
+## TC-editor-toolbar-11: Shortcuts button and modal
+- **Preconditions**: run once signed out and once signed in.
+- **Steps**:
+  1. Look at the right end of the toolbar, then hover and Tab-focus the keyboard button.
+  2. Click it.
+  3. Click "Cerrar". Reopen it and press Escape. Reopen it and click the dark backdrop outside the popup.
+  4. Resize the window to about 600 px tall and open it again.
+- **Expected**: Step 1: a keyboard icon after the flexible space, then a separator, then the account controls; its tooltip and accessible name are "Teclado y ratón" (no native `title`). Step 2: a modal titled "Teclado y ratón" with the same sections and rows as the old panel collapsible ("Ratón", "Teclado", …; keys in `kbd` boxes, actions beside them) and a "Cerrar" button at the bottom right. Step 3: each action closes the modal, and reopening shows the same content. Step 4: the popup fits the window; the list scrolls inside it while the title and "Cerrar" stay visible.
+- **Automation notes**: jsdom: `getByRole("button", { name: "Teclado y ratón" })` exists for both `isSignedIn` values and is followed in DOM order by the account controls; click it and assert `getByRole("dialog", { name: "Teclado y ratón" })` contains every `section.title` and `item.keys` of `EDITOR_SHORTCUTS_LIST`; close with the "Cerrar" button, `userEvent.keyboard("{Escape}")` and a click on the backdrop and assert `queryByRole("dialog")` is null each time. Playwright for step 4: `page.setViewportSize({ height: 600 })`, assert the "Cerrar" button is in the viewport and the list container has `scrollHeight > clientHeight`.
+
+## TC-editor-toolbar-12: Editor shortcuts are blocked while a dialog is open
+- **Preconditions**: a scene with two objects, one of them selected (properties column shown).
+- **Steps**:
+  1. Open the shortcuts modal and press Escape.
+  2. Open it again and press Delete, Backspace, Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z, B, M, an arrow key, and paste (Ctrl/⌘ + V) a copied scene object JSON. Close it with "Cerrar".
+  3. Click the new-scene button (confirmation dialog) and press Delete and B; cancel the dialog with Escape.
+  4. With no dialog open, press B, Escape, Escape, then select an object and press Delete.
+- **Expected**: Step 1: the modal closes and the object stays selected (the properties column stays). Step 2: nothing happens in the scene: the object isn't deleted or nudged, no undo/redo, the box selection and moving mode buttons don't change, nothing is pasted. Step 3: same, and the Escape only closes the confirmation dialog (the selection stays). Step 4: shortcuts work as before: B turns box selection on, the first Escape leaves box selection, the second clears the selection, Delete deletes the selected object.
+- **Automation notes**: jsdom: render the editor page, select an object with `editorCommands.selectObject`, open the modal and dispatch `keydown` events (`userEvent.keyboard`) with focus inside the dialog; assert `editorQueries.getSelectedObjectIds()` and `getObjects()` are unchanged, and spy `editorCommands.undo`, `redo`, `toggleBoxSelection`, `toggleMovingMode`, `removeObjects`, `nudgeObjects`, `pasteObjects`. Dispatch a `paste` event inside the dialog with `clipboardData` text and assert no object is added. Then close the dialog and assert the same keys do act.

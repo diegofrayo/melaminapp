@@ -45,17 +45,6 @@ function SceneObjectsList(): React.ReactElement {
 	const hiddenObjectsCount = objects.filter((object) => object.isHidden).length;
 	const [firstSelectedObjectId] = selectedObjectIds;
 	const selectedItemId = selectedGroupId === null ? firstSelectedObjectId : selectedGroupId;
-	const isNothingSelected = selection.kind === "none";
-
-	// --- STYLES ---
-	// NOTE: With nothing selected there is no inspector below the list, so the section fills the free
-	// height and the list scrolls inside it. The height floor goes on the section, not the list: the
-	// section's explicit min height lets it shrink below its content (instead of the default `auto`),
-	// and on short windows it stops at 20rem (16rem of list + title + padding) so the panel scrolls
-	const classes = {
-		section: cn(isNothingSelected && "min-h-80 flex-1"),
-		list: cn("flex flex-col gap-0.5 overflow-y-auto pr-2", isNothingSelected ? "flex-1" : "max-h-64"),
-	};
 
 	// --- HANDLERS ---
 	function handleShowAllClick(): void {
@@ -77,7 +66,7 @@ function SceneObjectsList(): React.ReactElement {
 
 	return (
 		<PanelSection
-			className={classes.section}
+			className="min-h-0 flex-1"
 			title={content.objectsList.title.value}
 		>
 			{objects.length === 0 && (
@@ -85,7 +74,7 @@ function SceneObjectsList(): React.ReactElement {
 			)}
 			<ul
 				ref={listRef}
-				className={classes.list}
+				className="flex flex-1 flex-col gap-0.5 overflow-y-auto pr-2"
 			>
 				{groups.map((group) => (
 					<GroupListItem

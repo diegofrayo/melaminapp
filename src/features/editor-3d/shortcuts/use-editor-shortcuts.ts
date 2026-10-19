@@ -16,12 +16,12 @@ const NUDGE_DIRECTIONS: Record<string, Partial<Vector3>> = {
 	ArrowUp: { z: -1 },
 };
 
-// Keyboard shortcuts for the editor. They are ignored while typing in a form field,
-// so the native undo/redo of the inputs keeps working.
+// Keyboard shortcuts for the editor. They are ignored while typing in a form field, so the native
+// undo/redo of the inputs keeps working, and while the focus is inside an open dialog.
 export function useEditorShortcuts(): void {
 	useEffect(function registerEditorShortcuts() {
 		function handleKeyDown(event: KeyboardEvent): void {
-			if (isTypingInFormField(event.target)) return;
+			if (shouldIgnoreEvent(event.target)) return;
 
 			const isModifierPressed = event.metaKey || event.ctrlKey;
 			const key = event.key.toLowerCase();
@@ -55,7 +55,7 @@ export function useEditorShortcuts(): void {
 		// NOTE: Ctrl+V is handled with the paste event instead of the keydown one, because it gives
 		//       access to the system clipboard without asking the user for permission
 		function handlePaste(event: ClipboardEvent): void {
-			if (isTypingInFormField(event.target)) return;
+			if (shouldIgnoreEvent(event.target)) return;
 
 			const text = event.clipboardData?.getData("text/plain") ?? "";
 
@@ -114,6 +114,16 @@ function handleSelectedObjectShortcut(event: KeyboardEvent): void {
 			z: (nudgeDirection.z ?? 0) * step,
 		});
 	}
+}
+
+function shouldIgnoreEvent(target: EventTarget | null): boolean {
+	return isTypingInFormField(target) || isInsideDialog(target);
+}
+
+// NOTE: The listeners are on `window`, so keys pressed in a modal (e.g. the Esc that closes it) would
+//       also act on the scene behind it. Base UI's Dialog/AlertDialog popups have these roles
+function isInsideDialog(target: EventTarget | null): boolean {
+	return target instanceof Element && target.closest('[role="dialog"], [role="alertdialog"]') !== null;
 }
 
 function isTypingInFormField(target: EventTarget | null): boolean {

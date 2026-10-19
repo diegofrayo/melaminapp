@@ -9,6 +9,7 @@ import { Box, Paragraph, Title, Tooltip } from "~/components/primitive";
 
 import AddObjectButtons from "./components/add-object-buttons";
 import { FileActions, HistoryButtons, InteractionModeButtons } from "./components/scene-actions";
+import ShortcutsButton from "./components/shortcuts-button";
 import ToolbarSeparator from "./components/toolbar-separator";
 
 type EditorToolbarProps = {
@@ -88,6 +89,8 @@ function EditorToolbar({
 					<ToolbarSeparator />
 					<AddObjectButtons />
 					<Box className="min-w-4 flex-1" />
+					<ShortcutsButton />
+					<ToolbarSeparator />
 					<Box className="flex shrink-0 items-center gap-1">{accountControls}</Box>
 				</Box>
 			</Tooltip.Provider>
