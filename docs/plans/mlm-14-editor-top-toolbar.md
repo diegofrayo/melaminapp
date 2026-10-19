@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-14-editor-top-toolbar.md`
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: in-review
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-14-editor-top-toolbar
 - **Ship**: branch + PR
@@ -129,7 +129,8 @@ None. All five were resolved by the user on 2026-10-19 (see the task file): the 
 
 ### T4: Horizontal project and account controls, tooltips, single error row
 
-- **Status**: todo
+- **Status**: done
+- **Notes**: The page keeps one error `{ message, source }` (`getNextPageError` in `editor.page.tsx`): a non-empty message from `ProjectControls` or `SyncProjectButton` replaces it, and an empty one (success) only clears it when it came from the same control, so a successful autosave doesn't hide a sync error. Besides the planned tooltips, the project name's "Doble clic para renombrar" `title` also became a `Tooltip`, so no toolbar control keeps a native `title`. The status line's tooltip triggers on a non-focusable `span`, so it shows on hover only. `Link` (next/link) forwards ref/props, so `ProjectsLink` passes it straight to `Tooltip`. Step 5 (running the editor signed in and out in a browser) was not done: no browser was available in this session, so qa should check every control there, especially Ctrl/⌘ + S and the name popover anchoring (the save button's ref now goes through `Tooltip.Trigger`'s `render`).
 - **Files**: `src/features/pages/editor/components/project-controls.tsx` (edit), `src/features/pages/editor/components/account-controls.tsx` (edit), `src/features/pages/editor/components/projects-link.tsx` (create), `src/features/pages/editor/components/sync-project-button.tsx` (edit), `src/features/pages/editor/editor.page.tsx` (edit)
 - **Depends on**: T3
 - **Steps**:
@@ -139,16 +140,17 @@ None. All five were resolved by the user on 2026-10-19 (see the task file): the 
   4. `AccountControls`, `ProjectsLink` and `SyncProjectButton`: replace `title` with `Tooltip` (keep `aria-label`). For the folder `Link`, check it forwards ref/props through `Tooltip.Trigger`'s `render`; if not, wrap the trigger as Base UI documents for non-button elements.
   5. Run the editor signed in and signed out and check every control.
 - **Acceptance criteria**:
-  - [ ] Project name, status and "Guardar" fit on the toolbar row; long names and the "no sincronizado" status are truncated with an ellipsis and the status shows in full in a tooltip.
+  - [x] Project name, status and "Guardar" fit on the toolbar row; long names and the "no sincronizado" status are truncated with an ellipsis and the status shows in full in a tooltip.
   - [ ] Double-click rename, Ctrl/⌘+S, the first-save name popover, cloud autosave, sync dialog and ping dot work as before.
-  - [ ] A failed save/rename and a failed sync each show their message in the red row under the toolbar; a later success clears it.
-  - [ ] Every icon-only button in the toolbar shows its label in a tooltip on hover and focus; none keeps a native `title`.
-  - [ ] Signed-in users see the projects link right after "Guardar" and sign out at the far right; signed-out users see "Iniciar sesión" at the far right and no status, "Guardar" or projects link, with no doubled separators.
-  - [ ] Type-check, lint and build pass.
+  - [x] A failed save/rename and a failed sync each show their message in the red row under the toolbar; a later success clears it.
+  - [x] Every icon-only button in the toolbar shows its label in a tooltip on hover and focus; none keeps a native `title`.
+  - [x] Signed-in users see the projects link right after "Guardar" and sign out at the far right; signed-out users see "Iniciar sesión" at the far right and no status, "Guardar" or projects link, with no doubled separators.
+  - [x] Type-check, lint and build pass.
 
 ### T5: Documentation
 
-- **Status**: todo
+- **Status**: done
+- **Notes**: Also fixed the stale `editor-panel/components/editor-toolbar.tsx` reference in `docs/specs/editor-interactions.md` (moving mode toggle now lives in `editor-toolbar/components/scene-actions.tsx`).
 - **Files**: `docs/specs/editor-layout.md` (create), `CLAUDE.md` (edit, Architecture section only)
 - **Depends on**: T4
 - **Steps**:
@@ -156,8 +158,8 @@ None. All five were resolved by the user on 2026-10-19 (see the task file): the 
   2. Mention the `Tooltip` primitive and when to use it (icon-only buttons).
   3. In `CLAUDE.md`'s Architecture section, add an "Editor toolbar (`src/features/editor-toolbar/`)" entry next to "Editor panel": the DOM top bar of the editor page (app title, page slots for project/account controls, scene actions, icon-only add buttons with tooltips, error row); like the panel, it never touches Three.js and talks to the editor only through `~/features/editor-3d`. Update the "Editor panel" entry so it no longer lists the object library and toolbar.
 - **Acceptance criteria**:
-  - [ ] `docs/specs/editor-layout.md` exists and matches the shipped behavior.
-  - [ ] `CLAUDE.md`'s Architecture section describes `src/features/editor-toolbar/`, and its "Editor panel" entry matches the panel's new contents.
+  - [x] `docs/specs/editor-layout.md` exists and matches the shipped behavior.
+  - [x] `CLAUDE.md`'s Architecture section describes `src/features/editor-toolbar/`, and its "Editor panel" entry matches the panel's new contents.
 
 ## QA review
 

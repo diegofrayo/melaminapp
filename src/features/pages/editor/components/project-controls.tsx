@@ -2,15 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { useIntlayer } from "next-intlayer";
 
-import {
-	Box,
-	Button,
-	Icon,
-	InlineText,
-	Paragraph,
-	RenameInput,
-	TextInput,
-} from "~/components/primitive";
+import { Box, Button, Icon, InlineText, RenameInput, TextInput, Tooltip } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 import { editorQueries, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
 
@@ -27,13 +19,17 @@ type ProjectControlsProps = {
 	// Required props
 	// NOTE: Id of the editor URL, the project is created with it on its first save
 	projectId: string;
+
+	// Event handlers
+	// NOTE: Receives an empty message when a save or rename succeeds, so a previous error is cleared
+	onErrorMessageChange: (message: string) => void;
 };
 
 // Name of the open project, its save status and the Save button (also Ctrl/⌘ + S).
 // Only signed-in users can save, so the save status and the Save button are hidden for the rest. The first save asks for a name and creates the project in Supabase;
 // the next ones update its scene, also every 5 minutes when there are unsaved changes. Double-clicking the name renames the project (or sets the name for
 // its first save).
-function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElement {
+function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("project-controls");
 	const user = useSessionStore((state) => state.user);
@@ -47,7 +43,6 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	const [isNamePopoverOpen, setIsNamePopoverOpen] = useState(false);
 	const [isRenaming, setIsRenaming] = useState(false);
 	const [newProjectName, setNewProjectName] = useState<string>(content.defaultProjectName.value);
-	const [errorMessage, setErrorMessage] = useState("");
 	const saveButtonRef = useRef<HTMLButtonElement>(null);
 
 	// --- COMPUTED STATES ---
@@ -94,7 +89,7 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	}
 
 	function handleSaveError(): void {
-		setErrorMessage(content.saveError.value);
+		onErrorMessageChange(content.saveError.value);
 	}
 
 	// --- UTILS ---
@@ -120,7 +115,7 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	async function renameProject(savedProjectId: string, name: string): Promise<void> {
 		await dataClient.cloudProjects.update(savedProjectId, { name });
 		renameCurrentProject(name);
-		setErrorMessage("");
+		onErrorMessageChange("");
 	}
 
 	async function updateProject(savedProjectId: string): Promise<void> {
@@ -135,7 +130,7 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 			sceneFileContent: editorQueries.exportSceneFile(),
 		});
 		setCurrentProject({ id: savedProjectId, name, document });
-		setErrorMessage("");
+		onErrorMessageChange("");
 	}
 
 	// --- EFFECTS ---
@@ -160,51 +155,51 @@ function ProjectControls({ projectId }: ProjectControlsProps): React.ReactElemen
 	}, []);
 
 	return (
-		<Box className="flex flex-col gap-1">
-			<Box className="flex items-center gap-2">
-				<Box className="flex min-w-0 flex-1 flex-col">
-					{isRenaming && (
-						<RenameInput
-							label={content.rename.value}
-							name={projectName}
-							onFinish={handleRenameFinish}
-							onRename={handleRename}
-						/>
-					)}
-					{!isRenaming && (
+		<Box className="flex min-w-0 items-center gap-2">
+			<Box className="flex max-w-64 min-w-0 flex-col">
+				{isRenaming && (
+					<RenameInput
+						label={content.rename.value}
+						name={projectName}
+						onFinish={handleRenameFinish}
+						onRename={handleRename}
+					/>
+				)}
+				{!isRenaming && (
+					<Tooltip content={content.doubleClickToRename.value}>
 						<button
-							className="cursor-text truncate rounded text-left text-sm font-medium hover:bg-neutral-100"
-							title={content.doubleClickToRename.value}
+							className="cursor-text truncate rounded text-left text-sm leading-5 font-medium hover:bg-neutral-100"
 							type="button"
 							onDoubleClick={handleNameDoubleClick}
 						>
 							{projectName}
 						</button>
-					)}
-					{canSave && (
-						<InlineText className="flex items-start gap-1 text-xs text-neutral-500">
-							{hasUnsavedChanges && (
-								<span className="relative top-1 size-1.5 shrink-0 rounded-full bg-amber-500" />
-							)}
-							{statusLabel}
-						</InlineText>
-					)}
-				</Box>
+					</Tooltip>
+				)}
 				{canSave && (
+					<Tooltip content={statusLabel}>
+						<InlineText className="flex min-w-0 items-center gap-1 text-xs leading-4 text-neutral-500">
+							{hasUnsavedChanges && <span className="size-1.5 shrink-0 rounded-full bg-amber-500" />}
+							<span className="truncate">{statusLabel}</span>
+						</InlineText>
+					</Tooltip>
+				)}
+			</Box>
+			{canSave && (
+				<Tooltip content={content.saveTitle.value}>
 					<Button
 						ref={saveButtonRef}
+						className="shrink-0"
 						disabled={!hasUnsavedChanges}
 						size="SM"
-						title={content.saveTitle.value}
 						variant="PRIMARY"
 						onClick={handleSaveClick}
 					>
 						<Icon name="SAVE" />
 						{content.save}
 					</Button>
-				)}
-			</Box>
-			{errorMessage !== "" && <Paragraph className="text-xs text-red-600">{errorMessage}</Paragraph>}
+				</Tooltip>
+			)}
 
 			<NewProjectPopover
 				anchorRef={saveButtonRef}

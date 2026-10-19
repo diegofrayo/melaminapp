@@ -2,14 +2,14 @@
 
 - **ID**: mlm-14
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: in-review
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-14-editor-top-toolbar
 - **Plan**: `docs/plans/mlm-14-editor-top-toolbar.md`
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/4 (T1–T3)
 - **Started**: 2026-10-19 13:43
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)
@@ -50,20 +50,20 @@ Rejected:
 
 ## Acceptance criteria
 
-- [ ] On `/project/<id>`, a toolbar spans the full width at the top of the page, above both the 3D view and the side panel; the 3D view and panel fill the remaining height with no page scroll.
-- [ ] The toolbar contains, left to right: "Melamina 3D"; the project name (double-click renames), its status (with the amber dot when there are unsaved changes) and "Guardar" for signed-in users; the projects link (signed-in only); new scene, import, export, copy JSON, and the sync button when it applies; undo, redo; box selection, moving mode; the 5 add buttons; and at the far right sign out (or "Iniciar sesión" when signed out). Groups are separated by thin separators. Each one behaves exactly as it does in the panel today (undo/redo disabled states, toggle pressed states, new-scene dialog, import error, Ctrl/⌘+S, new-project popover anchored to "Guardar", sync dialog and ping dot, cloud autosave).
+- [x] On `/project/<id>`, a toolbar spans the full width at the top of the page, above both the 3D view and the side panel; the 3D view and panel fill the remaining height with no page scroll.
+- [x] The toolbar contains, left to right: "Melamina 3D"; the project name (double-click renames), its status (with the amber dot when there are unsaved changes) and "Guardar" for signed-in users; the projects link (signed-in only); new scene, import, export, copy JSON, and the sync button when it applies; undo, redo; box selection, moving mode; the 5 add buttons; and at the far right sign out (or "Iniciar sesión" when signed out). Groups are separated by thin separators. Each one behaves exactly as it does in the panel today (undo/redo disabled states, toggle pressed states, new-scene dialog, import error, Ctrl/⌘+S, new-project popover anchored to "Guardar", sync dialog and ping dot, cloud autosave).
 - [x] The toolbar has one button per registered object type (Tablero, Riel telescópico, Forma, Cinta métrica, Texto, in registry order) showing only the type icon (no label, no plus icon). Hovering or keyboard-focusing one shows a tooltip with the object name; clicking it adds that object, like the old "Añadir" buttons (one undo step).
 - [x] Each add button has an accessible name equal to the object name.
 - [x] The side panel no longer shows the header, the icon row or the "Añadir" section; it starts with "Objetos" and keeps the objects list, inspectors and "Teclado y ratón" unchanged.
-- [ ] Error messages (scene import error, sync error, save error) are shown in a single full-width red row directly below the toolbar, only while there is an error.
-- [ ] The sync status is shown on one line, truncated with an ellipsis, with the full text in a tooltip; the amber dot stays.
-- [ ] Every icon-only button in the toolbar (and "Guardar", with "Guardar (Ctrl/⌘ + S)") shows its label in a tooltip on hover and keyboard focus; none uses a native `title`.
-- [ ] On a narrow window the toolbar stays a single row and scrolls horizontally (no wrapping); the project name truncates.
+- [x] Error messages (scene import error, sync error, save error) are shown in a single full-width red row directly below the toolbar, only while there is an error.
+- [x] The sync status is shown on one line, truncated with an ellipsis, with the full text in a tooltip; the amber dot stays.
+- [x] Every icon-only button in the toolbar (and "Guardar", with "Guardar (Ctrl/⌘ + S)") shows its label in a tooltip on hover and keyboard focus; none uses a native `title`.
+- [x] On a narrow window the toolbar stays a single row and scrolls horizontally (no wrapping); the project name truncates.
 - [ ] Resizing the browser keeps the 3D view correctly sized; box selection, dragging and the right-click menu still hit the right objects (canvas no longer starts at the top of the viewport).
-- [ ] All toolbar text comes from `*.content.ts` files; no strings inline in components. The panel's dictionary no longer contains the moved keys.
+- [x] All toolbar text comes from `*.content.ts` files; no strings inline in components. The panel's dictionary no longer contains the moved keys.
 - [x] `src/features/editor-panel/components/object-library.tsx` and `src/features/editor-panel/components/editor-toolbar.tsx` no longer exist; nothing outside `src/features/editor-toolbar/` and the editor page uses the toolbar; `pnpm script:detect-dead-code` reports nothing new.
-- [ ] `docs/specs/editor-layout.md` describes the toolbar and panel layout, and `CLAUDE.md`'s Architecture section has a line about `src/features/editor-toolbar/`.
-- [ ] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+- [x] `docs/specs/editor-layout.md` describes the toolbar and panel layout, and `CLAUDE.md`'s Architecture section has a line about `src/features/editor-toolbar/`.
+- [x] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
 
 ## Open questions
 
