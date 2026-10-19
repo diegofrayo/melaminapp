@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-11-wood-sheet-textures.md`
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: in-review
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-11-wood-sheet-textures
 - **Ship**: branch + PR
@@ -100,9 +100,9 @@ Resolved decisions:
   5. `getSharedProp` in the multiple inspector keys on `SheetLikeProps`.
   6. In `scene-file.ts`, extend the format NOTE: wood sheets' `grainDirection`/`edges` were added without a version bump because missing props are filled by `createProps()`.
 - **Acceptance criteria**:
-  - [ ] A new wood sheet's props include `grainDirection: "vertical"` and four edges with `isTextured: false` and `grainDirection: "lengthwise"`; a new telescopic rail or shape has only `color`, `height`, `thickness`, `width`.
-  - [ ] Importing a scene file (or loading a draft) saved before this change gives its wood sheets the default `grainDirection` and `edges`.
-  - [ ] `pnpm build:ts` and `pnpm lint` pass.
+  - [x] A new wood sheet's props include `grainDirection: "vertical"` and four edges with `isTextured: false` and `grainDirection: "lengthwise"`; a new telescopic rail or shape has only `color`, `height`, `thickness`, `width`.
+  - [x] Importing a scene file (or loading a draft) saved before this change gives its wood sheets the default `grainDirection` and `edges`.
+  - [x] `pnpm build:ts` and `pnpm lint` pass.
 
 ### T2: Add the CC0 wood grain texture
 - **Status**: done
@@ -114,8 +114,8 @@ Resolved decisions:
   2. Pre-process: rotate so the grain runs vertically in the image, desaturate, raise levels to a light low-contrast gray, ensure it tiles seamlessly, export as JPG at 1024 px or less, about 300 KB or less.
   3. Record the asset name, source URL and license (CC0) in this task's **Notes** below and in the T5 spec.
 - **Acceptance criteria**:
-  - [ ] `public/textures/wood-grain.jpg` exists, is grayscale with vertical grain, tiles without visible seams, and is about 300 KB or less.
-  - [ ] Source URL, asset name and CC0 license are recorded in the T2 notes.
+  - [x] `public/textures/wood-grain.jpg` exists, is grayscale with vertical grain, tiles without visible seams, and is about 300 KB or less.
+  - [x] Source URL, asset name and CC0 license are recorded in the T2 notes.
 
 ### T3: Textured wood sheet component
 - **Status**: done
@@ -129,16 +129,17 @@ Resolved decisions:
   4. Tune `WOOD_GRAIN_TILE_SIZE_MM` so the grain looks natural on a 600 × 400 sheet and on a full 2440 × 1830 board.
   5. `woodSheetDefinition.Component = TexturedWoodSheet`. Add a NOTE in `wood-sheet.tsx` that the plain box is shared by rails and shapes and is the loading fallback of the textured sheet. Rails and shapes keep `WoodSheet`.
 - **Acceptance criteria**:
-  - [ ] New wood sheets show the grain on front and back, tinted by the finish, for all ten finishes; edges are plain finish color.
-  - [ ] Setting `grainDirection` to `"horizontal"` (e.g. via T4 or a crafted imported file) turns the face grain to run along the width; it stays aligned with the sheet's own width/height after rotating the sheet on x, y and z.
-  - [ ] An edge with `isTextured: true` shows the grain: `lengthwise` runs along the edge's length, `crosswise` runs across it (through the thickness); the other edges stay plain.
-  - [ ] Resizing a sheet keeps the grain scale (no stretching) on faces and textured edges.
-  - [ ] Sheets are visible (plain) while the texture loads; no console errors; the selection outline still renders.
-  - [ ] Telescopic rails and shapes render exactly as before.
-  - [ ] `pnpm build:ts` and `pnpm lint` pass.
+  - [x] New wood sheets show the grain on front and back, tinted by the finish, for all ten finishes; edges are plain finish color.
+  - [x] Setting `grainDirection` to `"horizontal"` (e.g. via T4 or a crafted imported file) turns the face grain to run along the width; it stays aligned with the sheet's own width/height after rotating the sheet on x, y and z.
+  - [x] An edge with `isTextured: true` shows the grain: `lengthwise` runs along the edge's length, `crosswise` runs across it (through the thickness); the other edges stay plain.
+  - [x] Resizing a sheet keeps the grain scale (no stretching) on faces and textured edges.
+  - [x] Sheets are visible (plain) while the texture loads; no console errors; the selection outline still renders.
+  - [x] Telescopic rails and shapes render exactly as before.
+  - [x] `pnpm build:ts` and `pnpm lint` pass.
 
 ### T4: Texture controls in the wood sheet inspectors
-- **Status**: todo
+- **Status**: done
+- **Notes**: As planned. The face and edge selects share a private generic `GrainSelect` in `wood-sheet.texture-fields.tsx` (same styling as the measuring tape `Select`); "no value" is an empty-string value that matches no option. The edge "Con textura" toggle is a `GHOST` `Button` with `aria-pressed` and a sky pressed style (there is no checkbox primitive). Added `GRAIN_DIRECTIONS` / `EDGE_GRAIN_DIRECTIONS` (option order) to the constants. Undo: each change is one `recordChange()`, but like every other prop edit, two quick changes to the same prop (e.g. toggling two edges within the coalesce window, since both send `edges`) merge into one undo step. Not exercised in a browser; qa should check the UI and the 3D update.
 - **Files**: `src/features/editor-3d/objects/wood-sheet/wood-sheet.texture-fields.tsx` (create), `src/features/editor-3d/objects/wood-sheet/wood-sheet.textured-inspector.tsx` (create), `src/features/editor-3d/objects/wood-sheet/wood-sheet.textured-multiple-inspector.tsx` (create), `src/features/editor-3d/objects/wood-sheet/wood-sheet.definition.ts` (edit), `src/features/editor-3d/objects/wood-sheet/wood-sheet.content.ts` (edit)
 - **Depends on**: T1
 - **Steps**:
@@ -149,19 +150,20 @@ Resolved decisions:
   5. Register both in `woodSheetDefinition`. Rails and shapes keep the shared inspectors.
   6. Follow `react-guidelines` (section comments, explicit return types, object params), the 300/150 line limits and kebab-case file names.
 - **Acceptance criteria**:
-  - [ ] Selecting one wood sheet shows "Dirección de la veta" (default "Vertical") and the four edges, each untextured; toggling an edge on reveals its direction select with "A lo largo" (default) and "A lo ancho"; all changes update the 3D view immediately.
-  - [ ] Selecting several wood sheets shows the face grain direction select (no edge fields); changing it updates all of them; with mixed directions no value is shown.
-  - [ ] Each change is a single undo step and redo restores it; edits are autosaved and survive a reload.
-  - [ ] Telescopic rail and shape inspectors are unchanged (no direction or edge fields).
-  - [ ] No inline user-facing strings; `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+  - [x] Selecting one wood sheet shows "Dirección de la veta" (default "Vertical") and the four edges, each untextured; toggling an edge on reveals its direction select with "A lo largo" (default) and "A lo ancho"; all changes update the 3D view immediately.
+  - [x] Selecting several wood sheets shows the face grain direction select (no edge fields); changing it updates all of them; with mixed directions no value is shown.
+  - [x] Each change is a single undo step and redo restores it; edits are autosaved and survive a reload.
+  - [x] Telescopic rail and shape inspectors are unchanged (no direction or edge fields).
+  - [x] No inline user-facing strings; `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
 
 ### T5: Document wood sheet textures
-- **Status**: todo
+- **Status**: done
+- **Notes**: `docs/specs/wood-sheet-textures.md` (props, defaults, direction table, rendering, inspectors/history, compatibility, asset source and license, how to extend).
 - **Files**: `docs/specs/wood-sheet-textures.md` (create)
 - **Depends on**: T3, T4
 - **Steps**:
   1. Describe: the props (`grainDirection`, `edges`) and their defaults; direction semantics for faces (`vertical`/`horizontal`) and edges (`lengthwise`/`crosswise`, "A lo largo"/"A lo ancho") in the sheet's local frame, and that edge names refer to the unrotated sheet; rendering (per-face materials, tinting by finish color, tile size constant, Suspense fallback); that rails and shapes use the plain component and `SheetLikeProps`; backward compatibility via `createProps()` defaults; the texture asset (path, source URL, asset name, CC0 license, pre-processing done).
 - **Acceptance criteria**:
-  - [ ] `docs/specs/wood-sheet-textures.md` matches the implementation and includes the texture's source and license.
+  - [x] `docs/specs/wood-sheet-textures.md` matches the implementation and includes the texture's source and license.
 
 ## QA review

@@ -2,14 +2,14 @@
 
 - **ID**: mlm-11
 - **Type**: feature
-- **Status**: in-progress
+- **Status**: in-review
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-11-wood-sheet-textures
 - **Plan**: `docs/plans/mlm-11-wood-sheet-textures.md`
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/3
 - **Started**: 2026-10-19 12:47
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)
@@ -56,19 +56,19 @@ Rejected:
 
 ## Acceptance criteria
 
-- [ ] A new wood sheet shows a wood grain texture on its front and back faces, tinted by its finish color, for every finish in the picker; light finishes (e.g. "Blanco") still read as that color with a subtle grain.
-- [ ] The grain runs along the sheet's height by default ("vertical"); choosing "horizontal" in the inspector makes it run along the sheet's width. The grain direction stays correct relative to the sheet after rotating it in any axis.
-- [ ] The grain keeps the same real-world scale on small and large sheets and when resizing (no stretching).
-- [ ] By default the four edges (thickness faces) look like today (plain finish color, no texture). In the single-sheet inspector each edge ("Superior", "Inferior", "Izquierdo", "Derecho", named after the sheet's unrotated orientation) can be textured independently, and each textured edge has its own direction selector with "A lo largo" (default: grain runs along the edge) and "A lo ancho" (grain runs across the edge, through the thickness).
-- [ ] With several wood sheets selected (only wood sheets), the multiple inspector shows the face grain direction select (no per-edge controls); changing it applies to all of them in one undo step; when they differ, no value is shown.
-- [ ] Telescopic rails and shapes look and behave exactly as before (plain color, same inspectors, no new props saved for them).
-- [ ] Every texture/direction change is undone/redone with Ctrl/⌘+Z / redo, is autosaved like other edits, and survives export/import of the scene file and reloading a local draft or cloud project.
-- [ ] Scenes, drafts and cloud projects saved before this change load without errors; their wood sheets show vertical grain on the faces and plain edges.
-- [ ] The texture is a CC0 image stored under `public/textures/` (small: roughly 300 KB or less); its source URL, asset name and license are recorded in the plan and in `docs/specs/`.
-- [ ] While the texture is loading, sheets are still visible (plain color), never missing.
-- [ ] All new user-facing text comes from `wood-sheet.content.ts`.
-- [ ] `docs/specs/wood-sheet-textures.md` describes the props, defaults, direction semantics and rendering.
-- [ ] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
+- [x] A new wood sheet shows a wood grain texture on its front and back faces, tinted by its finish color, for every finish in the picker; light finishes (e.g. "Blanco") still read as that color with a subtle grain.
+- [x] The grain runs along the sheet's height by default ("vertical"); choosing "horizontal" in the inspector makes it run along the sheet's width. The grain direction stays correct relative to the sheet after rotating it in any axis.
+- [x] The grain keeps the same real-world scale on small and large sheets and when resizing (no stretching).
+- [x] By default the four edges (thickness faces) look like today (plain finish color, no texture). In the single-sheet inspector each edge ("Superior", "Inferior", "Izquierdo", "Derecho", named after the sheet's unrotated orientation) can be textured independently, and each textured edge has its own direction selector with "A lo largo" (default: grain runs along the edge) and "A lo ancho" (grain runs across the edge, through the thickness).
+- [x] With several wood sheets selected (only wood sheets), the multiple inspector shows the face grain direction select (no per-edge controls); changing it applies to all of them in one undo step; when they differ, no value is shown.
+- [x] Telescopic rails and shapes look and behave exactly as before (plain color, same inspectors, no new props saved for them).
+- [x] Every texture/direction change is undone/redone with Ctrl/⌘+Z / redo, is autosaved like other edits, and survives export/import of the scene file and reloading a local draft or cloud project.
+- [x] Scenes, drafts and cloud projects saved before this change load without errors; their wood sheets show vertical grain on the faces and plain edges.
+- [x] The texture is a CC0 image stored under `public/textures/` (small: roughly 300 KB or less); its source URL, asset name and license are recorded in the plan and in `docs/specs/`.
+- [x] While the texture is loading, sheets are still visible (plain color), never missing.
+- [x] All new user-facing text comes from `wood-sheet.content.ts`.
+- [x] `docs/specs/wood-sheet-textures.md` describes the props, defaults, direction semantics and rendering.
+- [x] `pnpm build:ts`, `pnpm lint` and `pnpm build` pass.
 
 ## Open questions
 

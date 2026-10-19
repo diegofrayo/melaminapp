@@ -6,9 +6,9 @@ import {
 	DEFAULT_GRAIN_DIRECTION,
 	MELAMINE_FINISHES,
 } from "./wood-sheet.constants";
-import WoodSheetInspector from "./wood-sheet.inspector";
-import WoodSheetMultipleInspector from "./wood-sheet.multiple-inspector";
 import TexturedWoodSheet from "./wood-sheet.textured";
+import TexturedWoodSheetInspector from "./wood-sheet.textured-inspector";
+import TexturedWoodSheetMultipleInspector from "./wood-sheet.textured-multiple-inspector";
 import type { WoodSheetEdgeFinish, WoodSheetObject } from "./wood-sheet.types";
 
 const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
@@ -33,8 +33,8 @@ const woodSheetDefinition: ObjectDefinition<WoodSheetObject> = {
 	// NOTE: Melamine sheets come in standard thicknesses, so it's only editable from the inspector
 	resizableAxes: ["x", "y"],
 	Component: TexturedWoodSheet,
-	Inspector: WoodSheetInspector,
-	MultipleInspector: WoodSheetMultipleInspector,
+	Inspector: TexturedWoodSheetInspector,
+	MultipleInspector: TexturedWoodSheetMultipleInspector,
 };
 
 export default woodSheetDefinition;

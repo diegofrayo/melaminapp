@@ -23,7 +23,14 @@ export const SHEET_OUTLINE_WIDTH = 1;
 export const SELECTED_SHEET_OUTLINE_COLOR = "#0ea5e9";
 export const SELECTED_SHEET_OUTLINE_WIDTH = 2.5;
 
+export const GRAIN_DIRECTIONS = ["vertical", "horizontal"] as const satisfies readonly GrainDirection[];
+
 export const DEFAULT_GRAIN_DIRECTION: GrainDirection = "vertical";
+
+export const EDGE_GRAIN_DIRECTIONS = [
+	"lengthwise",
+	"crosswise",
+] as const satisfies readonly EdgeGrainDirection[];
 
 export const DEFAULT_EDGE_GRAIN_DIRECTION: EdgeGrainDirection = "lengthwise";
 
