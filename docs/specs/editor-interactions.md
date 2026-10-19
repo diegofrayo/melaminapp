@@ -18,9 +18,10 @@ All under `src/features/editor-3d/`:
 
 Objects can only be dragged around the 3D view while the **moving mode** is on, so the user can explore the scene without moving things by accident.
 
-- **State**: `isMovingModeActive` in `interaction-store`, `false` on load. It's UI state: it isn't saved in the scene file nor in the undo history, and selection changes, undo/redo, clearing or importing the scene don't reset it. It stays on until the user turns it off (Esc doesn't).
+- **State**: `isMovingModeActive` in `interaction-store`, `false` on load. It's UI state: it isn't saved in the scene file nor in the undo history, and selection changes, undo/redo, clearing or importing the scene don't reset it. It stays on until the user turns it off (Esc doesn't) or turns box selection on.
 - **API**: `editorCommands.setMovingModeActive(isActive)`, `editorCommands.toggleMovingMode()`, `editorQueries.isMovingModeActive()` and the hook `useIsMovingModeActive()` (exported from `~/features/editor-3d`).
 - **Toggles**: the toolbar button right after the box selection one (`editor-panel/components/editor-toolbar.tsx`, `MOVE` icon, pressed style and `aria-pressed` while on) and the `M` key (without Ctrl/⌘, ignored while typing in a form field).
+- **Exclusive with box selection**: the two modes are never on at the same time. `setMovingModeActive(true)` turns box selection off (and clears its rectangle), and `setBoxSelectionActive(true)` turns the moving mode off; turning a mode off leaves the other one as it was (off). The rule lives in `api/selection-commands.ts`, so the toolbar buttons, the `B`/`M` shortcuts and any other caller get it for free.
 
 ### Mode off (default)
 
@@ -41,7 +42,7 @@ Objects can only be dragged around the 3D view while the **moving mode** is on, 
 
 - Double click selects a single object (even inside a group) and starts renaming it.
 - Arrow keys (Shift: ×10) nudge the selection.
-- Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle regardless of the moving mode.
+- Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle. That's why it's mutually exclusive with the moving mode: turning box selection on turns the moving mode off, and vice versa.
 - Dragging on empty space orbits the camera; right drag pans.
 
 ## Cursors

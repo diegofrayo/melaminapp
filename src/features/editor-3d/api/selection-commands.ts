@@ -65,17 +65,27 @@ export const selectionCommands = {
 		useEditorStore.setState({ selectedObjectIds: [] });
 	},
 
+	// NOTE: Box selection and the moving mode are mutually exclusive: box selection captures left drags,
+	// so the moving mode can't move anything while it's on. Turning one on turns the other off
 	setBoxSelectionActive(isActive: boolean): void {
-		useInteractionStore.setState({ isBoxSelectionActive: isActive, selectionRectangle: null });
+		useInteractionStore.setState({
+			isBoxSelectionActive: isActive,
+			selectionRectangle: null,
+			...(isActive ? { isMovingModeActive: false } : {}),
+		});
 	},
 
 	toggleBoxSelection(): void {
 		selectionCommands.setBoxSelectionActive(!useInteractionStore.getState().isBoxSelectionActive);
 	},
 
-	// NOTE: The moving mode is UI state, so changing it doesn't record a change in the history
+	// NOTE: The moving mode is UI state, so changing it doesn't record a change in the history.
+	// Turning it on turns box selection off (see `setBoxSelectionActive`)
 	setMovingModeActive(isActive: boolean): void {
-		useInteractionStore.setState({ isMovingModeActive: isActive });
+		useInteractionStore.setState({
+			isMovingModeActive: isActive,
+			...(isActive ? { isBoxSelectionActive: false, selectionRectangle: null } : {}),
+		});
 	},
 
 	toggleMovingMode(): void {
