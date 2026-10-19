@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-11-wood-sheet-textures.md`
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-11-wood-sheet-textures
 - **Ship**: branch + PR
@@ -167,3 +167,10 @@ Resolved decisions:
   - [x] `docs/specs/wood-sheet-textures.md` matches the implementation and includes the texture's source and license.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors; 10 pre-existing `no-console`/`no-location-assign` warnings, none in changed files), build ✅
+- Criteria: T1 ✅ · T2 ✅ · T3 ✅ by code (UV mapping verified against three r186 `BoxGeometry` and `Matrix3.setUvTransform`: face/edge directions and repeat per axis are correct, no stretching), 🖐 visual look and `WOOD_GRAIN_TILE_SIZE_MM = 600` scale on 600 × 400 and 2440 × 1830 sheets, loading fallback · T4 ✅ by code, 🖐 inspector layout and live 3D update · T5 ✅
+- Notes: undo coalesces rapid edits to the same prop within the existing 1 s window (`history-store.ts:10`), including toggling two different edges (both send `edges`). That's the same behavior as every other prop edit (e.g. two finish changes), so it's accepted against "each change is a single undo step". Rails and shapes keep `SheetLikeProps`, the plain `WoodSheet` and the shared inspectors; old scenes get the defaults through `createProps()` in `parseObjects`.
+- Issues: none.
+- Out of scope (sent to backlog): texture clone re-uploads the shared image on every repeat change (resize drag) · imported/drafted props aren't shape-validated (a malformed `edges` crashes the sheet).

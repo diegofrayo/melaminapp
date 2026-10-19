@@ -2,7 +2,7 @@
 
 - **ID**: mlm-11
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: large
@@ -11,8 +11,8 @@
 - **Plan**: `docs/plans/mlm-11-wood-sheet-textures.md`
 - **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/3
 - **Started**: 2026-10-19 12:47
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 13:07
+- **Duration**: 20m
 
 ## Request
 
