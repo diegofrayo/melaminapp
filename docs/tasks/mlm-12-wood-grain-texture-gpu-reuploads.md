@@ -2,15 +2,15 @@
 
 - **ID**: mlm-12
 - **Type**: improvement
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: QA review of https://github.com/diegofrayo/melamina-3d/pull/3 (`docs/tasks/mlm-11-wood-sheet-textures.md`)
 - **Size**: small
 - **Ship**: main
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: c433163 (main)
 - **Started**: 2026-10-19 17:00
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 17:07
+- **Duration**: 7m
 
 ## Request
 
@@ -55,3 +55,15 @@ Rejected:
 - Not verified in a browser: the Performance recording, the re-tiling/rotation checks and the `renderer.info.memory.textures` count are left for QA's manual pass.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors; 10 pre-existing warnings, none in the changed file), build ✅
+- Criteria: T1 🖐 (manual; code reasoning passes) · T2 🖐 (manual; code reasoning passes) · T3 🖐 (manual; code reasoning passes) · T4 🖐 (manual; code reasoning passes) · T5 ✅
+- Code review notes (three r186 sources checked):
+  - T1: `repeat`/`rotation` are only read by `refreshTransformUniform` (`WebGLMaterials.js`), which calls `map.updateMatrix()` every render when `matrixAutoUpdate` is true, so the in-place update in `wood-sheet.textured.tsx:131-138` reaches the shader without touching `version`. The clone is recreated only when `isTextured`/`texture` change (`:118-125`), i.e. never during a resize. `Texture.copy` sets `needsUpdate = true` (`Texture.js:517`), so the explicit one was redundant; clones share the `Source` and the same cache key, so `WebGLTextures` uploads the image only when `source.version` changes (`WebGLTextures.js:914`), at most once per frame in which clones are created.
+  - T2/T3: `getFaceTextureTransform` already returns the swapped repeat for a rotated face; the layout effect runs on commit, before R3F's next rAF frame, so there is no frame with a stale tile. Plain/textured switches still remount via the `plain`/`textured` key (`:77`), so `isTextured` is constant per instance.
+  - T4: the `disposeFaceTexture` effect (`:140-147`) still disposes the clone on unmount; since the memo no longer changes on size changes, there are fewer create/dispose cycles than before.
+  - The `setGrainTextureTransform` helper is a valid way to mutate an external three.js object from an effect under the React Compiler: nothing rendered by React depends on `repeat`/`rotation`, and the `map` identity is stable.
+- Issues: none.
+- Out of scope (sent to backlog): none.
+- Manual checks: `docs/qa/wood-sheet-textures.md` TC-wood-sheet-textures-14 (Performance panel), -15 (re-tiling/rotation), -16 (`renderer.info.memory.textures`).

@@ -104,3 +104,35 @@ Unless a case says otherwise, the preconditions are: signed out, new project, on
   1. Reload a project with several wood sheets.
 - **Expected**: The sheets appear right away with a plain color and switch to the grain when `/textures/wood-grain.jpg` arrives; none disappear or flicker out. Selection works during loading.
 - **Automation notes**: mock `useTexture` to suspend and assert the plain `WoodSheet` fallback renders.
+
+## TC-wood-sheet-textures-14: Resize drag doesn't re-upload the grain texture (mlm-12)
+- **Preconditions**: a scene with at least 10 wood sheets, half of them with two or more textured edges; one textured sheet (A) selected. Chrome DevTools open, Performance panel, "Screenshots" off.
+- **Steps**:
+  1. Start a Performance recording.
+  2. Drag one of A's resize handles back and forth for about 3 seconds, then release.
+  3. Stop the recording. In the Main track, search (Ctrl/⌘ + F) for `texImage2D` and `texSubImage2D`, and look at the Frames track.
+  4. Repeat steps 1-3 changing A's width in the inspector a few times, and switching "Dirección de la veta" between "Vertical" and "Horizontal".
+- **Expected**: No `texImage2D`/`texSubImage2D` calls during the drag, the inspector edits or the direction switches (at most one when a face is first textured). Frames stay close to 60 fps during the drag, with no long tasks caused by texture uploads. Before mlm-12, every frame of the drag had uploads of the 1024² image.
+- **Automation notes**: not suitable for jsdom. As a WebGL integration/e2e test: spy on `WebGL2RenderingContext.prototype.texImage2D`, perform a `setSize` on A via `editorCommands` N times rendering a frame each time, and assert the spy call count doesn't increase after the initial load. Unit-level alternative: render `SheetFaceMaterial` with R3F test renderer, change `transform`, and assert the `map` instance is the same object and its `version` didn't change.
+
+## TC-wood-sheet-textures-15: Grain still re-tiles and rotates after the in-place update (mlm-12)
+- **Preconditions**: A (60 × 40 × 1.6 cm) with "Superior" and "Derecho" textured.
+- **Steps**:
+  1. Drag a resize handle to make A about 180 cm wide, then 30 cm wide.
+  2. Set width 244 cm, height 183 cm, thickness 1.8 cm in the inspector.
+  3. Switch "Dirección de la veta" to "Horizontal", then "Vertical".
+  4. Switch "Superior" between "A lo largo" and "A lo ancho"; same for "Derecho".
+  5. Undo all steps one by one, then redo.
+- **Expected**: Steps 1-2: the grain keeps its real-world scale on the faces and the textured edges during and after the change (one tile = 60 cm; on 244 × 183 cm it repeats about 4 × 3 times); nothing stretches, and the grain updates on the same frame as the geometry (no frame with stretched grain). Steps 3-4: the grain rotates 90° on the affected faces only. Step 5: each undo/redo restores the matching grain scale and direction.
+- **Automation notes**: assert the face material's `map.repeat` equals `[faceWidth/600, faceHeight/600]` (from `getFaceTextureTransform`) and `map.rotation` is `0` or `Math.PI / 2` after each `editorCommands` change, and that `map` is the same instance across changes.
+
+## TC-wood-sheet-textures-16: Texture clones are disposed (no GPU texture leak) (mlm-12)
+- **Preconditions**: a way to read `renderer.info.memory.textures`: the "Three.js Developer Tools" browser extension (renderer info panel), or a temporary, uncommitted `useThree(({ gl }) => gl)` + `console.log(gl.info.memory)` (e.g. on a button or every few seconds) in a local build.
+- **Steps**:
+  1. Note the texture count with one textured sheet A in the scene.
+  2. Add 5 wood sheets, texture all four edges on each, then delete them (select and Delete). Repeat 5 times.
+  3. On A, toggle "Con textura" on all four edges on and off 10 times.
+  4. Undo and redo the add/delete cycles a few times.
+  5. Note the texture count again.
+- **Expected**: The count in step 5 is the same as in step 1 (texture clones with the same settings share one GPU texture, so it may stay at a small constant). The count never keeps growing with each cycle. No console errors or WebGL warnings.
+- **Automation notes**: spy on `Texture.prototype.dispose` and assert every clone created by `SheetFaceMaterial` is disposed once the face unmounts (sheet deleted or edge un-textured); assert `gl.info.memory.textures` after the cycles equals the initial value.
