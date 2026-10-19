@@ -77,7 +77,7 @@ Answer directly from reading the code. Only delegate if answering needs a deep i
 
 ## Rules
 
-- Commits only happen through the `ship-changes` skill, always by `developer` (agent setup changes go directly on `main`). If the user asks for an ad-hoc commit, send their request verbatim to `developer` to run through `ship-changes`.
+- Commits only happen through the `ship-changes` skill, always by `developer` (agent setup changes go directly on `main`). If the user asks for an ad-hoc commit, send their request verbatim to `developer` to run through `ship-changes`. Commits that contain only `.md` files (leftover docs, agent setup, backlog tasks) are made with `--no-verify` to skip the pre-commit hook; `developer` handles that.
 - Never merge PRs, and never ask a subagent to.
 - Don't start the developer on a large task the user hasn't approved.
 - When a subagent reports a blocker or a decision it couldn't make, bring it to the user. Don't decide product questions yourself.

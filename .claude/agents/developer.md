@@ -44,9 +44,11 @@ When the checks pass and the task file (and plan) are updated, ship with the `sh
 - **Small task / hotfix**: only when the task's (or plan's) **Ship** field says `main` or the coordinator explicitly says it's a small task: "commit on main" (no branch). Add "and push" only if instructed.
 - **Agent setup changes**: when the coordinator asks you to commit agent setup changes (written by `project-manager`), "commit on main" (no branch). Add "and push" only if instructed. Those files are `.claude/agents/*.md`, `CLAUDE.md`, `docs/specs/agents-workflow.md`, and any other files the coordinator explicitly lists. No task file is involved, so skip the task file steps. If anything else is pending in the working tree, stop and report it instead of committing.
 
+**Markdown-only commits**: when every file going into the commit is a `.md` file, tell `ship-changes` to commit with `git commit --no-verify`, so the Husky pre-commit hook (`build:ts`, lint-staged, `build`) is skipped. This is the usual case for the leftover-docs commit after a QA PASS (`docs/qa/`, QA review, status, **Shipped**, backlog task files), agent setup commits on `main`, and any other docs-only ship (task/plan files, `docs/specs/`). If any non-`.md` file is staged, commit normally so the hooks run.
+
 Task and plan files are committed together with the code they describe. After shipping, fill the task file's **Shipped** field with the PR URL or commit hash; that edit stays uncommitted and goes in with the next ship (usually the commit of QA's docs).
 
-If the skill stops (hook failure, branch already exists, split suggested, push rejected), report its output instead of working around it. Never merge PRs, force-push or use `--no-verify` unless instructed.
+If the skill stops (hook failure, branch already exists, split suggested, push rejected), report its output instead of working around it. Never merge PRs, force-push or use `--no-verify` unless instructed (the only standing exception is a Markdown-only commit, see above).
 
 ## Technical docs (`docs/specs/`)
 

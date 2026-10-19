@@ -5,6 +5,7 @@ How a request moves through the agent team in this repo. The setup is defined in
 The user only talks to the **coordinator**. The coordinator is read-only: it passes work to `project-manager`, `developer` and `qa` and reports back. The agents never talk to each other directly: they pass work along by writing files (task specs, plans, commits/PRs, QA docs).
 
 - **Agent setup** (`.claude/agents/*.md`, the Agents section of `CLAUDE.md`, this file) is edited by `project-manager` (no task file) and committed by `developer` directly on `main` when the user asks.
+- **Markdown-only commits** (every staged file is `.md`: leftover docs after QA PASS, agent setup, backlog tasks) are made by `developer` with `git commit --no-verify`, skipping the pre-commit hook. If any non-`.md` file is staged, the hooks run as usual.
 - **PR titles** are `[<task ID>] <task title>`, e.g. `[mlm-01] Moving mode to avoid accidental moves while exploring the scene`.
 - **Task duration**: `developer` stamps the task's **Started** time once, when it first sets the task `in-progress`. `qa` fills **Finished** and **Duration** on PASS (wall-clock, so fix rounds count). The coordinator reports the duration to the user.
 
@@ -44,7 +45,7 @@ flowchart TD
     K -->|Docs only| D["How the app works → developer (docs/specs)<br/>Manual tests → qa (docs/qa)"]
     K -->|Agent setup change| AS1[PM: edits agents, CLAUDE.md Agents,<br/>workflow diagrams; no task file]
     AS1 --> AS2[Coordinator summarizes for the user]
-    AS2 -->|user asks to commit| AS3[Developer: commit on main]
+    AS2 -->|user asks to commit| AS3["Developer: commit on main<br/>--no-verify if only .md files"]
     K -->|Existing backlog task| BL[Resolve its open questions with the user] --> SZ
     K -->|Implementation| SZ{Size?}
 
@@ -76,7 +77,7 @@ flowchart TD
     %% Shared ending
     OOS{Out-of-scope findings?}
     OOS -->|yes| BK[PM: backlog tasks<br/>Status todo] --> FIN
-    OOS -->|no| FIN[Developer commits leftovers:<br/>docs/qa, QA review, backlog tasks]
+    OOS -->|no| FIN["Developer commits leftovers:<br/>docs/qa, QA review, backlog tasks<br/>--no-verify if only .md files"]
     FIN --> REP([Report to user:<br/>commit/PR, QA verdict, task duration,<br/>files, backlog])
 ```
 
@@ -116,6 +117,7 @@ sequenceDiagram
     C->>PM: Findings → backlog tasks
     PM-->>C: docs/tasks/mlm-YY.md (todo)
     C->>DEV: Commit leftovers to branch
+    Note over DEV: Only .md files: git commit --no-verify
     DEV-->>C: PR updated
     C->>U: PR link, QA verdict, duration, files, backlog
 ```
