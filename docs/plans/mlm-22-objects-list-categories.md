@@ -213,7 +213,7 @@ None. The user approved the plan: the defaults in the task's "Open questions" (p
 
 ### T4: Folder tree, collapsible categories and groups, reveal on selection
 
-- **Status**: todo
+- **Status**: done
 - **Files**:
   - `src/features/editor-panel/components/scene-objects-list.tsx` (edit: render the tree, own the expansion state, reveal + scroll effect)
   - `src/features/editor-panel/components/group-list-item.tsx` (create: extracted from `scene-objects-list.tsx`, plus the toggle)
@@ -238,9 +238,11 @@ None. The user approved the plan: the defaults in the task's "Open questions" (p
   - [ ] Reordering groups among root groups and objects within their list works as before.
   - [ ] `pnpm build:ts`, `pnpm lint` pass.
 
+- **Notes**: The chevron uses the existing `CHEVRON_DOWN` icon rotated -90° when collapsed, instead of adding `CHEVRON_RIGHT` to `src/components/primitive/` (developer rule: primitives are vendored and must not be edited here). Reveal on selection is done while rendering (`revealedItemId` state + `expansion.expand(...)`, the "adjust state when a value changes" pattern) instead of a pending-scroll ref, so the expanded row is already in the DOM when the existing scroll effect runs on `selectedItemId`. Group rows now have a chevron, so object rows next to groups inside a category start ~22px further left than the group names. Not tried in a browser by the developer.
+
 ### T5: Create, rename and delete categories in the panel
 
-- **Status**: todo
+- **Status**: done
 - **Files**:
   - `src/features/editor-panel/components/panel-section.tsx` (edit: optional header actions slot)
   - `src/features/editor-panel/components/create-category-button.tsx` (create: button + `Modal` form)
@@ -265,9 +267,11 @@ None. The user approved the plan: the defaults in the task's "Open questions" (p
   - [ ] While the modal or the dialog is open, editor shortcuts (Delete, Ctrl/⌘ + Z…) don't act on the scene.
   - [ ] `pnpm build:ts`, `pnpm lint` pass.
 
+- **Notes**: No primitive was edited: the button uses the `PLUS` icon (no `FOLDER_PLUS`), and instead of adding `validate` to the `RenameInput` primitive the category rename uses a new `components/category-rename-input.tsx` (same behaviour as planned: Enter + invalid shows the error with `aria-invalid`/`role="alert"` and keeps the field, blur discards, Escape cancels, unchanged name closes). If the user prefers, `validate` can be moved into the shared `RenameInput`/icon catalog later. Error mapping lives in `hooks/use-category-name-validation.ts` (uses `CategoryNameError`). The delete dialog title is built as `¿Eliminar la categoría "<name>"?` by concatenation. Not tried in a browser by the developer.
+
 ### T6: Drag and drop into and out of categories, category reordering
 
-- **Status**: todo
+- **Status**: done
 - **Files**:
   - `src/features/editor-panel/hooks/use-sortable-list-item.ts` (edit: shared drag state with the dragged list id, optional drop-into behavior on the same element)
   - `src/features/editor-panel/hooks/use-list-drop-zone.ts` (create, if the root `<ul>` needs its own hook; may be the same hook as the drop-into option)
@@ -287,9 +291,11 @@ None. The user approved the plan: the defaults in the task's "Open questions" (p
   - [ ] No drop changes anything in the 3D view; each successful drop is one undo step.
   - [ ] `pnpm build:ts`, `pnpm lint` pass.
 
+- **Notes**: Shared drag state moved to `utils/list-drag-state.ts` (dragged item + the active drop target, so only the innermost target that accepted the drag shows its indicator/highlight). `use-list-drop-zone.ts` is the drop-into hook used by the root `<ul>` and, through the new `dropInto` option of `useSortableListItem`, by the category `li` (one `onDragOver` that sorts when the list matches and otherwise delegates to the drop zone). List ids and `moveDraggedItemToCategory` (uses `MoveItemToCategoryParams`) are in `utils/objects-list-ids.ts`. Drops call `listDragState.endDrag()` because an item moved to another container remounts and its `dragend` never reaches React. Dragging an item over its own category (or the root for a root item) highlights it and the drop is a no-op (no history entry). Not tried in a browser by the developer.
+
 ### T7: Documentation
 
-- **Status**: todo
+- **Status**: done
 - **Files**: `docs/specs/objects-list.md` (create), `docs/specs/editor-layout.md` (edit: the objects column item links to the new spec)
 - **Depends on**: T1-T6
 - **Steps**:
@@ -298,6 +304,8 @@ None. The user approved the plan: the defaults in the task's "Open questions" (p
 - **Acceptance criteria**:
   - [ ] `docs/specs/objects-list.md` exists and matches the shipped behavior; `editor-layout.md` points to it.
   - [ ] `pnpm build:ts`, `pnpm lint`, `pnpm build` pass and `pnpm script:detect-dead-code` reports no new unused files/exports.
+
+- **Notes**: `docs/specs/objects-list.md` created; `editor-layout.md` links it. knip: the T2 exports (`CategoryNameError`, `MoveItemToCategoryParams`, `getObjectCategoryId`) are now used and no new unused files/exports were added (`Selection` is now used too).
 
 ## QA review
 

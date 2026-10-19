@@ -55,7 +55,7 @@ Browsers don't fire pointer events on `disabled` buttons, so a disabled button (
 `EditorPanel` takes no props and is a row of fixed-width columns (`w-80` = 320px, `shrink-0`, full height, `border-l`, each a `role="region"` with an `aria-label`):
 
 1. **Properties** ("Propiedades"), rendered only while `useSelection().kind !== "none"`: the `SelectionInspector` (single object, several objects or a group). It scrolls vertically on its own (`overflow-y-auto`).
-2. **Objects** ("Objetos"), always rendered: `SceneObjectsList` (drag-to-reorder). Its section always fills the column (`min-h-0 flex-1`) and the list takes the remaining height and scrolls inside it (`flex-1 overflow-y-auto`), so the "Objetos" title stays in place.
+2. **Objects** ("Objetos"), always rendered: `SceneObjectsList`, a folder tree of categories, groups and objects with collapsible rows, drag and drop and a "Nueva categoría" button in the section header (see `docs/specs/objects-list.md`). Its section always fills the column (`min-h-0 flex-1`) and the list takes the remaining height and scrolls inside it (`flex-1 overflow-y-auto`), so the "Objetos" title stays in place.
 
 The properties column goes before the objects column, so the objects column always stays at the right edge with the same position, width and scroll position; the panel is 320px wide with nothing selected and 640px with a selection, and the 3D view gets narrower. The switch is instant (no CSS width transition), see "Canvas sizing".
 

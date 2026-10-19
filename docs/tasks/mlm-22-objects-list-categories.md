@@ -9,7 +9,7 @@
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-22-objects-list-categories
 - **Plan**: `docs/plans/mlm-22-objects-list-categories.md`
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/6
 - **Started**: 2026-10-19 17:35
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)

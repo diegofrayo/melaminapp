@@ -1,15 +1,17 @@
 import cn from "@diegofrayo-pkg/cn";
 
-import { Title } from "~/components/primitive";
+import { Box, Title } from "~/components/primitive";
 
 type PanelSectionProps = {
 	children: React.ReactNode;
 	title: string;
 
+	// Optional: controls shown at the right of the title (e.g. a "new" button)
+	actions?: React.ReactNode;
 	className?: string;
 };
 
-function PanelSection({ children, className, title }: PanelSectionProps): React.ReactElement {
+function PanelSection({ actions, children, className, title }: PanelSectionProps): React.ReactElement {
 	// --- STYLES ---
 	const classes = {
 		section: cn("flex flex-col gap-2 border-b border-neutral-200 p-4", className),
@@ -17,12 +19,15 @@ function PanelSection({ children, className, title }: PanelSectionProps): React.
 
 	return (
 		<section className={classes.section}>
-			<Title
-				as="h2"
-				className="text-xs tracking-wide text-neutral-500 uppercase"
-			>
-				{title}
-			</Title>
+			<Box className="flex items-center justify-between gap-2">
+				<Title
+					as="h2"
+					className="text-xs tracking-wide text-neutral-500 uppercase"
+				>
+					{title}
+				</Title>
+				{actions}
+			</Box>
 			{children}
 		</section>
 	);

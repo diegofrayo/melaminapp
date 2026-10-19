@@ -2,14 +2,8 @@ import { useState } from "react";
 
 import type { ListDropPosition } from "~/features/editor-3d";
 
-type DraggedItem = {
-	id: string;
-	listId: string;
-};
-
-// NOTE: Browsers only let read the dragged data on drop, but it's needed while dragging to know
-//       where the item can be dropped. Only one item is dragged at a time, so a variable is enough.
-let draggedItem: DraggedItem | null = null;
+import { listDragState, type DraggedListItem, type ListDropTarget } from "../utils/list-drag-state";
+import { useListDropZone } from "./use-list-drop-zone";
 
 type UseSortableListItemParams = {
 	id: string;
@@ -18,11 +12,19 @@ type UseSortableListItemParams = {
 	listId: string;
 
 	onMove: (draggedId: string, position: ListDropPosition) => void;
+
+	// Optional: items of other lists that can be dropped into this one (e.g. groups and objects
+	// dropped into a category), when no inner item handled the drag
+	dropInto?: {
+		acceptedListIds: string[];
+		onDrop: (draggedItem: DraggedListItem) => void;
+	};
 };
 
 type UseSortableListItemReturn = {
 	dropPosition: ListDropPosition | null;
 	isDragged: boolean;
+	isDropIntoTarget: boolean;
 
 	// Spread on the element used to drag the item (its handle)
 	dragHandleProps: {
@@ -41,19 +43,31 @@ type UseSortableListItemReturn = {
 
 // Drag and drop to reorder the items of a list, using the native HTML drag and drop API
 export function useSortableListItem({
+	dropInto,
 	id,
 	listId,
 	onMove,
 }: UseSortableListItemParams): UseSortableListItemReturn {
+	// --- HOOKS ---
+	const dropZone = useListDropZone({
+		acceptedListIds: dropInto?.acceptedListIds ?? [],
+		onDrop: handleDropInto,
+	});
+
 	// --- STATES & REFS ---
 	const [isDragged, setIsDragged] = useState(false);
 	const [dropPosition, setDropPosition] = useState<ListDropPosition | null>(null);
+	const [dropTarget] = useState<ListDropTarget>(() => ({
+		clear(): void {
+			setDropPosition(null);
+		},
+	}));
 
 	// --- HANDLERS ---
 	function handleDragStart(event: React.DragEvent<HTMLElement>): void {
 		const row = event.currentTarget.closest<HTMLElement>("[data-list-item-id]");
 
-		draggedItem = { id, listId };
+		listDragState.startDrag({ id, listId });
 		event.dataTransfer.effectAllowed = "move";
 		// NOTE: Firefox doesn't start the drag without data
 		event.dataTransfer.setData("text/plain", id);
@@ -62,44 +76,63 @@ export function useSortableListItem({
 	}
 
 	function handleDragEnd(): void {
-		draggedItem = null;
+		listDragState.endDrag();
 		setIsDragged(false);
 	}
 
 	// NOTE: Not accepted drags are not handled, so they bubble up to the parent item (e.g. a group
-	//       dragged over the objects of another group is dropped next to that group)
+	//       dragged over the objects of another group is dropped next to that group, and a group
+	//       dragged over the header of a category is dropped into it)
 	function handleDragOver(event: React.DragEvent<HTMLElement>): void {
-		if (!canDrop()) return;
+		if (!canDrop()) {
+			dropZone.dropZoneProps.onDragOver(event);
+			return;
+		}
 
 		event.preventDefault();
 		event.stopPropagation();
 		event.dataTransfer.dropEffect = "move";
+		listDragState.activateDropTarget(dropTarget);
 		setDropPosition(getDropPosition(event));
 	}
 
 	function handleDragLeave(event: React.DragEvent<HTMLElement>): void {
+		dropZone.dropZoneProps.onDragLeave(event);
+
 		if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
 
-		setDropPosition(null);
+		listDragState.deactivateDropTarget(dropTarget);
 	}
 
 	function handleDrop(event: React.DragEvent<HTMLElement>): void {
-		if (!canDrop() || draggedItem === null) return;
+		const draggedItem = listDragState.getDraggedItem();
+
+		if (!canDrop() || draggedItem === null) {
+			dropZone.dropZoneProps.onDrop(event);
+			return;
+		}
 
 		event.preventDefault();
 		event.stopPropagation();
+		listDragState.endDrag();
 		onMove(draggedItem.id, getDropPosition(event));
-		setDropPosition(null);
+	}
+
+	function handleDropInto(draggedItem: DraggedListItem): void {
+		dropInto?.onDrop(draggedItem);
 	}
 
 	// --- UTILS ---
 	function canDrop(): boolean {
+		const draggedItem = listDragState.getDraggedItem();
+
 		return draggedItem !== null && draggedItem.listId === listId && draggedItem.id !== id;
 	}
 
 	return {
 		dropPosition,
 		isDragged,
+		isDropIntoTarget: dropZone.isActive,
 		dragHandleProps: { draggable: true, onDragEnd: handleDragEnd, onDragStart: handleDragStart },
 		dropTargetProps: { onDragLeave: handleDragLeave, onDragOver: handleDragOver, onDrop: handleDrop },
 	};
