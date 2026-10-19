@@ -2,15 +2,15 @@
 
 - **ID**: mlm-08
 - **Type**: improvement
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: small
 - **Ship**: main
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: f60229a (commit on main)
 - **Started**: 2026-10-19 10:20
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 10:26
+- **Duration**: 6m
 
 ## Request
 
@@ -59,3 +59,12 @@ Rejected: enforcing it in the toolbar/shortcut handlers (duplicated, and misses 
 - Interactive criteria were verified by reading the code paths (toolbar/shortcuts read the flags from the store), not in a browser.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors, 10 pre-existing warnings, none in the changed file), build ✅
+- Criteria: AC1 ✅ (code) 🖐 · AC2 ✅ (code) 🖐 · AC3 ✅ · AC4 ✅ · AC5 ✅ · AC6 ✅ · AC7 ✅ · AC8 ✅
+  - AC1/AC2 traced through the code: toolbar `aria-pressed` and the `cursor-crosshair` class (`editor-canvas.tsx:28`) read the store via `useIsBoxSelectionActive`/`useIsMovingModeActive`; the box selection capture listeners are removed by the `use-box-selection.ts` effect cleanup when the flag turns off; move drag gates on `isMovingModeActive()` (`use-move-interaction.ts:50`); handles depend on `!isMovingModeActive` (`scene-objects.tsx:31-32`). Still worth a quick browser check (manual TC-moving-mode-12/13).
+  - No other writers of the two flags in `src/` (only `selection-commands.ts`); Esc only calls `setBoxSelectionActive(false)`.
+- Issues: none.
+- Out of scope (sent to backlog): pressing `M`, `B` or Esc in the middle of a box selection drag leaves the drag's window listeners alive, so the rectangle reappears and the selection is applied on release with the mode already off (pre-existing for `B`/Esc, now also reachable with `M`).
+

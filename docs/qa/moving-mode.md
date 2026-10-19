@@ -101,9 +101,8 @@ Unless a case says otherwise, the preconditions are: signed out, new project, tw
 ## TC-moving-mode-10: Box selection and empty space in both modes
 - **Steps**:
   1. Mode off, box selection on (`B`): drag a rectangle starting on A.
-  2. Mode on, box selection on: drag a rectangle starting on A.
-  3. Box selection off, both modes: drag on empty space; right drag anywhere.
-- **Expected**: 1 and 2: a rectangle is drawn and the objects touching it are selected; nothing moves, the camera doesn't orbit. 3: left drag orbits, right drag pans.
+  2. Box selection off, both values of the moving mode: drag on empty space; right drag anywhere.
+- **Expected**: 1: a rectangle is drawn and the objects touching it are selected; nothing moves, the camera doesn't orbit. 2: left drag orbits, right drag pans. (Since `mlm-08` the moving mode and box selection can't be on together; see TC-moving-mode-12 to 15.)
 - **Automation notes**: the box selection listeners are capture-phase on the canvas container; dispatch pointer events on the container and assert the selection and positions.
 
 ## TC-moving-mode-11: Shortcuts list
@@ -111,3 +110,39 @@ Unless a case says otherwise, the preconditions are: signed out, new project, tw
   1. Open the shortcuts list in the editor panel.
 - **Expected**: "Ratón": "Arrastrar (modo mover)" → "Mover", "Mayús + arrastrar (modo mover)", "Alt + arrastrar (modo mover)", "Arrastrar un tirador (sin modo mover)" → "Redimensionar". "Teclado": `M` → "Activar / desactivar el modo mover", between `B` and `H`.
 - **Automation notes**: render the shortcuts list and assert the texts from `editor-shortcuts-list.content.ts`.
+
+## TC-moving-mode-12: Turning the moving mode on turns box selection off
+Task `mlm-08`: the moving mode and box selection are mutually exclusive (`api/selection-commands.ts`).
+- **Preconditions**: moving mode off. Select A.
+- **Steps**:
+  1. Press `B`.
+  2. Press `M`.
+  3. Drag A.
+  4. Press `B` again, then click the moving mode button in the toolbar.
+- **Expected**: 1: only the box selection button is pressed; the 3D view cursor is a crosshair. 2: only the moving mode button is pressed (`aria-pressed="true"`), box selection's button is `aria-pressed="false"`, the crosshair is gone and the resize handles of A are hidden. 3: A moves (one undo step). 4: same state as step 2.
+- **Automation notes**: `userEvent.keyboard("b")` then `"m"`; assert `aria-pressed` on both buttons, `editorQueries.isMovingModeActive() === true`, `useIsBoxSelectionActive()` false and the canvas container has no `cursor-crosshair` class. Then dispatch a drag on A and assert its position changed.
+
+## TC-moving-mode-13: Turning box selection on turns the moving mode off
+- **Preconditions**: moving mode on (`M`). Select A.
+- **Steps**:
+  1. Press `B`.
+  2. Drag a rectangle starting on A that also touches B.
+  3. Press `M`, then click the box selection button in the toolbar.
+- **Expected**: 1: only the box selection button is pressed; the cursor is a crosshair; the resize handles of A are shown again. 2: a rectangle is drawn, A and B end selected, nothing moves and the camera doesn't orbit. 3: same state as step 1.
+- **Automation notes**: assert both `aria-pressed` values after each step; assert `isMovingModeActive()` false and handles rendered (`scene-objects.tsx` `isObjectResizable`); dispatch capture-phase pointer events on the canvas container and assert the selection and unchanged positions.
+
+## TC-moving-mode-14: Turning a mode off leaves both off
+- **Steps**:
+  1. Press `B`, then `B` again.
+  2. Press `B`, then Esc.
+  3. Press `M`, then `M` again.
+  4. Click the box selection button twice; click the moving mode button twice.
+  5. With both off, press Esc.
+- **Expected**: after each of steps 1 to 4 neither button is pressed, the cursor is the default one and dragging A orbits the camera. Step 5: Esc clears the selection and doesn't turn any mode on.
+- **Automation notes**: assert both `aria-pressed="false"` and both flags false in `useInteractionStore` after each step.
+
+## TC-moving-mode-15: The two buttons are never pressed at the same time
+- **Steps**:
+  1. Press, quickly, in this order: `B`, `M`, `B`, `M`, `M`, `B`, Esc, `M`, `B`; mixing in clicks on both toolbar buttons.
+- **Expected**: after every press at most one of the two buttons is pressed, and the pressed one is the last mode turned on (or none after turning it off / Esc).
+- **Automation notes**: loop through a random sequence of `toggleBoxSelection` / `toggleMovingMode` / `setBoxSelectionActive(false)` calls and assert `!(isBoxSelectionActive && isMovingModeActive)` after each; also assert `selectionRectangle === null` after any call that turns a mode on.
