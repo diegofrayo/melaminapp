@@ -9,7 +9,7 @@
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-14-editor-top-toolbar
 - **Plan**: `docs/plans/mlm-14-editor-top-toolbar.md`
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/4 (T1–T3)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/4 (T1–T3: 525ed2e, T4–T5: 783fda5)
 - **Started**: 2026-10-19 13:43
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
 - **Duration**: (filled by qa on PASS, e.g. 1h 25m)

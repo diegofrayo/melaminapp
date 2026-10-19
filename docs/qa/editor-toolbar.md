@@ -1,0 +1,98 @@
+# Editor toolbar
+
+Manual test cases for the editor page's top toolbar (task `mlm-14`): the app title, project controls, projects link, scene actions, interaction modes, icon-only add buttons, account controls and the error row moved from the side panel to a full-width bar above the 3D view and the panel. Code: `src/features/editor-toolbar/`, `src/features/pages/editor/editor.page.tsx`, `src/features/pages/editor/components/{project-controls,projects-link,account-controls,sync-project-button}.tsx`, `src/components/primitive/tooltip/`. Spec: `docs/specs/editor-layout.md`.
+
+Unless a case says otherwise, the preconditions are: desktop window of at least 1440 × 900, `/project/<uuid>` open.
+
+## TC-editor-toolbar-01: Layout and order, signed out
+- **Preconditions**: signed out, new project (open `/`, which redirects to `/project/<uuid>`).
+- **Steps**:
+  1. Look at the top of the page from left to right.
+  2. Look at the side panel.
+- **Expected**: Step 1: one row: "Melamina 3D", separator, the project name (no status line, no "Guardar"), separator, new scene, import, export, copy JSON (no sync button), separator, undo, redo, separator, box selection, moving mode, separator, five icon-only buttons (Tablero, Riel telescópico, Forma, Cinta métrica, Texto icons), empty space, "Iniciar sesión" at the far right. No projects link and never two separators next to each other. The toolbar spans the canvas and the panel. Step 2: the panel starts with "Objetos" (no "Melamina 3D", no icon row, no "Añadir" section) and ends with "Teclado y ratón". The page has no scrollbar.
+- **Automation notes**: render `EditorPage` with `isSignedIn=false`, mock `dataClient.auth.findCurrentUser` → `null`. Assert the `banner` (`header`) contains the buttons in that DOM order; `queryByRole("link", { name: "Mis proyectos" })` is null; the separators (`[aria-hidden]` spans) that are visible (`toBeVisible` needs real CSS; in jsdom assert the projects-link wrapper is `:empty`). The panel `complementary` landmark's first heading is "Objetos".
+
+## TC-editor-toolbar-02: Layout and order, signed in
+- **Preconditions**: signed in, an existing cloud project open, with a local draft that differs from the cloud version (so the sync ping shows).
+- **Steps**:
+  1. Look at the toolbar from left to right.
+- **Expected**: "Melamina 3D" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, sync (with the amber ping dot) | undo, redo | box selection, moving mode | the five add buttons ... sign out icon at the far right. One separator between each group.
+- **Automation notes**: mock `findCurrentUser` → user, `useCurrentProjectStore` with a project and `isOutOfSync: true`. Assert DOM order of the controls by accessible name; the sync button contains the ping span.
+
+## TC-editor-toolbar-03: Add buttons are icon-only, named and show a tooltip
+- **Steps**:
+  1. Hover the first add button and wait ~300 ms.
+  2. Move the mouse to the next add buttons one by one.
+  3. Tab to an add button with the keyboard.
+  4. Press Escape.
+  5. Click each of the five add buttons, then press Ctrl/⌘ + Z once.
+- **Expected**: Step 1: a dark tooltip "Tablero" appears below the button, above the canvas. Step 2: each tooltip ("Riel telescópico", "Forma", "Cinta métrica", "Texto") opens instantly when moving between adjacent buttons. Step 3: the focused button shows its tooltip. Step 4: the tooltip closes. Step 5: each click adds that object type (selected, listed in "Objetos"); one undo removes only the last added object. The buttons show only the icon (no text, no plus icon).
+- **Automation notes**: `within(getByRole("group", { name: "Añadir" })).getAllByRole("button")` has 5 items with names in registry order and no text content besides the svg. `userEvent.hover` + `findByRole("tooltip")` or `findByText("Tablero")` in the portal. Spy `editorCommands.addObject` and assert it's called with each type.
+
+## TC-editor-toolbar-04: Tooltips on every icon-only control, no native title
+- **Preconditions**: signed in, saved project with unsaved changes, something to undo.
+- **Steps**:
+  1. Hover each icon-only control in the toolbar: projects link, new, import, export, copy JSON, sync, undo, redo, box selection, moving mode, sign out.
+  2. Hover "Guardar", the status line and the project name.
+  3. Tab through the toolbar with the keyboard.
+  4. Undo until nothing is left to undo, then hover the disabled undo button. Save so "Guardar" is disabled and hover it.
+  5. Inspect the toolbar's DOM.
+- **Expected**: Step 1: each shows its label (e.g. "Deshacer (Ctrl/⌘ + Z)", "Mis proyectos", "Cerrar sesión"). Step 2: "Guardar proyecto (Ctrl/⌘ + S)", the full status text (also when it's truncated) and "Doble clic para renombrar". Step 3: each focused control shows its tooltip (the status line is not focusable, so it shows on hover only). Step 4: record whether the disabled buttons show their tooltip (browsers may not fire hover on disabled buttons; before mlm-14 they showed a native `title`). Step 5: no element in the toolbar has a `title` attribute; triggers have no wrapper element around them.
+- **Automation notes**: `expect(header.querySelectorAll("[title]")).toHaveLength(0)`. Hover each trigger and assert the tooltip text. The disabled case needs a real browser (Playwright), jsdom fires events on disabled buttons.
+
+## TC-editor-toolbar-05: Ctrl/⌘ + S and the first-save popover anchored to "Guardar"
+- **Preconditions**: signed in, new project (not saved yet), one wood sheet added.
+- **Steps**:
+  1. Press Ctrl/⌘ + S.
+  2. Press Escape, then click "Guardar".
+  3. Type a name and submit.
+  4. Move the sheet and press Ctrl/⌘ + S.
+  5. With no unsaved changes, press Ctrl/⌘ + S.
+- **Expected**: Steps 1 and 2: the browser's save dialog doesn't open; the name popover opens right below "Guardar", aligned to its right edge. Step 3: the project is created, the status turns to "all saved", the popover closes. Step 4: the scene is saved (status updates, amber dot disappears). Step 5: nothing happens.
+- **Automation notes**: mock `dataClient.cloudProjects.create/saveScene`. `userEvent.keyboard("{Control>}s{/Control}")` and assert the popover dialog appears; assert the save button's element is the popover anchor (Playwright: compare bounding boxes, popover top ≈ button bottom + 8 px).
+
+## TC-editor-toolbar-06: Double-click rename and status truncation
+- **Preconditions**: signed in, saved project named with 60+ characters, unsaved changes.
+- **Steps**:
+  1. Look at the project block.
+  2. Double-click the name, type a new name, press Enter.
+  3. Make the draft out of sync (open the project in another browser and save there, reload here).
+- **Expected**: Step 1: the name and status are each on one line, cut with an ellipsis; the block doesn't push the other groups out of the row. Step 2: the rename input appears in place; the new name is saved. Step 3: the long "no sincronizado" status is truncated and its tooltip shows it in full; the amber dot stays.
+- **Automation notes**: mock `cloudProjects.update`; assert `renameCurrentProject` result in the store. Truncation is visual (Playwright: `scrollWidth > clientWidth` on the status span).
+
+## TC-editor-toolbar-07: Error row
+- **Preconditions**: signed in, saved project.
+- **Steps**:
+  1. Import an invalid `.json` file.
+  2. Import a valid scene file.
+  3. Go offline (DevTools) and click "Guardar".
+  4. Go online and click "Guardar".
+  5. Go offline, click sync and confirm. Then go online and click "Guardar" successfully.
+  6. While an error is shown, look at the bottom of the 3D view and of the side panel.
+- **Expected**: Step 1: a red row under the toolbar shows `"<file>" no es un archivo de escena válido de Melamina 3D.`. Step 2: the row disappears. Step 3: the save error shows in the row. Step 4: it disappears. Step 5: the sync error shows, and a successful save doesn't clear it. Step 6: the canvas and panel shrink to make room for the row; nothing is cut off at the bottom of the window (viewcube, last panel section reachable by scrolling).
+- **Automation notes**: mock `cloudProjects.saveScene`/`findScene` to reject. Assert the row's text and that it's removed after success. Step 6 needs a real browser: assert the canvas wrapper's `getBoundingClientRect().bottom <= window.innerHeight`.
+
+## TC-editor-toolbar-08: Canvas sizing and hit-testing below the toolbar
+- **Steps**:
+  1. Add two wood sheets apart. Turn moving mode on and drag one; check it follows the cursor.
+  2. Turn box selection on and drag a rectangle around both.
+  3. Right-click empty floor and on an object.
+  4. Drag a resize handle.
+  5. Make the window shorter and taller, then narrower and wider.
+- **Expected**: Steps 1–4: the dragged object stays under the cursor, the rectangle selects exactly the objects inside it, the insert/context menu opens at the cursor and inserts where clicked, the handle resizes the right face. Step 5: the 3D view and panel always fill the space below the toolbar exactly (no part cut off at the bottom, no page scrollbar); the viewcube stays visible in the bottom-right.
+- **Automation notes**: Playwright only (WebGL). Compare the canvas bounding box with `window.innerHeight - toolbarHeight` after `page.setViewportSize`.
+
+## TC-editor-toolbar-09: Narrow window
+- **Steps**:
+  1. Make the window ~900 px wide.
+  2. Scroll the toolbar horizontally.
+- **Expected**: The toolbar stays one row (no wrapping), scrolls horizontally, the project name truncates first; the page itself doesn't scroll horizontally.
+- **Automation notes**: Playwright: toolbar row `scrollWidth > clientWidth`, row height stays 48 px, `document.documentElement.scrollWidth === innerWidth`.
+
+## TC-editor-toolbar-10: Scene actions behave as before
+- **Steps**:
+  1. Click new scene, cancel; click again and confirm (signed out, then signed in).
+  2. Export the scene; copy the JSON.
+  3. Toggle box selection and moving mode with the buttons and with `B` / `M`.
+- **Expected**: Step 1: the dialog opens; signed out, confirm clears the scene; signed in, it goes to `/project/new`. Step 2: a `<project name or melamina-3d-date>.json` file downloads; the copy icon turns into a check for 2 s and its tooltip reads "JSON copiado". Step 3: the buttons' pressed state follows and the modes are exclusive.
+- **Automation notes**: spy `editorCommands.clearScene`, `window.location.assign`, `copyToClipboard`; fake timers for the 2 s reset.

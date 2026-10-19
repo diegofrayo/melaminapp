@@ -113,7 +113,7 @@ None. All five were resolved by the user on 2026-10-19 (see the task file): the 
 ### T3: Mount the toolbar on the editor page and strip the panel
 
 - **Status**: done
-- **Notes**: as planned. Until T4, `ProjectControls` still has its vertical layout and its own error line, and the projects link is still inside `AccountControls` (far right), so the toolbar row looks unfinished for signed-in users. `pnpm script:detect-dead-code` only reports the new `editor-toolbar.content.ts` as an unused file, the same as every other Intlayer `*.content.ts` already in the list (diffed against `main`).
+- **Notes**: as planned. Until T4, `ProjectControls` still has its vertical layout and its own error line, and the projects link is still inside `AccountControls` (far right), so the toolbar row looks unfinished for signed-in users. `pnpm script:detect-dead-code` only reports the new `editor-toolbar.content.ts` as an unused file, the same as every other Intlayer `*.content.ts` already in the list (diffed against `main`). QA round 1 fix: the second row's div also gets `grid-rows-[minmax(0,1fr)]`, so its single row shrinks to the space left under the toolbar (the error row or a shorter window no longer clips the canvas and the panel).
 - **Files**: `src/features/pages/editor/editor.page.tsx` (edit), `src/features/editor-panel/editor-panel.tsx` (edit), `src/features/editor-panel/editor-panel.content.ts` (edit), `src/features/editor-panel/components/object-library.tsx` (delete), `src/features/editor-panel/components/editor-toolbar.tsx` (delete), `src/features/editor-panel/utils/download-text-file.ts` (delete)
 - **Depends on**: T2
 - **Steps**:
@@ -163,4 +163,9 @@ None. All five were resolved by the user on 2026-10-19 (see the task file): the 
 
 ## QA review
 
-(filled by qa)
+### Round 1: 2026-10-19: FAIL
+- Checks: build:ts ✅, lint ✅, build ✅ (knip: only the new `editor-toolbar.content.ts` in "unused files", same as every other `*.content.ts`)
+- Criteria: T1 ✅ (code) / 🖐 hover, focus, Escape · T2 ✅ · T3 ❌ (vertical resizing, see issue 1) / 🖐 drag, box selection, context menu · T4 ✅ (code: ref merged through `Tooltip.Trigger`, Ctrl/⌘+S clicks the same button, popover anchor unchanged, peer-empty separators, error source logic) / 🖐 popover position, tooltips on disabled buttons, signed-in/out rendering · T5 ✅
+- Issues:
+  1. **[major]** `src/features/pages/editor/editor.page.tsx:73` (`<div className="grid min-h-0 grid-cols-[1fr_320px]">`): the second row's grid has no row template, so its single implicit row is `auto` and its minimum is the canvas's current pixel height (R3F sets the `<canvas>` size in px) and the content of the section. The row never shrinks: when the red error row appears (+~25 px) the 3D view and the panel keep their height and are pushed below the window (bottom 25 px of the canvas, incl. part of the bottom-right viewcube area, and the end of the panel are clipped by `main`'s `overflow-hidden` and can't be scrolled to); making the window shorter clips them the same way. Reproduced in headless Chrome with the same box structure (window 600 px → error row shown: canvas top 73, height stays 552, bottom at 625; window 500 px: height stays 552). Expected: canvas and panel fill exactly the space under the toolbar (task criterion "the 3D view and panel fill the remaining height" and T3 "the 3D view resizes with the window"). Fix suggestion: `grid-rows-[minmax(0,1fr)]` on that div (verified in the same harness: 527 px with the error row, 427 px at 500 px). The window-height part also exists on `main` (old `grid h-dvh grid-cols-[1fr_320px]` has the same implicit row), but the error-row case is new, and this task's criteria require it.
+- Out of scope (sent to backlog): new `Tooltip` primitive lives in the vendored `src/components/primitive/` (must be upstreamed to `@diegofrayo-pkg`); disabled buttons may lose their hover hint (was a native `title`, browser-dependent).

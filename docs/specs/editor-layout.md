@@ -4,7 +4,7 @@ How the editor page (`/project/[projectId]`) is laid out: a full-width toolbar o
 
 ## Main files
 
-- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_320px]` with the canvas `<section>` and `EditorPanel`. It fills the toolbar's slots and owns the toolbar's error message.
+- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_320px] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` and `EditorPanel`; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
 - `src/features/editor-toolbar/`: the top bar (DOM only, imports the editor only from `~/features/editor-3d`).
   - `editor-toolbar.tsx`: `EditorToolbar`, the row layout, separators and the error row.
   - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode).
