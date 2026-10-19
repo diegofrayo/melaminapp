@@ -6,8 +6,10 @@ import { editorCommands } from "../../api";
 import { getObjectDefinitions } from "../../objects/registry";
 import type { SceneObjectType } from "../../objects/scene-object.types";
 import { setInsertMenu, useInteractionStore, type InsertMenu } from "../../store/interaction-store";
+import SelectionMenuItems from "./selection-menu-items";
 
-// Objects that can be inserted where the 3D view was right-clicked. It's rendered over the canvas, as HTML.
+// Menu opened by a right click on the 3D view: actions on the current selection, then the objects that
+// can be inserted where it was clicked. It's rendered over the canvas, as HTML.
 function InsertMenuPopup(): React.ReactElement | null {
 	// --- HOOKS ---
 	const insertMenu = useInteractionStore((state) => state.insertMenu);
@@ -47,6 +49,8 @@ function InsertMenuContent({ insertMenu }: InsertMenuContentProps): React.ReactE
 				anchor={anchor}
 				sideOffset={4}
 			>
+				{/* NOTE: Besides inserting objects, the menu holds the selection actions of the editor panel */}
+				<SelectionMenuItems />
 				<InlineText className="block px-4 pt-1.5 pb-1 text-xs font-medium text-neutral-500">
 					{content.title}
 				</InlineText>
