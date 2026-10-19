@@ -15,9 +15,9 @@ type ObjectRegistry = {
 // NOTE: Register every new object type here
 const objectRegistry: ObjectRegistry = {
 	"wood-sheet": woodSheetDefinition,
+	"measuring-tape": measuringTapeDefinition,
 	"telescopic-rail": telescopicRailDefinition,
 	shape: shapeDefinition,
-	"measuring-tape": measuringTapeDefinition,
 	text: textDefinition,
 };
 
