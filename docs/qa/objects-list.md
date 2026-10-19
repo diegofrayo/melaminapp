@@ -134,3 +134,60 @@ Common setup ("base scene"): a new project with four wood sheets A, B, C, D; C a
   4. Export the file and import it into a new project.
 - **Expected**: Step 1: the project shows unsaved changes. Steps 2-4: "Cocina" with A is there each time; after step 3 there are no unsaved changes.
 - **Automation notes**: mock the Next.js API routes (`PUT/GET /projects/<id>/scene`); assert the PUT body includes `categories` and `categoryId`; assert the local storage draft has `version: 3`.
+
+## TC-objects-list-13: Drag a multiple selection of root objects into a category (mlm-26)
+- **Preconditions**: base scene; empty categories "Cocina" (collapsed) and "Baño" (expanded); A, B at the root.
+- **Steps**:
+  1. Click A, then Ctrl/⌘ + click B in the list.
+  2. Drag B by its handle over A's row, then onto the "Cocina" header row, and drop.
+  3. Expand "Cocina"; check the 3D view and the selection.
+  4. Undo, then redo.
+- **Expected**: Step 2: no before/after drop line over A (the root list background highlights instead); "Cocina" shows the sky ring while hovered; on drop A and B are both in "Cocina", A before B. Step 3: A and B are still selected; nothing moved in the 3D view. Step 4: one undo puts A and B back at the root in their previous positions at once; one redo moves both back into "Cocina".
+- **Automation notes**: jsdom `fireEvent.dragStart/dragOver/drop` on the drag handle and the category `li`; spy `editorCommands.moveSelectionToCategory` (called once with the category id, `moveItemToCategory` not called); assert `editorQueries.getSceneDocument()` order and `getSelectedObjectIds()` unchanged; assert one history entry.
+
+## TC-objects-list-14: Mixed selection across containers, with group dedupe (mlm-26)
+- **Preconditions**: base scene plus an ungrouped wood sheet G; categories "A-cat", "B-cat", "C-cat"; "Mueble 1" (C, D) in "A-cat"; G in "B-cat"; A at the root; "Mueble 2" (E, F) at the root; all categories and groups expanded.
+- **Steps**:
+  1. Click the "Mueble 1" group row, then Ctrl/⌘ + click A, G, E and F.
+  2. Drag E (a grouped object row) onto the "C-cat" header and drop.
+  3. Export the scene JSON.
+- **Expected**: Step 2: E isn't reordered inside "Mueble 2"; "C-cat" highlights while hovered. After the drop "C-cat" contains "Mueble 1" (with C, D), "Mueble 2" (with E, F, shown once) and the objects A and G; "A-cat" and "B-cat" show the empty hint. Step 3: every grouped object has `"categoryId": null`; "Mueble 1" and "Mueble 2" have the "C-cat" id; A and G have the "C-cat" id; no group or object appears twice.
+- **Automation notes**: unit-test `getSelectionItems` (dedupe, array order, ungrouped vs grouped) and `moveSelectionToCategory` against store fixtures; assert the exported JSON shape.
+
+## TC-objects-list-15: Selection drag dropped on a row or the root never reorders (mlm-26)
+- **Preconditions**: base scene; category "Cocina" (expanded) containing B and "Mueble 2"; A and "Mueble 1" at the root.
+- **Steps**:
+  1. Select A, then Ctrl/⌘ + click C (inside "Mueble 1"); drag A over B's row and over E's row inside "Cocina", and drop on E.
+  2. Undo. Select B, then Ctrl/⌘ + click A; drag B onto the upper half of the "Mueble 1" root row and drop.
+  3. Undo. Select B, then Ctrl/⌘ + click E; drag E to the empty area below the last row and drop.
+- **Expected**: No step shows a before/after drop line. Step 1: "Cocina" highlights while hovering its rows; A and "Mueble 1" are appended at the end of "Cocina" (A after B, "Mueble 1" after "Mueble 2"); B and "Mueble 2" keep their positions. Step 2: the root list highlights; B goes to the end of the root objects; A stays where it was. Step 3: B and "Mueble 2" are moved to the end of the root (B after A, "Mueble 2" after "Mueble 1"); "Cocina" shows the empty hint.
+- **Automation notes**: jsdom DnD on object/group `li` elements; assert no `DropIndicator` is rendered during `dragOver`; assert final array order of `groups` and `objects`.
+
+## TC-objects-list-16: No-op selection drop adds no undo entry (mlm-26)
+- **Preconditions**: base scene; category "Cocina" containing A and B.
+- **Steps**:
+  1. Rename C to "C2" (one undoable change).
+  2. Select A, Ctrl/⌘ + click B; drag A onto the "Cocina" header and drop.
+  3. Drag A onto B's row and drop.
+  4. Press Ctrl/⌘ + Z once.
+- **Expected**: Steps 2-3: nothing changes (A, B keep their order). Step 4: the rename of C is undone (C is named "C" again); A and B are still in "Cocina".
+- **Automation notes**: assert the history length / `useCanUndo` before and after the drop; `moveSelectionToCategory` returns without calling `recordChange`.
+
+## TC-objects-list-17: Single-item drags still work with a selection active (mlm-26 regression)
+- **Preconditions**: base scene; category "Cocina" (expanded) with "Mueble 1"; A, B at the root; "Mueble 2" at the root.
+- **Steps**:
+  1. Select A, Ctrl/⌘ + click B. Drag "Mueble 2" (not selected) onto "Cocina" and drop.
+  2. Select only C (click it). Drag C below D and drop; then drag C onto the empty area and onto "Cocina".
+  3. Click the "Mueble 1" group row (whole group selected). Ctrl/⌘ + click nothing else. Drag D above C and drop.
+  4. Select C, Ctrl/⌘ + click D (two objects of the same group). Drag D above C and drop.
+  5. Select A, Ctrl/⌘ + click B. Create a category "Baño"; drag "Baño" above "Cocina" and drop.
+- **Expected**: Step 1: only "Mueble 2" moves into "Cocina"; A and B stay at the root and stay selected. Step 2: C reorders after D with a drop line; dropping C on the root or a category does nothing (no highlight, no undo entry). Step 3: D reorders above C with a drop line. Step 4: same as step 3 (the selection resolves to one item, so it's a normal drag). Step 5: the categories reorder with a drop line; the selection doesn't move.
+- **Automation notes**: spy `moveSelectionToCategory` (never called); spy `moveGroupInList`/`moveObjectInList`/`moveCategoryInList`/`moveItemToCategory`; assert `listDragState` `isSelectionDrag` is `false` on drag start.
+
+## TC-objects-list-18: Multi-move persists and marks unsaved changes (mlm-26)
+- **Preconditions**: signed in, a saved cloud project with no unsaved changes; category "Cocina"; A, B at the root.
+- **Steps**:
+  1. Select A, Ctrl/⌘ + click B; drag them onto "Cocina".
+  2. Reload the page.
+- **Expected**: Step 1: the project shows unsaved changes. Step 2: A and B are in "Cocina" (local draft).
+- **Automation notes**: same mocks as TC-objects-list-12; assert the local storage draft contains `categoryId` for A and B.

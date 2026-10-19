@@ -2,16 +2,16 @@
 
 - **ID**: mlm-26
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request (extends mlm-22: `docs/tasks/mlm-22-objects-list-categories.md`, plan `docs/plans/mlm-22-objects-list-categories.md`, spec `docs/specs/objects-list.md`)
 - **Size**: small
 - **Ship**: branch + PR (on the existing mlm-22 branch, updating the open PR https://github.com/diegofrayo/melamina-3d/pull/6; don't create a new branch or PR, and don't ship on `main`)
 - **Branch**: feat/mlm-22-objects-list-categories
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/6 (commit 5ab18a6)
 - **Started**: 2026-10-19 18:40
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 18:45
+- **Duration**: 5m
 
 ## Request
 
@@ -96,3 +96,12 @@ Resolved: the user confirmed all three as written (2026-10-19).
 - Also includes the mlm-22 QA fix: `useRef<boolean>(false)` in `category-rename-input.tsx`.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors; 10 pre-existing warnings, none in changed files), build ✅, knip: same findings as d4527ec (only a line shift of `AxisAlignedBox` in `src/features/editor-3d/index.ts`)
+- Criteria: AC1 ✅ (3D/drag feel 🖐) · AC2 ✅ · AC3 ✅ · AC4 ✅ · AC5 ✅ · AC6 ✅ (highlight 🖐) · AC7 ✅ · AC8 ✅ · AC9 ✅ · AC10 ✅ · AC11 ✅ · AC12 ✅ · AC13 ✅. Verified by code reading: `getSelectionItems` dedupes groups and keeps array order; `moveSelectionToCategory` validates the category, reuses `moveToCategory` (no-op for items already there), one `recordChange()` + one `setState`, returns early when both arrays are unchanged; `canDrop()` rejects selection drags so rows never show a `DropIndicator` and the drag bubbles to the category `li` (`dropInto` → `acceptsSelectionDrags: true`) or the root `<ul>`; inner group/object rows create zones with `acceptsSelectionDrags: false`, so they don't swallow it; category rows never pass `isPartOfSelection`. Non-selection drags follow exactly the mlm-22 logic. Autosave/cloud dirty state go through `subscribeToScene`, which covers `groups`/`objects`.
+- Deviations: `acceptsSelectionDrags` on `useListDropZone` is needed (otherwise every row's inner zone would accept or reject identically) and is documented in the spec: accepted. `ObjectListItem` reading `useSelectedObjectIds()` is needed because grouped rows get `isSelected={false}` when their group is selected: accepted. mlm-22 QA fix `useRef<boolean>(false)` in `category-rename-input.tsx:40` confirmed.
+- Issues: none.
+- Manual checks: real browser drag and drop (TC-objects-list-13 to 18 in `docs/qa/objects-list.md`).
+- Out of scope (sent to backlog): `src/features/editor-panel/hooks/use-sortable-list-item.ts:93` comment line overflows the 100-column wrap of the surrounding comment block (cosmetic).
+
