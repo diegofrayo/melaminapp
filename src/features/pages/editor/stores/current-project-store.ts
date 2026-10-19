@@ -46,6 +46,6 @@ export function clearCurrentProject(): void {
 	useCurrentProjectStore.setState({ project: null, savedSnapshot: null, isOutOfSync: false });
 }
 
-export function serializeSceneDocument({ groups, objects }: SceneDocument): string {
-	return JSON.stringify({ groups, objects });
+export function serializeSceneDocument({ categories, groups, objects }: SceneDocument): string {
+	return JSON.stringify({ categories, groups, objects });
 }

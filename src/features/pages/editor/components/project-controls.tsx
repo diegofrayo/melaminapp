@@ -4,7 +4,12 @@ import { useIntlayer } from "next-intlayer";
 
 import { Box, Button, Icon, InlineText, RenameInput, TextInput, Tooltip } from "~/components/primitive";
 import dataClient from "~/features/data-client";
-import { editorQueries, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
+import {
+	editorQueries,
+	useSceneCategories,
+	useSceneGroups,
+	useSceneObjects,
+} from "~/features/editor-3d";
 
 import { useCloudAutosave } from "../hooks/use-cloud-autosave";
 import {
@@ -37,7 +42,7 @@ function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsPro
 	const savedSnapshot = useCurrentProjectStore((state) => state.savedSnapshot);
 	const isOutOfSync = useCurrentProjectStore((state) => state.isOutOfSync);
 	const objects = useSceneObjects();
-	const groups = useSceneGroups();
+	const currentSnapshot = useSceneSnapshot();
 
 	// --- STATES & REFS ---
 	const [isNamePopoverOpen, setIsNamePopoverOpen] = useState(false);
@@ -46,7 +51,6 @@ function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsPro
 	const saveButtonRef = useRef<HTMLButtonElement>(null);
 
 	// --- COMPUTED STATES ---
-	const currentSnapshot = useMemo(() => serializeSceneDocument({ groups, objects }), [groups, objects]);
 	const hasUnsavedChanges = project === null ? objects.length > 0 : currentSnapshot !== savedSnapshot;
 	const canSave = user !== null;
 	const statusLabel =
@@ -276,6 +280,18 @@ function NewProjectPopover({
 }
 
 // --- UTILS ---
+
+// The open scene, serialized like the saved snapshot to compare them
+function useSceneSnapshot(): string {
+	const categories = useSceneCategories();
+	const groups = useSceneGroups();
+	const objects = useSceneObjects();
+
+	return useMemo(
+		() => serializeSceneDocument({ categories, groups, objects }),
+		[categories, groups, objects],
+	);
+}
 
 type GetStatusKeyParams = {
 	hasUnsavedChanges: boolean;

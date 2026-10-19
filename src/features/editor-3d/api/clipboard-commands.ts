@@ -3,20 +3,32 @@ import { copyToClipboard } from "@diegofrayo-pkg/utilities/browser/clipboard";
 import { increasePasteCount, readClipboardContent, setClipboardContent } from "../store/clipboard";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
-import { createObjectCopies, getCopiesOffset, getWholeGroups } from "./copy-objects";
+import { createObjectCopies, getCopiesOffset, getCopySources } from "./copy-objects";
 import { getObjectsByIds } from "./utils";
 
 export const clipboardCommands = {
 	// Copies the objects to the system clipboard, so they can be pasted into another project
 	copyObjects(objectIds: string[]): void {
-		const { groups, objects } = useEditorStore.getState();
-		const sourceObjects = getObjectsByIds(objectIds);
+		const { categories, groups, objects, sceneId } = useEditorStore.getState();
+		const selectedObjects = getObjectsByIds(objectIds);
 
-		if (sourceObjects.length === 0) return;
+		if (selectedObjects.length === 0) return;
 
+		const { sourceGroups, sourceObjects } = getCopySources({
+			groups,
+			objects,
+			sourceObjects: selectedObjects,
+		});
+		// NOTE: The categories are only included so `parseSceneFile` (used when the text is pasted in
+		//       another tab or after a reload) keeps the `categoryId`s. Pasting never creates categories.
+		const usedCategoryIds = [...sourceGroups, ...sourceObjects].map(({ categoryId }) => categoryId);
 		const text = setClipboardContent({
-			groups: getWholeGroups({ groups, objects, sourceObjects }),
-			objects: sourceObjects,
+			document: {
+				categories: categories.filter(({ id }) => usedCategoryIds.includes(id)),
+				groups: sourceGroups,
+				objects: sourceObjects,
+			},
+			sourceSceneId: sceneId,
 		});
 
 		void copyToClipboard(text);
@@ -25,16 +37,20 @@ export const clipboardCommands = {
 	// Pastes the objects copied as text (see `copyObjects`) next to the originals (see `getCopiesOffset`);
 	// each new paste goes next to the previous one. A copied group is pasted as a new group. The pasted
 	// objects become the selection. Texts without objects are ignored.
+	// The copies keep their categories only when they come from this same scene (also from another tab
+	// or after a reload); the ones copied from another project go to the root of the objects list.
 	pasteObjects(text: string): void {
 		const content = readClipboardContent(text);
 
 		if (content === null) return;
 
-		const { groups, objects } = useEditorStore.getState();
+		const { categories, groups, objects, sceneId } = useEditorStore.getState();
+		const isFromThisScene = content.sourceSceneId !== null && content.sourceSceneId === sceneId;
 		const { newGroups, newObjects } = createObjectCopies({
 			offset: getCopiesOffset({ copyIndex: content.pasteCount, objects: content.objects }),
 			sourceGroups: content.groups,
 			sourceObjects: content.objects,
+			targetCategoryIds: isFromThisScene ? categories.map(({ id }) => id) : [],
 			usedGroupNames: groups.map(({ name }) => name),
 			usedObjectNames: objects.map(({ name }) => name),
 		});

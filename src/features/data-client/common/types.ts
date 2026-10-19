@@ -1,9 +1,10 @@
-import type { SceneGroup, SceneObject } from "~/features/editor-3d";
+import type { SceneCategory, SceneGroup, SceneObject } from "~/features/editor-3d";
 
 // --- DOMAIN MODELS ---
 
 // Scene autosaved in the browser after every change, so a reload doesn't lose the work
 export type SceneDraft = {
+	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
 	updatedAt: string;
@@ -20,6 +21,7 @@ export type CloudProject = {
 
 // Scene of a cloud project, as it was last saved
 export type CloudProjectScene = {
+	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
 };
@@ -32,6 +34,7 @@ export type User = {
 // --- ENDPOINTS ---
 
 export type SaveSceneDraftParams = {
+	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
 };

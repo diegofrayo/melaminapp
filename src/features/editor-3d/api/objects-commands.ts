@@ -2,7 +2,7 @@ import type { Axis, Vector3 } from "../core/types";
 import type { SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
-import { createObjectCopies, getCopiesOffset, getWholeGroups } from "./copy-objects";
+import { createObjectCopies, getCopiesOffset, getCopySources } from "./copy-objects";
 import { resizeObjects } from "./resize-objects";
 import { rotateObjects } from "./rotate-objects";
 import { getObjectsBox, getObjectsByIds, keepCornerInPlace, updateObjects } from "./utils";
@@ -85,17 +85,17 @@ export const objectsCommands = {
 		updateObjects(objectIds, (object) => rotatedObjects.find(({ id }) => id === object.id) ?? object);
 	},
 
-	// Places the copies next to the originals (see `getCopiesOffset`)
+	// Places the copies next to the originals (see `getCopiesOffset`), in the same categories
 	duplicateObjects(objectIds: string[]): void {
-		const { groups, objects } = useEditorStore.getState();
-		const sourceObjects = getObjectsByIds(objectIds);
+		const { categories, groups, objects } = useEditorStore.getState();
+		const selectedObjects = getObjectsByIds(objectIds);
 
-		if (sourceObjects.length === 0) return;
+		if (selectedObjects.length === 0) return;
 
 		const { newGroups, newObjects } = createObjectCopies({
-			offset: getCopiesOffset({ copyIndex: 0, objects: sourceObjects }),
-			sourceGroups: getWholeGroups({ groups, objects, sourceObjects }),
-			sourceObjects,
+			...getCopySources({ groups, objects, sourceObjects: selectedObjects }),
+			offset: getCopiesOffset({ copyIndex: 0, objects: selectedObjects }),
+			targetCategoryIds: categories.map(({ id }) => id),
 			usedGroupNames: groups.map(({ name }) => name),
 			usedObjectNames: objects.map(({ name }) => name),
 		});

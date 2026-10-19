@@ -1,22 +1,31 @@
-import { parseSceneFile, serializeSceneFile } from "../objects/scene-file";
+import { createSceneFile, parseSceneFile } from "../objects/scene-file";
 import type { SceneDocument } from "../objects/scene-object.types";
 
 // The copied objects are written to the system clipboard as a scene file, so they can be pasted
-// into another project (even in another tab). The last content is also kept here, to know how many
-// times it was pasted.
+// into another project (even in another tab). The file has an extra `sourceSceneId` field with the
+// scene they were copied from, so a paste knows if it comes from another project. The last content
+// is also kept here, to know how many times it was pasted.
 type ClipboardContent = SceneDocument & {
 	text: string;
 
 	// Number of times the content was pasted, to place every new paste next to the previous one
 	pasteCount: number;
+
+	// `null` when the text doesn't say it (e.g. it was copied before the field existed)
+	sourceSceneId: string | null;
 };
 
 let clipboardContent: ClipboardContent | null = null;
 
+type SetClipboardContentParams = {
+	document: SceneDocument;
+	sourceSceneId: string | null;
+};
+
 // Returns the text to write to the system clipboard
-export function setClipboardContent(content: SceneDocument): string {
-	const text = serializeSceneFile(content);
-	clipboardContent = { ...structuredClone(content), text, pasteCount: 0 };
+export function setClipboardContent({ document, sourceSceneId }: SetClipboardContentParams): string {
+	const text = JSON.stringify({ ...createSceneFile(document), sourceSceneId }, null, 2);
+	clipboardContent = { ...structuredClone(document), text, pasteCount: 0, sourceSceneId };
 
 	return text;
 }
@@ -30,7 +39,7 @@ export function readClipboardContent(text: string): ClipboardContent | null {
 
 		if (content.objects.length === 0) return null;
 
-		clipboardContent = { ...content, text, pasteCount: 0 };
+		clipboardContent = { ...content, text, pasteCount: 0, sourceSceneId: parseSourceSceneId(text) };
 
 		return clipboardContent;
 	} catch {
@@ -40,4 +49,13 @@ export function readClipboardContent(text: string): ClipboardContent | null {
 
 export function increasePasteCount(): void {
 	if (clipboardContent !== null) clipboardContent.pasteCount += 1;
+}
+
+// --- UTILS ---
+
+// NOTE: The text is already known to be a valid scene file (an object) when this is called
+function parseSourceSceneId(text: string): string | null {
+	const { sourceSceneId } = JSON.parse(text) as Record<string, unknown>;
+
+	return typeof sourceSceneId === "string" ? sourceSceneId : null;
 }

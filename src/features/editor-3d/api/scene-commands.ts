@@ -18,23 +18,29 @@ export const sceneCommands = {
 	beginTransaction,
 	endTransaction,
 
+	// Identifies the open scene (e.g. with the project id), so pasting objects copied from another
+	// scene puts them at the root of the objects list instead of in their categories. It's not an undo step.
+	setSceneId(sceneId: string): void {
+		useEditorStore.setState({ sceneId });
+	},
+
 	// Replaces the scene without an undo step, e.g. when restoring the autosaved scene on startup
-	restoreScene({ groups, objects }: SceneDocument): void {
+	restoreScene({ categories, groups, objects }: SceneDocument): void {
 		clearHistory();
-		useEditorStore.setState({ groups, objects, selectedObjectIds: [] });
+		useEditorStore.setState({ categories, groups, objects, selectedObjectIds: [] });
 	},
 
 	// Throws an error if the content is not a valid scene file. Importing can be undone.
 	importSceneFile(content: string): void {
-		const { groups, objects } = parseSceneFile(content);
+		const { categories, groups, objects } = parseSceneFile(content);
 
 		recordChange();
-		useEditorStore.setState({ groups, objects, selectedObjectIds: [] });
+		useEditorStore.setState({ categories, groups, objects, selectedObjectIds: [] });
 	},
 
 	// Removes every object. It can be undone.
 	clearScene(): void {
 		recordChange();
-		useEditorStore.setState({ groups: [], objects: [], selectedObjectIds: [] });
+		useEditorStore.setState({ categories: [], groups: [], objects: [], selectedObjectIds: [] });
 	},
 };

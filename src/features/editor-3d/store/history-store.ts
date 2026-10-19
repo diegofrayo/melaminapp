@@ -9,7 +9,7 @@ const MAX_HISTORY_ENTRIES = 100;
 // e.g. scrubbing a number field or pressing an arrow key several times
 const COALESCE_WINDOW_MS = 1000;
 
-// NOTE: Every scene change creates new `objects`/`groups` arrays (the store is immutable),
+// NOTE: Every scene change creates new `categories`/`groups`/`objects` arrays (the store is immutable),
 //       so storing the array references is enough to snapshot the scene
 type HistoryState = {
 	future: SceneDocument[];
@@ -51,12 +51,15 @@ export function beginTransaction(): void {
 
 export function endTransaction(): void {
 	const snapshot = transactionSnapshot;
-	const { groups, objects } = useEditorStore.getState();
+	const { categories, groups, objects } = useEditorStore.getState();
 	transactionSnapshot = null;
 
-	if (snapshot !== null && (snapshot.objects !== objects || snapshot.groups !== groups)) {
-		pushToPast(snapshot);
-	}
+	if (snapshot === null) return;
+
+	const hasChanged =
+		snapshot.objects !== objects || snapshot.groups !== groups || snapshot.categories !== categories;
+
+	if (hasChanged) pushToPast(snapshot);
 }
 
 export function undo(): void {
@@ -87,9 +90,9 @@ export function clearHistory(): void {
 // --- UTILS ---
 
 function getCurrentDocument(): SceneDocument {
-	const { groups, objects } = useEditorStore.getState();
+	const { categories, groups, objects } = useEditorStore.getState();
 
-	return { groups, objects };
+	return { categories, groups, objects };
 }
 
 function pushToPast(document: SceneDocument): void {
@@ -99,9 +102,10 @@ function pushToPast(document: SceneDocument): void {
 	}));
 }
 
-function restoreDocument({ groups, objects }: SceneDocument): void {
+function restoreDocument({ categories, groups, objects }: SceneDocument): void {
 	lastCoalescedChange = null;
 	useEditorStore.setState((state) => ({
+		categories,
 		groups,
 		objects,
 		selectedObjectIds: state.selectedObjectIds.filter((id) =>

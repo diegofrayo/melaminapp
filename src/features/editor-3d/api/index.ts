@@ -1,6 +1,7 @@
 // Public API of the editor. Code outside the editor (and the editor UI itself) reads and changes
 // the scene only through these commands, queries and hooks, never through the stores directly.
 
+import { categoryCommands } from "./category-commands";
 import { clipboardCommands } from "./clipboard-commands";
 import { groupCommands } from "./group-commands";
 import { listOrderCommands } from "./list-order-commands";
@@ -14,6 +15,7 @@ export const editorCommands = {
 	...objectsCommands,
 	...groupCommands,
 	...listOrderCommands,
+	...categoryCommands,
 	...clipboardCommands,
 	...selectionCommands,
 	...sceneCommands,
@@ -21,5 +23,7 @@ export const editorCommands = {
 
 export { editorQueries } from "./queries";
 export type { ListDropPosition } from "./list-order-commands";
+export type { MoveItemToCategoryParams } from "./category-commands";
+export { type CategoryNameError, getObjectCategoryId } from "./category-utils";
 export * from "./hooks";
 export type { Selection } from "../store/selection";

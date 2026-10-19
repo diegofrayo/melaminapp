@@ -20,6 +20,10 @@ export type SceneObjectBase<TType extends string, TProps> = {
 	// Group (piece of furniture) the object belongs to, if any
 	groupId: string | null;
 
+	// Category (folder of the objects list) of an ungrouped object. Always `null` for grouped objects:
+	// they follow their group's category
+	categoryId: string | null;
+
 	// Hidden objects are not rendered, can't be clicked in the 3D view and other objects don't snap to them
 	isHidden: boolean;
 };

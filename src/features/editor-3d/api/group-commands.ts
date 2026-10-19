@@ -1,22 +1,31 @@
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
+import { getObjectCategoryId } from "./category-utils";
 import { GROUP_LABEL } from "./copy-objects";
 import { createUniqueName } from "./utils";
 
 export const groupCommands = {
 	// Groups the objects into a new piece of furniture. Objects that were in another group are moved
-	// out of it, and groups left without objects are removed.
+	// out of it, and groups left without objects are removed. The new group goes to the category shared
+	// by all the objects, or to the root when they're in different ones.
 	groupObjects(objectIds: string[]): void {
 		const { groups, objects } = useEditorStore.getState();
 
 		if (objectIds.length < 2) return;
 
+		const categoryIds = new Set(
+			objects
+				.filter((object) => objectIds.includes(object.id))
+				.map((object) => getObjectCategoryId({ groups, object })),
+		);
+		const [sharedCategoryId = null] = categoryIds.size === 1 ? categoryIds : [];
 		const newGroup = {
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: GROUP_LABEL, usedNames: groups.map(({ name }) => name) }),
+			categoryId: sharedCategoryId,
 		};
 		const newObjects = objects.map((object) =>
-			objectIds.includes(object.id) ? { ...object, groupId: newGroup.id } : object,
+			objectIds.includes(object.id) ? { ...object, groupId: newGroup.id, categoryId: null } : object,
 		);
 
 		recordChange();
@@ -28,7 +37,8 @@ export const groupCommands = {
 		});
 	},
 
-	// Removes the groups of the given objects. The objects stay in the scene, ungrouped.
+	// Removes the groups of the given objects. The objects stay in the scene, ungrouped, in the category
+	// of their old group.
 	ungroupObjects(objectIds: string[]): void {
 		const { groups, objects } = useEditorStore.getState();
 		const groupIds = new Set(
@@ -41,7 +51,9 @@ export const groupCommands = {
 		useEditorStore.setState({
 			groups: groups.filter((group) => !groupIds.has(group.id)),
 			objects: objects.map((object) =>
-				object.groupId !== null && groupIds.has(object.groupId) ? { ...object, groupId: null } : object,
+				object.groupId !== null && groupIds.has(object.groupId)
+					? { ...object, groupId: null, categoryId: getObjectCategoryId({ groups, object }) }
+					: object,
 			),
 		});
 	},
