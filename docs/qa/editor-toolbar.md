@@ -69,7 +69,7 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
   4. Go online and click "Guardar".
   5. Go offline, click sync and confirm. Then go online and click "Guardar" successfully.
   6. While an error is shown, look at the bottom of the 3D view and of the side panel.
-- **Expected**: Step 1: a red row under the toolbar shows `"<file>" no es un archivo de escena válido de Melamina 3D.`. Step 2: the row disappears. Step 3: the save error shows in the row. Step 4: it disappears. Step 5: the sync error shows, and a successful save doesn't clear it. Step 6: the canvas and panel shrink to make room for the row; nothing is cut off at the bottom of the window (viewcube, last panel section reachable by scrolling).
+- **Expected**: Step 1: a red row under the toolbar shows `"<file>" no es un archivo de escena válido de Melamina 3D.`. Step 2: the row disappears. Step 3: the save error shows in the row. Step 4: it disappears. Step 5: the sync error shows, and a successful save doesn't clear it. Step 6: the canvas and panel shrink to make room for the row; nothing is cut off at the bottom of the window (viewcube, last panel section reachable by scrolling). Regression check for mlm-14 QA round 1: before the fix the canvas kept its pixel height and its bottom ~25 px were hidden below the window.
 - **Automation notes**: mock `cloudProjects.saveScene`/`findScene` to reject. Assert the row's text and that it's removed after success. Step 6 needs a real browser: assert the canvas wrapper's `getBoundingClientRect().bottom <= window.innerHeight`.
 
 ## TC-editor-toolbar-08: Canvas sizing and hit-testing below the toolbar

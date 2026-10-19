@@ -2,7 +2,7 @@
 
 - **Task**: `docs/tasks/mlm-14-editor-top-toolbar.md`
 - **Type**: feature
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Branch**: feat/mlm-14-editor-top-toolbar
 - **Ship**: branch + PR
@@ -169,3 +169,10 @@ None. All five were resolved by the user on 2026-10-19 (see the task file): the 
 - Issues:
   1. **[major]** `src/features/pages/editor/editor.page.tsx:73` (`<div className="grid min-h-0 grid-cols-[1fr_320px]">`): the second row's grid has no row template, so its single implicit row is `auto` and its minimum is the canvas's current pixel height (R3F sets the `<canvas>` size in px) and the content of the section. The row never shrinks: when the red error row appears (+~25 px) the 3D view and the panel keep their height and are pushed below the window (bottom 25 px of the canvas, incl. part of the bottom-right viewcube area, and the end of the panel are clipped by `main`'s `overflow-hidden` and can't be scrolled to); making the window shorter clips them the same way. Reproduced in headless Chrome with the same box structure (window 600 px → error row shown: canvas top 73, height stays 552, bottom at 625; window 500 px: height stays 552). Expected: canvas and panel fill exactly the space under the toolbar (task criterion "the 3D view and panel fill the remaining height" and T3 "the 3D view resizes with the window"). Fix suggestion: `grid-rows-[minmax(0,1fr)]` on that div (verified in the same harness: 527 px with the error row, 427 px at 500 px). The window-height part also exists on `main` (old `grid h-dvh grid-cols-[1fr_320px]` has the same implicit row), but the error-row case is new, and this task's criteria require it.
 - Out of scope (sent to backlog): new `Tooltip` primitive lives in the vendored `src/components/primitive/` (must be upstreamed to `@diegofrayo-pkg`); disabled buttons may lose their hover hint (was a native `title`, browser-dependent).
+
+### Round 2: 2026-10-19: PASS
+- Checks: build:ts ✅, lint ✅ (0 errors, 10 pre-existing warnings), build ✅ (the built CSS contains `grid-rows-[minmax(0,1fr)]{grid-template-rows:minmax(0,1fr)}`)
+- Criteria: T1 ✅ / 🖐 hover, focus, Escape · T2 ✅ · T3 ✅ (round 1 issue 1 fixed in c3a8f19) / 🖐 drag, box selection, context menu · T4 ✅ / 🖐 popover position, tooltips on disabled buttons, signed-in/out rendering · T5 ✅
+- Round 1 issue 1 verified: `src/features/pages/editor/editor.page.tsx:74` now has `grid-rows-[minmax(0,1fr)]`. Headless Chrome harness with the same box structure and a px-sized canvas (as R3F sets it): without the fix the canvas keeps 552 px and ends 87–112 px below the viewport (with/without error row, shorter window); with the fix its bottom equals `innerHeight` in all four cases (no error/error row × 600/500 px windows), and the panel `aside` shrinks the same way (scrolls via its `overflow-y-auto`). The fix commit touches one class in `src/`, plus docs; no other behavior changed.
+- Issues: none.
+- Out of scope (sent to backlog): none new.
