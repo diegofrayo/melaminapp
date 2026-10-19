@@ -26,6 +26,13 @@ Follow-up answers from the user (verbatim):
 4. Telescopic rails and shapes → "only wood-sheet objects, telescopic rails keep plain color". Shapes keep plain color too.
 5. Edges (thickness faces) → "by default, the edges dont have a color, but the user needs to be able to apply a texture in each edge and selects the direction".
 
+Answers to the plan's open questions (verbatim), recorded as resolved decisions:
+
+6. Edge default look → "plain color, as today". Untextured edges keep the sheet's plain finish color (no texture).
+7. Edge direction labels → "i prefer "a lo largo" / "a lo ancho"". Edge direction options are "A lo largo" (`lengthwise`, grain along the edge) and "A lo ancho" (`crosswise`, grain across the edge, through the thickness). Default for every edge: `lengthwise`. Face direction stays `vertical`/`horizontal`, default `vertical`.
+8. Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the sheet's own unrotated orientation, so after rotating a sheet the "top" edge may not be on top in the scene → "it's ok at the moment".
+9. The multiple inspector only has the face grain direction, no per-edge controls → "it's ok".
+
 ## Problem
 
 Every sheet-like object is drawn as a box with a single plain-color material: `WoodSheet` (`src/features/editor-3d/objects/wood-sheet/wood-sheet.tsx:22-33`) renders `<boxGeometry>` + `<meshStandardMaterial color={color} />` for all six faces. The same component and inspectors (`wood-sheet.inspector.tsx`, `wood-sheet.multiple-inspector.tsx`) are reused by `telescopic-rail` and `shape` (`telescopic-rail.definition.ts:27-29`, `shape.definition.ts:25-27`), and their props types alias `WoodSheetProps` (`telescopic-rail.types.ts:5`, `shape.types.ts:5`). `WoodSheetProps` (`wood-sheet.types.ts:3-10`) only has `color`, `height`, `thickness` and `width`, so there is nowhere to store a texture direction or per-edge texture settings, and nothing in the UI to change them.
@@ -35,7 +42,7 @@ Every sheet-like object is drawn as a box with a single plain-color material: `W
 Summary (details and task breakdown in the plan):
 
 - **Texture choice (answer 1, easiest option)**: one CC0 wood grain image (from ambientCG or Poly Haven), pre-processed into a light, low-contrast grayscale image, used on **every** finish and tinted by the sheet's finish color (Three.js multiplies `map` by `color`). The finish picker and `MELAMINE_FINISHES` stay unchanged. One small file under `public/textures/`.
-- **Data**: split the props so only wood sheets get the new fields. A new `SheetLikeProps` (today's four fields) is used by rails, shapes and the shared component/inspectors; `WoodSheetProps` = `SheetLikeProps` + `grainDirection` (`"vertical"` default) + `edges` (per edge `top`/`bottom`/`left`/`right`: `isTextured` (default `false`) and its own `grainDirection`).
+- **Data**: split the props so only wood sheets get the new fields. A new `SheetLikeProps` (today's four fields) is used by rails, shapes and the shared component/inspectors; `WoodSheetProps` = `SheetLikeProps` + `grainDirection` (`"vertical"` | `"horizontal"`, `"vertical"` default) + `edges` (per edge `top`/`bottom`/`left`/`right`: `isTextured` (default `false`) and its own `grainDirection`: `"lengthwise"` ("A lo largo", default) | `"crosswise"` ("A lo ancho")).
 - **Backward compatibility**: `parseSceneDocument` already merges `definition.createProps()` under the saved props (`scene-file.ts:86`), so existing files, local drafts and cloud projects load with the defaults (vertical grain on both faces, plain edges). No scene file version bump.
 - **Rendering**: a new component used only by the wood-sheet definition renders the box with one material per face: front/back faces always textured with the sheet's direction; each edge face plain (today's look) unless textured. Texture repeat follows the face size in millimeters so the grain is never stretched. The texture lives in the sheet's local geometry space, so the object's rotation carries it along and "vertical/horizontal" always refer to the sheet's own height/width with no change to `core/` rotation code. Rails and shapes keep rendering the existing plain `WoodSheet`.
 - **UI**: the wood-sheet inspector gets a "grain direction" select and, per edge, a "textured" toggle plus its direction; the wood-sheet multiple inspector gets the grain direction select (shows no value when the selected sheets differ). Changes go through the existing `onPropsChange` → `editorCommands.updateObjectProps` / `updateObjectsProps`, which already call `recordChange()`. Strings in `wood-sheet.content.ts`.
@@ -52,8 +59,8 @@ Rejected:
 - [ ] A new wood sheet shows a wood grain texture on its front and back faces, tinted by its finish color, for every finish in the picker; light finishes (e.g. "Blanco") still read as that color with a subtle grain.
 - [ ] The grain runs along the sheet's height by default ("vertical"); choosing "horizontal" in the inspector makes it run along the sheet's width. The grain direction stays correct relative to the sheet after rotating it in any axis.
 - [ ] The grain keeps the same real-world scale on small and large sheets and when resizing (no stretching).
-- [ ] By default the four edges (thickness faces) look like today (plain finish color, no texture). In the single-sheet inspector each edge (top, bottom, left, right) can be textured independently, and each textured edge has its own direction selector.
-- [ ] With several wood sheets selected (only wood sheets), the multiple inspector shows the grain direction select; changing it applies to all of them in one undo step; when they differ, no value is shown.
+- [ ] By default the four edges (thickness faces) look like today (plain finish color, no texture). In the single-sheet inspector each edge ("Superior", "Inferior", "Izquierdo", "Derecho", named after the sheet's unrotated orientation) can be textured independently, and each textured edge has its own direction selector with "A lo largo" (default: grain runs along the edge) and "A lo ancho" (grain runs across the edge, through the thickness).
+- [ ] With several wood sheets selected (only wood sheets), the multiple inspector shows the face grain direction select (no per-edge controls); changing it applies to all of them in one undo step; when they differ, no value is shown.
 - [ ] Telescopic rails and shapes look and behave exactly as before (plain color, same inspectors, no new props saved for them).
 - [ ] Every texture/direction change is undone/redone with Ctrl/⌘+Z / redo, is autosaved like other edits, and survives export/import of the scene file and reloading a local draft or cloud project.
 - [ ] Scenes, drafts and cloud projects saved before this change load without errors; their wood sheets show vertical grain on the faces and plain edges.
@@ -65,9 +72,6 @@ Rejected:
 
 ## Open questions
 
-1. "by default, the edges dont have a color": the plan keeps today's look (edges painted with the sheet's plain finish color, untextured). If the user meant something else (e.g. a neutral raw particle-board color, or no fill at all), T3's default edge material changes accordingly.
-2. Edge direction labels: an edge is a long, thin strip, so the plan defines "horizontal"/"vertical" in the sheet's own unrotated frame: top/bottom edges → horizontal = along the edge (sheet width), vertical = across it (thickness); left/right edges → vertical = along the edge (sheet height), horizontal = across it. Default for a newly textured edge: along the edge (top/bottom `horizontal`, left/right `vertical`). Confirm, or prefer labels like "a lo largo" / "a lo ancho".
-3. Edge names ("superior", "inferior", "izquierdo", "derecho") refer to the sheet's own unrotated orientation, so after rotating a sheet the "top" edge may not be on top in the scene. Acceptable?
-4. Per-edge texture controls in the multiple inspector are out of scope (only the face direction is there). Confirm.
+(none; all resolved, see answers 6-9 under Request)
 
 ## QA review
