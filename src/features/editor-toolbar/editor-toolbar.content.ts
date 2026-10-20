@@ -3,7 +3,7 @@ import { t, type Dictionary } from "intlayer";
 const editorToolbarContent = {
 	key: "editor-toolbar",
 	content: {
-		appTitle: t({ es: "Melamina 3D" }),
+		appTitle: t({ es: "Melaminapp" }),
 		addObjects: t({ es: "Añadir" }),
 		toolbar: {
 			undo: t({ es: "Deshacer (Ctrl/⌘ + Z)" }),
@@ -27,7 +27,7 @@ const editorToolbarContent = {
 			movingMode: t({
 				es: "Modo mover (M): arrastra los objetos seleccionados para moverlos",
 			}),
-			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melamina 3D." }),
+			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melaminapp." }),
 		},
 		shortcuts: {
 			title: t({ es: "Teclado y ratón" }),

@@ -122,7 +122,7 @@ Common setup ("base scene"): a new project with four wood sheets A, B, C, D; C a
   3. Open P2 in another tab and paste.
   4. Paste into P2 a clipboard text copied before mlm-22 (no `sourceSceneId`).
   5. Inspect the clipboard text.
-- **Expected**: Steps 2-4: every copy is at the root of P2; no category is created. Step 5: a valid scene file (`"app": "melamina-3d"`, `"version": 3`) with an extra top-level `"sourceSceneId"` equal to P1's project id.
+- **Expected**: Steps 2-4: every copy is at the root of P2; no category is created. Step 5: a valid scene file (`"app": "melaminapp"`, `"version": 3`) with an extra top-level `"sourceSceneId"` equal to P1's project id.
 - **Automation notes**: unit-test `pasteObjects` with `setSceneId` set to different ids; parse the text with `parseSceneFile`.
 
 ## TC-objects-list-12: Persistence and unsaved changes

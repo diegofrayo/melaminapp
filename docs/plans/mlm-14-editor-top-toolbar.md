@@ -49,7 +49,7 @@ The editor page gets a full-width toolbar at the top with everything that is in 
 Layout (user's decision; `|` is a thin separator, `...` is the flexible spacer):
 
 ```
-[Melamina 3D] | [Closet externo / status…] [Guardar] | [projects] | [new][import][export][copy][sync] | [undo][redo] | [box][move] | [add ×5]      ...      [sign out | Iniciar sesión]
+[Melaminapp] | [Closet externo / status…] [Guardar] | [projects] | [new][import][export][copy][sync] | [undo][redo] | [box][move] | [add ×5]      ...      [sign out | Iniciar sesión]
 [red error row, only while there is an error]
 ```
 

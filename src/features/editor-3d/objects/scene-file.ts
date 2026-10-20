@@ -2,7 +2,7 @@ import type { Vector3 } from "../core/types";
 import { getObjectDefinitions } from "./registry";
 import type { SceneCategory, SceneDocument, SceneGroup, SceneObject } from "./scene-object.types";
 
-const SCENE_FILE_APP = "melamina-3d";
+const SCENE_FILE_APP = "melaminapp";
 
 // NOTE: Increase this number when the format changes, and keep `parseSceneFile` able to read the
 //       previous versions, so the files users already exported keep working.
@@ -30,7 +30,7 @@ export function parseSceneFile(content: string): SceneDocument {
 	const data: unknown = JSON.parse(content);
 
 	if (!isRecord(data) || data["app"] !== SCENE_FILE_APP) {
-		throw new Error("This file is not a Melamina 3D scene");
+		throw new Error("This file is not a Melaminapp scene");
 	}
 
 	return parseSceneDocument({

@@ -4,7 +4,7 @@
 - **Type**: improvement
 - **Status**: todo
 - **Created**: 2026-10-19
-- **Source**: QA review of 5ab18a6 / https://github.com/diegofrayo/melamina-3d/pull/6 (`docs/tasks/mlm-26-move-selection-to-category.md`)
+- **Source**: QA review of 5ab18a6 / https://github.com/diegofrayo/melaminapp/pull/6 (`docs/tasks/mlm-26-move-selection-to-category.md`)
 - **Size**: small
 - **Ship**: main
 - **Shipped**: (filled by developer: commit hash or PR URL)

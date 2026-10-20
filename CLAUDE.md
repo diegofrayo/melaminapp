@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Melamina 3D is a browser-based 3D editor for designing melamine furniture (a simpler SketchUp for personal projects). Next.js 16 + React 19, Three.js via React Three Fiber + drei, Zustand, Tailwind 4 + Base UI, Intlayer (Spanish only, no locale prefix in URLs), Supabase for auth and cloud projects. Package manager is pnpm. `docs/plans/mlm-01-initial-implementation.md` has the original design rationale and roadmap; known bugs and pending work are tracked as tasks in `docs/tasks/`.
+Melaminapp is a browser-based 3D editor for designing melamine furniture (a simpler SketchUp for personal projects). Next.js 16 + React 19, Three.js via React Three Fiber + drei, Zustand, Tailwind 4 + Base UI, Intlayer (Spanish only, no locale prefix in URLs), Supabase for auth and cloud projects. Package manager is pnpm. `docs/plans/mlm-01-initial-implementation.md` has the original design rationale and roadmap; known bugs and pending work are tracked as tasks in `docs/tasks/`.
 
 ## Commands
 
-- `pnpm dev`: dev server through `portless` (served at `melamina-3d.local`). Without portless: `pnpm exec next dev`.
+- `pnpm dev`: dev server through `portless` (served at `melaminapp.local`). Without portless: `pnpm exec next dev`.
 - `pnpm build:ts`: type-check (uses TypeScript 7 from the `typescript-7` alias package, `tsc --noEmit`).
 - `pnpm lint`: ESLint. `pnpm format`: Prettier on `src/`.
 - `pnpm build`: production build.
@@ -53,7 +53,7 @@ DOM top bar of the editor page, above the 3D view and the panel: app title, slot
 
 - **Client side**: everything goes through the `dataClient` facade in `src/features/data-client/` (see the `data-layer` skill). Repositories are defined as interfaces in `common/types.ts` (`auth`, `cloudProjects`, `sceneDrafts`). Scene drafts live in local storage (signed-in users get one per project id; anonymous users share a single draft keyed by `null`); auth and cloud projects always go through the app's Next.js API routes via the `next-api` client.
 - **Server side**: `src/app/api/**/route.ts` handlers use `src/features/server/` — `createSupabaseServerClient()` (cookie-based session), `getAuthenticatedUser`, `parseJSONBody`, `ApiError` + `handleApiError`, validators and `ProjectsService`. Auth is Supabase magic links.
-- **Supabase**: projects live in the `"melamina-3d".projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melamina-3d/projects/<user_id>/<project-name>-<project-id>.json`. Migrations are in `supabase/migrations/`.
+- **Supabase**: projects live in the `"melaminapp".projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`. Migrations are in `supabase/migrations/`.
 
 ### i18n
 

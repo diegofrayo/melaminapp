@@ -9,7 +9,7 @@
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-11-wood-sheet-textures
 - **Plan**: `docs/plans/mlm-11-wood-sheet-textures.md`
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/3
+- **Shipped**: https://github.com/diegofrayo/melaminapp/pull/3
 - **Started**: 2026-10-19 12:47
 - **Finished**: 2026-10-19 13:07
 - **Duration**: 20m

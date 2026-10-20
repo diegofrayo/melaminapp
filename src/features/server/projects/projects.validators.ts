@@ -45,7 +45,7 @@ export function parseProjectName(body: unknown): string {
 //       the file, and its object registry can't be imported on the server (it includes the 3D components).
 //       `categories` is missing in the files saved before v3, so it defaults to an empty list.
 export function parseProjectSceneFile(body: unknown): ProjectSceneFile {
-	if (isRecord(body) && body["app"] === "melamina-3d") {
+	if (isRecord(body) && body["app"] === "melaminapp") {
 		const { version, categories = [], groups, objects } = body;
 		const hasValidShape =
 			typeof version === "number" &&
@@ -53,8 +53,8 @@ export function parseProjectSceneFile(body: unknown): ProjectSceneFile {
 			Array.isArray(groups) &&
 			Array.isArray(objects);
 
-		if (hasValidShape) return { app: "melamina-3d", version, categories, groups, objects };
+		if (hasValidShape) return { app: "melaminapp", version, categories, groups, objects };
 	}
 
-	throw new ApiError(400, "Invalid Melamina 3D scene file");
+	throw new ApiError(400, "Invalid Melaminapp scene file");
 }
