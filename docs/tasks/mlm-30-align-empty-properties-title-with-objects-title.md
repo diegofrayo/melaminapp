@@ -2,15 +2,15 @@
 
 - **ID**: mlm-30
 - **Type**: improvement
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: QA review of 9ceb461 (`docs/tasks/mlm-29-properties-column-always-visible.md`)
 - **Size**: small
 - **Ship**: main
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: 0682222 (main)
 - **Started**: 2026-10-19 22:11
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 22:21
+- **Duration**: 10m
 
 ## Request
 
@@ -55,3 +55,16 @@ Rejected: aligning the titles with `items-start` in the header (would misalign t
 - The visual criteria (alignment, 1024x768) follow from the class changes but were not checked in a browser by the developer; qa should confirm them.
 
 ## QA review
+
+### Round 1: 2026-10-19: FAIL
+
+- Checks: build:ts ✅, lint ✅ (0 errors, 10 pre-existing warnings), build ✅
+- Criteria: T1 ✅ · T2 ✅ · T3 ❌ · T4 ✅ · T5 ✅ (titles line up only with nothing selected, see issue 1) · T6 ✅ · T7 ✅
+- Verified in Chrome (Playwright, production build of 0682222) at 1024 × 768 and 1440 × 900: with nothing selected both titles are at y=69 and both header rows are 24 px; the empty-state section has `border-bottom-width: 0`; after Escape the empty state comes back the same; at 1024 × 768 the properties column scrolls on its own (scrollHeight 1104/719 single object, 888/719 multiple and group), the objects column doesn't scroll, nothing is clipped or overlapping.
+- Issues:
+  1. **[major]** `src/features/editor-panel/components/object-inspector.tsx:46` and `src/features/editor-panel/components/objects-inspector.tsx:56`: with one object, several objects or a group selected, the first inspector section title "Propiedades" is at y=114 while "Objetos" is at y=69 (45 px lower), because the `InspectorHeader` (icon + name, 45 px tall, `inspector-header.tsx:15`) is rendered above the first `PanelSection`. Criterion 3 is checked in the task but not met; the `min-h-6` change can't satisfy it while the inspector header sits there. Repro: add a "Tablero", look at both columns. Needs a decision: either the project manager rewrites criterion 3 (e.g. "the 'Propiedades' header row is 24 px tall like the 'Objetos' header", which passes today), or the developer aligns something with "Objetos" in that state (e.g. the inspector header's title row).
+- Out of scope (sent to backlog): none.
+
+### Resolution: 2026-10-19
+
+- The user fixed the remaining alignment by hand in the follow-up commit: `inspector-header.tsx` now uses `py-4` instead of `py-3`, so with something selected the inspector header's title row (icon + name) lines up with "Objetos" instead of "Propiedades". The user waived the QA re-check; status set to `done`.

@@ -88,13 +88,14 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
 - **Expected**: Step 1: the sheet moves a few centimeters to the right following the pointer, never a jump of tens of centimeters. Step 3: holding Shift doesn't make the sheet jump, it only goes up (Elevación grows, X/Z unchanged); releasing Shift doesn't jump either (at most one 10 mm snap step) and the sheet moves on the floor plane again at the new height. Step 4: the whole drag is undone in one step (Elevación 0, original X/Z).
 - **Automation notes**: Playwright only (WebGL). Same position reads as TC-editor-panel-06 (inspector inputs). Use `keyboard.down("Shift")`/`up("Shift")` between `mouse.move` calls; assert each mode switch changes the position by less than ~20 mm and the vertical phase only changes Elevación.
 
-## TC-editor-panel-10: Empty state of the properties column (mlm-29)
-- **Preconditions**: new empty scene (or any scene), nothing selected, window 1600 × 900.
+## TC-editor-panel-10: Empty state of the properties column (mlm-29, mlm-30)
+- **Preconditions**: new empty scene (or any scene), nothing selected, window 1600 × 900 (repeat at 1024 × 768).
 - **Steps**:
   1. Look at the properties column (between the 3D view and the objects column).
   2. Compare its title with the "Objetos" title of the objects column.
-- **Expected**: Step 1: the column is 320 px wide, white, and its only content is the title "NINGÚN OBJETO SELECCIONADO" at the top, followed by a thin divider and blank white space down to the bottom of the window; no inputs, icons or hint text. Step 2: same font size (12 px), weight, grey color, uppercase and letter spacing as "OBJETOS", same 16 px left padding inside the column. (Known: it sits about 4 px higher than "OBJETOS", whose header row is taller because of the "Nueva categoría" button.)
-- **Automation notes**: jsdom: `within(getByRole("region", { name: "Propiedades" })).getByRole("heading", { level: 2, name: "Ningún objeto seleccionado" })` is the only heading and the region has no `input`/`button`. Playwright: compare `getComputedStyle` of both `h2` (fontSize, fontWeight, color, textTransform, letterSpacing) and the section padding.
+  3. Select an object, then press Escape.
+- **Expected**: Step 1: the column is 320 px wide, white, and its only content is the title "NINGÚN OBJETO SELECCIONADO" at the top, followed by blank white space down to the bottom of the window; no divider line under the title (regression for mlm-30), no inputs, icons or hint text. Step 2: same font size (12 px), weight, grey color, uppercase and letter spacing as "OBJETOS", same 16 px left padding, and the same vertical position (both titles 20 px below the top of the panel, e.g. y=69 with the 49 px toolbar); both header rows are 24 px tall. Step 3: the empty state comes back exactly as in steps 1–2.
+- **Automation notes**: jsdom: `within(getByRole("region", { name: "Propiedades" })).getByRole("heading", { level: 2, name: "Ningún objeto seleccionado" })` is the only heading and the region has no `input`/`button`. Playwright: compare `getComputedStyle` of both `h2` (fontSize, fontWeight, color, textTransform, letterSpacing), assert both `h2.getBoundingClientRect().top` are equal, both header rows (`section > :first-child`) have height 24, and the empty-state `section` has `borderBottomWidth === "0px"` (verified in mlm-30 QA: both titles at y=69 at 1024 × 768 and 1440 × 900).
 
 ## TC-editor-panel-11: Fixed 640 px panel across every selection change (mlm-29)
 - **Preconditions**: long scene with at least one group, nothing selected, list scrolled to the middle.
@@ -109,9 +110,20 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
 - **Expected**: In every step the panel is 640 px, the 3D view has the same width as in step 1 (no flicker or canvas resize), and the objects column keeps its left edge. Steps 2–4 show the single-object, multiple-selection ("Selección múltiple") and group inspectors; steps 5 and 6 show the "NINGÚN OBJETO SELECCIONADO" empty state. Step 7: the column shows whatever the restored selection is (inspector or empty state) without changing width.
 - **Automation notes**: Playwright (canvas width needs real layout; verified in mlm-29 QA with Chrome at 1600 × 900: aside 640, canvas 960, regions at x=960 and x=1280 in every state). Record `canvas.getBoundingClientRect().width` and the "Objetos" region's `left` once and assert they are equal after each step; drive selection with row clicks, `keyboard.press("Escape")` and `mouse.click` on empty canvas.
 
-## TC-editor-panel-12: Narrow window with the fixed panel (mlm-29)
-- **Preconditions**: nothing selected.
+## TC-editor-panel-12: Smallest supported viewport, 1024 × 768 (mlm-29, mlm-30)
+- **Preconditions**: window 1024 × 768 (the smallest supported size; narrower windows are out of scope), a scene with two wood sheets.
 - **Steps**:
-  1. Resize the window to 900 px wide, then 700 px.
-- **Expected**: The panel stays 640 px with both columns, the 3D view takes the remaining width (260 px at 900, 60 px at 700) and the page doesn't scroll horizontally.
-- **Automation notes**: Playwright `setViewportSize`; assert the aside width is 640, canvas width is `innerWidth - 640` and `document.documentElement.scrollWidth === innerWidth`.
+  1. With nothing selected, look at the panel.
+  2. Click a wood sheet row, scroll the properties column down to the "Acciones" section.
+  3. Select both sheets (Ctrl/⌘ + A), then group them (Ctrl/⌘ + G).
+- **Expected**: The panel stays 640 px with both columns and the 3D view takes the remaining 384 px; the page doesn't scroll horizontally. Step 1: "NINGÚN OBJETO SELECCIONADO" and "OBJETOS" line up. Step 2: the single-object inspector is taller than the window and the properties column scrolls on its own (the objects column and the 3D view don't move); nothing in the panel is clipped or overlapping, the "Nueva categoría" button stays fully visible. Step 3: same for the multiple-selection and group inspectors.
+- **Automation notes**: Playwright `setViewportSize({ width: 1024, height: 768 })`; assert the aside width is 640, `document.documentElement.scrollWidth === innerWidth`, and for the "Propiedades" region `scrollHeight > clientHeight` with `overflowY === "auto"` when an object is selected (mlm-30 QA: 1104/719 single, 888/719 multiple/group) while the "Objetos" region's `scrollHeight === clientHeight`.
+
+## TC-editor-panel-13: First inspector title against "Objetos" with a selection (mlm-30)
+- **Preconditions**: two wood sheets, window 1440 × 900.
+- **Steps**:
+  1. Click one sheet row.
+  2. Ctrl/⌘ + A to select both.
+  3. Ctrl/⌘ + G to group them.
+- **Expected**: In every step the properties column shows the inspector header (icon + name, grey background, 16 px vertical padding) and then the "PROPIEDADES" section, whose header row is 24 px tall like the "OBJETOS" header. The inspector header's title row (icon + name) is at the same height as "OBJETOS" (fixed by hand after mlm-30 QA round 1 by changing the header padding from `py-3` to `py-4`); "PROPIEDADES" sits below the inspector header. Section titles, dividers and spacing look as before mlm-30 apart from the 8 px taller headers.
+- **Automation notes**: Playwright: compare the inspector header title's vertical center with the "Objetos" `h2` after each step (re-check the exact offset once, the fix wasn't measured in a browser) and the height of the first `section > :first-child` (24). jsdom can assert the heading order (`Propiedades`, `Posición`, `Rotación`, `Acciones`) per selection kind.
