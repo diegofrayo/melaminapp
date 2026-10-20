@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "linearis": {
+      "source": "linearis-oss/linearis",
+      "sourceType": "github",
+      "skillPath": "skills/linearis/SKILL.md",
+      "computedHash": "b9f0a1bbcf051ccda4874275ba085f8964624a139fde6059f24a3d81db16f59f"
+    }
+  }
+}
