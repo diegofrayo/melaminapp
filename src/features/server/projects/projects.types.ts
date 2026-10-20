@@ -19,7 +19,7 @@ export type ProjectSceneFile = {
 
 // --- RAW ---
 
-// Row of the "melaminapp"."projects" table
+// Row of the "melamina-3d"."projects" table
 export type RawProject = {
 	id: string;
 	name: string;
