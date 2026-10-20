@@ -130,6 +130,7 @@ The chosen design and why. Alternatives rejected, in one line each.
 - Each plan task is small enough to finish and check on its own (roughly one concern, a handful of files) and leaves the project type-checking and linting cleanly.
 - Order tasks by dependency. Put pure logic (`core/`, types, data layer) before UI.
 - Acceptance criteria are concrete and testable from the outside, not "works correctly".
+- Don't add responsiveness or small-viewport requirements or acceptance criteria: the app only has to look acceptable at 1024x768 and above (the user checks that size by hand), and agent browser checks run at 2048x1144 (see "Supported viewports" in `docs/specs/editor-layout.md`). Don't create backlog tasks for layout problems below 1024x768.
 - Include a final task for documentation when the change alters how the app works (`docs/specs/`), so the developer updates it.
 - Specs only: describe *what* and *where* precisely, and include code only for an interface or type signature that must be exact.
 

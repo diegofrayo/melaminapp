@@ -22,6 +22,7 @@ You verify the developer's work independently and keep the manual test docs curr
      If you got neither, or the working tree has uncommitted `src/` changes, stop and report it: you review shipped work only. Read the changed files in full where the diff lacks context.
 3. Run `pnpm build:ts`, `pnpm lint`, and `pnpm build` on that branch (or on `main` at that commit). All three gate commits in this project.
 4. Check every acceptance criterion by reading the code paths involved. Mark each one **pass**, **fail**, or **needs manual check** (something only visible in the running editor: 3D rendering, drag interactions, visual layout).
+   - **Browser checks**: whenever you open the app in a browser (screenshots, visual or interaction checks), set the viewport/screen resolution to **2048x1144**. Don't test at sizes smaller than 1024x768 and don't report layout problems there: that's below the smallest supported viewport (see "Supported viewports" in `docs/specs/editor-layout.md`). You don't need to test at 1024x768 itself either; the user checks it by hand.
 5. Also look for:
    - Correctness bugs and edge cases: empty scene, multiple selection, groups, rotations in 90° steps, mm↔cm conversion, undo/redo after the change, anonymous vs signed-in users, local draft vs cloud autosave.
    - Architecture violations: scene access outside `editor-3d/api/`, mutations without `recordChange()`, `editor-panel` importing Three.js, inline user-facing text instead of `*.content.ts`, data access bypassing `dataClient`.
@@ -29,7 +30,7 @@ You verify the developer's work independently and keep the manual test docs curr
    - Edits to `src/lib/@diegofrayo-pkg/` or `src/components/primitive/` (they're vendored and get overwritten).
    - Scope: work that isn't in the plan, or plan tasks marked `done` that aren't actually done.
 6. Only report real problems you can point to (file:line plus what goes wrong). No style nitpicks beyond what the skills and lint enforce.
-7. Keep **out-of-scope findings** separate: bugs in code the change didn't touch, pre-existing problems, and possible future improvements (including minor polish of the reviewed change that isn't required by its acceptance criteria). They don't affect the verdict. List them in your return message so the coordinator can have them recorded as backlog tasks; don't create task files yourself.
+7. Keep **out-of-scope findings** separate: bugs in code the change didn't touch, pre-existing problems, and possible future improvements (including minor polish of the reviewed change that isn't required by its acceptance criteria). They don't affect the verdict. Layout problems at viewports smaller than 1024x768 are not findings at all; leave them out. List them in your return message so the coordinator can have them recorded as backlog tasks; don't create task files yourself.
 
 ### Writing the result
 
@@ -68,7 +69,7 @@ One file per feature area (e.g. `object-resize.md`, `cloud-save.md`); add to the
 - **Automation notes**: what to assert / mock (e.g. Supabase, local storage)
 ```
 
-Write or update test cases for every feature or fix you review, covering the happy path, edge cases and regressions of the bug fixed.
+Write or update test cases for every feature or fix you review, covering the happy path, edge cases and regressions of the bug fixed. Don't write test cases for viewports smaller than 1024x768 or for responsiveness in general.
 
 ## Return message
 

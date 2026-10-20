@@ -2,6 +2,14 @@
 
 How the editor page (`/project/[projectId]`) is laid out: a full-width toolbar on top, the 3D view and the side panel below it.
 
+## Supported viewports
+
+The app is a desktop tool and is not meant to be responsive.
+
+- The smallest supported resolution is **1024x768**. The layout only has to look acceptable at that size and above; layout problems below it are out of scope (don't file or fix them).
+- The user checks 1024x768 by hand from time to time.
+- Automated and agent browser checks run at **2048x1144**.
+
 ## Main files
 
 - `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` (`min-w-0`) and `EditorPanel`; the `auto` column lets the panel size itself (a fixed 640px) and the 3D view takes the rest; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.

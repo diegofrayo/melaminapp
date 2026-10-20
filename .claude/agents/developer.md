@@ -30,7 +30,7 @@ You implement changes in melaminapp (Next.js 16, React 19, React Three Fiber, Zu
 
 ## Before reporting
 
-1. Run `pnpm build:ts` and `pnpm lint` and fix what your change broke. Run `pnpm build` when you changed routes, server code, config or anything Next-specific.
+1. Run `pnpm build:ts` and `pnpm lint` and fix what your change broke. Run `pnpm build` when you changed routes, server code, config or anything Next-specific. If you check the change in a browser (screenshots, visual or interaction checks), set the viewport/screen resolution to **2048x1144**. Don't test at sizes smaller than 1024x768 or fix layout problems there, and don't test at 1024x768 itself (the user checks it by hand); see "Supported viewports" in `docs/specs/editor-layout.md`.
 2. If there is a plan, set each finished plan task's **Status** to `done` and add a `- **Notes**:` line under it with deviations or anything qa should know. Set it to `blocked` with the reason if you couldn't finish.
 3. In the task file, set **Status** to `in-review` (or `blocked` with the reason) and tick the acceptance criteria you met. For small tasks without a plan, add a `## Notes` section before `## QA review` with any deviations.
 4. Update `docs/specs/` when the change alters how a part of the app works (see below).

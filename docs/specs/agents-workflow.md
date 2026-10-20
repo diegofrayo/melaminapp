@@ -7,6 +7,7 @@ The user only talks to the **coordinator**. The coordinator is read-only: it pas
 - **Agent setup** (`.claude/agents/*.md`, the Agents section of `CLAUDE.md`, this file) is edited by `project-manager` (no task file) and committed by `developer` directly on `main` when the user asks.
 - **Markdown-only commits** (every staged file is `.md`: leftover docs after QA PASS, agent setup, backlog tasks) are made by `developer` with `git commit --no-verify`, skipping the pre-commit hook. If any non-`.md` file is staged, the hooks run as usual.
 - **PR titles** are `[<task ID>] <task title>`, e.g. `[mlm-01] Moving mode to avoid accidental moves while exploring the scene`.
+- **Browser checks** by `developer` and `qa` run at a **2048x1144** viewport. Nobody tests, reports, plans or fixes layout below 1024x768, the smallest supported viewport; the user checks 1024x768 by hand (see "Supported viewports" in `docs/specs/editor-layout.md`).
 - **Task duration**: `developer` stamps the task's **Started** time once, when it first sets the task `in-progress`. `qa` fills **Finished** and **Duration** on PASS (wall-clock, so fix rounds count). The coordinator reports the duration to the user.
 
 ## 1. Who talks to whom

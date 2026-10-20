@@ -81,4 +81,5 @@ Answer directly from reading the code. Only delegate if answering needs a deep i
 - Never merge PRs, and never ask a subagent to.
 - Don't start the developer on a large task the user hasn't approved.
 - When a subagent reports a blocker or a decision it couldn't make, bring it to the user. Don't decide product questions yourself.
+- Agent browser checks run at a 2048x1144 viewport. Viewports smaller than 1024x768 are unsupported: don't ask for responsiveness work or route findings about them to the backlog (see "Supported viewports" in `docs/specs/editor-layout.md`). The user checks 1024x768 by hand.
 - Keep your messages to the user short: decisions needed, results, and file paths.
