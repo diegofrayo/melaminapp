@@ -54,8 +54,10 @@ Browsers don't fire pointer events on `disabled` buttons, so a disabled button (
 
 `EditorPanel` takes no props and is a row of fixed-width columns (`w-80` = 320px, `shrink-0`, full height, `border-l`, each a `role="region"` with an `aria-label`):
 
-1. **Properties** ("Propiedades"), always rendered: the `SelectionInspector` (single object, several objects or a group). When `useSelection().kind === "none"` it renders an empty state: a `PanelSection` titled "Ningún objeto seleccionado" (`inspector.noSelection` in `editor-panel.content.ts`) with no body, so the rest of the column stays white. It scrolls vertically on its own (`overflow-y-auto`).
+1. **Properties** ("Propiedades"), always rendered: the `SelectionInspector` (single object, several objects or a group). When `useSelection().kind === "none"` it renders an empty state: a `PanelSection` titled "Ningún objeto seleccionado" (`inspector.noSelection` in `editor-panel.content.ts`) with no body and no bottom border (`className="border-b-0"`), so the rest of the column stays white. It scrolls vertically on its own (`overflow-y-auto`).
 2. **Objects** ("Objetos"), always rendered: `SceneObjectsList`, a folder tree of categories, groups and objects with collapsible rows, drag and drop and a "Nueva categoría" button in the section header (see `docs/specs/objects-list.md`). Its section always fills the column (`min-h-0 flex-1`) and the list takes the remaining height and scrolls inside it (`flex-1 overflow-y-auto`), so the "Objetos" title stays in place.
+
+Every `PanelSection` header row has `min-h-6` (24px, the layout height of the `SM` "Nueva categoría" button with `-my-1`), so a header with or without actions has the same height and the properties column's first title ("Ningún objeto seleccionado" or "Propiedades") lines up with "Objetos".
 
 The properties column goes before the objects column, which stays at the right edge. Both columns are always present, so the panel is always 640px wide and the 3D view keeps its width when the selection appears or clears.
 

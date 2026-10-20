@@ -2,13 +2,13 @@
 
 - **ID**: mlm-31
 - **Type**: improvement
-- **Status**: todo
+- **Status**: archived
 - **Created**: 2026-10-19
 - **Source**: QA review of 9ceb461 (`docs/tasks/mlm-29-properties-column-always-visible.md`)
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: fix/mlm-31-narrow-3d-view-on-small-windows
-- **Plan**: `docs/plans/mlm-31-narrow-3d-view-on-small-windows.md` (to be written once the open question is answered)
+- **Plan**: none (archived before a plan was written)
 - **Shipped**: (filled by developer: commit hash or PR URL)
 - **Started**: (filled by developer: YYYY-MM-DD HH:MM)
 - **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
@@ -28,24 +28,28 @@ Since mlm-29, `EditorPanel` (`src/features/editor-panel/editor-panel.tsx:18-31`)
 
 Repro: open `/project/<uuid>` with nothing selected and resize the window to 700px wide.
 
+## Archived
+
+Archived on 2026-10-19 without implementing it. The user's decision:
+
+> i don't need that this app is fully responsive. i just want to this app looks acceptable in viewports with (1024x768), this is the smallest viewport supported. if a viewport is smaller than this, it does not matter that this app does not look good. I already tested the app in a viewport with those sizes and looks fine for me
+
+So the smallest supported viewport is 1024x768 (where the 3D view gets 384px next to the 640px panel), and the layout after mlm-29 is accepted as is. Narrower windows are out of scope.
+
 ## Proposed approach
 
-Pending the product decision below. Candidates:
+Not applicable (archived). The candidates considered were:
 
 - A minimum width for the 3D view (the page scrolls horizontally, or the panel shrinks, below it).
 - Collapse the properties column (back to the pre-mlm-29 behavior, or a toggle) below a breakpoint.
 - A user toggle to collapse/expand the properties column or the whole panel at any width.
 
-Once decided, refine this task and write the plan.
-
 ## Acceptance criteria
 
-- [ ] (To be defined once the open question is answered.) In a 700px-wide editor window, the 3D view is usable (its width meets the agreed minimum or the agreed collapse behavior applies).
-- [ ] On wide windows (e.g. 1440px) the panel behaves as after mlm-29.
-- [ ] `docs/specs/editor-layout.md` describes the narrow-window behavior.
+Not applicable (archived).
 
 ## Open questions
 
-- How should the editor behave on narrow windows: a minimum 3D view width, a properties column that collapses below a breakpoint (and at which width), a user toggle to collapse the panel/properties column, or something else?
+- ~~How should the editor behave on narrow windows: a minimum 3D view width, a properties column that collapses below a breakpoint (and at which width), a user toggle to collapse the panel/properties column, or something else?~~ Resolved: no narrow-window behavior is needed. The smallest supported viewport is 1024x768, which the user tested and accepted; smaller viewports don't need to look good (see **Archived**).
 
 ## QA review

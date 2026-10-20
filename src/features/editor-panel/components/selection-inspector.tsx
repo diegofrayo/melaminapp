@@ -12,7 +12,14 @@ function SelectionInspector(): React.ReactElement {
 	const selection = useSelection();
 
 	if (selection.kind === "none") {
-		return <PanelSection title={content.inspector.noSelection.value}>{null}</PanelSection>;
+		return (
+			<PanelSection
+				className="border-b-0"
+				title={content.inspector.noSelection.value}
+			>
+				{null}
+			</PanelSection>
+		);
 	}
 	if (selection.kind === "object") return <ObjectInspector object={selection.object} />;
 

@@ -19,7 +19,7 @@ function PanelSection({ actions, children, className, title }: PanelSectionProps
 
 	return (
 		<section className={classes.section}>
-			<Box className="flex items-center justify-between gap-2">
+			<Box className="flex min-h-6 items-center justify-between gap-2">
 				<Title
 					as="h2"
 					className="text-xs tracking-wide text-neutral-500 uppercase"
