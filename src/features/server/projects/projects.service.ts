@@ -195,7 +195,7 @@ const ProjectsDataMapper = {
 // --- UTILS ---
 
 function projectsTable(supabase: SupabaseClient): ReturnType<SupabaseClient["from"]> {
-	return supabase.schema("melaminapp").from("projects");
+	return supabase.schema("melamina-3d").from("projects");
 }
 
 // Archived projects can't be changed
