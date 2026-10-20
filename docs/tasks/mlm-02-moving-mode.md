@@ -9,7 +9,7 @@
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-02-moving-mode
 - **Plan**: `docs/plans/mlm-02-moving-mode.md`
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/1 (T1-T3 in 92dd7a5, T4-T6 in cb3705e)
+- **Shipped**: https://github.com/diegofrayo/melaminapp/pull/1 (T1-T3 in 92dd7a5, T4-T6 in cb3705e)
 
 ## Request
 

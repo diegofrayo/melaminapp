@@ -195,7 +195,7 @@ const ProjectsDataMapper = {
 // --- UTILS ---
 
 function projectsTable(supabase: SupabaseClient): ReturnType<SupabaseClient["from"]> {
-	return supabase.schema("melamina-3d").from("projects");
+	return supabase.schema("melaminapp").from("projects");
 }
 
 // Archived projects can't be changed
@@ -215,5 +215,5 @@ async function findActiveProject(supabase: SupabaseClient, projectId: string): P
 type GetSceneFilePathParams = Pick<RawProject, "id" | "name" | "user_id">;
 
 function getSceneFilePath({ id, name, user_id: userId }: GetSceneFilePathParams): string {
-	return `melamina-3d/projects/${userId}/${generateSlug(name) || "project"}-${id}.json`;
+	return `melaminapp/projects/${userId}/${generateSlug(name) || "project"}-${id}.json`;
 }

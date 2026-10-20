@@ -6,9 +6,9 @@
 - **Created**: 2026-10-19
 - **Source**: user request (extends mlm-22: `docs/tasks/mlm-22-objects-list-categories.md`, plan `docs/plans/mlm-22-objects-list-categories.md`, spec `docs/specs/objects-list.md`)
 - **Size**: small
-- **Ship**: branch + PR (on the existing mlm-22 branch, updating the open PR https://github.com/diegofrayo/melamina-3d/pull/6; don't create a new branch or PR, and don't ship on `main`)
+- **Ship**: branch + PR (on the existing mlm-22 branch, updating the open PR https://github.com/diegofrayo/melaminapp/pull/6; don't create a new branch or PR, and don't ship on `main`)
 - **Branch**: feat/mlm-22-objects-list-categories
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/6 (commit 5ab18a6)
+- **Shipped**: https://github.com/diegofrayo/melaminapp/pull/6 (commit 5ab18a6)
 - **Started**: 2026-10-19 18:40
 - **Finished**: 2026-10-19 18:45
 - **Duration**: 5m

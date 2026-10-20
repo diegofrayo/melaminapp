@@ -76,7 +76,7 @@ function SceneObjectsList(): React.ReactElement {
 	// --- STYLES ---
 	const classes = {
 		list: cn(
-			"flex flex-1 flex-col gap-0.5 overflow-y-auto rounded-md pr-2",
+			"flex flex-1 flex-col gap-1.5 overflow-y-auto rounded-md py-0.5 pr-2 pl-0.5",
 			rootDropZone.isActive && "bg-neutral-50 ring-1 ring-neutral-300",
 		),
 	};

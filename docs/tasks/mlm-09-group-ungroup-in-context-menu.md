@@ -9,7 +9,7 @@
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-09-group-ungroup-in-context-menu
 - **Plan**: `docs/plans/mlm-09-group-ungroup-in-context-menu.md`
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/2
+- **Shipped**: https://github.com/diegofrayo/melaminapp/pull/2
 - **Started**: 2026-10-19 11:06
 - **Finished**: 2026-10-19 11:12
 - **Duration**: 6m

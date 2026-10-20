@@ -4,7 +4,7 @@
 - **Type**: refactor
 - **Status**: todo
 - **Created**: 2026-10-19
-- **Source**: QA review of https://github.com/diegofrayo/melamina-3d/pull/4 (`docs/tasks/mlm-14-editor-top-toolbar.md`)
+- **Source**: QA review of https://github.com/diegofrayo/melaminapp/pull/4 (`docs/tasks/mlm-14-editor-top-toolbar.md`)
 - **Size**: small
 - **Ship**: main
 - **Shipped**: (filled by developer: commit hash or PR URL)

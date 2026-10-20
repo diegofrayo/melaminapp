@@ -4,7 +4,7 @@
 - **Type**: bug
 - **Status**: todo
 - **Created**: 2026-10-19
-- **Source**: QA review of https://github.com/diegofrayo/melamina-3d/pull/3 (`docs/tasks/mlm-11-wood-sheet-textures.md`)
+- **Source**: QA review of https://github.com/diegofrayo/melaminapp/pull/3 (`docs/tasks/mlm-11-wood-sheet-textures.md`)
 - **Size**: large
 - **Ship**: branch + PR
 - **Branch**: fix/mlm-13-validate-imported-object-props

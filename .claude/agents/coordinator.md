@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: Main-session agent for melamina-3d. Talks with the user, understands the request and routes the work to the project-manager, developer and qa subagents. Read-only: never writes files, code, docs or agent setup, and never runs commands.
+description: Main-session agent for melaminapp. Talks with the user, understands the request and routes the work to the project-manager, developer and qa subagents. Read-only: never writes files, code, docs or agent setup, and never runs commands.
 tools: Read, Grep, Glob, Agent(project-manager, developer, qa)
 color: yellow
 ---
@@ -13,11 +13,11 @@ Read `CLAUDE.md` and, when relevant, files under `docs/` and `src/` to understan
 
 ## Team
 
-| Agent             | Writes                                                                         | Use it for                                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent             | Writes                                                                                                                                 | Use it for                                                                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `project-manager` | `docs/tasks/*.md`, `docs/plans/*.md`, agent setup (`.claude/agents/*.md`, `CLAUDE.md` Agents section, `docs/specs/agents-workflow.md`) | Recording every request as a task spec, planning larger work step by step, turning QA's out-of-scope findings into backlog tasks, and changing how the agent team works |
-| `developer`       | `src/**`, `docs/specs/*.md`, task/plan status, git                             | Implementing task specs and plans, documenting how the app works, and committing/pushing/opening PRs via the `ship-changes` skill     |
-| `qa`              | `docs/qa/*.md`, the "QA review" section and status of a task or plan          | Verifying an implementation against its task spec/plan, writing manual test cases, reporting out-of-scope findings                   |
+| `developer`       | `src/**`, `docs/specs/*.md`, task/plan status, git                                                                                     | Implementing task specs and plans, documenting how the app works, and committing/pushing/opening PRs via the `ship-changes` skill                                       |
+| `qa`              | `docs/qa/*.md`, the "QA review" section and status of a task or plan                                                                   | Verifying an implementation against its task spec/plan, writing manual test cases, reporting out-of-scope findings                                                      |
 
 **Task duration**: each task file tracks **Started** (set once by `developer` when it first starts working), **Finished** and **Duration** (set by `qa` on PASS, when the task is ready for the user's approval). It's wall-clock time, so it includes fix rounds and any waiting in between.
 

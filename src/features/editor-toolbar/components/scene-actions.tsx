@@ -233,5 +233,5 @@ export function FileActions({
 function getExportFileName(name: string | undefined): string {
 	const safeName = name?.replace(/[\\/:*?"<>|]/g, "-").trim() ?? "";
 
-	return safeName === "" ? `melamina-3d-${new Date().toISOString().slice(0, 10)}` : safeName;
+	return safeName === "" ? `melaminapp-${new Date().toISOString().slice(0, 10)}` : safeName;
 }

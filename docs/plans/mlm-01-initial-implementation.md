@@ -1,4 +1,4 @@
-# Melamina 3D — Implementation Plan
+# Melaminapp — Implementation Plan
 
 A web-based 3D editor for designing melamine furniture. It is meant as a simpler alternative to SketchUp for personal projects: moving, resizing and bringing boards together to build furniture should be easy.
 

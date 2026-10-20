@@ -7,7 +7,7 @@ type SceneDraftStorage = ReturnType<typeof BrowserStorageManager.createItem<RawS
 // NOTE: Never change these keys once released, or the drafts already saved in the users' browsers are lost
 export function getSceneDraftStorage(projectId: string | null): SceneDraftStorage {
 	return BrowserStorageManager.createItem<RawSceneDraft | null>({
-		key: projectId === null ? "melamina-3d:draft" : `melamina-3d:draft:${projectId}`,
+		key: projectId === null ? "melaminapp:draft" : `melaminapp:draft:${projectId}`,
 		value: null,
 	});
 }

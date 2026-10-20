@@ -1,4 +1,4 @@
-# melamina-3d
+# melaminapp
 
 ## 🪵 About
 
@@ -55,9 +55,9 @@ See [docs/plans/mlm-01-initial-implementation.md](docs/plans/mlm-01-initial-impl
    | `WEBSITE_URL`               | Public URL of the app, used in the magic link redirects |
 
 3. Set up Supabase:
-   - Run the migrations in [supabase/migrations](supabase/migrations). They create the `melamina-3d` schema with the `projects` table and its row level security policies.
-   - Expose the `melamina-3d` schema in the Data API settings.
-   - Create a private storage bucket called `dfrz-private`. Each project's scene is saved there at `melamina-3d/projects/<user_id>/<project-name>-<project-id>.json`.
+   - Run the migrations in [supabase/migrations](supabase/migrations). They create the `melaminapp` schema with the `projects` table and its row level security policies.
+   - Expose the `melaminapp` schema in the Data API settings.
+   - Create a private storage bucket called `dfrz-private`. Each project's scene is saved there at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`.
 
 4. Start the development server:
 
@@ -65,7 +65,7 @@ See [docs/plans/mlm-01-initial-implementation.md](docs/plans/mlm-01-initial-impl
    pnpm dev
    ```
 
-   This runs Next.js through [portless](https://www.npmjs.com/package/portless), which serves the app at `melamina-3d.local`. If you don't use portless, run `pnpm exec next dev` instead and open http://localhost:3000.
+   This runs Next.js through [portless](https://www.npmjs.com/package/portless), which serves the app at `melaminapp.local`. If you don't use portless, run `pnpm exec next dev` instead and open http://localhost:3000.
 
 5. Optional: install the Git hooks, so every commit is type-checked, linted, formatted and built first:
 

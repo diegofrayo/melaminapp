@@ -1,5 +1,5 @@
 {
-	"name": "melamina-3d",
+	"name": "melaminapp",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -7,7 +7,7 @@
 		"===== SETUP =====": "",
 		"husky:install": "husky",
 		"===== DEV =====": "",
-		"dev": "portless --lan melamina-3d next dev",
+		"dev": "portless --lan melaminapp next dev",
 		"build:ts": "node node_modules/typescript-7/bin/tsc --noEmit",
 		"===== PROD =====": "",
 		"build": "next build",

@@ -10,7 +10,7 @@ export type ProjectDetails = {
 
 // Same format as the scene files exported from the editor, so they can be imported back
 export type ProjectSceneFile = {
-	app: "melamina-3d";
+	app: "melaminapp";
 	version: number;
 	categories: unknown[];
 	groups: unknown[];
@@ -19,7 +19,7 @@ export type ProjectSceneFile = {
 
 // --- RAW ---
 
-// Row of the "melamina-3d"."projects" table
+// Row of the "melaminapp"."projects" table
 export type RawProject = {
 	id: string;
 	name: string;

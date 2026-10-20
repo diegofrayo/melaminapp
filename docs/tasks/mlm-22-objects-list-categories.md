@@ -9,7 +9,7 @@
 - **Ship**: branch + PR
 - **Branch**: feat/mlm-22-objects-list-categories
 - **Plan**: `docs/plans/mlm-22-objects-list-categories.md`
-- **Shipped**: https://github.com/diegofrayo/melamina-3d/pull/6
+- **Shipped**: https://github.com/diegofrayo/melaminapp/pull/6
 - **Started**: 2026-10-19 17:35
 - **Finished**: 2026-10-19 17:58
 - **Duration**: 23m
