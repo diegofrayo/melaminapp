@@ -45,6 +45,7 @@ const editorPanelContent = {
 			name: t({ es: "Nombre" }),
 			inGroup: t({ es: "en" }),
 			properties: t({ es: "Propiedades" }),
+			noSelection: t({ es: "Ningún objeto seleccionado" }),
 			position: t({ es: "Posición" }),
 			rotation: t({ es: "Rotación" }),
 			actions: t({ es: "Acciones" }),

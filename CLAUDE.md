@@ -37,7 +37,7 @@ ESLint is strict (`eslint.config.mts`): kebab-case filenames everywhere under `s
 
 ### Editor panel (`src/features/editor-panel/`)
 
-DOM side panel on the right of the editor page, a row of 320px columns: the properties column (inspectors), shown only while something is selected, then the objects column (objects list with drag-to-reorder), always at the right edge; the panel sizes itself (320px or 640px) and the 3D view takes the rest. It never touches Three.js; it talks to the editor only through `editorCommands`/queries/hooks.
+DOM side panel on the right of the editor page, a row of two 320px columns: the properties column (inspectors), always shown (an empty state titled "Ningún objeto seleccionado" when nothing is selected), then the objects column (objects list with drag-to-reorder) at the right edge; the panel is 640px and the 3D view takes the rest. It never touches Three.js; it talks to the editor only through `editorCommands`/queries/hooks.
 
 ### Editor toolbar (`src/features/editor-toolbar/`)
 
