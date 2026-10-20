@@ -2,15 +2,15 @@
 
 - **ID**: mlm-29
 - **Type**: improvement
-- **Status**: in-review
+- **Status**: done
 - **Created**: 2026-10-19
 - **Source**: user request
 - **Size**: small
 - **Ship**: main
-- **Shipped**: (filled by developer: commit hash or PR URL)
+- **Shipped**: 9ceb461 (main)
 - **Started**: 2026-10-19 21:52
-- **Finished**: (filled by qa on PASS: YYYY-MM-DD HH:MM)
-- **Duration**: (filled by qa on PASS, e.g. 1h 25m)
+- **Finished**: 2026-10-19 22:00
+- **Duration**: 8m
 
 ## Request
 
@@ -57,3 +57,13 @@ Rejected:
 - The 640px width and the visual match with the "Objetos" title were checked by reading the code (same `PanelSection` and `w-80` columns), not in a browser.
 
 ## QA review
+
+### Round 1: 2026-10-19: PASS
+
+- Checks: build:ts ✅, lint ✅ (0 errors, 10 pre-existing warnings in vendored code), build ✅
+- Criteria: AC1 ✅ · AC2 ✅ · AC3 ✅ · AC4 ✅ · AC5 ✅ · AC6 ✅ · AC7 ✅
+- Verified in a browser (Playwright + Chrome against `next start`, 1600 × 900): panel 640 px and canvas 960 px in every state (empty scene, single object, Ctrl/⌘ multi-selection, group, Escape, click on empty canvas, undo); both regions 320 px, "Propiedades" at x=960 and "Objetos" at x=1280 in every state; empty state renders "NINGÚN OBJETO SELECCIONADO" with the same font size (12 px), weight, color, letter spacing, uppercase and 16 px section padding as "OBJETOS". The title sits 4 px higher than "OBJETOS" (see out of scope).
+- Issues: none.
+- Out of scope (sent to backlog):
+  - Empty-state title is 4 px higher than the "Objetos" title, and its section's bottom border has no counterpart in the objects column (the "Nueva categoría" button makes the objects header row taller).
+  - With the fixed 640 px panel the 3D view gets very narrow on small windows (260 px at a 900 px window, 60 px at 700 px); there's no minimum canvas width or collapsible column.
