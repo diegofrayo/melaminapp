@@ -30,6 +30,7 @@ export const objectCommands = {
 					: getInsertionPosition({ size, target }),
 			rotation,
 			groupId: null,
+			categoryId: null,
 			isHidden: false,
 		} as SceneObject;
 

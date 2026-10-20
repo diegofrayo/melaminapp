@@ -6,6 +6,8 @@ export type GetSessionResponse = {
 
 // NOTE: The scene isn't validated by the API, the client validates it
 export type GetCloudProjectSceneResponse = {
+	// Missing when the API runs an older version
+	categories?: unknown[];
 	groups: unknown[];
 	objects: unknown[];
 };

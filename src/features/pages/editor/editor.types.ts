@@ -3,6 +3,7 @@
 export type EditorPageProject = {
 	id: string;
 	name: string;
+	categories: unknown[];
 	groups: unknown[];
 	objects: unknown[];
 };

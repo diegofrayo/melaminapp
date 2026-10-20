@@ -14,7 +14,7 @@ type RouteContext = {
 	params: Promise<{ projectId: string }>;
 };
 
-// Returns the scene of a project, as it's stored in the private bucket (`{ groups, objects }`).
+// Returns the scene of a project, as it's stored in the private bucket (`{ categories, groups, objects }`).
 // The scene is empty when the project was created but its scene was never saved.
 export async function GET(_request: NextRequest, context: RouteContext): Promise<NextResponse> {
 	try {
@@ -27,6 +27,7 @@ export async function GET(_request: NextRequest, context: RouteContext): Promise
 		if (result === null) throw new ApiError(404, "Project not found");
 
 		return NextResponse.json({
+			categories: result.sceneFile?.categories ?? [],
 			groups: result.sceneFile?.groups ?? [],
 			objects: result.sceneFile?.objects ?? [],
 		});
@@ -36,7 +37,7 @@ export async function GET(_request: NextRequest, context: RouteContext): Promise
 }
 
 // Saves the scene of a project as a JSON file in the private bucket.
-// Body: the scene file, in the same format the editor exports (`{ app, version, groups, objects }`).
+// Body: the scene file, in the same format the editor exports (`{ app, version, categories, groups, objects }`).
 export async function PUT(request: NextRequest, context: RouteContext): Promise<NextResponse> {
 	try {
 		const projectId = parseProjectId((await context.params).projectId);

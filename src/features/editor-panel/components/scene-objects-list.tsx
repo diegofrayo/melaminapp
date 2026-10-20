@@ -3,56 +3,95 @@ import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
 
-import { Box, Button, Icon, Paragraph, RenameInput } from "~/components/primitive";
+import { Button, Icon, Paragraph } from "~/components/primitive";
 import {
 	editorCommands,
+	getObjectCategoryId,
+	useSceneCategories,
 	useSceneGroups,
 	useSceneObjects,
 	useSelectedObjectIds,
 	useSelection,
-	type ListDropPosition,
 	type SceneGroup,
 	type SceneObject,
+	type Selection,
 } from "~/features/editor-3d";
 
-import { useSortableListItem } from "../hooks/use-sortable-list-item";
-import { isToggleClick } from "../utils/is-toggle-click";
+import { useListDropZone } from "../hooks/use-list-drop-zone";
+import { useObjectsListExpansion } from "../hooks/use-objects-list-expansion";
+import { getObjectsTree } from "../utils/get-objects-tree";
+import type { DraggedListItem } from "../utils/list-drag-state";
+import {
+	CATEGORIZABLE_LIST_IDS,
+	moveDraggedItemToCategory,
+	OBJECTS_LIST_IDS,
+} from "../utils/objects-list-ids";
 import { scrollIntoViewWithin } from "../utils/scroll-into-view-within";
-import DragHandle from "./drag-handle";
-import DropIndicator from "./drop-indicator";
-import ListItemLabel from "./list-item-label";
+import CategoryListItem from "./category-list-item";
+import CreateCategoryButton from "./create-category-button";
+import GroupListItem from "./group-list-item";
 import ObjectListItem from "./object-list-item";
 import PanelSection from "./panel-section";
-import VisibilityToggle from "./visibility-toggle";
 
-// Objects tree: groups (pieces of furniture) with their objects, followed by the ungrouped objects.
-// Items can be reordered by dragging them, but only within their own list (groups among groups,
-// objects among the objects of the same group), so reordering never changes how objects are grouped.
+// Objects tree: categories (folders) with their groups and ungrouped objects, then the groups
+// (pieces of furniture) and ungrouped objects without a category. Categories and groups can be
+// collapsed. Items are reordered by dragging them next to an item of their own list (categories
+// among categories, groups among groups, ungrouped objects among ungrouped objects, the objects of a
+// group within the group), and groups and ungrouped objects can be dropped into a category or into
+// the empty area of the list (the root). Reordering never changes how objects are grouped.
 function SceneObjectsList(): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
+	const categories = useSceneCategories();
 	const objects = useSceneObjects();
 	const groups = useSceneGroups();
 	const selectedObjectIds = useSelectedObjectIds();
 	const selection = useSelection();
+	const expansion = useObjectsListExpansion();
+	const rootDropZone = useListDropZone({
+		acceptedListIds: CATEGORIZABLE_LIST_IDS,
+		acceptsSelectionDrags: true,
+		onDrop: handleRootDrop,
+	});
 
 	// --- STATES & REFS ---
 	const listRef = useRef<HTMLUListElement>(null);
+	const [revealedItemId, setRevealedItemId] = useState<string | undefined>(undefined);
 
 	// --- COMPUTED STATES ---
-	const ungroupedObjects = objects.filter((object) => object.groupId === null);
+	const tree = getObjectsTree({ categories, groups, objects });
 	const selectedGroupId = selection.kind === "group" ? selection.group.id : null;
 	const hiddenObjectsCount = objects.filter((object) => object.isHidden).length;
 	const [firstSelectedObjectId] = selectedObjectIds;
 	const selectedItemId = selectedGroupId === null ? firstSelectedObjectId : selectedGroupId;
+
+	// NOTE: Objects can be selected from the 3D view, so the row of the selected item is revealed
+	//       (its category and group expanded) when the selection changes. It's done while rendering
+	//       (instead of in an effect) so the row is already in the DOM when the scroll effect runs.
+	if (selectedItemId !== revealedItemId) {
+		setRevealedItemId(selectedItemId);
+		expansion.expand(getRevealTarget({ firstSelectedObjectId, groups, objects, selection }));
+	}
+
+	// --- STYLES ---
+	const classes = {
+		list: cn(
+			"flex flex-1 flex-col gap-0.5 overflow-y-auto rounded-md pr-2",
+			rootDropZone.isActive && "bg-neutral-50 ring-1 ring-neutral-300",
+		),
+	};
 
 	// --- HANDLERS ---
 	function handleShowAllClick(): void {
 		editorCommands.showAllObjects();
 	}
 
+	function handleRootDrop(draggedItem: DraggedListItem): void {
+		moveDraggedItemToCategory({ categoryId: null, draggedItem });
+	}
+
 	// --- EFFECTS ---
-	// NOTE: Objects can be selected from the 3D view, so the list follows the selection
+	// NOTE: Toggling a category or a group by hand doesn't change the selection, so it never scrolls
 	useEffect(
 		function scrollToSelectedItem() {
 			const container = listRef.current;
@@ -66,6 +105,7 @@ function SceneObjectsList(): React.ReactElement {
 
 	return (
 		<PanelSection
+			actions={<CreateCategoryButton />}
 			className="min-h-0 flex-1"
 			title={content.objectsList.title.value}
 		>
@@ -74,22 +114,37 @@ function SceneObjectsList(): React.ReactElement {
 			)}
 			<ul
 				ref={listRef}
-				className="flex flex-1 flex-col gap-0.5 overflow-y-auto pr-2"
+				className={classes.list}
+				{...rootDropZone.dropZoneProps}
 			>
-				{groups.map((group) => (
-					<GroupListItem
-						key={group.id}
-						group={group}
-						isSelected={group.id === selectedGroupId}
-						objects={objects.filter((object) => object.groupId === group.id)}
+				{tree.categories.map((treeCategory) => (
+					<CategoryListItem
+						key={treeCategory.category.id}
+						isExpanded={expansion.isCategoryExpanded(treeCategory.category.id)}
+						isGroupExpanded={expansion.isGroupExpanded}
+						selectedGroupId={selectedGroupId}
 						selectedObjectIds={selectedObjectIds}
+						treeCategory={treeCategory}
+						onGroupToggle={expansion.toggleGroup}
+						onToggle={expansion.toggleCategory}
 					/>
 				))}
-				{ungroupedObjects.map((object) => (
+				{tree.groups.map((treeGroup) => (
+					<GroupListItem
+						key={treeGroup.group.id}
+						group={treeGroup.group}
+						isExpanded={expansion.isGroupExpanded(treeGroup.group.id)}
+						isSelected={treeGroup.group.id === selectedGroupId}
+						objects={treeGroup.objects}
+						selectedObjectIds={selectedObjectIds}
+						onToggle={expansion.toggleGroup}
+					/>
+				))}
+				{tree.objects.map((object) => (
 					<ObjectListItem
 						key={object.id}
 						isSelected={selectedObjectIds.includes(object.id)}
-						listId={UNGROUPED_OBJECTS_LIST_ID}
+						listId={OBJECTS_LIST_IDS.ungroupedObjects}
 						object={object}
 					/>
 				))}
@@ -112,126 +167,33 @@ function SceneObjectsList(): React.ReactElement {
 
 export default SceneObjectsList;
 
-// --- COMPONENTS ---
+// --- UTILS ---
 
-type GroupListItemProps = {
-	group: SceneGroup;
-	isSelected: boolean;
+type GetRevealTargetParams = {
+	firstSelectedObjectId: string | undefined;
+	groups: SceneGroup[];
 	objects: SceneObject[];
-	selectedObjectIds: string[];
+	selection: Selection;
 };
 
-function GroupListItem({
-	group,
-	isSelected,
+type GetRevealTargetReturn = {
+	categoryId: string | null;
+	groupId: string | null;
+};
+
+// Category and group to expand so the row of the selected item is visible: a selected group is shown
+// as its own row, so only its category is expanded; a selected object also needs its group expanded
+function getRevealTarget({
+	firstSelectedObjectId,
+	groups,
 	objects,
-	selectedObjectIds,
-}: GroupListItemProps): React.ReactElement {
-	// --- HOOKS ---
-	const content = useIntlayer("editor-panel");
+	selection,
+}: GetRevealTargetParams): GetRevealTargetReturn {
+	if (selection.kind === "group") return { categoryId: selection.group.categoryId, groupId: null };
 
-	const { dragHandleProps, dropPosition, dropTargetProps, isDragged } = useSortableListItem({
-		id: group.id,
-		listId: GROUPS_LIST_ID,
-		onMove: handleMove,
-	});
+	const object = objects.find(({ id }) => id === firstSelectedObjectId);
 
-	// --- STATES & REFS ---
-	const [isRenaming, setIsRenaming] = useState(false);
+	if (object === undefined) return { categoryId: null, groupId: null };
 
-	// --- COMPUTED STATES ---
-	const isHidden = objects.every((object) => object.isHidden);
-
-	// --- STYLES ---
-	const classes = {
-		item: cn("relative", isDragged && "opacity-40"),
-		row: cn("group/row flex items-center", isHidden && "opacity-50", isRenaming && "py-px pl-1"),
-		button: cn("min-w-0 flex-1 justify-start", isSelected && "bg-sky-100 text-sky-900 hover:bg-sky-100"),
-	};
-
-	// --- HANDLERS ---
-	function handleClick(event: React.MouseEvent): void {
-		const [firstObject] = objects;
-
-		if (isToggleClick(event) && firstObject) {
-			editorCommands.selectObject(firstObject.id, { mode: "toggle" });
-		} else {
-			editorCommands.selectGroup(group.id);
-		}
-	}
-
-	function handleDoubleClick(): void {
-		setIsRenaming(true);
-	}
-
-	function handleRename(name: string): void {
-		editorCommands.renameGroup(group.id, name);
-	}
-
-	function handleRenameFinish(): void {
-		setIsRenaming(false);
-	}
-
-	function handleMove(draggedId: string, position: ListDropPosition): void {
-		editorCommands.moveGroupInList(draggedId, { position, targetId: group.id });
-	}
-
-	return (
-		<li
-			className={classes.item}
-			{...dropTargetProps}
-		>
-			{dropPosition !== null && <DropIndicator position={dropPosition} />}
-			<Box
-				className={classes.row}
-				data-list-item-id={group.id}
-			>
-				<DragHandle {...dragHandleProps} />
-				{isRenaming && (
-					<RenameInput
-						label={`${content.objectsList.rename.value} ${group.name}`}
-						name={group.name}
-						onFinish={handleRenameFinish}
-						onRename={handleRename}
-					/>
-				)}
-				{!isRenaming && (
-					<Button
-						aria-pressed={isSelected}
-						className={classes.button}
-						size="SM"
-						title={content.objectsList.doubleClickToRename.value}
-						variant="GHOST"
-						onClick={handleClick}
-						onDoubleClick={handleDoubleClick}
-					>
-						<ListItemLabel
-							icon="FURNITURE"
-							name={group.name}
-						/>
-					</Button>
-				)}
-				<VisibilityToggle
-					isHidden={isHidden}
-					label={group.name}
-					objectIds={objects.map(({ id }) => id)}
-				/>
-			</Box>
-			<ul className="ml-4 flex flex-col gap-0.5 border-l border-neutral-200 pl-1">
-				{objects.map((object) => (
-					<ObjectListItem
-						key={object.id}
-						isSelected={!isSelected && selectedObjectIds.includes(object.id)}
-						listId={group.id}
-						object={object}
-					/>
-				))}
-			</ul>
-		</li>
-	);
+	return { categoryId: getObjectCategoryId({ groups, object }), groupId: object.groupId };
 }
-
-// --- CONSTANTS ---
-
-const GROUPS_LIST_ID = "groups";
-const UNGROUPED_OBJECTS_LIST_ID = "ungrouped-objects";

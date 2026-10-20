@@ -10,14 +10,23 @@ export type SceneObject =
 
 export type SceneObjectType = SceneObject["type"];
 
-// A set of objects that behave as a single piece of furniture. Objects reference it with `groupId`.
-export type SceneGroup = {
+// A folder of the objects list, to organize the scene. It contains whole groups and ungrouped objects,
+// which reference it with `categoryId`. Categories don't nest, and they stay when they're empty.
+export type SceneCategory = {
 	id: string;
 	name: string;
 };
 
+// A set of objects that behave as a single piece of furniture. Objects reference it with `groupId`.
+export type SceneGroup = {
+	id: string;
+	name: string;
+	categoryId: string | null;
+};
+
 // Everything that is saved, exported and included in the undo history
 export type SceneDocument = {
+	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
 };

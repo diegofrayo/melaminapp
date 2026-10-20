@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
+import type { SceneCategory, SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { useHistoryStore } from "../store/history-store";
 import { useInteractionStore } from "../store/interaction-store";
@@ -8,6 +8,10 @@ import { getSelection, type Selection } from "../store/selection";
 
 export function useSceneObjects(): SceneObject[] {
 	return useEditorStore((state) => state.objects);
+}
+
+export function useSceneCategories(): SceneCategory[] {
+	return useEditorStore((state) => state.categories);
 }
 
 export function useSceneGroups(): SceneGroup[] {

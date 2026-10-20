@@ -1,13 +1,18 @@
 export {
+	type CategoryNameError,
 	editorCommands,
 	editorQueries,
+	getObjectCategoryId,
+	getSelectionItems,
 	type ListDropPosition,
+	type MoveItemToCategoryParams,
 	type Selection,
 	useCanRedo,
 	useCanUndo,
 	useIsBoxSelectionActive,
 	useIsMovingModeActive,
 	useRenamingObjectId,
+	useSceneCategories,
 	useSceneGroups,
 	useSceneObjects,
 	useSelectedObjectIds,
@@ -19,6 +24,7 @@ export { formatCentimeters } from "./core/units";
 export { getObjectBox, getObjectDefinition, getObjectDefinitions } from "./objects/registry";
 export { parseSceneDocument } from "./objects/scene-file";
 export type {
+	SceneCategory,
 	SceneDocument,
 	SceneGroup,
 	SceneObject,

@@ -46,7 +46,11 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 				const savedDocument =
 					savedProject === null
 						? null
-						: parseSceneDocument({ groups: savedProject.groups, objects: savedProject.objects });
+						: parseSceneDocument({
+								categories: savedProject.categories,
+								groups: savedProject.groups,
+								objects: savedProject.objects,
+							});
 
 				if (isUnmounted) return;
 
@@ -65,7 +69,10 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 
 				// NOTE: The editor store outlives the page, so the scene is always replaced (also with an
 				//       empty one), otherwise the scene of the previous project would stay
-				editorCommands.restoreScene(draft ?? savedDocument ?? { groups: [], objects: [] });
+				editorCommands.setSceneId(projectId);
+				editorCommands.restoreScene(
+					draft ?? savedDocument ?? { categories: [], groups: [], objects: [] },
+				);
 
 				unsubscribeFromScene = editorQueries.subscribeToScene(scheduleDraftSave);
 			}
@@ -107,7 +114,7 @@ async function findDraft({ draftProjectId, isNewProject }: FindDraftParams): Pro
 }
 
 async function saveDraft(draftProjectId: string | null): Promise<void> {
-	const { groups, objects } = editorQueries.getSceneDocument();
+	const { categories, groups, objects } = editorQueries.getSceneDocument();
 
-	await dataClient.sceneDrafts.save(draftProjectId, { groups, objects });
+	await dataClient.sceneDrafts.save(draftProjectId, { categories, groups, objects });
 }

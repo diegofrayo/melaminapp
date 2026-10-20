@@ -24,6 +24,7 @@ export async function loadEditorPage(projectId: string): Promise<LoadEditorPageR
 		project: {
 			id: result.project.id,
 			name: result.project.name,
+			categories: result.sceneFile?.categories ?? [],
 			groups: result.sceneFile?.groups ?? [],
 			objects: result.sceneFile?.objects ?? [],
 		},

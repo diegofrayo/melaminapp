@@ -5,17 +5,19 @@ import type { RawSceneDraft } from "../../common/local-storage.types";
 
 export const SceneDraftsDataMapper = {
 	toDomain(rawSceneDraft: RawSceneDraft): SceneDraft {
-		const { groups, objects } = parseSceneDocument({
+		const { categories, groups, objects } = parseSceneDocument({
+			categories: rawSceneDraft.categories,
 			groups: rawSceneDraft.groups,
 			objects: rawSceneDraft.objects,
 		});
 
-		return { groups, objects, updatedAt: rawSceneDraft.updatedAt };
+		return { categories, groups, objects, updatedAt: rawSceneDraft.updatedAt };
 	},
 
 	toRaw(params: SaveSceneDraftParams): RawSceneDraft {
 		return {
-			version: 2,
+			version: 3,
+			categories: params.categories,
 			groups: params.groups,
 			objects: params.objects,
 			updatedAt: new Date().toISOString(),

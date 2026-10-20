@@ -4,33 +4,57 @@ import { getAxisMapping } from "../core/bounds";
 import { SPAWN_GAP_MM } from "../core/placement";
 import type { Axis, AxisAlignedBox, Vector3 } from "../core/types";
 import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
+import { getObjectCategoryId } from "./category-utils";
 import { createUniqueName, getObjectsBox } from "./utils";
 
 export const GROUP_LABEL = getIntlayer("editor-api").groupLabel;
 
-type GetWholeGroupsParams = {
+type GetCopySourcesParams = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
 	sourceObjects: SceneObject[];
 };
 
-// Groups whose objects are all included in the source objects
-export function getWholeGroups({ groups, objects, sourceObjects }: GetWholeGroupsParams): SceneGroup[] {
-	const sourceIds = sourceObjects.map(({ id }) => id);
+type GetCopySourcesReturn = {
+	sourceGroups: SceneGroup[];
+	sourceObjects: SceneObject[];
+};
 
-	return groups.filter((group) => {
+// What to copy from the source objects: the groups whose objects are all included are copied as
+// groups; the objects of the other groups are copied ungrouped, in the category of their group
+export function getCopySources({
+	groups,
+	objects,
+	sourceObjects,
+}: GetCopySourcesParams): GetCopySourcesReturn {
+	const sourceIds = sourceObjects.map(({ id }) => id);
+	const sourceGroups = groups.filter((group) => {
 		const groupObjects = objects.filter((object) => object.groupId === group.id);
 
 		return groupObjects.length > 0 && groupObjects.every((object) => sourceIds.includes(object.id));
 	});
+
+	return {
+		sourceGroups,
+		sourceObjects: sourceObjects.map((object) =>
+			object.groupId === null || sourceGroups.some((group) => group.id === object.groupId)
+				? object
+				: { ...object, groupId: null, categoryId: getObjectCategoryId({ groups, object }) },
+		),
+	};
 }
 
 type CreateObjectCopiesParams = {
 	offset: Vector3;
+
+	// Objects of groups that are not in the source groups must be ungrouped (see `getCopySources`)
 	sourceObjects: SceneObject[];
 
-	// Groups to recreate for the copies. Copies of objects from other groups are left ungrouped.
+	// Groups to recreate for the copies
 	sourceGroups: SceneGroup[];
+
+	// Categories the copies can keep. The copies of items from any other category go to the root.
+	targetCategoryIds: string[];
 
 	// Names already in the scene, so the copies get unique ones
 	usedGroupNames: string[];
@@ -42,21 +66,26 @@ type CreateObjectCopiesReturn = {
 	newObjects: SceneObject[];
 };
 
-// Creates copies of the source objects (and their groups) with new ids, moved by the given offset
+// Creates copies of the source objects (and their groups) with new ids, moved by the given offset.
+// The copies keep the category of their source.
 export function createObjectCopies({
 	offset,
 	sourceGroups,
 	sourceObjects,
+	targetCategoryIds,
 	usedGroupNames,
 	usedObjectNames,
 }: CreateObjectCopiesParams): CreateObjectCopiesReturn {
 	const groupNames = [...usedGroupNames];
 	const objectNames = [...usedObjectNames];
 	const newGroupIds = new Map<string, string>();
+	const toTargetCategoryId = (categoryId: string | null): string | null =>
+		categoryId !== null && targetCategoryIds.includes(categoryId) ? categoryId : null;
 	const newGroups = sourceGroups.map((group): SceneGroup => {
 		const newGroup = {
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: GROUP_LABEL, usedNames: groupNames }),
+			categoryId: toTargetCategoryId(group.categoryId),
 		};
 
 		groupNames.push(newGroup.name);
@@ -66,6 +95,7 @@ export function createObjectCopies({
 	});
 	const newObjects = sourceObjects.map((object): SceneObject => {
 		const name = createUniqueName({ label: object.name.replace(/ \d+$/, ""), usedNames: objectNames });
+		const groupId = object.groupId === null ? null : (newGroupIds.get(object.groupId) ?? null);
 		objectNames.push(name);
 
 		return {
@@ -77,7 +107,8 @@ export function createObjectCopies({
 				y: object.position.y + offset.y,
 				z: object.position.z + offset.z,
 			},
-			groupId: object.groupId === null ? null : (newGroupIds.get(object.groupId) ?? null),
+			groupId,
+			categoryId: groupId === null ? toTargetCategoryId(object.categoryId) : null,
 			isHidden: false,
 		};
 	});

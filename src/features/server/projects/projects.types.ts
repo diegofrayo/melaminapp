@@ -12,6 +12,7 @@ export type ProjectDetails = {
 export type ProjectSceneFile = {
 	app: "melamina-3d";
 	version: number;
+	categories: unknown[];
 	groups: unknown[];
 	objects: unknown[];
 };

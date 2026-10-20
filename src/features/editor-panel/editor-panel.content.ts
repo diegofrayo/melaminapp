@@ -14,6 +14,32 @@ const editorPanelContent = {
 			dragToReorder: t({ es: "Arrastra para reordenar" }),
 			show: t({ es: "Mostrar" }),
 			hide: t({ es: "Ocultar" }),
+			expand: t({ es: "Expandir" }),
+			collapse: t({ es: "Contraer" }),
+		},
+		categories: {
+			newCategory: t({ es: "Nueva categoría" }),
+			emptyCategory: t({ es: "Categoría vacía. Arrastra aquí muebles u objetos." }),
+			clickToToggle: t({ es: "Clic para abrir o cerrar, doble clic para renombrar" }),
+			createModal: {
+				title: t({ es: "Nueva categoría" }),
+				name: t({ es: "Nombre" }),
+				cancel: t({ es: "Cancelar" }),
+				create: t({ es: "Crear" }),
+			},
+			nameErrors: {
+				empty: t({ es: "Escribe un nombre" }),
+				duplicate: t({ es: "Ya existe una categoría con ese nombre" }),
+			},
+			delete: t({ es: "Eliminar categoría" }),
+			deleteDialog: {
+				title: t({ es: "¿Eliminar la categoría" }),
+				description: t({
+					es: "Su contenido no se elimina: los muebles y objetos pasan a la raíz de la lista.",
+				}),
+				cancel: t({ es: "Cancelar" }),
+				confirm: t({ es: "Eliminar" }),
+			},
 		},
 		inspector: {
 			name: t({ es: "Nombre" }),

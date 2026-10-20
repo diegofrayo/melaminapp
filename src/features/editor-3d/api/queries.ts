@@ -4,6 +4,14 @@ import { serializeSceneFile } from "../objects/scene-file";
 import type { SceneDocument, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { useInteractionStore } from "../store/interaction-store";
+import { getCategoryNameError, type CategoryNameError } from "./category-utils";
+
+type GetCategoryNameErrorParams = {
+	name: string;
+
+	// The category being renamed, which can keep its own name
+	categoryId?: string;
+};
 
 type GetObjectBoxesParams = {
 	excludeObjectIds: string[];
@@ -29,27 +37,39 @@ export const editorQueries = {
 		return useEditorStore.getState().selectedObjectIds;
 	},
 
+	// `null` when the name can be used for a new category, or to rename the given one
+	getCategoryNameError(params: GetCategoryNameErrorParams): CategoryNameError | null {
+		const { categories } = useEditorStore.getState();
+
+		return getCategoryNameError({ ...params, categories });
+	},
+
 	isMovingModeActive(): boolean {
 		return useInteractionStore.getState().isMovingModeActive;
 	},
 
 	getSceneDocument(): SceneDocument {
-		const { groups, objects } = useEditorStore.getState();
+		const { categories, groups, objects } = useEditorStore.getState();
 
-		return { groups, objects };
+		return { categories, groups, objects };
 	},
 
 	exportSceneFile(): string {
-		const { groups, objects } = useEditorStore.getState();
+		const { categories, groups, objects } = useEditorStore.getState();
 
-		return serializeSceneFile({ groups, objects });
+		return serializeSceneFile({ categories, groups, objects });
 	},
 
 	// Calls the listener every time the scene document changes. Returns the unsubscribe function.
 	subscribeToScene(listener: (document: SceneDocument) => void): () => void {
 		return useEditorStore.subscribe((state, previousState) => {
-			if (state.objects !== previousState.objects || state.groups !== previousState.groups) {
-				listener({ groups: state.groups, objects: state.objects });
+			const hasChanged =
+				state.objects !== previousState.objects ||
+				state.groups !== previousState.groups ||
+				state.categories !== previousState.categories;
+
+			if (hasChanged) {
+				listener({ categories: state.categories, groups: state.groups, objects: state.objects });
 			}
 		});
 	},
