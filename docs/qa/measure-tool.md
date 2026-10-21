@@ -1,6 +1,6 @@
 # Medir tool and guide lines
 
-Manual test cases for the "Medir" tool (MLM-35, reworked by MLM-38): with it on, a click on an object picks a start point (snapped to corners, edge midpoints and edges of visible objects within 15 px, else the face point; Alt disables snapping; over empty space there is no point and a click starts nothing). The distance along the dominant axis between X (width) and Y (height) shows next to the cursor as `<mm>mm / <cm>cm` (Z is never measured). The second point can be on an object or in empty space (on the vertical X-Y plane through the start, never below the floor). A second click (or Enter after typing a distance in the bottom toolbar) creates a guide line at the second point's Z: an X measurement creates a vertical dashed black line from the floor up at the measured X (`axis: "y"`, `position.y` 0); a Y measurement creates a horizontal dashed black line, infinite along X, at the measured height (`axis: "x"`). Guides are `guide-line` objects: listed in the objects list as "Guía N", renamable, hideable and deletable, but locked otherwise. Code: `src/features/editor-3d/interactions/measure/`, `interactions/point-snapping/`, `api/measure-commands.ts`, `core/measurement.ts`, `objects/guide-line/`, `src/features/editor-toolbar/editor-bottom-toolbar.tsx`. Spec: "Medir tool" and "Guide lines" in `docs/specs/editor-interactions.md`, "Bottom toolbar" in `docs/specs/editor-layout.md`.
+Manual test cases for the "Medir" tool (MLM-35, reworked by MLM-38 and MLM-39): with it on, a click on an object picks a start point (snapped to corners, edge midpoints and edges of visible objects within 15 px, else the face point; Alt disables snapping; over empty space there is no point and a click starts nothing). The distance along the dominant axis between X (width) and Y (height) shows next to the cursor as `<mm>mm / <cm>cm` (Z is never measured). The second point can be on an object or in empty space (on the vertical X-Y plane through the start, never below the floor). A second click (or Enter after typing a distance in the bottom toolbar) creates a guide line at the start's Z (during a measurement the second point always takes the start's Z, whatever it snaps to or hits; MLM-39): an X measurement creates a vertical dashed black line from the floor up at the measured X (`axis: "y"`, `position.y` 0); a Y measurement creates a horizontal dashed black line, infinite along X, at the measured height (`axis: "x"`). Guides are `guide-line` objects: listed in the objects list as "Guía N", renamable, hideable and deletable, but locked otherwise. Code: `src/features/editor-3d/interactions/measure/`, `interactions/point-snapping/`, `api/measure-commands.ts`, `core/measurement.ts`, `objects/guide-line/`, `src/features/editor-toolbar/editor-bottom-toolbar.tsx`. Spec: "Medir tool" and "Guide lines" in `docs/specs/editor-interactions.md`, "Bottom toolbar" in `docs/specs/editor-layout.md`.
 
 Unless a case says otherwise, the preconditions are: signed out, new project, viewport 2048x1144, default camera, and a scene imported from this JSON (board A: 400 x 400 x 15 mm, centered at x = 0, so its bottom front corners are (-200, 0, 7.5) and (200, 0, 7.5)):
 
@@ -9,7 +9,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
 {"id":"a","name":"Tablero 1","type":"wood-sheet","props":{"width":400,"height":400,"thickness":15},"position":{"x":0,"y":200,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false}]}
 ```
 
-Read guide positions with "Copiar el JSON de la escena" (or an export): `position.x` and `position.z` for an `axis: "y"` (vertical) guide, `position.y` and `position.z` for an `axis: "x"` (horizontal) one. A snapped corner of A has z = 7.5; the midpoint of A's thin side edges has z = 0, so the guide's Z depends on which of the two the marker sat on.
+Read guide positions with "Copiar el JSON de la escena" (or an export): `position.x` and `position.z` for an `axis: "y"` (vertical) guide, `position.y` and `position.z` for an `axis: "x"` (horizontal) one. A snapped corner of A has z = 7.5; the midpoint of A's thin side edges has z = 0. Since MLM-39 the guide is always at the start's Z (7.5 when the start is a front corner), whichever of the two the second marker sits on.
 
 ## TC-measure-tool-01: Toggle, shortcut and mutual exclusion
 - **Steps**:
@@ -36,8 +36,8 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   2. Click.
   3. Start again on A's bottom front right corner; move the pointer mostly to the right, then mostly up, then over A's back face / toward the camera (a change in depth only).
   4. Press Esc.
-- **Expected**: Step 1: the measured line is vertical, the label reads `400mm / 40cm`, the guide preview is a horizontal dashed line along X at the top of A. Step 2: a dashed black line along X (spanning the whole scene) is created at height 400, at the Z of the second point (7.5 on the corner, 0 if the marker sat on the edge midpoint). Step 3: mostly right → the measured line is along X and the preview vertical; mostly up → the line turns vertical and the preview horizontal at the pointer's height; a depth-only move never changes the distance and the measured line is never along Z or diagonal. Step 4: cancelled, no guide.
-- **Automation notes**: `computeMeasurement` unit tests: `|dy| > |dx|` → axis `y`, a tie → `x`, `dz` ignored (`pointer {x:10,y:0,z:2000}` → distance 10); guide `{ axis: "x", position: { x: end.x, y: end.y, z: pointer.z } }` for Y and `{ axis: "y", position: { x: end.x, y: 0, z: pointer.z } }` for X. Verified in Chrome (MLM-38): `400mm / 40cm`, guide `{ axis: "x", y: 400 }`.
+- **Expected**: Step 1: the measured line is vertical, the label reads `400mm / 40cm`, the guide preview is a horizontal dashed line along X at the top of A. Step 2: a dashed black line along X (spanning the whole scene) is created at height 400, at the start's Z (7.5), also if the second marker snapped to the edge midpoint (z = 0) or a back corner (z = -7.5). Step 3: mostly right → the measured line is along X and the preview vertical; mostly up → the line turns vertical and the preview horizontal at the pointer's height; a depth-only move never changes the distance and the measured line is never along Z or diagonal. Step 4: cancelled, no guide.
+- **Automation notes**: `computeMeasurement` unit tests: `|dy| > |dx|` → axis `y`, a tie → `x`, `dz` ignored (`pointer {x:10,y:0,z:2000}` → distance 10); guide `{ axis: "x", position: { x: end.x, y: end.y, z: start.z } }` for Y and `{ axis: "y", position: { x: end.x, y: 0, z: start.z } }` for X (a pointer at another Z never changes the guide's Z). Verified in Chrome (MLM-38): `400mm / 40cm`, guide `{ axis: "x", y: 400 }`.
 ## TC-measure-tool-04: Typed distance with Enter
 - **Preconditions**: Medir on.
 - **Steps**:
@@ -196,3 +196,31 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   2. Move the pointer over empty floor away from A and click.
 - **Expected**: Step 2: the target marker lands on the floor point under the pointer and A's corner moves there (y = 0), as before MLM-38.
 - **Automation notes**: `findPointerTarget` without `emptySpaceFallback` returns kind `"floor"`. Checked in code only in MLM-38 (default parameter unchanged).
+
+## TC-measure-tool-21: The second point keeps the start's Z over faces, back edges and back corners (Y)
+- **Preconditions**: Medir on, a scene imported from this JSON instead of the default one (A: a 400 x 400 x 300 mm box, front face at z = 150, back at z = -150; B: a 400 x 200 x 15 mm board behind and to the right of A, front face at z = -492.5):
+
+```json
+{"app":"melaminapp","version":3,"categories":[],"groups":[],"objects":[
+{"id":"a","name":"Tablero A","type":"wood-sheet","props":{"width":400,"height":400,"thickness":300},"position":{"x":0,"y":200,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false},
+{"id":"b","name":"Tablero B","type":"wood-sheet","props":{"width":400,"height":200,"thickness":15},"position":{"x":700,"y":100,"z":-500},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false}]}
+```
+
+- **Steps**:
+  1. Click A's bottom front right corner (200, 0, 150).
+  2. Move the pointer up over A's right side face, then near its back right vertical edge, then over its top face, then near the midpoint of its top back edge (0, 400, -150), then near its top back right corner (200, 400, -150).
+  3. Click on the top back right corner.
+  4. Orbit to a top view and look at the guide.
+- **Expected**: Step 2: the second marker follows the height (and X) of what it snaps to or hits, but always stays at z = 150 (on the plane of A's front face): side face → (200, ~150, 150), back edge → (200, ~250, 150), top face → (~100, 400, 150), back edge midpoint → (0, 400, 150), back corner → (200, 400, 150); the dashed preview guide is a horizontal line at the snapped height along A's top front edge, never behind it. The label shows the height (`400mm / 40cm` on the top). Step 3: a horizontal guide `{ axis: "x", y: 400, z: 150 }`. Step 4: the guide runs along A's front face, not its back face.
+- **Automation notes**: regression test for MLM-39. Unit test `getMeasurePoint({ startZ: 150, target: { kind: "corner", point: { x: 200, y: 400, z: -150 } } })` → `{ x: 200, y: 400, z: 150 }` (same for `edge-midpoint`, `edge`, `face`, `plane`), and `computeMeasurement({ start: {x:200,y:0,z:150}, pointer: {x:200,y:400,z:-150} }).guide.position.z === 150`. Verified in headless Chrome (MLM-39 QA round 1): markers at z = 150 for every target, guide `{ axis: "x", x: 200, y: 400, z: 150 }`, preview line at z = 150.
+
+## TC-measure-tool-22: The second point keeps the start's Z over another object (X, Alt, typed distance)
+- **Preconditions**: Medir on, the scene of TC-measure-tool-21.
+- **Steps**:
+  1. Click A's bottom front right corner (200, 0, 150), move the pointer near B's bottom front left corner (500, 0, -492.5), then over B's front face (~750, 60) and click.
+  2. Click the same start, hold Alt, move over B's front face near (820, 40) and click; release Alt.
+  3. Click the same start, move over B's front face, type `250` and press Enter.
+  4. Click A's top front right corner (200, 400, 150), move down near A's back right vertical edge at ~y = 100 (z = -150), type `500` and press Enter.
+  5. Before any click (no measurement), hover B's corner and B's face; then hover the sky.
+- **Expected**: Step 1: the marker sits at (500, 0, 150) on B's corner (label `300mm / 30cm`), then at (~750, 60, 150); the click creates a vertical guide `{ axis: "y", x: ~750, y: 0, z: 150 }` (in front of A's front face plane, not at B's depth). Step 2: the marker is the unsnapped face point at z = 150; a vertical guide at x ≈ 820, z = 150. Step 3: label `250mm / 25cm`; a vertical guide `{ x: 450, z: 150 }`. Step 4: label `300mm / 30cm` before typing, `400mm / 40cm` after (clamped at the floor); a horizontal guide `{ axis: "x", y: 0, z: 150 }`. Step 5: the marker sits on B at B's own Z (z = -492.5, e.g. (500, 200, -492.5) on its top left corner); over the sky there is no marker.
+- **Automation notes**: drive `findPointerTarget` mocks returning targets at z = -492.5 with `startZ = 150` and assert `measurePointer.z === 150`; with `startZ = null` assert the target's own Z. Verified in headless Chrome (MLM-39 QA round 1): all guides at z = 150, before the first click markers at B's Z, no marker over the sky.
