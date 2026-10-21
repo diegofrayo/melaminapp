@@ -9,7 +9,7 @@ import type { GuideLineObject } from "./guide-line.types";
 const guideLineDefinition: ObjectDefinition<GuideLineObject> = {
 	type: "guide-line",
 	label: getIntlayer("guide-line").label,
-	icon: "MEASURING_TAPE",
+	icon: "MEASURE_TOOL",
 	createProps: () => ({ axis: DEFAULT_GUIDE_LINE_AXIS }),
 	// NOTE: The line is infinite, so it has no box: a zero-size one at its position keeps the generic box
 	//       code (placement, zoom, selection dimensions) safe, and guides are excluded from it anyway

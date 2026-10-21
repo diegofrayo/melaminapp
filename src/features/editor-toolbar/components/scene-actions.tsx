@@ -87,7 +87,7 @@ export function InteractionModeButtons(): React.ReactElement {
 				onClick={handleMovingModeClick}
 			/>
 			<ToolbarButton
-				icon="MEASURING_TAPE"
+				icon="MEASURE_TOOL"
 				isPressed={isMeasureToolActive}
 				label={content.toolbar.measureTool.value}
 				onClick={handleMeasureToolClick}

@@ -22,14 +22,14 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   3. Click.
   4. Press `Ctrl/⌘ + Z`, then `Ctrl/⌘ + Shift + Z`.
 - **Expected**: Step 1: the markers disappear and the cursor becomes a crosshair; nothing is highlighted on B. Step 2: an orange dashed ghost of A and an orange line from the picked corner follow the pointer and jump so the ghost's corner sits exactly on B's corner. Step 3: A moves; A's top front right corner coincides exactly with B's top front left corner (with the default scene, A X goes from -300 to 100, Elevación and Z unchanged); A stays selected; the preview disappears. Step 4: one undo puts A back at its original position, redo moves it again.
-- **Automation notes**: `startCornerMove({ sourceCorner })`, `setCornerMoveTarget(findCornerMoveTarget(...))` with a mocked camera, then `completeCornerMove()`; assert positions, `history.past.length` grew by 1, and `undo()` restores them. Verified in Chrome: A position (0,200,0) → (400,200,0) → undo → redo.
+- **Automation notes**: `startCornerMove({ sourceCorner })`, `setCornerMoveTarget(findPointerTarget(...))` with a mocked camera, then `completeCornerMove()`; assert positions, `history.past.length` grew by 1, and `undo()` restores them. Verified in Chrome: A position (0,200,0) → (400,200,0) → undo → redo.
 
 ## TC-corner-move-03: Snap to an edge midpoint and to an edge
 - **Steps**:
   1. Pick A's top front right corner, click near the middle of B's top front edge.
   2. Undo. Pick the same corner, click on B's top front edge about a quarter of the way from its left end (away from the midpoint and the corners).
 - **Expected**: Step 1: A's corner lands exactly on the midpoint of that edge (A moves +700 mm in X, nothing else). Step 2: A's corner lands on the edge: Elevación and Z are exactly unchanged, X follows the pointer along the edge (whole millimeters).
-- **Automation notes**: unit test `findCornerMoveTarget` with a fixed camera: kind `edge-midpoint` / `edge`; for `edge`, the two coordinates across the edge equal the edge's exactly.
+- **Automation notes**: unit test `findPointerTarget` with a fixed camera: kind `edge-midpoint` / `edge`; for `edge`, the two coordinates across the edge equal the edge's exactly.
 
 ## TC-corner-move-04: Alt disables snapping
 - **Steps**:
@@ -37,7 +37,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   2. Move the pointer near B's top front left corner while holding Alt, then release Alt without moving the pointer, then press it again.
   3. Click with Alt held.
 - **Expected**: Step 2: with Alt the ghost follows the face or floor point under the pointer and doesn't jump to the corner; releasing Alt makes it snap to the corner at once, pressing it again unsnaps it. Step 3: A's corner lands on the point under the pointer, not exactly on B's corner.
-- **Automation notes**: `findCornerMoveTarget({ isSnappingEnabled: false })` returns kind `face`/`floor`; dispatch `keydown`/`keyup` Alt on `window` and assert the stored target changes without a pointer move.
+- **Automation notes**: `findPointerTarget({ isSnappingEnabled: false })` returns kind `face`/`floor`; dispatch `keydown`/`keyup` Alt on `window` and assert the stored target changes without a pointer move.
 
 ## TC-corner-move-05: Click on a face
 - **Steps**:
@@ -121,10 +121,19 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   1. Hide B (eye icon in the objects list). Pick A's corner and move near where B's corners were.
   2. Pick A's corner and move near A's own other corners.
 - **Expected**: Step 1: no snapping to B (the ghost follows the floor). Step 2: no snapping to A's own corners.
-- **Automation notes**: `findCornerMoveTarget` with `movingObjectIds` and a hidden object in the store never returns their anchors.
+- **Automation notes**: `findPointerTarget` with `excludeObjectIds` and a hidden object in the store never returns their anchors.
 
 ## TC-corner-move-16: Shortcuts modal
 - **Steps**:
   1. Open "Teclado y ratón" in the toolbar.
 - **Expected**: The mouse section lists "Clic en una esquina y clic en el destino (modo mover)" → "Mover de esquina a esquina (Alt: sin imán; Esc o clic derecho: cancelar)", and the Esc row starts with "Cancelar el movimiento de esquina".
 - **Automation notes**: render the modal and `getByText` both strings.
+
+## TC-corner-move-17: Guides are ignored by the corner move (MLM-35)
+- **Preconditions**: the default scene plus a guide line made with Medir (`L`, click A's bottom front right corner, click a floor point to the right along X, `L` again), so a guide crosses the floor between A and B.
+- **Steps**:
+  1. Press `Ctrl/⌘ + A` (A, B and the guide are selected), press `M`, hover A and click one of the selection's corners.
+  2. Move the pointer along the guide on the floor, then near B's top front left corner, and click.
+  3. Undo.
+- **Expected**: Step 1: the source-corner markers are those of A and of the box of A + B only (the guide adds no corner and doesn't stretch the box). Step 2: the ghost never snaps to the guide (it follows the floor), then snaps to B's corner; A and B move, the guide stays where it was (same position in an export). Step 3: one undo restores A and B.
+- **Automation notes**: `getSourceCornerCandidates` with a guide among `selectedObjects` returns the same points as without it; `startCornerMove` stores `objectIds` without the guide id; `findPointerTarget` never returns a guide's position (guides are excluded from `getObjectBoxes`). Verified in Chrome after the move of the finder to `interactions/point-snapping/`: corner to corner with snapping, Alt (face point, no snap) and right-click cancel behave as before.

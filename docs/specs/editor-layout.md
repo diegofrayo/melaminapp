@@ -34,7 +34,7 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 3. `projectsLink` slot → `ProjectsLink`: folder link to `/`, signed-in users only.
 4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `SyncProjectButton` (signed-in users with a saved project; pings while the draft is out of sync).
 5. `HistoryButtons`: undo, redo (disabled when there's nothing to undo/redo).
-6. `InteractionModeButtons`: box selection, moving mode, Medir (ruler icon, tooltip "Medir (L): …"), with pressed style + `aria-pressed`; only one can be on.
+6. `InteractionModeButtons`: box selection, moving mode, Medir (`MEASURE_TOOL` ruler-dimension-line icon, tooltip "Medir (L): …"), with pressed style + `aria-pressed`; only one can be on.
 7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.addObject(type)`.
 8. A flexible spacer, then `ShortcutsButton`: keyboard icon, tooltip and accessible name "Teclado y ratón", always rendered. It opens a `Modal` titled "Teclado y ratón" with `ShortcutsList` (scrolls inside the popup, which is capped at `max-h-[85dvh]`) and a "Cerrar" button; Esc and a backdrop click also close it.
 9. A separator, then the `accountControls` slot → `AccountControls`: sign out (icon) or "Iniciar sesión". It also loads the session for the whole editor and owns the sign-in modal.

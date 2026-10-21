@@ -127,17 +127,18 @@ function parseObjects(value: unknown): SceneObject[] {
 
 		if (definition.isValidProps?.(props) === false) return [];
 
+		const isGuide = definition.isGuide === true;
+
 		return [
 			{
 				id: item["id"],
 				name: item["name"],
 				type: definition.type,
 				props,
-				position,
-				rotation,
-				// NOTE: Guides are never grouped (see `ObjectDefinition.isGuide`)
-				groupId:
-					typeof item["groupId"] === "string" && definition.isGuide !== true ? item["groupId"] : null,
+				// NOTE: Guides always lie on the floor, unrotated, and are never grouped (see `ObjectDefinition.isGuide`)
+				position: isGuide ? { ...position, y: 0 } : position,
+				rotation: isGuide ? { x: 0, y: 0, z: 0 } : rotation,
+				groupId: typeof item["groupId"] === "string" && !isGuide ? item["groupId"] : null,
 				categoryId: parseCategoryId(item["categoryId"]),
 				isHidden: item["isHidden"] === true,
 			} as SceneObject,
