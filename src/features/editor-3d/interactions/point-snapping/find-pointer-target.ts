@@ -27,6 +27,10 @@ export type PointerEmptySpaceFallback =
 // In scene units
 const MAX_PLANE_HIT_DISTANCE = mmToSceneUnits(GUIDE_LINE_HALF_LENGTH_MM);
 
+// Sine of the smallest angle (3°) between the plane and the camera's view direction or the pointer ray for
+// the plane's points to count
+const MIN_PLANE_VIEW_ANGLE_SINE = Math.sin(THREE.MathUtils.degToRad(3));
+
 type FindPointerTargetParams = ScreenContext & {
 	// Objects that are never targets (e.g. the objects of the corner move)
 	excludeObjectIds: string[];
@@ -44,7 +48,7 @@ type FindPointerTargetParams = ScreenContext & {
 // 4. Over empty space, `emptySpaceFallback`: the point of the floor (Y = 0) under the pointer (default),
 //    nothing, or the point of the given plane under the pointer (never below the floor)
 // `null` when the fallback is "none" or when the pointer ray misses the floor or the plane (e.g. above
-// the horizon, or a plane seen edge-on).
+// the horizon, or a plane seen almost edge-on: the camera's view direction or the ray within 3° of it).
 // NOTE: Corners and edge midpoints are returned exactly as they are (they can have half millimeters),
 //       so a point snapped to them is exact (e.g. the source corner of a corner move lands exactly on
 //       them). Points under the pointer are rounded to millimeters.
@@ -73,17 +77,22 @@ export function findPointerTarget({
 
 	if (faceHit !== null) return { kind: "face", point: getExactFacePoint(faceHit) };
 
-	return findEmptySpaceTarget({ fallback: emptySpaceFallback, ray: raycaster.ray });
+	return findEmptySpaceTarget({ camera, fallback: emptySpaceFallback, ray: raycaster.ray });
 }
 
 // --- UTILS ---
 
 type FindEmptySpaceTargetParams = {
+	camera: THREE.Camera;
 	fallback: PointerEmptySpaceFallback;
 	ray: THREE.Ray;
 };
 
-function findEmptySpaceTarget({ fallback, ray }: FindEmptySpaceTargetParams): PointerTarget | null {
+function findEmptySpaceTarget({
+	camera,
+	fallback,
+	ray,
+}: FindEmptySpaceTargetParams): PointerTarget | null {
 	if (fallback.type === "none") return null;
 
 	if (fallback.type === "floor") {
@@ -92,14 +101,33 @@ function findEmptySpaceTarget({ fallback, ray }: FindEmptySpaceTargetParams): Po
 		return floorPoint === null ? null : { kind: "floor", point: floorPoint };
 	}
 
+	// NOTE: A plane seen almost edge-on gives no point. When the camera looks almost along the plane (e.g. the
+	//       side view), the camera is (almost) in it, so the rays hit it right next to the camera; a ray
+	//       almost parallel to it hits it very far away
+	if (isPlaneSeenEdgeOn({ camera, plane: fallback.plane, ray })) return null;
+
 	const planePoint = intersectRayWithPlane(ray, fallback.plane);
 
-	// NOTE: A plane seen almost edge-on is hit very far away, so that point is ignored too
 	if (planePoint === null || ray.origin.distanceTo(planePoint) > MAX_PLANE_HIT_DISTANCE) return null;
 
 	const point = toMillimeters(planePoint);
 
 	return { kind: "plane", point: { ...point, y: Math.max(0, point.y) } };
+}
+
+type IsPlaneSeenEdgeOnParams = {
+	camera: THREE.Camera;
+	plane: THREE.Plane;
+	ray: THREE.Ray;
+};
+
+function isPlaneSeenEdgeOn({ camera, plane, ray }: IsPlaneSeenEdgeOnParams): boolean {
+	const normal = plane.normal.clone().normalize();
+	const viewDirection = camera.getWorldDirection(new THREE.Vector3());
+
+	return [viewDirection, ray.direction].some(
+		(direction) => Math.abs(direction.dot(normal)) < MIN_PLANE_VIEW_ANGLE_SINE,
+	);
 }
 
 type FindPointSnapTargetParams = {

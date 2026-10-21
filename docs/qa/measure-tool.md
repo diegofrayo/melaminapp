@@ -1,6 +1,6 @@
 # Medir tool and guide lines
 
-Manual test cases for the "Medir" tool (MLM-35): with it on, a click picks a start point (snapped to corners, edge midpoints and edges of visible objects within 15 px, else the face or floor point; Alt disables snapping), the distance along the dominant floor axis (X or Z) shows next to the cursor as `<mm>mm / <cm>cm`, and a second click (or Enter after typing a distance in the bottom toolbar) creates a guide line: a dashed black infinite line on the floor, perpendicular to the measured axis, through the measured end. Guides are `guide-line` objects: listed in the objects list as "Guía N", renamable, hideable and deletable, but locked otherwise. Code: `src/features/editor-3d/interactions/measure/`, `interactions/point-snapping/`, `api/measure-commands.ts`, `core/measurement.ts`, `objects/guide-line/`, `src/features/editor-toolbar/editor-bottom-toolbar.tsx`. Spec: "Medir tool" and "Guide lines" in `docs/specs/editor-interactions.md`, "Bottom toolbar" in `docs/specs/editor-layout.md`.
+Manual test cases for the "Medir" tool (MLM-35, reworked by MLM-38): with it on, a click on an object picks a start point (snapped to corners, edge midpoints and edges of visible objects within 15 px, else the face point; Alt disables snapping; over empty space there is no point and a click starts nothing). The distance along the dominant axis between X (width) and Y (height) shows next to the cursor as `<mm>mm / <cm>cm` (Z is never measured). The second point can be on an object or in empty space (on the vertical X-Y plane through the start, never below the floor). A second click (or Enter after typing a distance in the bottom toolbar) creates a guide line at the second point's Z: an X measurement creates a vertical dashed black line from the floor up at the measured X (`axis: "y"`, `position.y` 0); a Y measurement creates a horizontal dashed black line, infinite along X, at the measured height (`axis: "x"`). Guides are `guide-line` objects: listed in the objects list as "Guía N", renamable, hideable and deletable, but locked otherwise. Code: `src/features/editor-3d/interactions/measure/`, `interactions/point-snapping/`, `api/measure-commands.ts`, `core/measurement.ts`, `objects/guide-line/`, `src/features/editor-toolbar/editor-bottom-toolbar.tsx`. Spec: "Medir tool" and "Guide lines" in `docs/specs/editor-interactions.md`, "Bottom toolbar" in `docs/specs/editor-layout.md`.
 
 Unless a case says otherwise, the preconditions are: signed out, new project, viewport 2048x1144, default camera, and a scene imported from this JSON (board A: 400 x 400 x 15 mm, centered at x = 0, so its bottom front corners are (-200, 0, 7.5) and (200, 0, 7.5)):
 
@@ -9,7 +9,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
 {"id":"a","name":"Tablero 1","type":"wood-sheet","props":{"width":400,"height":400,"thickness":15},"position":{"x":0,"y":200,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false}]}
 ```
 
-Read guide positions with "Copiar el JSON de la escena" (or an export): `position.x` for an `axis: "z"` guide, `position.z` for an `axis: "x"` one.
+Read guide positions with "Copiar el JSON de la escena" (or an export): `position.x` and `position.z` for an `axis: "y"` (vertical) guide, `position.y` and `position.z` for an `axis: "x"` (horizontal) one. A snapped corner of A has z = 7.5; the midpoint of A's thin side edges has z = 0, so the guide's Z depends on which of the two the marker sat on.
 
 ## TC-measure-tool-01: Toggle, shortcut and mutual exclusion
 - **Steps**:
@@ -20,41 +20,39 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
 - **Expected**: Step 1: tooltip "Medir (L): haz clic en dos puntos para medir la distancia y crear una guía". Step 2: the button is pressed (`aria-pressed="true"`) and the cursor over the 3D view is a crosshair. Step 3: `B` turns Medir off and box selection on; `L` turns box selection off and Medir on; same with `M` and the moving mode. Only one of the three is pressed at any time. Step 4: Medir turns off, the cursor goes back to normal.
 - **Automation notes**: assert `editorQueries.isMeasureToolActive()`, `isBoxSelectionActive`, `isMovingModeActive` after `keydown` on `window`; assert `aria-pressed` on the three toolbar buttons. Verified in Chrome.
 
-## TC-measure-tool-02: Corner to corner measurement creates a guide
+## TC-measure-tool-02: Corner to corner along X creates a vertical guide
 - **Preconditions**: Medir on, board A selected before turning it on.
 - **Steps**:
-  1. Move the pointer near A's bottom front left corner.
-  2. Click, then move the pointer near A's bottom front right corner.
+  1. Move the pointer near A's top front left corner (-200, 400, 7.5).
+  2. Click, then move the pointer near A's top front right corner (200, 400, 7.5).
   3. Click.
   4. Press `Ctrl/⌘ + Z`, then `Ctrl/⌘ + Shift + Z`.
-- **Expected**: Step 1: a small sky-blue marker with a white border sits exactly on the corner. Step 2: a "Distancia (mm)" input appears, focused, at the right end of the bottom toolbar; a sky-blue line goes from the start to the measured end, a sky-blue dashed line (the guide preview) runs along Z through the end, and a dark label below-right of the cursor reads `400mm / 40cm`. Step 3: a dashed black line along Z appears through x = 200, the objects list gets "Guía 1", A is still selected, the preview, label and input disappear and Medir stays on. Step 4: undo removes "Guía 1" (one step), redo restores it.
-- **Automation notes**: drive `startMeasurement()` / `completeMeasurement()` with a mocked `measurePointer`; assert the new object `{ type: "guide-line", props: { axis: "z" }, position.x: 200, position.y: 0 }`, `selectedObjectIds` unchanged, `history.past.length` +1. Unit test `computeMeasurement` and `formatMeasurementDistance(400) === "400mm / 40cm"`. Verified in Chrome: guide at x = 200.
-
-## TC-measure-tool-03: Dominant axis switches and guide is perpendicular
+- **Expected**: Step 1: a small sky-blue marker with a white border sits exactly on the corner. Step 2: a "Distancia (mm)" input appears, focused, at the right end of the bottom toolbar; a sky-blue line goes along X from the start to the measured end, a sky-blue dashed vertical line (the guide preview) goes from the floor up through the end, and a dark label below-right of the cursor reads `400mm / 40cm`. Step 3: a dashed black vertical line appears at x = 200, starting at the floor (nothing below it); the objects list gets "Guía 1", A is still selected, the preview, label and input disappear and Medir stays on. Step 4: undo removes "Guía 1" (one step), redo restores it.
+- **Automation notes**: drive `startMeasurement()` / `completeMeasurement()` with a mocked `measurePointer`; assert the new object `{ type: "guide-line", props: { axis: "y" }, position: { x: 200, y: 0, z: 7.5 } }`, `selectedObjectIds` unchanged, `history.past.length` +1. Unit test `computeMeasurement` and `formatMeasurementDistance(400) === "400mm / 40cm"`. Verified in Chrome (MLM-38): `400mm / 40cm`, guide `{ axis: "y", x: 200, y: 0, z: 7.5 }`.
+## TC-measure-tool-03: Corner to corner along Y creates a horizontal guide; the axis is X or Y, never Z
 - **Preconditions**: Medir on.
 - **Steps**:
-  1. Click A's bottom front left corner.
-  2. Move the pointer mostly to the right (along X), then mostly toward the camera (along Z).
-  3. Click while the pointer is mostly along Z.
-- **Expected**: Step 2: along X the measured line is parallel to the red axis and the guide preview runs along Z; along Z the measured line is parallel to the green axis and the preview turns 90° to run along X. The label always shows only the distance on the dominant axis. Step 3: the new guide has `axis: "x"`, `position.z` = 7.5 + the shown distance, `position.x` = -200.
-- **Automation notes**: `computeMeasurement` with `|dz| > |dx|` returns axis `z`; a tie returns `x`. `completeMeasurement` creates the guide with the other axis.
-
+  1. Click A's bottom front left corner (-200, 0, 7.5) and move the pointer to A's top front left corner (-200, 400, 7.5).
+  2. Click.
+  3. Start again on A's bottom front right corner; move the pointer mostly to the right, then mostly up, then over A's back face / toward the camera (a change in depth only).
+  4. Press Esc.
+- **Expected**: Step 1: the measured line is vertical, the label reads `400mm / 40cm`, the guide preview is a horizontal dashed line along X at the top of A. Step 2: a dashed black line along X (spanning the whole scene) is created at height 400, at the Z of the second point (7.5 on the corner, 0 if the marker sat on the edge midpoint). Step 3: mostly right → the measured line is along X and the preview vertical; mostly up → the line turns vertical and the preview horizontal at the pointer's height; a depth-only move never changes the distance and the measured line is never along Z or diagonal. Step 4: cancelled, no guide.
+- **Automation notes**: `computeMeasurement` unit tests: `|dy| > |dx|` → axis `y`, a tie → `x`, `dz` ignored (`pointer {x:10,y:0,z:2000}` → distance 10); guide `{ axis: "x", position: { x: end.x, y: end.y, z: pointer.z } }` for Y and `{ axis: "y", position: { x: end.x, y: 0, z: pointer.z } }` for X. Verified in Chrome (MLM-38): `400mm / 40cm`, guide `{ axis: "x", y: 400 }`.
 ## TC-measure-tool-04: Typed distance with Enter
 - **Preconditions**: Medir on.
 - **Steps**:
-  1. Click A's bottom front left corner and move the pointer to the right of A.
-  2. Type `250` (the input is already focused).
-  3. Press Enter.
-- **Expected**: Step 2: the label reads `250mm / 25cm` and the measured line is 250 mm long toward the pointer whatever the pointer distance. Step 3: a guide along Z is created at x = 50 (-200 + 250); the input disappears; Medir stays on.
-- **Automation notes**: `setMeasurementTypedDistance(250)` then `completeMeasurement()`; assert `position.x === 50`. Verified in Chrome.
-
+  1. Click A's bottom front left corner and move the pointer to the right of A (mostly along X).
+  2. Type `250` (the input is already focused) and press Enter.
+  3. Click A's bottom front left corner again, move the pointer straight up above A over empty space, type `250`, press Enter.
+- **Expected**: Step 2: the label reads `250mm / 25cm` while typing, the measured line is 250 mm long toward the pointer whatever the pointer distance; Enter creates a vertical guide at x = 50 (-200 + 250). Step 3: a horizontal guide along X at y = 250, at the start's Z. The input disappears each time; Medir stays on.
+- **Automation notes**: `setMeasurementTypedDistance(250)` then `completeMeasurement()`; assert `{ axis: "y", position.x: 50 }` and `{ axis: "x", position.y: 250 }`. Verified in Chrome (MLM-38): step 3 label `250mm / 25cm`, guide at y = 250.
 ## TC-measure-tool-05: Typed distance with a canvas click, decimals and invalid text
 - **Preconditions**: Medir on.
 - **Steps**:
   1. Click A's bottom front left corner, move the pointer far to the left of A, type `100` and click on the canvas.
   2. Start another measurement from the same corner toward A's bottom front right corner and type `abc`, then `-5`, then `12,5`, then `12.5`, then clear the input.
   3. Press Esc in the input.
-- **Expected**: Step 1: the guide is created at x = -300 (100 mm toward the pointer, Decision 13), not where the pointer is. Step 2: `abc` and `-5` show the pointer distance (`400mm / 40cm`); `12,5` and `12.5` show `12,5mm / 1,25cm`; empty goes back to the pointer distance. Step 3: no guide, input gone, Medir on.
+- **Expected**: Step 1: a vertical guide is created at x = -300 (100 mm toward the pointer, Decision 13), not where the pointer is. Step 2: `abc` and `-5` show the pointer distance (`400mm / 40cm`); `12,5` and `12.5` show `12,5mm / 1,25cm`; empty goes back to the pointer distance. Step 3: no guide, input gone, Medir on.
 - **Automation notes**: unit test the input parser (comma/dot decimals, `<= 0`, non-numbers → `null`). Verified in Chrome: `abc`/`-5` fall back, `12,5` → `12,5mm / 1,25cm`.
 
 ## TC-measure-tool-06: Cancel with Esc or right click, and Esc order
@@ -72,10 +70,10 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
 - **Steps**:
   1. Look at A.
   2. Click on A's face, then press Esc in the input.
-  3. Click on empty floor, then press Esc in the input.
+  3. Click on empty floor (no object under the pointer).
   4. Double click on A.
   5. Left drag, then right drag on the canvas.
-- **Expected**: Step 1: no resize handles (selection box still shown). Steps 2-3: each click starts a measurement (input appears); A stays selected and doesn't move. Step 4: no rename starts in the objects list. Step 5: left drag orbits, right drag pans; neither starts or completes a measurement.
+- **Expected**: Step 1: no resize handles (selection box still shown). Step 2: the click starts a measurement (input appears); A stays selected and doesn't move. Step 3: nothing happens (no marker, no input; a measurement only starts on an object); A stays selected. Step 4: no rename starts in the objects list. Step 5: left drag orbits, right drag pans; neither starts or completes a measurement.
 - **Automation notes**: `handlePointerMissed` and `useMoveInteraction.handleClick` are no-ops with the tool on; assert `selectedObjectIds` unchanged and `renamingObjectId === null`.
 
 ## TC-measure-tool-08: Alt disables snapping
@@ -83,8 +81,8 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
 - **Steps**:
   1. Move the pointer within ~10 px of A's bottom front left corner; hold Alt; release Alt.
   2. Click with Alt held, move right and look at the label.
-- **Expected**: Step 1: the marker jumps to the corner without Alt, leaves it (face or floor point under the pointer) with Alt, and jumps back on release without moving the mouse. Step 2: the start is the unsnapped point (the distance to A's other corner is not exactly 400).
-- **Automation notes**: `findPointerTarget({ isSnappingEnabled: false })` returns kind `face`/`floor`; dispatch `keydown`/`keyup` Alt on `window` and assert `measurePointer` changes.
+- **Expected**: Step 1: the marker jumps to the corner without Alt, leaves it (face point under the pointer, or no marker when the pointer is off A) with Alt, and jumps back on release without moving the mouse. Step 2: the start is the unsnapped point (the distance to A's other corner is not exactly 400).
+- **Automation notes**: `findPointerTarget({ isSnappingEnabled: false, emptySpaceFallback: { type: "none" } })` returns kind `face` or `null`; dispatch `keydown`/`keyup` Alt on `window` and assert `measurePointer` changes.
 
 ## TC-measure-tool-09: Switching mode mid-measurement
 - **Preconditions**: Medir on.
@@ -122,20 +120,19 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   1. Create a guide far to the right of A (e.g. at x = 2000). Click the "Tablero" add button.
   2. With Medir off, click exactly on a guide over empty floor; then click where a guide crosses A.
   3. Turn box selection on and drag a rectangle over a guide only.
-  4. Drag A (moving mode) along a guide; start a Medir measurement near a guide over empty floor.
+  4. Drag A (moving mode) along a guide; start a Medir measurement on A and move the pointer over a guide in empty space.
   5. Open the add buttons and the right-click "Insertar aquí" list.
-- **Expected**: Step 1: the new board spawns next to A as if the guide didn't exist. Step 2: clicking the guide selects nothing (clears the selection); clicking where it crosses A selects A. Step 3: nothing is selected. Step 4: no snap guide/snapping to the guide line; the Medir marker sits on the floor, not on the guide. Step 5: no "Guía" entry in either.
+- **Expected**: Step 1: the new board spawns next to A as if the guide didn't exist. Step 2: clicking the guide selects nothing (clears the selection); clicking where it crosses A selects A. Step 3: nothing is selected. Step 4: no snap guide/snapping to the guide line; the Medir marker stays on the measuring plane under the cursor, not on the guide. Step 5: no "Guía" entry in either.
 - **Automation notes**: `getObjectBoxes` excludes guides; `getCreatableObjectDefinitions()` has no `guide-line`; the line has a no-op `raycast`.
 
 ## TC-measure-tool-13: Scene file: export, import, local draft and validation
 - **Steps**:
-  1. Create two guides (one per axis), export the scene, start a new scene and import the exported file.
+  1. Create two guides (one vertical, one horizontal at y = 400), export the scene, start a new scene and import the exported file.
   2. Reload the page.
-  3. Import a file with three `guide-line` objects: `props: { "axis": "x" }` with `"groupId": "g1"` (and a group `g1`), `"position": { "x": 10, "y": 500, "z": 300 }` and `"rotation": { "x": 90, "y": 180, "z": 270 }`; `props: { "axis": "y" }`; and `props: {}` with `"position": { "x": -700, "y": -50, "z": 0 }` and `"rotation": { "x": 0, "y": 90, "z": 0 }`.
+  3. Import a file with board A plus five `guide-line` objects: (a) `props: { "axis": "x" }`, `"groupId": "g1"` (and a group `g1`), `"position": { "x": 10, "y": 500, "z": 300 }`, `"rotation": { "x": 90, "y": 180, "z": 270 }`; (b) `props: { "axis": "y" }`, `"position": { "x": -300, "y": 250, "z": 20 }`; (c) `props: { "axis": "z" }`; (d) `props: {}`, `"position": { "x": -700, "y": -50, "z": 0 }`, `"rotation": { "x": 0, "y": 90, "z": 0 }`; (e) `props: { "axis": "x" }`, `"position": { "x": 0, "y": -50, "z": 100 }`.
   4. Reload the page and copy the scene JSON.
-- **Expected**: Step 1: both guides come back with the same id, name, position and axis. Step 2: the local draft keeps them. Step 3: the `"x"` one renders along X on the floor and is not in any group; the `"y"` one is dropped; the one without axis gets `"z"` and renders on the floor. Step 4: both guides have `position.y: 0` (x/z kept: (10, 0, 300) and (-700, 0, 0)), `rotation: { x: 0, y: 0, z: 0 }` and `groupId: null`.
-- **Automation notes**: `parseSceneDocument` unit tests: invalid axis dropped (`isValidProps`), missing axis filled by `createProps()`, `groupId` cleared and `rotation`/`position.y` reset to 0 for guides; round trip `serializeSceneFile` → `parseSceneDocument` is identity. Mock local storage for the draft. Verified in Chrome (import validation incl. the rotation/elevation reset, draft after reload).
-
+- **Expected**: Step 1: both guides come back with the same id, name, axis and position (the horizontal one keeps y = 400). Step 2: the local draft keeps them. Step 3: (c) is dropped; (a) is a horizontal line at height 500, not in any group; (b) is vertical from the floor at x = -300; (d) gets the default `"y"` and is vertical at x = -700; (e) is a horizontal line on the floor. Step 4: positions (10, 500, 300), (-300, 0, 20), (-700, 0, 0), (0, 0, 100); every guide has `rotation: { x: 0, y: 0, z: 0 }` and `groupId: null`.
+- **Automation notes**: `parseSceneDocument` unit tests: `axis: "z"` dropped (`isValidProps`), missing axis filled by `createProps()` (`"y"`), `getGuideLinePosition` (vertical → y 0; horizontal → `max(0, y)`), `groupId` cleared and rotation reset for guides; round trip `serializeSceneFile` → `parseSceneDocument` is identity. Mock local storage for the draft. Verified in Chrome (MLM-38): exactly the positions above, rotation/group reset, same after reload.
 ## TC-measure-tool-14: Cloud save keeps guides
 - **Preconditions**: signed in, an existing cloud project.
 - **Steps**:
@@ -150,3 +147,50 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   2. Open "Teclado y ratón".
 - **Expected**: Step 1: an empty 40 px bar with a top border sits under the 3D view and above nothing else; the 3D view fills the rest with no scrollbars. Step 2: the keyboard list has `L` → "Activar / desactivar la herramienta Medir"; the mouse list has "Clic en dos puntos (Medir)" → "Medir la distancia y crear una guía (Alt: sin imán; Esc o clic derecho: cancelar)"; the Esc row reads "Cancelar el movimiento de esquina o la medición / salir de Medir o de la selección por área / quitar la selección".
 - **Automation notes**: `getByRole("toolbar", { name: "Barra de herramientas inferior" })`; render the modal and `getByText` the three strings.
+
+## TC-measure-tool-16: The first point must be on an object
+- **Preconditions**: Medir on, the pointer over the 3D view.
+- **Steps**:
+  1. Move the pointer over empty space (floor with no object, and sky).
+  2. Click there.
+  3. Move the pointer onto A's face, then near one of its corners.
+- **Expected**: Step 1: no marker is shown (the floor is never used). Step 2: nothing happens: no input in the bottom toolbar, no line, no label. Step 3: the marker appears on the face point, then jumps to the corner.
+- **Automation notes**: `findPointerTarget` with `emptySpaceFallback: { type: "none" }` returns `null` over empty space; `startMeasurement()` with a `null` `measurePointer` leaves `measurement` `null`. Verified in Chrome (MLM-38), also with Alt held.
+
+## TC-measure-tool-17: Second point in empty space, above the object
+- **Preconditions**: Medir on.
+- **Steps**:
+  1. Click A's bottom front right corner (200, 0, 7.5).
+  2. Move the pointer straight up, well above A, over empty space (also above the horizon of the floor).
+  3. Click.
+  4. Start again on A's top front left corner and click an empty point to the right of A.
+- **Expected**: Step 2: the marker follows the cursor into empty space (it never sticks to the floor), the measured line is vertical and the label grows with the height (e.g. ~`900mm / 90cm`). Step 3: a horizontal guide along X at that height, at z = 7.5 (the start's Z). Step 4: an X measurement and a vertical guide from the floor at the clicked X, at the start's Z.
+- **Automation notes**: `findPointerTarget` with `{ type: "plane", plane: z = start.z }` returns kind `"plane"`; the controller replaces its Z with `start.z` exactly. Verified in Chrome (MLM-38): label `900mm / 90cm`, guide `{ axis: "x", y: 901, z: 7.5 }`.
+
+## TC-measure-tool-18: Never below the floor (pointer and typed distance)
+- **Preconditions**: Medir on.
+- **Steps**:
+  1. Click A's bottom front right corner and move the pointer below the floor level (toward the bottom of the 3D view, below A), to the right of A.
+  2. Press Esc. Click A's top front left corner (y = 400) and move the pointer straight down to ~y = 100 on A's face.
+  3. Type `500`.
+  4. Press Enter.
+- **Expected**: Step 1: the marker stays at y = 0 (on the floor line of the plane), the measurement is along X. Step 2: label `300mm / 30cm`. Step 3: label `400mm / 40cm` (clamped to the start's height), the measured line ends on the floor. Step 4: a horizontal guide at y = 0.
+- **Automation notes**: `computeMeasurement({ start: {x:0,y:300,z:0}, pointer: {x:0,y:100,z:0}, typedDistance: 500 })` → distance 300, end y 0, guide y 0. Verified in Chrome (MLM-38): steps 2-4.
+
+## TC-measure-tool-19: Side view: the measuring plane seen edge-on gives no point
+- **Preconditions**: Medir on.
+- **Steps**:
+  1. Click the "RIGHT" face of the view cube (camera along X, looking at the scene from its side).
+  2. Click A's bottom front right corner.
+  3. Move the pointer over empty space on both sides of A and above it.
+  4. Click on empty space.
+- **Expected**: Step 3: over empty space there is no marker and no label (the vertical plane through the start is seen edge-on), never a point at or near the camera. Step 4: nothing is created; the measurement stays in progress (Esc cancels it).
+- **Automation notes**: regression test for the MLM-38 QA round 1 finding: with the camera (almost) in the plane z = start.z, `findPointerTarget` with the `"plane"` fallback must return `null` for rays (nearly) parallel to the plane, not only for hits farther than 100 m. Failed in Chrome in QA round 1 (a guide was created at x ≈ 2797, the camera's X).
+
+## TC-measure-tool-20: The corner move still uses the floor over empty space
+- **Preconditions**: Medir off, moving mode on (`M`), A in the scene.
+- **Steps**:
+  1. Start a corner move on A's bottom front left corner.
+  2. Move the pointer over empty floor away from A and click.
+- **Expected**: Step 2: the target marker lands on the floor point under the pointer and A's corner moves there (y = 0), as before MLM-38.
+- **Automation notes**: `findPointerTarget` without `emptySpaceFallback` returns kind `"floor"`. Checked in code only in MLM-38 (default parameter unchanged).
