@@ -46,3 +46,23 @@ export function createVerticalPlaneFacingCamera(
 
 	return new THREE.Plane().setFromNormalAndCoplanarPoint(normal.normalize(), point);
 }
+
+type GetClosestPointOnSegmentToRayParams = {
+	end: THREE.Vector3;
+	ray: THREE.Ray;
+	start: THREE.Vector3;
+};
+
+// Returns the point of the segment closest to the ray, clamped to the segment ends (when the ray is
+// parallel to the segment, the closest end). Used to snap the pointer to the edges of the objects.
+export function getClosestPointOnSegmentToRay({
+	end,
+	ray,
+	start,
+}: GetClosestPointOnSegmentToRayParams): THREE.Vector3 {
+	const pointOnSegment = new THREE.Vector3();
+
+	ray.distanceSqToSegment(start, end, undefined, pointOnSegment);
+
+	return pointOnSegment;
+}

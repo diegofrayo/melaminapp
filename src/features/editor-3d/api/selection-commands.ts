@@ -1,6 +1,7 @@
 import { useEditorStore } from "../store/editor-store";
 import { useInteractionStore } from "../store/interaction-store";
 import { getSelectableIds } from "../store/selection";
+import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
 
 type SelectObjectOptions = {
 	// - "replace": selects the object, or its whole group when it belongs to one (a click)
@@ -66,12 +67,13 @@ export const selectionCommands = {
 	},
 
 	// NOTE: Box selection and the moving mode are mutually exclusive: box selection captures left drags,
-	// so the moving mode can't move anything while it's on. Turning one on turns the other off
+	// so the moving mode can't move anything while it's on. Turning one on turns the other off (and
+	// cancels the corner move in progress, if any)
 	setBoxSelectionActive(isActive: boolean): void {
 		useInteractionStore.setState({
 			isBoxSelectionActive: isActive,
 			selectionRectangle: null,
-			...(isActive ? { isMovingModeActive: false } : {}),
+			...(isActive ? { isMovingModeActive: false, ...CLEARED_CORNER_MOVE } : {}),
 		});
 	},
 
@@ -80,11 +82,12 @@ export const selectionCommands = {
 	},
 
 	// NOTE: The moving mode is UI state, so changing it doesn't record a change in the history.
-	// Turning it on turns box selection off (see `setBoxSelectionActive`)
+	// Turning it on turns box selection off (see `setBoxSelectionActive`), and turning it off cancels
+	// the corner move in progress, if any
 	setMovingModeActive(isActive: boolean): void {
 		useInteractionStore.setState({
 			isMovingModeActive: isActive,
-			...(isActive ? { isBoxSelectionActive: false, selectionRectangle: null } : {}),
+			...(isActive ? { isBoxSelectionActive: false, selectionRectangle: null } : CLEARED_CORNER_MOVE),
 		});
 	},
 

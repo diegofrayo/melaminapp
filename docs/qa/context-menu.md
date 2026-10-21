@@ -114,3 +114,12 @@ Unless a case says otherwise, the preconditions are: signed out, new project, th
   2. Right click, then left click on empty space outside the menu.
 - **Expected**: The menu closes both times and no selection action runs (objects and undo history unchanged). Whether the outside click in step 2 also clears the selection depends on the existing click-on-empty-space behavior and isn't part of this feature.
 - **Automation notes**: assert `insertMenu === null` and history length unchanged.
+
+## TC-context-menu-14: Insert position after the shared raycast refactor (regression for MLM-32)
+- **Preconditions**: wood sheet B (600 x 400 x 200 mm) centered at x = 1000 on the floor; nothing else near.
+- **Steps**:
+  1. Right click on the middle of B's front face and choose "Tablero".
+  2. Right click on empty floor and choose "Tablero".
+  3. With the moving mode on and a corner move in progress (see TC-corner-move-10), right click: the menu doesn't open. Right click again.
+- **Expected**: Step 1: the new sheet is placed against B's front face at the clicked point, as on `main`. Step 2: the new sheet is placed on the floor at the clicked point (Elevación 0). Step 3: the second right click opens the menu normally.
+- **Automation notes**: `findInsertionTarget` now uses `createPointerRaycaster` + `findObjectFaceHit` + `findFloorHit` from `interactions/scene-raycast.ts`; assert the same `InsertionTarget` (face normal + point, or floor with `normal: { axis: "y", direction: 1 }`) as before for the same camera and pointer. Verified in Chrome on the branch and on `main`: identical positions ((1000, 200, 107.5) and (-500, 200, 1200)).

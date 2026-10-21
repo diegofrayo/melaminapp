@@ -20,6 +20,12 @@ const editorShortcutsListContent = {
 						keys: t({ es: "Alt + arrastrar (modo mover)" }),
 						action: t({ es: "Mover sin imán" }),
 					},
+					{
+						keys: t({ es: "Clic en una esquina y clic en el destino (modo mover)" }),
+						action: t({
+							es: "Mover de esquina a esquina (Alt: sin imán; Esc o clic derecho: cancelar)",
+						}),
+					},
 					{ keys: t({ es: "Ctrl/⌘ + clic" }), action: t({ es: "Añadir a la selección" }) },
 					{ keys: t({ es: "Doble clic" }), action: t({ es: "Seleccionar un tablero de un grupo" }) },
 					{
@@ -44,7 +50,9 @@ const editorShortcutsListContent = {
 					{ keys: t({ es: "Ctrl/⌘ + Z" }), action: t({ es: "Deshacer (Mayús: rehacer)" }) },
 					{
 						keys: t({ es: "Esc" }),
-						action: t({ es: "Salir de la selección por área / quitar la selección" }),
+						action: t({
+							es: "Cancelar el movimiento de esquina / salir de la selección por área / quitar la selección",
+						}),
 					},
 				],
 			},

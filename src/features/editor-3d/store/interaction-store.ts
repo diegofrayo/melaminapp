@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import type { SnapGuide } from "../core/object-snapping";
 import type { InsertionTarget } from "../core/placement";
+import type { Vector3 } from "../core/types";
 
 // Rectangle in pixels, relative to the top left corner of the canvas
 export type ScreenRectangle = {
@@ -19,6 +20,38 @@ export type InsertMenu = {
 	target: InsertionTarget | null;
 };
 
+// What the source corner of a corner move snaps to (or lands on, without snapping):
+// - "corner", "edge-midpoint" and "edge": magnetic snapping to another object
+// - "face": the point of the face of another object under the pointer
+// - "floor": the point of the floor under the pointer, on empty space
+export type CornerMoveTargetKind = "corner" | "edge-midpoint" | "edge" | "face" | "floor";
+
+export type CornerMoveTarget = {
+	kind: CornerMoveTargetKind;
+	// In millimeters
+	point: Vector3;
+};
+
+// Moving mode: the selection is moved so a corner of it (the source) lands on a target point, picked
+// with a click on the corner and another one on the target
+export type CornerMove = {
+	objectIds: string[];
+	// In millimeters
+	sourceCorner: Vector3;
+	// `null` while the pointer is not over a valid target
+	target: CornerMoveTarget | null;
+};
+
+// Moving mode: selected object under the pointer, whose source corners are shown, and the corner of it
+// (or of the box of the whole selection) near the pointer, which a click picks as the source of a
+// corner move
+export type HoveredSourceCorner = {
+	// In millimeters. `null` when no corner is near the pointer
+	corner: Vector3 | null;
+	// `null` when the pointer is on empty space near a corner of the box of a group or a multi-selection
+	objectId: string | null;
+};
+
 // Transient state of the interactions in progress. It's not part of the scene document,
 // so it's never saved nor included in the undo history.
 type InteractionState = {
@@ -32,6 +65,11 @@ type InteractionState = {
 	// While inactive, dragging over an object orbits the camera, so exploring can't move anything.
 	isMovingModeActive: boolean;
 
+	// Corner move: the source corner under the pointer before the first click, and the move in
+	// progress after it (see `CornerMove`)
+	hoveredSourceCorner: HoveredSourceCorner | null;
+	cornerMove: CornerMove | null;
+
 	// Object whose name is being edited in the objects list
 	renamingObjectId: string | null;
 
@@ -43,6 +81,8 @@ export const useInteractionStore = create<InteractionState>()(() => ({
 	isBoxSelectionActive: false,
 	selectionRectangle: null,
 	isMovingModeActive: false,
+	hoveredSourceCorner: null,
+	cornerMove: null,
 	renamingObjectId: null,
 	insertMenu: null,
 }));
