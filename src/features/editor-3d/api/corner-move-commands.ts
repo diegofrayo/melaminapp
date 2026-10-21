@@ -8,6 +8,7 @@ import {
 import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
 import { objectsCommands } from "./objects-commands";
 import { editorQueries } from "./queries";
+import { excludeGuideIds } from "./utils";
 
 type StartCornerMoveParams = {
 	// In millimeters
@@ -21,9 +22,9 @@ export const cornerMoveCommands = {
 		useInteractionStore.setState({ hoveredSourceCorner });
 	},
 
-	// Starts moving the current selection from the given corner
+	// Starts moving the current selection (without its guides, which can't be moved) from the given corner
 	startCornerMove({ sourceCorner }: StartCornerMoveParams): void {
-		const objectIds = useEditorStore.getState().selectedObjectIds;
+		const objectIds = excludeGuideIds(useEditorStore.getState().selectedObjectIds);
 
 		if (objectIds.length === 0) return;
 

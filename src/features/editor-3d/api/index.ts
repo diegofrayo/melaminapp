@@ -6,6 +6,7 @@ import { clipboardCommands } from "./clipboard-commands";
 import { cornerMoveCommands } from "./corner-move-commands";
 import { groupCommands } from "./group-commands";
 import { listOrderCommands } from "./list-order-commands";
+import { measureCommands } from "./measure-commands";
 import { objectCommands } from "./object-commands";
 import { objectsCommands } from "./objects-commands";
 import { sceneCommands } from "./scene-commands";
@@ -20,6 +21,7 @@ export const editorCommands = {
 	...clipboardCommands,
 	...selectionCommands,
 	...cornerMoveCommands,
+	...measureCommands,
 	...sceneCommands,
 };
 
@@ -34,4 +36,12 @@ export type {
 	CornerMoveTarget,
 	CornerMoveTargetKind,
 	HoveredSourceCorner,
+	Measurement,
+	PointerTarget,
+	PointerTargetKind,
 } from "../store/interaction-store";
+export type {
+	ComputeMeasurementReturn as MeasurementResult,
+	MeasurementAxis,
+	MeasurementGuide,
+} from "../core/measurement";

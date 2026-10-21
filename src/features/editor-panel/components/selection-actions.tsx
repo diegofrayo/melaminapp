@@ -1,5 +1,7 @@
 import { useIntlayer } from "next-intlayer";
 
+import cn from "@diegofrayo-pkg/cn";
+
 import { Box, Button, Icon } from "~/components/primitive";
 import { editorCommands } from "~/features/editor-3d";
 
@@ -8,6 +10,8 @@ type SelectionActionsProps = {
 	objectIds: string[];
 
 	// Optional props
+	// NOTE: `false` for a selection of only guides, which can't be duplicated
+	canDuplicate?: boolean;
 	canGroup?: boolean;
 	canUngroup?: boolean;
 };
@@ -15,11 +19,17 @@ type SelectionActionsProps = {
 function SelectionActions({
 	areHidden,
 	objectIds,
+	canDuplicate = true,
 	canGroup = false,
 	canUngroup = false,
 }: SelectionActionsProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
+
+	// --- STYLES ---
+	const classes = {
+		deleteButton: cn("text-red-600 hover:bg-red-50", !canDuplicate && "col-span-2"),
+	};
 
 	// --- HANDLERS ---
 	function handleGroupClick(): void {
@@ -75,16 +85,18 @@ function SelectionActions({
 				<Icon name={areHidden ? "EYE" : "EYE_OFF"} />
 				{areHidden ? content.actions.show : content.actions.hide}
 			</Button>
+			{canDuplicate && (
+				<Button
+					title={content.actions.duplicateTitle.value}
+					variant="GHOST"
+					onClick={handleDuplicateClick}
+				>
+					<Icon name="COPY" />
+					{content.actions.duplicate}
+				</Button>
+			)}
 			<Button
-				title={content.actions.duplicateTitle.value}
-				variant="GHOST"
-				onClick={handleDuplicateClick}
-			>
-				<Icon name="COPY" />
-				{content.actions.duplicate}
-			</Button>
-			<Button
-				className="text-red-600 hover:bg-red-50"
+				className={classes.deleteButton}
 				title={content.actions.deleteTitle.value}
 				variant="GHOST"
 				onClick={handleDeleteClick}

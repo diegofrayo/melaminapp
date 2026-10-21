@@ -40,6 +40,14 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 	// Local axes that can be resized by dragging the handles in the 3D view
 	resizableAxes: Axis[];
 
+	// Guides (the guide lines of the "Medir" tool) are created only by their tool and are locked: see
+	// "Guide lines" in docs/specs/editor-interactions.md. `false` when omitted
+	isGuide?: boolean;
+
+	// Validates the props of an object read from outside the app, after filling the missing ones with
+	// `createProps()`. Objects with invalid props are dropped. Always valid when omitted
+	isValidProps?: (props: Record<string, unknown>) => boolean;
+
 	// Renders the object centered at the origin. Position and rotation are applied by the editor.
 	Component: ComponentType<SceneObjectComponentProps<TObject>>;
 

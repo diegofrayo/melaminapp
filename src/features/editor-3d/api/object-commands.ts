@@ -2,20 +2,34 @@ import { getPositionFromCorner, getRotatedSize } from "../core/bounds";
 import { getInsertionPosition, getSpawnPosition, type InsertionTarget } from "../core/placement";
 import { rotateQuarterTurn } from "../core/rotation";
 import type { Axis, Vector3 } from "../core/types";
-import { getObjectBox, getObjectDefinition } from "../objects/registry";
+import type { GuideLineAxis, GuideLineObject } from "../objects/guide-line/guide-line.types";
+import { getGuideLinePosition } from "../objects/guide-line/guide-line.utils";
+import { getObjectBox, getObjectDefinition, isGuideObject } from "../objects/registry";
 import type { SceneObject, SceneObjectType } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { setRenamingObjectId } from "../store/interaction-store";
-import { createUniqueName, keepCornerInPlace, updateObjects } from "./utils";
+import { createUniqueName, excludeGuideIds, keepCornerInPlace, updateObjects } from "./utils";
 
-// Commands that change a single object
+type AddGuideLineParams = {
+	// Axis the line runs along (see `GuideLineAxis`)
+	axis: GuideLineAxis;
+	// In millimeters: a point of the line (vertical guides are moved down to the floor, see
+	// `getGuideLinePosition`)
+	position: Vector3;
+};
+
+// Commands that change a single object.
+// NOTE: The commands that move, resize or rotate the object do nothing (no undo step) on a guide (see
+//       `excludeGuideIds`)
 export const objectCommands = {
 	// Without a target, the object is placed on the floor, to the right of the rest of the scene
 	addObject(type: SceneObjectType, target?: InsertionTarget): void {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition(type);
 		const props = definition.createProps();
+		// NOTE: Guides have no box, so they never change where a new object goes
+		const existingBoxes = objects.filter((object) => !isGuideObject(object)).map(getObjectBox);
 		const rotation = definition.defaultRotation ?? { x: 0, y: 0, z: 0 };
 		const size = getRotatedSize({ size: definition.getSize(props), rotation });
 		// NOTE: TypeScript can't correlate the type with the props of its definition, so it needs a cast
@@ -26,7 +40,7 @@ export const objectCommands = {
 			props,
 			position:
 				target === undefined
-					? getSpawnPosition({ existingBoxes: objects.map(getObjectBox), size })
+					? getSpawnPosition({ existingBoxes, size })
 					: getInsertionPosition({ size, target }),
 			rotation,
 			groupId: null,
@@ -36,6 +50,27 @@ export const objectCommands = {
 
 		recordChange();
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectIds: [newObject.id] });
+	},
+
+	// Adds a guide line (see `measureCommands.completeMeasurement`) as a single undo step. Unlike
+	// `addObject`, the selection doesn't change, so the user can keep measuring
+	addGuideLine({ axis, position }: AddGuideLineParams): void {
+		const { objects } = useEditorStore.getState();
+		const definition = getObjectDefinition("guide-line");
+		const newObject: GuideLineObject = {
+			id: crypto.randomUUID(),
+			name: createUniqueName({ label: definition.label, usedNames: objects.map(({ name }) => name) }),
+			type: "guide-line",
+			props: { axis },
+			position: getGuideLinePosition({ axis, position }),
+			rotation: { x: 0, y: 0, z: 0 },
+			groupId: null,
+			categoryId: null,
+			isHidden: false,
+		};
+
+		recordChange();
+		useEditorStore.setState({ objects: [...objects, newObject] });
 	},
 
 	// Shows the input to rename the object in the objects list
@@ -55,6 +90,8 @@ export const objectCommands = {
 	// NOTE: Resizing keeps the min corner (left, bottom, back) in place, so objects grow to the
 	//       right, up and to the front, and never sink below the floor
 	updateObjectProps(objectId: string, props: Partial<SceneObject["props"]>): void {
+		if (isGuideId(objectId)) return;
+
 		recordChange({ coalesceKey: `props:${objectId}:${Object.keys(props).join()}` });
 		updateObjects([objectId], (object) =>
 			keepCornerInPlace({
@@ -65,6 +102,8 @@ export const objectCommands = {
 	},
 
 	moveObjectCorner(objectId: string, corner: Partial<Vector3>): void {
+		if (isGuideId(objectId)) return;
+
 		recordChange({ coalesceKey: `corner:${objectId}:${Object.keys(corner).join()}` });
 		updateObjects([objectId], (object) => {
 			const newCorner = { ...getObjectBox(object).min, ...corner };
@@ -78,6 +117,8 @@ export const objectCommands = {
 	},
 
 	rotateObject(objectId: string, axis: Axis, direction: 1 | -1): void {
+		if (isGuideId(objectId)) return;
+
 		recordChange();
 		updateObjects([objectId], (object) =>
 			keepCornerInPlace({
@@ -87,3 +128,9 @@ export const objectCommands = {
 		);
 	},
 };
+
+// --- UTILS ---
+
+function isGuideId(objectId: string): boolean {
+	return excludeGuideIds([objectId]).length === 0;
+}

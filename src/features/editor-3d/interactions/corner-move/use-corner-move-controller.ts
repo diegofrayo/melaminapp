@@ -3,9 +3,9 @@ import { useThree } from "@react-three/fiber";
 
 import { editorCommands, editorQueries, useSelectedObjectIds, type CornerMoveTarget } from "../../api";
 import { RIGHT_BUTTON, RIGHT_CLICK_MAX_DISTANCE_PX } from "../insert-menu/use-insert-menu-trigger";
+import { findPointerTarget } from "../point-snapping/find-pointer-target";
 import type { ClientPoint } from "../scene-raycast";
 import { DRAG_THRESHOLD_PX } from "../use-drag-interaction";
-import { findCornerMoveTarget } from "./find-corner-move-target";
 import { arePointsEqual } from "./get-source-corner-candidates";
 
 type UpdateTargetParams = {
@@ -45,12 +45,12 @@ export function useCornerMoveController(): void {
 				if (cornerMove === null) return;
 
 				const { camera, scene } = get();
-				const target = findCornerMoveTarget({
+				const target = findPointerTarget({
 					camera,
 					canvasRect: gl.domElement.getBoundingClientRect(),
 					clientPoint,
+					excludeObjectIds: cornerMove.objectIds,
 					isSnappingEnabled,
-					movingObjectIds: cornerMove.objectIds,
 					scene,
 				});
 

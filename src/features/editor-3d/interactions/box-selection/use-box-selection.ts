@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { editorCommands, editorQueries } from "../../api";
 import type { AxisAlignedBox } from "../../core/types";
 import { vectorToSceneUnits } from "../../core/units";
-import { getObjectBox } from "../../objects/registry";
+import { getObjectBox, isGuideObject } from "../../objects/registry";
 import {
 	setSelectionRectangle,
 	useInteractionStore,
@@ -76,9 +76,12 @@ export function useBoxSelection(): void {
 			function getObjectIdsInRectangle(rectangle: ScreenRectangle): string[] {
 				const { camera, size } = get();
 
+				// NOTE: Guides have no box and are selected only from the objects list
 				return editorQueries
 					.getVisibleObjects()
 					.filter((object) => {
+						if (isGuideObject(object)) return false;
+
 						const objectRectangle = getProjectedRectangle({ box: getObjectBox(object), camera, size });
 
 						return objectRectangle !== null && doRectanglesOverlap(rectangle, objectRectangle);

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import type { MeasurementAxis } from "../core/measurement";
 import type { SnapGuide } from "../core/object-snapping";
 import type { InsertionTarget } from "../core/placement";
 import type { Vector3 } from "../core/types";
@@ -20,17 +21,23 @@ export type InsertMenu = {
 	target: InsertionTarget | null;
 };
 
-// What the source corner of a corner move snaps to (or lands on, without snapping):
-// - "corner", "edge-midpoint" and "edge": magnetic snapping to another object
-// - "face": the point of the face of another object under the pointer
+// Point under the pointer, snapped to the objects (see `findPointerTarget`), or without snapping:
+// - "corner", "edge-midpoint" and "edge": magnetic snapping to an object
+// - "face": the point of the face of an object under the pointer
 // - "floor": the point of the floor under the pointer, on empty space
-export type CornerMoveTargetKind = "corner" | "edge-midpoint" | "edge" | "face" | "floor";
+// - "plane": the point of the Medir tool's measuring plane under the pointer, over empty space
+export type PointerTargetKind = "corner" | "edge-midpoint" | "edge" | "face" | "floor" | "plane";
 
-export type CornerMoveTarget = {
-	kind: CornerMoveTargetKind;
+export type PointerTarget = {
+	kind: PointerTargetKind;
 	// In millimeters
 	point: Vector3;
 };
+
+// What the source corner of a corner move snaps to (or lands on, without snapping)
+export type CornerMoveTargetKind = PointerTargetKind;
+
+export type CornerMoveTarget = PointerTarget;
 
 // Moving mode: the selection is moved so a corner of it (the source) lands on a target point, picked
 // with a click on the corner and another one on the target
@@ -52,6 +59,16 @@ export type HoveredSourceCorner = {
 	objectId: string | null;
 };
 
+// "Medir" tool: a measurement in progress, from the first click until the guide line is created (or the
+// measurement is cancelled)
+export type Measurement = {
+	// In millimeters
+	start: Vector3;
+	// Distance typed in the bottom toolbar (in millimeters), used instead of the one to the pointer.
+	// `null` while nothing (or nothing valid) is typed
+	typedDistance: number | null;
+};
+
 // Transient state of the interactions in progress. It's not part of the scene document,
 // so it's never saved nor included in the undo history.
 type InteractionState = {
@@ -70,6 +87,17 @@ type InteractionState = {
 	hoveredSourceCorner: HoveredSourceCorner | null;
 	cornerMove: CornerMove | null;
 
+	// While active, clicks on the 3D view measure distances and create guide lines instead of selecting
+	// or moving objects. It's mutually exclusive with box selection and the moving mode
+	isMeasureToolActive: boolean;
+	// In millimeters: snapped point under the pointer while the tool is active, `null` off the 3D view or
+	// when the pointer ray misses the floor
+	measurePointer: Vector3 | null;
+	// Axis the measurement in progress goes along, decided from the raw cursor movement (not from the
+	// snapped point). `null` before the first click, or to use the dominant axis of the pointer
+	measureAxis: MeasurementAxis | null;
+	measurement: Measurement | null;
+
 	// Object whose name is being edited in the objects list
 	renamingObjectId: string | null;
 
@@ -83,6 +111,10 @@ export const useInteractionStore = create<InteractionState>()(() => ({
 	isMovingModeActive: false,
 	hoveredSourceCorner: null,
 	cornerMove: null,
+	isMeasureToolActive: false,
+	measurePointer: null,
+	measureAxis: null,
+	measurement: null,
 	renamingObjectId: null,
 	insertMenu: null,
 }));

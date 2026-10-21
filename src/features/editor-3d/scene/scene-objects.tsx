@@ -1,4 +1,5 @@
 import {
+	useIsMeasureToolActive,
 	useIsMovingModeActive,
 	useSceneObjects,
 	useSelectedObjectIds,
@@ -8,9 +9,10 @@ import {
 import { getUnionBox } from "../core/bounds";
 import CornerMovePreview from "../interactions/corner-move/corner-move-preview";
 import SourceCornerMarkers from "../interactions/corner-move/source-corner-markers";
+import MeasurePreview from "../interactions/measure/measure-preview";
 import ResizeHandles from "../interactions/resize/resize-handles";
 import SnapGuides from "../interactions/snapping/snap-guides";
-import { getObjectBox } from "../objects/registry";
+import { getObjectBox, isGuideObject } from "../objects/registry";
 import type { SceneObject } from "../objects/scene-object.types";
 import SceneObjectNode from "./scene-object-node";
 import SelectionBox from "./selection-box";
@@ -22,16 +24,24 @@ function SceneObjects(): React.ReactElement {
 	const selectedObjectIds = useSelectedObjectIds();
 	const selection = useSelection();
 	const isMovingModeActive = useIsMovingModeActive();
+	const isMeasureToolActive = useIsMeasureToolActive();
 
 	// --- COMPUTED STATES ---
-	const selectedObjects = getSelectedObjects(selection);
+	// NOTE: Guides have no box, so they're left out of the selection box, its dimensions and the snap
+	//       guides (a selection of only guides shows none of them)
+	const selectedObjects = getSelectedObjects(selection).filter((object) => !isGuideObject(object));
 	const selectionBox =
 		selectedObjects.length > 0 ? getUnionBox(selectedObjects.map(getObjectBox)) : null;
 	const isSetOfObjectsSelected = selection.kind === "group" || selection.kind === "multiple";
-	// NOTE: The moving mode only allows moving, so the resize handles are hidden while it's active
+	// NOTE: The moving mode only allows moving and the "Medir" tool only measuring, so the resize
+	//       handles are hidden while either is active
+	const isResizingAllowed = !isMovingModeActive && !isMeasureToolActive;
 	const isObjectResizable =
-		!isMovingModeActive && selection.kind === "object" && !selection.object.isHidden;
-	const isGroupResizable = !isMovingModeActive && selection.kind === "group";
+		isResizingAllowed &&
+		selection.kind === "object" &&
+		!selection.object.isHidden &&
+		!isGuideObject(selection.object);
+	const isGroupResizable = isResizingAllowed && selection.kind === "group";
 
 	return (
 		<group>
@@ -51,6 +61,7 @@ function SceneObjects(): React.ReactElement {
 			<SnapGuides selectionBox={selectionBox} />
 			<SourceCornerMarkers />
 			<CornerMovePreview />
+			<MeasurePreview />
 		</group>
 	);
 }
