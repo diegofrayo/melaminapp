@@ -13,7 +13,7 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
 
 ## TC-measure-tool-01: Toggle, shortcut and mutual exclusion
 - **Steps**:
-  1. Hover the Medir button (ruler icon after the moving mode button) in the top toolbar.
+  1. Hover the Medir button (ruler-dimension-line icon: a ruler with a dimension line above it, after the moving mode button) in the top toolbar.
   2. Press `L` with the pointer over the 3D view.
   3. Press `B`, then `L`, then `M`, then `L`.
   4. Click the Medir button.
@@ -103,7 +103,7 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   4. Click the eye icon of the row, then again.
   5. Press Supr, then `Ctrl/⌘ + Z`.
   6. Drag the row into a category.
-- **Expected**: Step 1: the guide turns sky blue and thicker; the properties column shows only the header (ruler icon + name) and "Acciones" with "Ocultar" and "Eliminar" (full width), no Propiedades/Posición/Rotación; no selection box, dimensions or resize handles in the 3D view. Step 2: nothing changes and no undo step is added. Step 3: the row reads "Eje frontal". Step 4: the line disappears and comes back. Step 5: the guide is removed (one undo step) and undo restores it. Step 6: the guide moves into the category.
+- **Expected**: Step 1: the row shows the ruler-dimension-line icon (the same as the Medir button; a measuring tape row keeps the plain ruler icon); the guide turns sky blue and thicker; the properties column shows only the header (ruler-dimension-line icon + name) and "Acciones" with "Ocultar" and "Eliminar" (full width), no Propiedades/Posición/Rotación; no selection box, dimensions or resize handles in the 3D view. Step 2: nothing changes and no undo step is added. Step 3: the row reads "Eje frontal". Step 4: the line disappears and comes back. Step 5: the guide is removed (one undo step) and undo restores it. Step 6: the guide moves into the category.
 - **Automation notes**: commands `nudgeObjects`, `duplicateObjects`, `groupObjects`, `copyObjects` with only a guide id leave `objects` and `history.past` unchanged. Verified in Chrome (inspector, rename, delete + undo, keys don't move it).
 
 ## TC-measure-tool-11: Mixed selection with guides
@@ -131,9 +131,10 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
 - **Steps**:
   1. Create two guides (one per axis), export the scene, start a new scene and import the exported file.
   2. Reload the page.
-  3. Import a file with three `guide-line` objects: `props: { "axis": "x" }` with `"groupId": "g1"` (and a group `g1`), `props: { "axis": "y" }`, and `props: {}`.
-- **Expected**: Step 1: both guides come back with the same id, name, position and axis. Step 2: the local draft keeps them. Step 3: the `"x"` one renders along X and is not in any group; the `"y"` one is dropped; the one without axis gets `"z"`.
-- **Automation notes**: `parseSceneDocument` unit tests: invalid axis dropped (`isValidProps`), missing axis filled by `createProps()`, `groupId` cleared for guides; round trip `serializeSceneFile` → `parseSceneDocument` is identity. Mock local storage for the draft. Verified in Chrome (import validation, draft after reload).
+  3. Import a file with three `guide-line` objects: `props: { "axis": "x" }` with `"groupId": "g1"` (and a group `g1`), `"position": { "x": 10, "y": 500, "z": 300 }` and `"rotation": { "x": 90, "y": 180, "z": 270 }`; `props: { "axis": "y" }`; and `props: {}` with `"position": { "x": -700, "y": -50, "z": 0 }` and `"rotation": { "x": 0, "y": 90, "z": 0 }`.
+  4. Reload the page and copy the scene JSON.
+- **Expected**: Step 1: both guides come back with the same id, name, position and axis. Step 2: the local draft keeps them. Step 3: the `"x"` one renders along X on the floor and is not in any group; the `"y"` one is dropped; the one without axis gets `"z"` and renders on the floor. Step 4: both guides have `position.y: 0` (x/z kept: (10, 0, 300) and (-700, 0, 0)), `rotation: { x: 0, y: 0, z: 0 }` and `groupId: null`.
+- **Automation notes**: `parseSceneDocument` unit tests: invalid axis dropped (`isValidProps`), missing axis filled by `createProps()`, `groupId` cleared and `rotation`/`position.y` reset to 0 for guides; round trip `serializeSceneFile` → `parseSceneDocument` is identity. Mock local storage for the draft. Verified in Chrome (import validation incl. the rotation/elevation reset, draft after reload).
 
 ## TC-measure-tool-14: Cloud save keeps guides
 - **Preconditions**: signed in, an existing cloud project.
