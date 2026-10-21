@@ -2,9 +2,9 @@ import type * as THREE from "three";
 
 import { editorQueries, type HoveredSourceCorner } from "../../api";
 import type { Vector3 } from "../../core/types";
+import { findClosestOnScreen, type ScreenContext } from "../point-snapping/screen-distance";
 import { createPointerRaycaster, findObjectFaceHit } from "../scene-raycast";
 import { getSourceCornerCandidates } from "./get-source-corner-candidates";
-import { findClosestOnScreen, type ScreenContext } from "./screen-distance";
 
 type FindHoveredSourceCornerParams = ScreenContext & {
 	// The current value, whose object is kept while the pointer is just outside it, near a corner

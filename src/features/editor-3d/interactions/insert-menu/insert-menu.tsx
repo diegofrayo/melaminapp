@@ -3,7 +3,7 @@ import { useIntlayer } from "next-intlayer";
 import { Dropdown, Icon, InlineText } from "~/components/primitive";
 
 import { editorCommands } from "../../api";
-import { getObjectDefinitions } from "../../objects/registry";
+import { getCreatableObjectDefinitions, getObjectDefinitions } from "../../objects/registry";
 import type { SceneObjectType } from "../../objects/scene-object.types";
 import { setInsertMenu, useInteractionStore, type InsertMenu } from "../../store/interaction-store";
 import SelectionMenuItems from "./selection-menu-items";
@@ -54,7 +54,7 @@ function InsertMenuContent({ insertMenu }: InsertMenuContentProps): React.ReactE
 				<InlineText className="block px-4 pt-1.5 pb-1 text-xs font-medium text-neutral-500">
 					{content.title}
 				</InlineText>
-				{getObjectDefinitions().map((definition) => (
+				{getCreatableObjectDefinitions().map((definition) => (
 					<InsertMenuItem
 						key={definition.type}
 						insertMenu={insertMenu}

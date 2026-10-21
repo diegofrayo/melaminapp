@@ -6,6 +6,7 @@ import {
 	getObjectBox,
 	getObjectDefinition,
 	getUnionBox,
+	isGuideObject,
 	type Axis,
 	type SceneGroup,
 	type SceneObject,
@@ -28,27 +29,20 @@ type ObjectsInspectorProps = {
 };
 
 // Inspector for a group, or any set of selected objects. They are moved and rotated as one piece.
+// NOTE: Guides are locked (see `isGuideObject`), so the props, position and rotation only apply to the
+//       other objects, and are hidden when only guides are selected
 function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-panel");
 
 	// --- COMPUTED STATES ---
 	const objectIds = objects.map(({ id }) => id);
-	const box = getUnionBox(objects.map(getObjectBox));
+	const editableObjects = objects.filter((object) => !isGuideObject(object));
 	const objectsCountLabel = `${objects.length} ${content.inspector.boards.value}`;
-	const editableObjectTypes = [...new Set(objects.map(({ type }) => type))].filter(
+	const editableObjectTypes = [...new Set(editableObjects.map(({ type }) => type))].filter(
 		(type) => getObjectDefinition(type).MultipleInspector !== undefined,
 	);
-
-	// --- HANDLERS ---
-
-	function handleCornerChange(corner: Partial<Vector3>): void {
-		editorCommands.moveObjectsCorner(objectIds, corner);
-	}
-
-	function handleRotate(axis: Axis, direction: 1 | -1): void {
-		editorCommands.rotateObjects(objectIds, axis, direction);
-	}
+	const hasEditableObjects = editableObjects.length > 0;
 
 	return (
 		<>
@@ -63,26 +57,19 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 						{editableObjectTypes.map((type) => (
 							<MultipleObjectsProperties
 								key={type}
-								objects={objects.filter((object) => object.type === type)}
+								objects={editableObjects.filter((object) => object.type === type)}
 								type={type}
 							/>
 						))}
 					</Box>
 				</PanelSection>
 			)}
-			<PanelSection title={content.inspector.position.value}>
-				<PositionFields
-					corner={box.min}
-					onCornerChange={handleCornerChange}
-				/>
-			</PanelSection>
-			<PanelSection title={content.inspector.rotation.value}>
-				<RotationFields onRotate={handleRotate} />
-			</PanelSection>
+			{hasEditableObjects && <ObjectsTransformSections objects={editableObjects} />}
 			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
 					areHidden={objects.every((object) => object.isHidden)}
-					canGroup={group === undefined}
+					canDuplicate={hasEditableObjects}
+					canGroup={group === undefined && editableObjects.length > 1}
 					canUngroup={group !== undefined}
 					objectIds={objectIds}
 				/>
@@ -94,6 +81,43 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 export default ObjectsInspector;
 
 // --- COMPONENTS ---
+
+type ObjectsTransformSectionsProps = {
+	objects: SceneObject[];
+};
+
+// Position and rotation of the objects, as one piece
+function ObjectsTransformSections({ objects }: ObjectsTransformSectionsProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
+	// --- COMPUTED STATES ---
+	const objectIds = objects.map(({ id }) => id);
+	const box = getUnionBox(objects.map(getObjectBox));
+
+	// --- HANDLERS ---
+	function handleCornerChange(corner: Partial<Vector3>): void {
+		editorCommands.moveObjectsCorner(objectIds, corner);
+	}
+
+	function handleRotate(axis: Axis, direction: 1 | -1): void {
+		editorCommands.rotateObjects(objectIds, axis, direction);
+	}
+
+	return (
+		<>
+			<PanelSection title={content.inspector.position.value}>
+				<PositionFields
+					corner={box.min}
+					onCornerChange={handleCornerChange}
+				/>
+			</PanelSection>
+			<PanelSection title={content.inspector.rotation.value}>
+				<RotationFields onRotate={handleRotate} />
+			</PanelSection>
+		</>
+	);
+}
 
 type MultipleObjectsPropertiesProps = {
 	objects: SceneObject[];

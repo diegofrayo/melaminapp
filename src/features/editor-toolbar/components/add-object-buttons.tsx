@@ -1,7 +1,12 @@
 import { useIntlayer } from "next-intlayer";
 
 import { Box } from "~/components/primitive";
-import { editorCommands, getObjectDefinitions, type SceneObjectType } from "~/features/editor-3d";
+import {
+	editorCommands,
+	getCreatableObjectDefinitions,
+	getObjectDefinitions,
+	type SceneObjectType,
+} from "~/features/editor-3d";
 
 import ToolbarButton from "./toolbar-button";
 
@@ -16,7 +21,7 @@ function AddObjectButtons(): React.ReactElement {
 			className="flex shrink-0 items-center gap-0.5"
 			role="group"
 		>
-			{getObjectDefinitions().map((definition) => (
+			{getCreatableObjectDefinitions().map((definition) => (
 				<AddObjectButton
 					key={definition.type}
 					type={definition.type}

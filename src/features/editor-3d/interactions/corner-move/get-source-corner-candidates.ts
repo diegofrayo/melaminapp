@@ -1,7 +1,7 @@
 import { getUnionBox } from "../../core/bounds";
 import { getBoxCorners } from "../../core/box-anchors";
 import type { Vector3 } from "../../core/types";
-import { getObjectBox } from "../../objects/registry";
+import { getObjectBox, isGuideObject } from "../../objects/registry";
 import type { SceneObject } from "../../objects/scene-object.types";
 
 type GetSourceCornerCandidatesParams = {
@@ -12,11 +12,13 @@ type GetSourceCornerCandidatesParams = {
 
 // Corners that can be picked as the source of a corner move (in millimeters): the corners of the box
 // of the hovered object and, when more than one object is selected (a group or a multi-selection), the
-// corners of the box of the whole selection. Each point appears once.
+// corners of the box of the whole selection. Each point appears once. Guides are ignored, because they
+// can't be moved.
 export function getSourceCornerCandidates({
 	hoveredObject,
-	selectedObjects,
+	selectedObjects: allSelectedObjects,
 }: GetSourceCornerCandidatesParams): Vector3[] {
+	const selectedObjects = allSelectedObjects.filter((object) => !isGuideObject(object));
 	const objectCorners = hoveredObject === null ? [] : getBoxCorners(getObjectBox(hoveredObject));
 
 	if (selectedObjects.length <= 1) return objectCorners;

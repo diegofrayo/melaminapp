@@ -5,7 +5,13 @@ import { recordChange } from "../store/history-store";
 import { createObjectCopies, getCopiesOffset, getCopySources } from "./copy-objects";
 import { resizeObjects } from "./resize-objects";
 import { rotateObjects } from "./rotate-objects";
-import { getObjectsBox, getObjectsByIds, keepCornerInPlace, updateObjects } from "./utils";
+import {
+	excludeGuideIds,
+	getObjectsBox,
+	getObjectsByIds,
+	keepCornerInPlace,
+	updateObjects,
+} from "./utils";
 
 type ResizeObjectsParams = {
 	axis: Axis;
@@ -13,10 +19,14 @@ type ResizeObjectsParams = {
 	size: number;
 };
 
-// Commands that change several objects at once, as a single piece (e.g. the current selection)
+// Commands that change several objects at once, as a single piece (e.g. the current selection).
+// NOTE: The commands that move, resize, rotate, duplicate or change the props of the objects skip the
+//       guides (see `excludeGuideIds`), and do nothing (no undo step) when only guides are given
 export const objectsCommands = {
 	setObjectPositions(positions: Record<string, Vector3>): void {
-		const objectIds = Object.keys(positions);
+		const objectIds = excludeGuideIds(Object.keys(positions));
+
+		if (objectIds.length === 0) return;
 
 		recordChange({ coalesceKey: `positions:${objectIds.join()}` });
 		updateObjects(objectIds, (object) => ({
@@ -26,7 +36,11 @@ export const objectsCommands = {
 	},
 
 	// Moves the objects by the given offset (in millimeters), used by the arrow keys
-	nudgeObjects(objectIds: string[], offset: Partial<Vector3>): void {
+	nudgeObjects(ids: string[], offset: Partial<Vector3>): void {
+		const objectIds = excludeGuideIds(ids);
+
+		if (objectIds.length === 0) return;
+
 		recordChange({ coalesceKey: `nudge:${objectIds.join()}` });
 		updateObjects(objectIds, (object) => ({
 			...object,
@@ -41,7 +55,11 @@ export const objectsCommands = {
 	// Moves the objects by the given offset (in millimeters) as a single undo step that never merges
 	// with other changes, unlike `nudgeObjects`. Used by the corner move.
 	// NOTE: The offset is not rounded, so a corner can land exactly on a corner with half millimeters
-	translateObjects(objectIds: string[], offset: Vector3): void {
+	translateObjects(ids: string[], offset: Vector3): void {
+		const objectIds = excludeGuideIds(ids);
+
+		if (objectIds.length === 0) return;
+
 		recordChange();
 		updateObjects(objectIds, (object) => ({
 			...object,
@@ -54,7 +72,11 @@ export const objectsCommands = {
 	},
 
 	// Moves the objects so the min corner of the whole set lands on the given coordinates
-	moveObjectsCorner(objectIds: string[], corner: Partial<Vector3>): void {
+	moveObjectsCorner(ids: string[], corner: Partial<Vector3>): void {
+		const objectIds = excludeGuideIds(ids);
+
+		if (objectIds.length === 0) return;
+
 		const { min } = getObjectsBox(getObjectsByIds(objectIds));
 		const offset = {
 			x: (corner.x ?? min.x) - min.x,
@@ -75,7 +97,11 @@ export const objectsCommands = {
 
 	// Same as `updateObjectProps`, but for several objects of the same type (e.g. the finish of
 	// every selected wood sheet)
-	updateObjectsProps(objectIds: string[], props: Partial<SceneObject["props"]>): void {
+	updateObjectsProps(ids: string[], props: Partial<SceneObject["props"]>): void {
+		const objectIds = excludeGuideIds(ids);
+
+		if (objectIds.length === 0) return;
+
 		recordChange({ coalesceKey: `props:${objectIds.join()}:${Object.keys(props).join()}` });
 		updateObjects(objectIds, (object) =>
 			keepCornerInPlace({
@@ -86,14 +112,22 @@ export const objectsCommands = {
 	},
 
 	// Resizes the objects as a single piece along a world axis (see `resizeObjects`)
-	resizeObjects(objectIds: string[], { axis, side, size }: ResizeObjectsParams): void {
+	resizeObjects(ids: string[], { axis, side, size }: ResizeObjectsParams): void {
+		const objectIds = excludeGuideIds(ids);
+
+		if (objectIds.length === 0) return;
+
 		const resizedObjects = resizeObjects({ axis, objects: getObjectsByIds(objectIds), side, size });
 
 		recordChange({ coalesceKey: `resize-objects:${objectIds.join()}` });
 		updateObjects(objectIds, (object) => resizedObjects.find(({ id }) => id === object.id) ?? object);
 	},
 
-	rotateObjects(objectIds: string[], axis: Axis, direction: 1 | -1): void {
+	rotateObjects(ids: string[], axis: Axis, direction: 1 | -1): void {
+		const objectIds = excludeGuideIds(ids);
+
+		if (objectIds.length === 0) return;
+
 		const rotatedObjects = rotateObjects({ axis, direction, objects: getObjectsByIds(objectIds) });
 
 		recordChange();
@@ -103,7 +137,7 @@ export const objectsCommands = {
 	// Places the copies next to the originals (see `getCopiesOffset`), in the same categories
 	duplicateObjects(objectIds: string[]): void {
 		const { categories, groups, objects } = useEditorStore.getState();
-		const selectedObjects = getObjectsByIds(objectIds);
+		const selectedObjects = getObjectsByIds(excludeGuideIds(objectIds));
 
 		if (selectedObjects.length === 0) return;
 

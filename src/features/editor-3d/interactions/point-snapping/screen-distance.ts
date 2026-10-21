@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { Vector3 } from "../../core/types";
 import { vectorToSceneUnits } from "../../core/units";
 import type { ClientPoint } from "../scene-raycast";
-import { CORNER_SNAP_RADIUS_PX } from "./corner-move.constants";
+import { POINT_SNAP_RADIUS_PX } from "./point-snapping.constants";
 
 // What is needed to measure distances on the screen
 export type ScreenContext = {
@@ -19,7 +19,7 @@ type FindClosestOnScreenParams<Candidate> = {
 	toPoint: (candidate: Candidate) => Vector3;
 };
 
-// The candidate closest to the pointer on screen within `CORNER_SNAP_RADIUS_PX`. On a tie, the first
+// The candidate closest to the pointer on screen within `POINT_SNAP_RADIUS_PX`. On a tie, the first
 // one wins.
 export function findClosestOnScreen<Candidate>({
 	candidates,
@@ -27,7 +27,7 @@ export function findClosestOnScreen<Candidate>({
 	toPoint,
 }: FindClosestOnScreenParams<Candidate>): Candidate | null {
 	let closest: Candidate | null = null;
-	let closestDistance = CORNER_SNAP_RADIUS_PX;
+	let closestDistance = POINT_SNAP_RADIUS_PX;
 
 	for (const candidate of candidates) {
 		const distance = getScreenDistance({ point: toPoint(candidate), screen });

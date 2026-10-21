@@ -4,6 +4,7 @@ import {
 	editorCommands,
 	getObjectBox,
 	getObjectDefinition,
+	isGuideObject,
 	useSceneGroups,
 	type Axis,
 	type SceneObject,
@@ -20,14 +21,53 @@ type ObjectInspectorProps = {
 	object: SceneObject;
 };
 
+// NOTE: Guides are locked (see `isGuideObject`), so only their name and actions are shown
 function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 	// --- HOOKS ---
 	const groups = useSceneGroups();
 	const content = useIntlayer("editor-panel");
 
 	// --- COMPUTED STATES ---
-	const { icon, Inspector } = getObjectDefinition(object.type);
+	const { icon } = getObjectDefinition(object.type);
 	const group = groups.find(({ id }) => id === object.groupId);
+	const isGuide = isGuideObject(object);
+
+	return (
+		<>
+			<InspectorHeader
+				icon={icon}
+				title={object.name}
+				{...(group === undefined
+					? {}
+					: { subtitle: `${content.inspector.inGroup.value} ${group.name}` })}
+			/>
+			{!isGuide && <ObjectEditSections object={object} />}
+			<PanelSection title={content.inspector.actions.value}>
+				<SelectionActions
+					areHidden={object.isHidden}
+					canDuplicate={!isGuide}
+					objectIds={[object.id]}
+				/>
+			</PanelSection>
+		</>
+	);
+}
+
+export default ObjectInspector;
+
+// --- COMPONENTS ---
+
+type ObjectEditSectionsProps = {
+	object: SceneObject;
+};
+
+// Properties, position and rotation of the object
+function ObjectEditSections({ object }: ObjectEditSectionsProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
+	// --- COMPUTED STATES ---
+	const { Inspector } = getObjectDefinition(object.type);
 
 	// --- HANDLERS ---
 	function handlePropsChange(props: Partial<SceneObject["props"]>): void {
@@ -44,13 +84,6 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 
 	return (
 		<>
-			<InspectorHeader
-				icon={icon}
-				title={object.name}
-				{...(group === undefined
-					? {}
-					: { subtitle: `${content.inspector.inGroup.value} ${group.name}` })}
-			/>
 			<PanelSection title={content.inspector.properties.value}>
 				<Inspector
 					object={object}
@@ -69,14 +102,6 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 					onRotate={handleRotate}
 				/>
 			</PanelSection>
-			<PanelSection title={content.inspector.actions.value}>
-				<SelectionActions
-					areHidden={object.isHidden}
-					objectIds={[object.id]}
-				/>
-			</PanelSection>
 		</>
 	);
 }
-
-export default ObjectInspector;

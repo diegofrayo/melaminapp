@@ -9,8 +9,13 @@ export {
 	type Selection,
 	useCanRedo,
 	useCanUndo,
+	type Measurement,
+	type MeasurementResult,
 	useIsBoxSelectionActive,
+	useIsMeasureToolActive,
 	useIsMovingModeActive,
+	useMeasurement,
+	useMeasurementResult,
 	useRenamingObjectId,
 	useSceneCategories,
 	useSceneGroups,
@@ -20,8 +25,14 @@ export {
 } from "./api";
 export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
 export { getUnionBox } from "./core/bounds";
-export { formatCentimeters } from "./core/units";
-export { getObjectBox, getObjectDefinition, getObjectDefinitions } from "./objects/registry";
+export { formatCentimeters, formatMeasurementDistance } from "./core/units";
+export {
+	getCreatableObjectDefinitions,
+	getObjectBox,
+	getObjectDefinition,
+	getObjectDefinitions,
+	isGuideObject,
+} from "./objects/registry";
 export { parseSceneDocument } from "./objects/scene-file";
 export type {
 	SceneCategory,

@@ -10,7 +10,7 @@ import CornerMovePreview from "../interactions/corner-move/corner-move-preview";
 import SourceCornerMarkers from "../interactions/corner-move/source-corner-markers";
 import ResizeHandles from "../interactions/resize/resize-handles";
 import SnapGuides from "../interactions/snapping/snap-guides";
-import { getObjectBox } from "../objects/registry";
+import { getObjectBox, isGuideObject } from "../objects/registry";
 import type { SceneObject } from "../objects/scene-object.types";
 import SceneObjectNode from "./scene-object-node";
 import SelectionBox from "./selection-box";
@@ -24,13 +24,18 @@ function SceneObjects(): React.ReactElement {
 	const isMovingModeActive = useIsMovingModeActive();
 
 	// --- COMPUTED STATES ---
-	const selectedObjects = getSelectedObjects(selection);
+	// NOTE: Guides have no box, so they're left out of the selection box, its dimensions and the snap
+	//       guides (a selection of only guides shows none of them)
+	const selectedObjects = getSelectedObjects(selection).filter((object) => !isGuideObject(object));
 	const selectionBox =
 		selectedObjects.length > 0 ? getUnionBox(selectedObjects.map(getObjectBox)) : null;
 	const isSetOfObjectsSelected = selection.kind === "group" || selection.kind === "multiple";
 	// NOTE: The moving mode only allows moving, so the resize handles are hidden while it's active
 	const isObjectResizable =
-		!isMovingModeActive && selection.kind === "object" && !selection.object.isHidden;
+		!isMovingModeActive &&
+		selection.kind === "object" &&
+		!selection.object.isHidden &&
+		!isGuideObject(selection.object);
 	const isGroupResizable = !isMovingModeActive && selection.kind === "group";
 
 	return (

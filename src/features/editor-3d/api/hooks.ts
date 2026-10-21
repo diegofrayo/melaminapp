@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import type { ComputeMeasurementReturn } from "../core/measurement";
 import type { Vector3 } from "../core/types";
 import type { SceneCategory, SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
@@ -8,9 +9,11 @@ import {
 	useInteractionStore,
 	type CornerMove,
 	type HoveredSourceCorner,
+	type Measurement,
 } from "../store/interaction-store";
 import { getSelection, type Selection } from "../store/selection";
 import { computeCornerMoveOffset } from "./corner-move-utils";
+import { getMeasurementResult } from "./measure-utils";
 
 export function useSceneObjects(): SceneObject[] {
 	return useEditorStore((state) => state.objects);
@@ -77,4 +80,26 @@ export function useCornerMoveOffset(): Vector3 | null {
 	const objects = useSceneObjects();
 
 	return useMemo(() => computeCornerMoveOffset({ cornerMove, objects }), [cornerMove, objects]);
+}
+
+export function useIsMeasureToolActive(): boolean {
+	return useInteractionStore((state) => state.isMeasureToolActive);
+}
+
+export function useMeasurement(): Measurement | null {
+	return useInteractionStore((state) => state.measurement);
+}
+
+// Snapped point under the pointer while the "Medir" tool is active (in millimeters)
+export function useMeasurePointer(): Vector3 | null {
+	return useInteractionStore((state) => state.measurePointer);
+}
+
+// Result of the measurement in progress (see `computeMeasurement`), `null` without a measurement or a
+// pointer
+export function useMeasurementResult(): ComputeMeasurementReturn | null {
+	const measurement = useMeasurement();
+	const pointer = useMeasurePointer();
+
+	return useMemo(() => getMeasurementResult({ measurement, pointer }), [measurement, pointer]);
 }

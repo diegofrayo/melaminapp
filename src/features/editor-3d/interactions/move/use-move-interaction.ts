@@ -5,7 +5,7 @@ import { editorCommands, editorQueries } from "../../api";
 import { getUnionBox, translateBox } from "../../core/bounds";
 import type { Axis, AxisAlignedBox, Vector3 } from "../../core/types";
 import { mmToSceneUnits } from "../../core/units";
-import { getObjectBox } from "../../objects/registry";
+import { getObjectBox, isGuideObject } from "../../objects/registry";
 import type { SceneObject } from "../../objects/scene-object.types";
 import { clearSnapGuides, setSnapGuides } from "../../store/interaction-store";
 import { createVerticalPlaneFacingCamera, intersectRayWithPlane } from "../ray-math";
@@ -68,7 +68,10 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 			editorCommands.selectObject(object.id);
 		}
 
-		const movingObjects = editorQueries.getObjects({ objectIds: editorQueries.getSelectedObjectIds() });
+		// NOTE: Guides can't be moved, so they stay where they are (e.g. after selecting everything)
+		const movingObjects = editorQueries
+			.getObjects({ objectIds: editorQueries.getSelectedObjectIds() })
+			.filter((movingObject) => !isGuideObject(movingObject));
 		const startPositions = Object.fromEntries(movingObjects.map(({ id, position }) => [id, position]));
 		const startBox = getUnionBox(movingObjects.map(getObjectBox));
 		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: Object.keys(startPositions) });

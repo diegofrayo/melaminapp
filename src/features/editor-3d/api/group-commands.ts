@@ -2,14 +2,16 @@ import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { getObjectCategoryId } from "./category-utils";
 import { GROUP_LABEL } from "./copy-objects";
-import { createUniqueName } from "./utils";
+import { createUniqueName, excludeGuideIds } from "./utils";
 
 export const groupCommands = {
 	// Groups the objects into a new piece of furniture. Objects that were in another group are moved
 	// out of it, and groups left without objects are removed. The new group goes to the category shared
 	// by all the objects, or to the root when they're in different ones.
-	groupObjects(objectIds: string[]): void {
+	// NOTE: Guides are never grouped (see `excludeGuideIds`)
+	groupObjects(ids: string[]): void {
 		const { groups, objects } = useEditorStore.getState();
+		const objectIds = excludeGuideIds(ids);
 
 		if (objectIds.length < 2) return;
 

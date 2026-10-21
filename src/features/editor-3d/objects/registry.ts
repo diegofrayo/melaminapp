@@ -1,5 +1,6 @@
 import { getAxisAlignedBox, getAxisMapping } from "../core/bounds";
 import type { Axis, AxisAlignedBox } from "../core/types";
+import guideLineDefinition from "./guide-line/guide-line.definition";
 import measuringTapeDefinition from "./measuring-tape/measuring-tape.definition";
 import type { ObjectDefinition } from "./object-definition.types";
 import type { SceneObject, SceneObjectType } from "./scene-object.types";
@@ -19,6 +20,7 @@ const objectRegistry: ObjectRegistry = {
 	"telescopic-rail": telescopicRailDefinition,
 	shape: shapeDefinition,
 	text: textDefinition,
+	"guide-line": guideLineDefinition,
 };
 
 export function getObjectDefinition(type: SceneObjectType): ObjectDefinition<SceneObject> {
@@ -29,6 +31,16 @@ export function getObjectDefinition(type: SceneObjectType): ObjectDefinition<Sce
 
 export function getObjectDefinitions(): ObjectDefinition<SceneObject>[] {
 	return (Object.keys(objectRegistry) as SceneObjectType[]).map(getObjectDefinition);
+}
+
+// Definitions of the object types the user can add (add buttons, insert menu). Guides are created only
+// by their tool (see `ObjectDefinition.isGuide`)
+export function getCreatableObjectDefinitions(): ObjectDefinition<SceneObject>[] {
+	return getObjectDefinitions().filter((definition) => definition.isGuide !== true);
+}
+
+export function isGuideObject(object: SceneObject): boolean {
+	return getObjectDefinition(object.type).isGuide === true;
 }
 
 export function getObjectBox(object: SceneObject): AxisAlignedBox {

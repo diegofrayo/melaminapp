@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { editorQueries, type CornerMoveTarget } from "../../api";
+import { editorQueries, type PointerTarget } from "../../api";
 import { getBoxCorners, getBoxEdgeMidpoints, getBoxEdges, type BoxEdge } from "../../core/box-anchors";
 import type { Axis, AxisAlignedBox, Vector3 } from "../../core/types";
 import { sceneUnitsToMm, vectorToSceneUnits } from "../../core/units";
@@ -14,35 +14,36 @@ import {
 } from "../scene-raycast";
 import { findClosestOnScreen, type ScreenContext } from "./screen-distance";
 
-type FindCornerMoveTargetParams = ScreenContext & {
+type FindPointerTargetParams = ScreenContext & {
+	// Objects that are never targets (e.g. the objects of the corner move)
+	excludeObjectIds: string[];
 	isSnappingEnabled: boolean;
-	// The objects of the corner move, which are never targets
-	movingObjectIds: string[];
 	scene: THREE.Scene;
 };
 
-// Target of the corner move under the pointer, by priority:
-// 1. With snapping enabled, the closest corner or edge midpoint of another visible object within
-//    `CORNER_SNAP_RADIUS_PX` on screen (a corner wins a tie)
-// 2. With snapping enabled, the closest point of an edge of another visible object within that radius
-// 3. The point of the face of another object under the pointer
+// Point under the pointer, snapped to the objects, by priority:
+// 1. With snapping enabled, the closest corner or edge midpoint of a visible, not excluded object within
+//    `POINT_SNAP_RADIUS_PX` on screen (a corner wins a tie)
+// 2. With snapping enabled, the closest point of an edge of a visible, not excluded object within that radius
+// 3. The point of the face of a not excluded object under the pointer
 // 4. The point of the floor (Y = 0) under the pointer
 // `null` only when the pointer ray misses the floor too (e.g. above the horizon).
 // NOTE: Corners and edge midpoints are returned exactly as they are (they can have half millimeters),
-//       so the source corner lands exactly on them. Points under the pointer are rounded to millimeters.
-export function findCornerMoveTarget({
+//       so a point snapped to them is exact (e.g. the source corner of a corner move lands exactly on
+//       them). Points under the pointer are rounded to millimeters.
+export function findPointerTarget({
 	camera,
 	canvasRect,
 	clientPoint,
+	excludeObjectIds,
 	isSnappingEnabled,
-	movingObjectIds,
 	scene,
-}: FindCornerMoveTargetParams): CornerMoveTarget | null {
+}: FindPointerTargetParams): PointerTarget | null {
 	const screen = { camera, canvasRect, clientPoint };
 	const raycaster = createPointerRaycaster(screen);
 
 	if (isSnappingEnabled) {
-		const boxes = editorQueries.getObjectBoxes({ excludeObjectIds: movingObjectIds });
+		const boxes = editorQueries.getObjectBoxes({ excludeObjectIds });
 		const snapTarget =
 			findPointSnapTarget({ boxes, screen }) ??
 			findEdgeSnapTarget({ boxes, ray: raycaster.ray, screen });
@@ -50,7 +51,7 @@ export function findCornerMoveTarget({
 		if (snapTarget !== null) return snapTarget;
 	}
 
-	const faceHit = findObjectFaceHit({ excludeObjectIds: movingObjectIds, raycaster, scene });
+	const faceHit = findObjectFaceHit({ excludeObjectIds, raycaster, scene });
 
 	if (faceHit !== null) return { kind: "face", point: getExactFacePoint(faceHit) };
 
@@ -66,9 +67,9 @@ type FindPointSnapTargetParams = {
 	screen: ScreenContext;
 };
 
-function findPointSnapTarget({ boxes, screen }: FindPointSnapTargetParams): CornerMoveTarget | null {
+function findPointSnapTarget({ boxes, screen }: FindPointSnapTargetParams): PointerTarget | null {
 	// NOTE: Corners go first, so they win a tie with an edge midpoint (see `findClosestOnScreen`)
-	const candidates: CornerMoveTarget[] = [
+	const candidates: PointerTarget[] = [
 		...boxes.flatMap(getBoxCorners).map((point) => ({ kind: "corner" as const, point })),
 		...boxes.flatMap(getBoxEdgeMidpoints).map((point) => ({ kind: "edge-midpoint" as const, point })),
 	];
@@ -82,10 +83,10 @@ type FindEdgeSnapTargetParams = {
 	screen: ScreenContext;
 };
 
-function findEdgeSnapTarget({ boxes, ray, screen }: FindEdgeSnapTargetParams): CornerMoveTarget | null {
+function findEdgeSnapTarget({ boxes, ray, screen }: FindEdgeSnapTargetParams): PointerTarget | null {
 	const candidates = boxes
 		.flatMap(getBoxEdges)
-		.map((edge): CornerMoveTarget => ({ kind: "edge", point: getClosestEdgePoint({ edge, ray }) }));
+		.map((edge): PointerTarget => ({ kind: "edge", point: getClosestEdgePoint({ edge, ray }) }));
 
 	return findClosestOnScreen({ candidates, screen, toPoint: getTargetPoint });
 }
@@ -131,6 +132,6 @@ function getExactFacePoint({ normal, objectId, point }: ObjectFaceHit): Vector3 
 	return { ...point, [normal.axis]: normal.direction > 0 ? box.max[normal.axis] : box.min[normal.axis] };
 }
 
-function getTargetPoint(target: CornerMoveTarget): Vector3 {
+function getTargetPoint(target: PointerTarget): Vector3 {
 	return target.point;
 }

@@ -1,3 +1,4 @@
+import type { GuideLineObject } from "./guide-line/guide-line.types";
 import type { MeasuringTapeObject } from "./measuring-tape/measuring-tape.types";
 import type { ShapeObject } from "./shape/shape.types";
 import type { TelescopicRailObject } from "./telescopic-rail/telescopic-rail.types";
@@ -6,7 +7,12 @@ import type { WoodSheetObject } from "./wood-sheet/wood-sheet.types";
 
 // NOTE: Add every new object type to this union
 export type SceneObject =
-	WoodSheetObject | TelescopicRailObject | ShapeObject | MeasuringTapeObject | TextObject;
+	| WoodSheetObject
+	| TelescopicRailObject
+	| ShapeObject
+	| MeasuringTapeObject
+	| TextObject
+	| GuideLineObject;
 
 export type SceneObjectType = SceneObject["type"];
 

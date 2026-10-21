@@ -1,5 +1,5 @@
 import type { AxisAlignedBox, Vector3 } from "../core/types";
-import { getObjectBox } from "../objects/registry";
+import { getObjectBox, isGuideObject } from "../objects/registry";
 import { serializeSceneFile } from "../objects/scene-file";
 import type { SceneDocument, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
@@ -7,6 +7,7 @@ import {
 	useInteractionStore,
 	type CornerMove,
 	type HoveredSourceCorner,
+	type Measurement,
 } from "../store/interaction-store";
 import { getCategoryNameError, type CategoryNameError } from "./category-utils";
 import { computeCornerMoveOffset } from "./corner-move-utils";
@@ -23,10 +24,14 @@ type GetObjectBoxesParams = {
 };
 
 export const editorQueries = {
+	// Boxes of the visible objects, to snap to them or to place objects next to them. Guides have no box
+	// (see `ObjectDefinition.isGuide`)
 	getObjectBoxes({ excludeObjectIds }: GetObjectBoxesParams): AxisAlignedBox[] {
 		return useEditorStore
 			.getState()
-			.objects.filter((object) => !object.isHidden && !excludeObjectIds.includes(object.id))
+			.objects.filter(
+				(object) => !object.isHidden && !isGuideObject(object) && !excludeObjectIds.includes(object.id),
+			)
 			.map(getObjectBox);
 	},
 
@@ -71,6 +76,18 @@ export const editorQueries = {
 			cornerMove: useInteractionStore.getState().cornerMove,
 			objects: useEditorStore.getState().objects,
 		});
+	},
+
+	isMeasureToolActive(): boolean {
+		return useInteractionStore.getState().isMeasureToolActive;
+	},
+
+	getMeasurement(): Measurement | null {
+		return useInteractionStore.getState().measurement;
+	},
+
+	getMeasurePointer(): Vector3 | null {
+		return useInteractionStore.getState().measurePointer;
 	},
 
 	getSceneDocument(): SceneDocument {
