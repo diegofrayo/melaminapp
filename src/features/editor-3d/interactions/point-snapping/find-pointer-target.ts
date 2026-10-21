@@ -65,10 +65,7 @@ export function findPointerTarget({
 	const raycaster = createPointerRaycaster(screen);
 
 	if (isSnappingEnabled) {
-		const boxes = editorQueries.getObjectBoxes({ excludeObjectIds });
-		const snapTarget =
-			findPointSnapTarget({ boxes, screen }) ??
-			findEdgeSnapTarget({ boxes, ray: raycaster.ray, screen });
+		const snapTarget = findPointerSnapTarget({ ...screen, excludeObjectIds });
 
 		if (snapTarget !== null) return snapTarget;
 	}
@@ -78,6 +75,26 @@ export function findPointerTarget({
 	if (faceHit !== null) return { kind: "face", point: getExactFacePoint(faceHit) };
 
 	return findEmptySpaceTarget({ camera, fallback: emptySpaceFallback, ray: raycaster.ray });
+}
+
+type FindPointerSnapTargetParams = ScreenContext & {
+	// Objects that are never targets
+	excludeObjectIds: string[];
+};
+
+// Snap target under the pointer: the closest corner or edge midpoint of a visible, not excluded object
+// within `POINT_SNAP_RADIUS_PX` on screen (a corner wins a tie), else the closest point of one of their
+// edges within that radius. Faces and empty space are never targets: `null` without a snap target
+export function findPointerSnapTarget({
+	excludeObjectIds,
+	...screen
+}: FindPointerSnapTargetParams): PointerTarget | null {
+	const boxes = editorQueries.getObjectBoxes({ excludeObjectIds });
+	const raycaster = createPointerRaycaster(screen);
+
+	return (
+		findPointSnapTarget({ boxes, screen }) ?? findEdgeSnapTarget({ boxes, ray: raycaster.ray, screen })
+	);
 }
 
 type FindPointerPlanePointParams = ScreenContext & {
