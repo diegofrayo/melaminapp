@@ -26,6 +26,12 @@ const editorShortcutsListContent = {
 							es: "Mover de esquina a esquina (Alt: sin imán; Esc o clic derecho: cancelar)",
 						}),
 					},
+					{
+						keys: t({ es: "Clic en dos puntos (Medir)" }),
+						action: t({
+							es: "Medir la distancia y crear una guía (Alt: sin imán; Esc o clic derecho: cancelar)",
+						}),
+					},
 					{ keys: t({ es: "Ctrl/⌘ + clic" }), action: t({ es: "Añadir a la selección" }) },
 					{ keys: t({ es: "Doble clic" }), action: t({ es: "Seleccionar un tablero de un grupo" }) },
 					{
@@ -45,13 +51,14 @@ const editorShortcutsListContent = {
 					{ keys: t({ es: "Ctrl/⌘ + A" }), action: t({ es: "Seleccionar todo" }) },
 					{ keys: t({ es: "B" }), action: t({ es: "Activar / desactivar la selección por área" }) },
 					{ keys: t({ es: "M" }), action: t({ es: "Activar / desactivar el modo mover" }) },
+					{ keys: t({ es: "L" }), action: t({ es: "Activar / desactivar la herramienta Medir" }) },
 					{ keys: t({ es: "H" }), action: t({ es: "Ocultar / mostrar (Mayús: mostrar todo)" }) },
 					{ keys: t({ es: "Supr" }), action: t({ es: "Eliminar" }) },
 					{ keys: t({ es: "Ctrl/⌘ + Z" }), action: t({ es: "Deshacer (Mayús: rehacer)" }) },
 					{
 						keys: t({ es: "Esc" }),
 						action: t({
-							es: "Cancelar el movimiento de esquina / salir de la selección por área / quitar la selección",
+							es: "Cancelar el movimiento de esquina o la medición / salir de Medir o de la selección por área / quitar la selección",
 						}),
 					},
 				],

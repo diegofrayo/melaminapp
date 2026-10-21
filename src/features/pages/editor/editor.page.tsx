@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { EditorCanvas } from "~/features/editor-3d";
 import { EditorPanel } from "~/features/editor-panel";
-import { EditorToolbar } from "~/features/editor-toolbar";
+import { EditorBottomToolbar, EditorToolbar } from "~/features/editor-toolbar";
 
 import AccountControls from "./components/account-controls";
 import ProjectControls from "./components/project-controls";
@@ -74,9 +74,10 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 			<div className="grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]">
 				<section
 					aria-label="3D editor"
-					className="relative min-w-0"
+					className="relative grid min-w-0 grid-rows-[minmax(0,1fr)_auto]"
 				>
 					<EditorCanvas />
+					<EditorBottomToolbar />
 				</section>
 				<EditorPanel />
 			</div>

@@ -23,10 +23,13 @@ export function useInsertMenuTrigger(): void {
 			const container = events.connected instanceof HTMLElement ? events.connected : gl.domElement;
 			let pressPoint: { x: number; y: number } | null = null;
 
-			// NOTE: A right click during a corner move cancels it instead (checked on press, because the
-			//       corner move is already cancelled when the button is released)
+			// NOTE: A right click during a corner move or a measurement cancels it instead (checked on press,
+			//       because it's already cancelled when the button is released)
 			function handlePointerDown(event: PointerEvent): void {
-				const isMenuClick = event.button === RIGHT_BUTTON && !editorQueries.isCornerMoveActive();
+				const isMenuClick =
+					event.button === RIGHT_BUTTON &&
+					!editorQueries.isCornerMoveActive() &&
+					editorQueries.getMeasurement() === null;
 
 				pressPoint = isMenuClick ? { x: event.clientX, y: event.clientY } : null;
 			}

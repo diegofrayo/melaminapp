@@ -12,11 +12,12 @@ The app is a desktop tool and is not meant to be responsive.
 
 ## Main files
 
-- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` (`min-w-0`) and `EditorPanel`; the `auto` column lets the panel size itself (a fixed 640px) and the 3D view takes the rest; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
+- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` (`min-w-0`, itself a `grid-rows-[minmax(0,1fr)_auto]` grid: `EditorCanvas`, then `EditorBottomToolbar`) and `EditorPanel`; the `auto` column lets the panel size itself (a fixed 640px) and the 3D view takes the rest; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
 - `src/features/editor-toolbar/`: the top bar (DOM only, imports the editor only from `~/features/editor-3d`).
   - `editor-toolbar.tsx`: `EditorToolbar`, the row layout, separators and the error row.
-  - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode).
-  - `components/add-object-buttons.tsx`: one icon-only button per `getObjectDefinitions()` entry, in registry order.
+  - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode, Medir).
+  - `components/add-object-buttons.tsx`: one icon-only button per `getCreatableObjectDefinitions()` entry (guide lines are left out), in registry order.
+  - `editor-bottom-toolbar.tsx`: `EditorBottomToolbar`, the bar under the 3D view (see "Bottom toolbar"); `components/measure-distance-input.tsx`; texts in `editor-bottom-toolbar.content.ts` (key `editor-bottom-toolbar`).
   - `components/shortcuts-button.tsx`: `ShortcutsButton`, the keyboard `ToolbarButton` that opens the "Teclado y ratón" `Modal`; `components/shortcuts-list.tsx`: `ShortcutsList`, the sections and rows of `EDITOR_SHORTCUTS_LIST` (`~/features/editor-3d`) shown in it.
   - `components/toolbar-button.tsx`: icon-only `GHOST` `SM` button with `aria-label` and a `Tooltip`, optional `aria-pressed` for toggles. `components/toolbar-separator.tsx`: the thin vertical separator.
   - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label, `shortcuts.title`/`shortcuts.close` for the shortcuts button and modal.
@@ -33,7 +34,7 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 3. `projectsLink` slot → `ProjectsLink`: folder link to `/`, signed-in users only.
 4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `SyncProjectButton` (signed-in users with a saved project; pings while the draft is out of sync).
 5. `HistoryButtons`: undo, redo (disabled when there's nothing to undo/redo).
-6. `InteractionModeButtons`: box selection, moving mode (pressed style + `aria-pressed`).
+6. `InteractionModeButtons`: box selection, moving mode, Medir (ruler icon, tooltip "Medir (L): …"), with pressed style + `aria-pressed`; only one can be on.
 7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.addObject(type)`.
 8. A flexible spacer, then `ShortcutsButton`: keyboard icon, tooltip and accessible name "Teclado y ratón", always rendered. It opens a `Modal` titled "Teclado y ratón" with `ShortcutsList` (scrolls inside the popup, which is capped at `max-h-[85dvh]`) and a "Cerrar" button; Esc and a backdrop click also close it.
 9. A separator, then the `accountControls` slot → `AccountControls`: sign out (icon) or "Iniciar sesión". It also loads the session for the whole editor and owns the sign-in modal.
@@ -71,9 +72,13 @@ The properties column goes before the objects column, which stays at the right e
 
 The keyboard and mouse reference is not in the panel: it's the toolbar's shortcuts button and modal.
 
+## Bottom toolbar
+
+`EditorBottomToolbar` (`role="toolbar"`, `h-10`, top border) is always rendered under the 3D view, inside the canvas `<section>`, so the 3D view is 40px shorter and nothing else moves. For now it only holds, at its end, the "Distancia (mm)" input of the Medir tool, mounted (and focused) while a measurement is in progress (`useMeasurement() !== null`); see "Medir tool" in `editor-interactions.md`. Like the top bar, it's DOM only and talks to the editor through `~/features/editor-3d`.
+
 ## Canvas sizing
 
-The 3D view starts below the toolbar. Interactions compute pointer positions from `gl.domElement.getBoundingClientRect()`, and R3F resizes the canvas with its container, so the toolbar's height (including the error row appearing) and the window size need no special handling. The panel has a fixed width (it doesn't change with the selection), so selecting objects never resizes the canvas.
+The 3D view starts below the toolbar and ends above the bottom toolbar. Interactions compute pointer positions from `gl.domElement.getBoundingClientRect()`, and R3F resizes the canvas with its container, so the toolbar's height (including the error row appearing) and the window size need no special handling. The panel has a fixed width (it doesn't change with the selection), so selecting objects never resizes the canvas.
 
 ## Keyboard shortcuts and dialogs
 

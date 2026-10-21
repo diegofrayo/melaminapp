@@ -6,12 +6,19 @@ import cn from "@diegofrayo-pkg/cn";
 
 import { Box } from "~/components/primitive";
 
-import { editorCommands, editorQueries, useIsBoxSelectionActive, useIsCornerMoveActive } from "../api";
+import {
+	editorCommands,
+	editorQueries,
+	useIsBoxSelectionActive,
+	useIsCornerMoveActive,
+	useIsMeasureToolActive,
+} from "../api";
 import BoxSelection from "../interactions/box-selection/box-selection";
 import SelectionRectangle from "../interactions/box-selection/selection-rectangle";
 import CornerMoveController from "../interactions/corner-move/corner-move-controller";
 import InsertMenuPopup from "../interactions/insert-menu/insert-menu";
 import InsertMenuTrigger from "../interactions/insert-menu/insert-menu-trigger";
+import MeasureController from "../interactions/measure/measure-controller";
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
 import SceneEnvironment from "./scene-environment";
 import SceneObjects from "./scene-objects";
@@ -24,10 +31,11 @@ function EditorCanvas(): React.ReactElement {
 	useEditorShortcuts();
 	const isBoxSelectionActive = useIsBoxSelectionActive();
 	const isCornerMoveActive = useIsCornerMoveActive();
+	const isMeasureToolActive = useIsMeasureToolActive();
 
 	// --- COMPUTED STATES ---
 	// NOTE: The class of the container wins over the cursor the objects set on the body when hovered
-	const isCrosshairCursor = isBoxSelectionActive || isCornerMoveActive;
+	const isCrosshairCursor = isBoxSelectionActive || isCornerMoveActive || isMeasureToolActive;
 
 	// --- STYLES ---
 	const classes = {
@@ -35,9 +43,10 @@ function EditorCanvas(): React.ReactElement {
 	};
 
 	// --- HANDLERS ---
-	// NOTE: During a corner move, a click on empty space moves the selection to the floor instead
+	// NOTE: During a corner move, a click on empty space moves the selection to the floor instead, and
+	//       with the "Medir" tool active it measures, so neither clears the selection
 	function handlePointerMissed(): void {
-		if (editorQueries.isCornerMoveActive()) return;
+		if (editorQueries.isCornerMoveActive() || editorQueries.isMeasureToolActive()) return;
 
 		editorCommands.clearSelection();
 	}
@@ -54,6 +63,7 @@ function EditorCanvas(): React.ReactElement {
 				<BoxSelection />
 				<InsertMenuTrigger />
 				<CornerMoveController />
+				<MeasureController />
 			</Canvas>
 			<SelectionRectangle />
 			<ZoomButtons />

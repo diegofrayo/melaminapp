@@ -10,6 +10,7 @@ import {
 	useCanRedo,
 	useCanUndo,
 	useIsBoxSelectionActive,
+	useIsMeasureToolActive,
 	useIsMovingModeActive,
 } from "~/features/editor-3d";
 
@@ -56,6 +57,7 @@ export function InteractionModeButtons(): React.ReactElement {
 	const content = useIntlayer("editor-toolbar");
 	const isBoxSelectionActive = useIsBoxSelectionActive();
 	const isMovingModeActive = useIsMovingModeActive();
+	const isMeasureToolActive = useIsMeasureToolActive();
 
 	// --- HANDLERS ---
 	function handleBoxSelectionClick(): void {
@@ -64,6 +66,10 @@ export function InteractionModeButtons(): React.ReactElement {
 
 	function handleMovingModeClick(): void {
 		editorCommands.toggleMovingMode();
+	}
+
+	function handleMeasureToolClick(): void {
+		editorCommands.toggleMeasureTool();
 	}
 
 	return (
@@ -79,6 +85,12 @@ export function InteractionModeButtons(): React.ReactElement {
 				isPressed={isMovingModeActive}
 				label={content.toolbar.movingMode.value}
 				onClick={handleMovingModeClick}
+			/>
+			<ToolbarButton
+				icon="MEASURING_TAPE"
+				isPressed={isMeasureToolActive}
+				label={content.toolbar.measureTool.value}
+				onClick={handleMeasureToolClick}
 			/>
 		</>
 	);

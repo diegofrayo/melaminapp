@@ -12,11 +12,14 @@ All under `src/features/editor-3d/`:
 - `interactions/box-selection/`: box (rectangle) selection mode.
 - `interactions/snapping/`: snapping and its guides while moving.
 - `interactions/insert-menu/`: the right-click menu (see below).
-- `interactions/scene-raycast.ts`: shared raycasts from the pointer: `createPointerRaycaster`, `findObjectFaceHit` (closest face of a visible object, with its object id and axis normal, optionally ignoring some objects) and `findFloorHit` (point of Y = 0 under the pointer), all returning millimeters. Used by the right-click menu and the corner move.
+- `interactions/scene-raycast.ts`: shared raycasts from the pointer: `createPointerRaycaster`, `findObjectFaceHit` (closest face of a visible object, with its object id and axis normal, optionally ignoring some objects) and `findFloorHit` (point of Y = 0 under the pointer), all returning millimeters. Used by the right-click menu, the corner move and the "Medir" tool.
 - `interactions/ray-math.ts`: ray helpers in scene units (ray/plane, distance along an axis, `getClosestPointOnSegmentToRay`).
 - `core/box-anchors.ts`: snap anchors of a box in millimeters (`getBoxCorners`, `getBoxEdges`, `getBoxEdgeMidpoints`, deduplicated so a flat measuring tape box has 2 corners and 1 edge) and `clampOffsetAboveFloor`. `getBoxVertices` + `BOX_EDGE_INDEXES` (fixed order) also draw `scene/selection-box.tsx`.
 - `interactions/corner-move/` and `api/corner-move-commands.ts`: the corner move (see "Corner move" below).
-- `store/interaction-store.ts`: transient interaction state (`isBoxSelectionActive`, `isMovingModeActive`, `cornerMove`, snap guides…). Never saved nor in the undo history.
+- `interactions/point-snapping/`: `findPointerTarget` (the snapped point under the pointer, shared by the corner move and the "Medir" tool), `screen-distance.ts` and `POINT_SNAP_RADIUS_PX` (15 px).
+- `interactions/measure/`, `api/measure-commands.ts`, `api/measure-utils.ts` and `core/measurement.ts`: the "Medir" tool (see "Medir tool" below).
+- `objects/guide-line/`: the guide lines the tool creates (see "Guide lines" below).
+- `store/interaction-store.ts`: transient interaction state (`isBoxSelectionActive`, `isMovingModeActive`, `cornerMove`, `isMeasureToolActive`, `measurePointer`, `measurement`, snap guides…). Never saved nor in the undo history.
 - `shortcuts/use-editor-shortcuts.ts` and `shortcuts/editor-shortcuts-list.content.ts`: keyboard shortcuts and the list shown in the editor panel.
 
 ## Moving mode
@@ -62,9 +65,32 @@ State: `cornerMove` (`{ objectIds, sourceCorner, target }`) and `hoveredSourceCo
 
 - Double click selects a single object (even inside a group) and starts renaming it.
 - Arrow keys (Shift: ×10) nudge the selection.
-- Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle. That's why it's mutually exclusive with the moving mode: turning box selection on turns the moving mode off, and vice versa.
+- Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle. That's why it's mutually exclusive with the moving mode and the "Medir" tool (which captures left clicks): turning one of the three on turns the other two off.
 - Dragging on empty space orbits the camera; right drag pans.
 - Camera controls (`scene/scene-environment.tsx`, values in `scene-environment.constants.ts`): drei `OrbitControls` with the full polar range (`CAMERA_MAX_POLAR_ANGLE = Math.PI`, so the camera can orbit below the floor), half-speed rotation (`CAMERA_ROTATE_SPEED`), damping (`CAMERA_DAMPING_FACTOR`) and a maximum distance (`CAMERA_MAX_DISTANCE`). Because the camera can look from below, the floor axes sit 1 mm above the floor (`scene-axes.tsx`) so they never coincide with the bottom faces of objects resting on it.
+
+## Medir tool
+
+Measures a distance on the floor plane and leaves a guide line at its end.
+
+- **On/off**: the Medir toggle in the top toolbar (`InteractionModeButtons`, ruler icon, pressed while on) or `L`. Turning it on turns box selection and the moving mode off (and cancels a corner move); turning either of them on turns it off and cancels the measurement in progress (`setMeasureToolActive`, `setBoxSelectionActive`, `setMovingModeActive`).
+- **While on** (`use-measure-controller.ts`, mounted by `MeasureController` in `editor-canvas.tsx`): the canvas has the crosshair cursor; `use-move-interaction.ts` and the double click of `scene-object-node.tsx` ignore object clicks (they don't select, drag or rename); `onPointerMissed` keeps the selection; resize handles are hidden (`scene-objects.tsx`). Left drag still orbits and right drag pans.
+- **Pointer**: every pointer move (and Alt press/release) stores in `measurePointer` the point `findPointerTarget` returns with no excluded objects (corners / edge midpoints / edges within 15 px, else face, else floor; Alt disables snapping; hidden objects and guides are never targets). Leaving the canvas clears it, except during a measurement: the last point is kept so the direction survives moving to the bottom toolbar to type a distance.
+- **Flow**: a left click (press + `click` within `DRAG_THRESHOLD_PX`, listened on `window` like the corner move) without a measurement calls `startMeasurement()` (start = `measurePointer`); with one it calls `completeMeasurement()`. The tool stays on afterwards.
+- **Math** (`core/measurement.ts` `computeMeasurement`, shared by the preview and the commit through `getMeasurementResult`): the axis is the dominant floor axis of `pointer - start` (|dx| vs |dz|, a tie goes to X), the direction is toward the pointer, the distance is the typed one (`measurement.typedDistance`) or |delta| on that axis, and the end is the start moved by it. Only X/Z on the floor: no vertical or diagonal distances.
+- **Preview** (`measure-preview.tsx`, rendered by `scene-objects.tsx`): sky-blue markers on the pointer point (and the start), and during a measurement a solid line start → end, a dashed preview of the guide and a drei `Html` label `formatMeasurementDistance(distance)` (`400mm / 40cm`, `12,5mm / 1,25cm`) offset below-right of the pointer. All drawn on top, with `raycast` disabled and `pointer-events: none`.
+- **Typed distance**: the bottom toolbar's input (`MeasureDistanceInput`) mounts focused with each measurement; a positive number (dot or comma decimals) becomes `typedDistance`, anything else `null` (back to the pointer distance). Enter completes, Esc cancels (the input handles them, since the global shortcuts ignore form fields; while it has the focus `B`/`M`/`L` are typed into it). A canvas click with a typed distance also completes at that distance.
+- **Commit**: `completeMeasurement` does nothing without a measurement, without a pointer or with a distance of 0; otherwise `objectCommands.addGuideLine` adds one guide (one `recordChange()`, one undo step, selection unchanged), with `axis` perpendicular to the measured one (X measurement → line along Z) through the end on the floor.
+- **Cancel**: Esc (canvas or input) or a right click (press + release within `RIGHT_CLICK_MAX_DISTANCE_PX`) cancels the measurement in progress: no guide, no undo step, and the insert menu doesn't open (`use-insert-menu-trigger.ts` checks `getMeasurement()` on press). Without a measurement a right click opens the menu as usual. Esc order in `useEditorShortcuts`: corner move → measurement → turn Medir off → leave box selection → clear the selection.
+- API: `editorCommands.setMeasureToolActive`/`toggleMeasureTool`/`setMeasurePointer`/`startMeasurement`/`setMeasurementTypedDistance`/`cancelMeasurement`/`completeMeasurement`, `editorQueries.isMeasureToolActive`/`getMeasurement`/`getMeasurePointer`, hooks `useIsMeasureToolActive`, `useMeasurement`, `useMeasurePointer`, `useMeasurementResult`.
+
+## Guide lines
+
+`objects/guide-line/` is an object type (`guide-line`, props `{ axis: "x" | "z" }`, the floor axis the line runs along; default `"z"`), created only by the Medir tool and listed in the objects list as "Guía N".
+
+- **Rendering** (`guide-line.tsx`): a dashed black drei `Line` 100 m each way (beyond the camera far plane, so it reads as infinite), 1 mm above the floor, sky blue while selected, `raycast` disabled: it can't be picked in the 3D view and never blocks clicks on the floor or objects behind it. Its size is 0 on every axis.
+- **Locked** (`ObjectDefinition.isGuide`, `isGuideObject`, `excludeGuideIds` in `api/utils.ts`): move, nudge, translate, corner move, props, resize, rotate, duplicate, group, copy and paste skip guides (no undo step when nothing is left). Rename, delete, hide/show and category moves work. They're left out of `getCreatableObjectDefinitions()` (add buttons, insert menu), `getObjectBoxes` (snapping, spawn placement), box selection, the selection box / dimensions / resize handles, and are never point-snapping targets. A single selected guide's inspector shows only its header and hide/show + delete.
+- **Scene file**: `parseObjects` fills missing props with `createProps()` and drops objects for which `ObjectDefinition.isValidProps` returns `false` (a guide with `axis: "y"`); imported guides lose their `groupId`. No `SCENE_FILE_VERSION` bump: older parsers drop the unknown type.
 
 ## Right-click menu
 

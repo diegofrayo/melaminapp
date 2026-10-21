@@ -155,6 +155,9 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 
 		event.stopPropagation();
 
+		// NOTE: With the "Medir" tool active a click measures (`useMeasureController`) instead of selecting
+		if (editorQueries.isMeasureToolActive()) return;
+
 		const isToggleClick = nativeEvent.metaKey || nativeEvent.ctrlKey;
 		editorCommands.selectObject(object.id, { mode: isToggleClick ? "toggle" : "replace" });
 	}

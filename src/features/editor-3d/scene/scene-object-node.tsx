@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 
-import { editorCommands, useIsMovingModeActive } from "../api";
+import { editorCommands, editorQueries, useIsMovingModeActive } from "../api";
 import { vectorToRadians, vectorToSceneUnits } from "../core/units";
 import { useMoveInteraction } from "../interactions/move/use-move-interaction";
 import { getObjectDefinition } from "../objects/registry";
@@ -32,6 +32,10 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 	//       and starts renaming it in the objects list
 	function handleDoubleClick(event: ThreeEvent<MouseEvent>): void {
 		event.stopPropagation();
+
+		// NOTE: With the "Medir" tool active, both clicks are measuring clicks
+		if (editorQueries.isMeasureToolActive()) return;
+
 		editorCommands.selectObject(object.id, { mode: "single" });
 
 		editorCommands.startObjectRename(object.id);

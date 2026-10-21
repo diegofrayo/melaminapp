@@ -27,6 +27,9 @@ const editorToolbarContent = {
 			movingMode: t({
 				es: "Modo mover (M): arrastra los objetos seleccionados para moverlos",
 			}),
+			measureTool: t({
+				es: "Medir (L): haz clic en dos puntos para medir la distancia y crear una guía",
+			}),
 			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melaminapp." }),
 		},
 		shortcuts: {
