@@ -1,10 +1,11 @@
-import type { AxisAlignedBox } from "../core/types";
+import type { AxisAlignedBox, Vector3 } from "../core/types";
 import { getObjectBox } from "../objects/registry";
 import { serializeSceneFile } from "../objects/scene-file";
 import type { SceneDocument, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
-import { useInteractionStore } from "../store/interaction-store";
+import { useInteractionStore, type CornerMove } from "../store/interaction-store";
 import { getCategoryNameError, type CategoryNameError } from "./category-utils";
+import { computeCornerMoveOffset } from "./corner-move-utils";
 
 type GetCategoryNameErrorParams = {
 	name: string;
@@ -46,6 +47,22 @@ export const editorQueries = {
 
 	isMovingModeActive(): boolean {
 		return useInteractionStore.getState().isMovingModeActive;
+	},
+
+	getCornerMove(): CornerMove | null {
+		return useInteractionStore.getState().cornerMove;
+	},
+
+	isCornerMoveActive(): boolean {
+		return useInteractionStore.getState().cornerMove !== null;
+	},
+
+	// Offset the corner move in progress applies to the selection (see `computeCornerMoveOffset`)
+	getCornerMoveOffset(): Vector3 | null {
+		return computeCornerMoveOffset({
+			cornerMove: useInteractionStore.getState().cornerMove,
+			objects: useEditorStore.getState().objects,
+		});
 	},
 
 	getSceneDocument(): SceneDocument {

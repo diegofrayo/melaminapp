@@ -38,6 +38,21 @@ export const objectsCommands = {
 		}));
 	},
 
+	// Moves the objects by the given offset (in millimeters) as a single undo step that never merges
+	// with other changes, unlike `nudgeObjects`. Used by the corner move.
+	// NOTE: The offset is not rounded, so a corner can land exactly on a corner with half millimeters
+	translateObjects(objectIds: string[], offset: Vector3): void {
+		recordChange();
+		updateObjects(objectIds, (object) => ({
+			...object,
+			position: {
+				x: object.position.x + offset.x,
+				y: object.position.y + offset.y,
+				z: object.position.z + offset.z,
+			},
+		}));
+	},
+
 	// Moves the objects so the min corner of the whole set lands on the given coordinates
 	moveObjectsCorner(objectIds: string[], corner: Partial<Vector3>): void {
 		const { min } = getObjectsBox(getObjectsByIds(objectIds));

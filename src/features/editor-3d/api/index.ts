@@ -3,6 +3,7 @@
 
 import { categoryCommands } from "./category-commands";
 import { clipboardCommands } from "./clipboard-commands";
+import { cornerMoveCommands } from "./corner-move-commands";
 import { groupCommands } from "./group-commands";
 import { listOrderCommands } from "./list-order-commands";
 import { objectCommands } from "./object-commands";
@@ -18,6 +19,7 @@ export const editorCommands = {
 	...categoryCommands,
 	...clipboardCommands,
 	...selectionCommands,
+	...cornerMoveCommands,
 	...sceneCommands,
 };
 
@@ -27,3 +29,9 @@ export type { MoveItemToCategoryParams } from "./category-commands";
 export { type CategoryNameError, getObjectCategoryId, getSelectionItems } from "./category-utils";
 export * from "./hooks";
 export type { Selection } from "../store/selection";
+export type {
+	CornerMove,
+	CornerMoveTarget,
+	CornerMoveTargetKind,
+	HoveredSourceCorner,
+} from "../store/interaction-store";

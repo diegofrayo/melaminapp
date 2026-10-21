@@ -12,7 +12,11 @@ All under `src/features/editor-3d/`:
 - `interactions/box-selection/`: box (rectangle) selection mode.
 - `interactions/snapping/`: snapping and its guides while moving.
 - `interactions/insert-menu/`: the right-click menu (see below).
-- `store/interaction-store.ts`: transient interaction state (`isBoxSelectionActive`, `isMovingModeActive`, snap guides…). Never saved nor in the undo history.
+- `interactions/scene-raycast.ts`: shared raycasts from the pointer: `createPointerRaycaster`, `findObjectFaceHit` (closest face of a visible object, with its object id and axis normal, optionally ignoring some objects) and `findFloorHit` (point of Y = 0 under the pointer), all returning millimeters. Used by the right-click menu and the corner move.
+- `interactions/ray-math.ts`: ray helpers in scene units (ray/plane, distance along an axis, `getClosestPointOnSegmentToRay`).
+- `core/box-anchors.ts`: snap anchors of a box in millimeters (`getBoxCorners`, `getBoxEdges`, `getBoxEdgeMidpoints`, deduplicated so a flat measuring tape box has 2 corners and 1 edge) and `clampOffsetAboveFloor`. `getBoxVertices` + `BOX_EDGE_INDEXES` (fixed order) also draw `scene/selection-box.tsx`.
+- `interactions/corner-move/` and `api/corner-move-commands.ts`: the corner move (work in progress, MLM-32): target finder (`find-corner-move-target.ts`, 15 px snap radius on screen) and its transient state (`cornerMove`, `hoveredSourceCorner` in `interaction-store`).
+- `store/interaction-store.ts`: transient interaction state (`isBoxSelectionActive`, `isMovingModeActive`, `cornerMove`, snap guides…). Never saved nor in the undo history.
 - `shortcuts/use-editor-shortcuts.ts` and `shortcuts/editor-shortcuts-list.content.ts`: keyboard shortcuts and the list shown in the editor panel.
 
 ## Moving mode
