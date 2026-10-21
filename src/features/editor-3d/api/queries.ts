@@ -1,3 +1,4 @@
+import type { MeasurementAxis } from "../core/measurement";
 import type { AxisAlignedBox, Vector3 } from "../core/types";
 import { getObjectBox, isGuideObject } from "../objects/registry";
 import { serializeSceneFile } from "../objects/scene-file";
@@ -88,6 +89,10 @@ export const editorQueries = {
 
 	getMeasurePointer(): Vector3 | null {
 		return useInteractionStore.getState().measurePointer;
+	},
+
+	getMeasureAxis(): MeasurementAxis | null {
+		return useInteractionStore.getState().measureAxis;
 	},
 
 	getSceneDocument(): SceneDocument {

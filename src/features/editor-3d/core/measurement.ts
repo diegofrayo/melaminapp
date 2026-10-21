@@ -12,6 +12,9 @@ export type MeasurementGuide = {
 };
 
 export type ComputeMeasurementParams = {
+	// Axis to measure along, decided from the raw cursor movement (see `findMeasurePointer`). `null` to
+	// use the dominant axis of `pointer - start` (see `getMeasurementAxis`)
+	axis: MeasurementAxis | null;
 	// In millimeters
 	pointer: Vector3;
 	// In millimeters
@@ -22,7 +25,7 @@ export type ComputeMeasurementParams = {
 };
 
 export type ComputeMeasurementReturn = {
-	// Dominant axis of `pointer - start` between X and Y (Z is ignored). A tie goes to "x"
+	// The given `axis`, or the dominant one of `pointer - start` when it's `null`
 	axis: MeasurementAxis;
 	// Toward the pointer on that axis. 1 when the pointer is on the start
 	direction: 1 | -1;
@@ -36,17 +39,16 @@ export type ComputeMeasurementReturn = {
 	guide: MeasurementGuide;
 };
 
-// Measurement of the "Medir" tool: only the dominant axis between X and Y counts, so the measured
-// distance is always horizontal (along X) or vertical, never along Z nor diagonal
+// Measurement of the "Medir" tool: only one axis between X and Y counts, so the measured distance is
+// always horizontal (along X) or vertical, never along Z nor diagonal
 export function computeMeasurement({
+	axis: givenAxis,
 	pointer,
 	start,
 	typedDistance,
 }: ComputeMeasurementParams): ComputeMeasurementReturn {
-	const deltaX = pointer.x - start.x;
-	const deltaY = pointer.y - start.y;
-	const axis: MeasurementAxis = Math.abs(deltaY) > Math.abs(deltaX) ? "y" : "x";
-	const delta = axis === "x" ? deltaX : deltaY;
+	const axis = givenAxis ?? getMeasurementAxis({ from: start, to: pointer });
+	const delta = pointer[axis] - start[axis];
 	const direction = delta < 0 ? -1 : 1;
 	const requestedDistance = typedDistance ?? Math.abs(delta);
 	// NOTE: The end never goes below the floor: a downward Y measurement longer than the height of the
@@ -58,6 +60,18 @@ export function computeMeasurement({
 	const end = { ...start, [axis]: start[axis] + direction * distance };
 
 	return { axis, direction, distance, end, guide: getMeasurementGuide({ axis, end, start }) };
+}
+
+type GetMeasurementAxisParams = {
+	// In millimeters
+	from: Vector3;
+	// In millimeters
+	to: Vector3;
+};
+
+// Dominant axis of `to - from` between X and Y (Z is ignored). A tie goes to "x"
+export function getMeasurementAxis({ from, to }: GetMeasurementAxisParams): MeasurementAxis {
+	return Math.abs(to.y - from.y) > Math.abs(to.x - from.x) ? "y" : "x";
 }
 
 // --- UTILS ---

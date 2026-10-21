@@ -80,6 +80,30 @@ export function findPointerTarget({
 	return findEmptySpaceTarget({ camera, fallback: emptySpaceFallback, ray: raycaster.ray });
 }
 
+type FindPointerPlanePointParams = ScreenContext & {
+	// In scene units
+	plane: THREE.Plane;
+};
+
+// Point of the given plane under the pointer, in millimeters (rounded, never below the floor), ignoring
+// the objects. `null` like the "plane" fallback of `findPointerTarget` (the plane seen almost edge-on, or
+// hit too far away)
+export function findPointerPlanePoint({
+	camera,
+	canvasRect,
+	clientPoint,
+	plane,
+}: FindPointerPlanePointParams): Vector3 | null {
+	const raycaster = createPointerRaycaster({ camera, canvasRect, clientPoint });
+	const target = findEmptySpaceTarget({
+		camera,
+		fallback: { type: "plane", plane },
+		ray: raycaster.ray,
+	});
+
+	return target?.point ?? null;
+}
+
 // --- UTILS ---
 
 type FindEmptySpaceTargetParams = {

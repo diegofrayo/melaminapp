@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import type { MeasurementAxis } from "../core/measurement";
 import type { SnapGuide } from "../core/object-snapping";
 import type { InsertionTarget } from "../core/placement";
 import type { Vector3 } from "../core/types";
@@ -92,6 +93,9 @@ type InteractionState = {
 	// In millimeters: snapped point under the pointer while the tool is active, `null` off the 3D view or
 	// when the pointer ray misses the floor
 	measurePointer: Vector3 | null;
+	// Axis the measurement in progress goes along, decided from the raw cursor movement (not from the
+	// snapped point). `null` before the first click, or to use the dominant axis of the pointer
+	measureAxis: MeasurementAxis | null;
 	measurement: Measurement | null;
 
 	// Object whose name is being edited in the objects list
@@ -109,6 +113,7 @@ export const useInteractionStore = create<InteractionState>()(() => ({
 	cornerMove: null,
 	isMeasureToolActive: false,
 	measurePointer: null,
+	measureAxis: null,
 	measurement: null,
 	renamingObjectId: null,
 	insertMenu: null,

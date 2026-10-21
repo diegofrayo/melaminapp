@@ -100,6 +100,10 @@ export function useMeasurePointer(): Vector3 | null {
 export function useMeasurementResult(): ComputeMeasurementReturn | null {
 	const measurement = useMeasurement();
 	const pointer = useMeasurePointer();
+	const axis = useInteractionStore((state) => state.measureAxis);
 
-	return useMemo(() => getMeasurementResult({ measurement, pointer }), [measurement, pointer]);
+	return useMemo(
+		() => getMeasurementResult({ axis, measurement, pointer }),
+		[axis, measurement, pointer],
+	);
 }
