@@ -40,6 +40,8 @@ type UseMoveInteractionReturn = {
 // - Moving mode inactive: pressing does nothing, so a drag that starts on the object orbits the camera.
 //   A click (a press without dragging) selects the object instead.
 // In both modes, Ctrl/⌘ + click adds or removes the object from the selection.
+// A click (without dragging) on a corner of the selection starts a corner move instead
+// (see `interactions/corner-move/`).
 export function useMoveInteraction(object: SceneObject): UseMoveInteractionReturn {
 	// --- HOOKS ---
 	const get = useThree((state) => state.get);
@@ -52,6 +54,10 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		if (nativeEvent.button !== 0 || !editorQueries.isMovingModeActive()) return;
 
 		event.stopPropagation();
+
+		// NOTE: During a corner move a click picks the target and a drag orbits the camera
+		//       (`useCornerMoveController`), so objects neither get selected nor dragged
+		if (editorQueries.isCornerMoveActive()) return;
 
 		if (nativeEvent.metaKey || nativeEvent.ctrlKey) {
 			editorCommands.selectObject(object.id, { mode: "toggle" });

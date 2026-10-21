@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import { useThree, type RootState } from "@react-three/fiber";
 
+import { editorQueries } from "../../api";
 import type { InsertionTarget } from "../../core/placement";
 import { setInsertMenu } from "../../store/interaction-store";
 import { createPointerRaycaster, findFloorHit, findObjectFaceHit } from "../scene-raycast";
 
 // NOTE: The right button also pans the camera, so the menu only opens when the pointer barely moved
-const CLICK_MAX_DISTANCE_PX = 4;
-const RIGHT_BUTTON = 2;
+export const RIGHT_CLICK_MAX_DISTANCE_PX = 4;
+export const RIGHT_BUTTON = 2;
 
 // A right click (without dragging) on the 3D view opens the insert menu, with the point of the floor or
 // the face of the object under the pointer. It must be used inside the `Canvas`, to access the camera.
@@ -22,8 +23,12 @@ export function useInsertMenuTrigger(): void {
 			const container = events.connected instanceof HTMLElement ? events.connected : gl.domElement;
 			let pressPoint: { x: number; y: number } | null = null;
 
+			// NOTE: A right click during a corner move cancels it instead (checked on press, because the
+			//       corner move is already cancelled when the button is released)
 			function handlePointerDown(event: PointerEvent): void {
-				pressPoint = event.button === RIGHT_BUTTON ? { x: event.clientX, y: event.clientY } : null;
+				const isMenuClick = event.button === RIGHT_BUTTON && !editorQueries.isCornerMoveActive();
+
+				pressPoint = isMenuClick ? { x: event.clientX, y: event.clientY } : null;
 			}
 
 			function handlePointerUp(event: PointerEvent): void {
@@ -32,7 +37,7 @@ export function useInsertMenuTrigger(): void {
 				const distance = Math.hypot(event.clientX - pressPoint.x, event.clientY - pressPoint.y);
 				pressPoint = null;
 
-				if (distance > CLICK_MAX_DISTANCE_PX) return;
+				if (distance > RIGHT_CLICK_MAX_DISTANCE_PX) return;
 
 				setInsertMenu({
 					screenPoint: { x: event.clientX, y: event.clientY },

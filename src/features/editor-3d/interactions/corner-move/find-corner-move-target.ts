@@ -10,17 +10,9 @@ import {
 	createPointerRaycaster,
 	findFloorHit,
 	findObjectFaceHit,
-	type ClientPoint,
 	type ObjectFaceHit,
 } from "../scene-raycast";
-import { CORNER_SNAP_RADIUS_PX } from "./corner-move.constants";
-
-// What is needed to measure distances on the screen
-type ScreenContext = {
-	camera: THREE.Camera;
-	canvasRect: DOMRect;
-	clientPoint: ClientPoint;
-};
+import { findClosestOnScreen, type ScreenContext } from "./screen-distance";
 
 type FindCornerMoveTargetParams = ScreenContext & {
 	isSnappingEnabled: boolean;
@@ -81,7 +73,7 @@ function findPointSnapTarget({ boxes, screen }: FindPointSnapTargetParams): Corn
 		...boxes.flatMap(getBoxEdgeMidpoints).map((point) => ({ kind: "edge-midpoint" as const, point })),
 	];
 
-	return findClosestOnScreen({ candidates, screen });
+	return findClosestOnScreen({ candidates, screen, toPoint: getTargetPoint });
 }
 
 type FindEdgeSnapTargetParams = {
@@ -95,7 +87,7 @@ function findEdgeSnapTarget({ boxes, ray, screen }: FindEdgeSnapTargetParams): C
 		.flatMap(getBoxEdges)
 		.map((edge): CornerMoveTarget => ({ kind: "edge", point: getClosestEdgePoint({ edge, ray }) }));
 
-	return findClosestOnScreen({ candidates, screen });
+	return findClosestOnScreen({ candidates, screen, toPoint: getTargetPoint });
 }
 
 type GetClosestEdgePointParams = {
@@ -139,52 +131,6 @@ function getExactFacePoint({ normal, objectId, point }: ObjectFaceHit): Vector3 
 	return { ...point, [normal.axis]: normal.direction > 0 ? box.max[normal.axis] : box.min[normal.axis] };
 }
 
-type FindClosestOnScreenParams = {
-	candidates: CornerMoveTarget[];
-	screen: ScreenContext;
-};
-
-// The candidate closest to the pointer on screen within the snap radius. On a tie, the first one wins.
-function findClosestOnScreen({
-	candidates,
-	screen,
-}: FindClosestOnScreenParams): CornerMoveTarget | null {
-	let closest: CornerMoveTarget | null = null;
-	let closestDistance = CORNER_SNAP_RADIUS_PX;
-
-	for (const candidate of candidates) {
-		const distance = getScreenDistance({ point: candidate.point, screen });
-		const isCloser =
-			distance !== null && (closest === null ? distance <= closestDistance : distance < closestDistance);
-
-		if (isCloser) {
-			closest = candidate;
-			closestDistance = distance;
-		}
-	}
-
-	return closest;
-}
-
-type GetScreenDistanceParams = {
-	// In millimeters
-	point: Vector3;
-	screen: ScreenContext;
-};
-
-// Distance in pixels between the pointer and the point projected on the screen. `null` when the point is
-// behind the camera.
-function getScreenDistance({ point, screen }: GetScreenDistanceParams): number | null {
-	const { camera, canvasRect, clientPoint } = screen;
-	const scenePoint = new THREE.Vector3(...vectorToSceneUnits(point));
-	const pointInCameraSpace = scenePoint.clone().applyMatrix4(camera.matrixWorldInverse);
-
-	// NOTE: The camera looks down its negative z axis
-	if (pointInCameraSpace.z >= 0) return null;
-
-	const projectedPoint = scenePoint.project(camera);
-	const screenX = canvasRect.left + ((projectedPoint.x + 1) / 2) * canvasRect.width;
-	const screenY = canvasRect.top + ((1 - projectedPoint.y) / 2) * canvasRect.height;
-
-	return Math.hypot(screenX - clientPoint.x, screenY - clientPoint.y);
+function getTargetPoint(target: CornerMoveTarget): Vector3 {
+	return target.point;
 }

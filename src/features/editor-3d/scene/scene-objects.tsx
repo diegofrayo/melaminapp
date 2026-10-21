@@ -6,6 +6,8 @@ import {
 	type Selection,
 } from "../api";
 import { getUnionBox } from "../core/bounds";
+import CornerMovePreview from "../interactions/corner-move/corner-move-preview";
+import SourceCornerMarkers from "../interactions/corner-move/source-corner-markers";
 import ResizeHandles from "../interactions/resize/resize-handles";
 import SnapGuides from "../interactions/snapping/snap-guides";
 import { getObjectBox } from "../objects/registry";
@@ -47,6 +49,8 @@ function SceneObjects(): React.ReactElement {
 			{isSetOfObjectsSelected && selectionBox !== null && <SelectionBox box={selectionBox} />}
 			{selectionBox !== null && <SelectionDimensions box={selectionBox} />}
 			<SnapGuides selectionBox={selectionBox} />
+			<SourceCornerMarkers />
+			<CornerMovePreview />
 		</group>
 	);
 }

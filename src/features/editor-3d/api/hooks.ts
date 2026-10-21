@@ -63,6 +63,10 @@ export function useHoveredSourceCorner(): HoveredSourceCorner | null {
 	return useInteractionStore((state) => state.hoveredSourceCorner);
 }
 
+export function useIsCornerMoveActive(): boolean {
+	return useInteractionStore((state) => state.cornerMove !== null);
+}
+
 export function useCornerMove(): CornerMove | null {
 	return useInteractionStore((state) => state.cornerMove);
 }

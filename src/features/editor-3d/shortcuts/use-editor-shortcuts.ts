@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { editorCommands } from "../api";
+import { editorCommands, editorQueries } from "../api";
 import type { Vector3 } from "../core/types";
 import { useEditorStore } from "../store/editor-store";
 import { useInteractionStore } from "../store/interaction-store";
@@ -43,8 +43,10 @@ export function useEditorShortcuts(): void {
 			} else if (!isModifierPressed && key === "m") {
 				editorCommands.toggleMovingMode();
 			} else if (key === "escape") {
-				// NOTE: The first Esc leaves the box selection, the next one clears the selection
-				if (useInteractionStore.getState().isBoxSelectionActive)
+				// NOTE: The first Esc cancels the corner move or leaves the box selection, the next one
+				//       clears the selection
+				if (editorQueries.isCornerMoveActive()) editorCommands.cancelCornerMove();
+				else if (useInteractionStore.getState().isBoxSelectionActive)
 					editorCommands.setBoxSelectionActive(false);
 				else editorCommands.clearSelection();
 			} else {

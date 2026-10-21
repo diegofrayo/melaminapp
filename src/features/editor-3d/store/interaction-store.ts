@@ -42,13 +42,14 @@ export type CornerMove = {
 	target: CornerMoveTarget | null;
 };
 
-// Corner of a selected object (or of the whole selection) near the pointer, which a click picks as
-// the source of a corner move
+// Moving mode: selected object under the pointer, whose source corners are shown, and the corner of it
+// (or of the box of the whole selection) near the pointer, which a click picks as the source of a
+// corner move
 export type HoveredSourceCorner = {
-	// In millimeters
-	corner: Vector3;
-	// Object under the pointer
-	objectId: string;
+	// In millimeters. `null` when no corner is near the pointer
+	corner: Vector3 | null;
+	// `null` when the pointer is on empty space near a corner of the box of a group or a multi-selection
+	objectId: string | null;
 };
 
 // Transient state of the interactions in progress. It's not part of the scene document,

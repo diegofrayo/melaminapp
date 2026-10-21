@@ -3,7 +3,11 @@ import { getObjectBox } from "../objects/registry";
 import { serializeSceneFile } from "../objects/scene-file";
 import type { SceneDocument, SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
-import { useInteractionStore, type CornerMove } from "../store/interaction-store";
+import {
+	useInteractionStore,
+	type CornerMove,
+	type HoveredSourceCorner,
+} from "../store/interaction-store";
 import { getCategoryNameError, type CategoryNameError } from "./category-utils";
 import { computeCornerMoveOffset } from "./corner-move-utils";
 
@@ -47,6 +51,10 @@ export const editorQueries = {
 
 	isMovingModeActive(): boolean {
 		return useInteractionStore.getState().isMovingModeActive;
+	},
+
+	getHoveredSourceCorner(): HoveredSourceCorner | null {
+		return useInteractionStore.getState().hoveredSourceCorner;
 	},
 
 	getCornerMove(): CornerMove | null {

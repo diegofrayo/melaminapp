@@ -6,9 +6,10 @@ import cn from "@diegofrayo-pkg/cn";
 
 import { Box } from "~/components/primitive";
 
-import { editorCommands, useIsBoxSelectionActive } from "../api";
+import { editorCommands, editorQueries, useIsBoxSelectionActive, useIsCornerMoveActive } from "../api";
 import BoxSelection from "../interactions/box-selection/box-selection";
 import SelectionRectangle from "../interactions/box-selection/selection-rectangle";
+import CornerMoveController from "../interactions/corner-move/corner-move-controller";
 import InsertMenuPopup from "../interactions/insert-menu/insert-menu";
 import InsertMenuTrigger from "../interactions/insert-menu/insert-menu-trigger";
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
@@ -22,14 +23,22 @@ function EditorCanvas(): React.ReactElement {
 	// --- HOOKS ---
 	useEditorShortcuts();
 	const isBoxSelectionActive = useIsBoxSelectionActive();
+	const isCornerMoveActive = useIsCornerMoveActive();
+
+	// --- COMPUTED STATES ---
+	// NOTE: The class of the container wins over the cursor the objects set on the body when hovered
+	const isCrosshairCursor = isBoxSelectionActive || isCornerMoveActive;
 
 	// --- STYLES ---
 	const classes = {
-		container: cn("relative size-full overflow-hidden", isBoxSelectionActive && "cursor-crosshair"),
+		container: cn("relative size-full overflow-hidden", isCrosshairCursor && "cursor-crosshair"),
 	};
 
 	// --- HANDLERS ---
+	// NOTE: During a corner move, a click on empty space moves the selection to the floor instead
 	function handlePointerMissed(): void {
+		if (editorQueries.isCornerMoveActive()) return;
+
 		editorCommands.clearSelection();
 	}
 
@@ -44,6 +53,7 @@ function EditorCanvas(): React.ReactElement {
 				<SceneObjects />
 				<BoxSelection />
 				<InsertMenuTrigger />
+				<CornerMoveController />
 			</Canvas>
 			<SelectionRectangle />
 			<ZoomButtons />
