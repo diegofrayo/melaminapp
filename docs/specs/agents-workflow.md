@@ -37,7 +37,7 @@ How a `docs/tasks/<key>.md` file (and its plan) maps to Linear:
 | Each QA review round                                                                      | A separate issue comment                                                                                      |
 | Plan (`docs/plans/<key>.md`)                                                              | A Linear document attached to the project/issue                                                               |
 
-**Migration order**: tasks are migrated into team `MLM` strictly in ascending ID order (`mlm-01`, `mlm-02`, `mlm-03`, …), one issue per ID, so `mlm-<nn>` becomes `MLM-<nn without zero padding>`. Before creating an issue, check that the team's next identifier is the expected one; if it isn't, stop and report it instead of creating the issue. If an ID has no task file (a gap in the numbering), create a placeholder issue titled `Placeholder (unused ID)` in state Canceled, with no labels, to keep the numbering aligned. The **Branch** in the metadata block keeps the task's original value (e.g. `feat/mlm-09-…`); it isn't renamed. Pilot: `mlm-01` → `MLM-1` (first created as `DIE-5` in team `DIE` and moved to `MLM`).
+**Migration order**: tasks are migrated into team `MLM` strictly in ascending ID order (`mlm-01`, `mlm-02`, `mlm-03`, …), one issue per ID, so `mlm-<nn>` becomes `MLM-<nn without zero padding>`. Before creating an issue, check that the team's next identifier is the expected one; if it isn't, stop and report it instead of creating the issue. If an ID has no task file (a gap in the numbering), create a placeholder issue titled `Placeholder (unused ID)` in state Canceled, with no labels, to keep the numbering aligned. The **Branch** in the metadata block keeps the task's original value (e.g. `feat/mlm-09-…`); it isn't renamed. Moving an issue between teams can drop its project, so after creating or moving an issue, check that it's in the "melaminapp" project (linked to team `MLM`) and set it if it isn't. Pilot: `mlm-01` is now `MLM-1` (https://linear.app/diegofrayo/issue/MLM-1/scene-axes-fix-flicker-when-zoomed-out-and-fade-out-the-line-ends).
 
 Field values map to these workspace labels and team `MLM` workflow states:
 
@@ -50,10 +50,12 @@ Field values map to these workspace labels and team `MLM` workflow states:
 | **Ship**        | `main` / `branch + PR`    | Label `ship:main` / `ship:branch` |
 | **Status**      | `todo`                    | State Todo                        |
 | **Status**      | `in-progress`             | State In Progress                 |
-| **Status**      | `in-review`               | State In Review                   |
+| **Status**      | `in-review`               | State In Progress                 |
 | **Status**      | `done`                    | State Done                        |
-| **Status**      | `blocked`                 | State Blocked                     |
+| **Status**      | `blocked`                 | State Backlog                     |
 | (no task file)  | placeholder for a gap     | State Canceled, no labels         |
+
+Team `MLM` only has the states Backlog, Todo, In Progress, Done, Canceled and Duplicate, and custom states can't be added, so `in-review` maps to In Progress and `blocked` to Backlog.
 
 After a task is migrated, `project-manager` lists the migrated task file and its plan (when it has one) in its report, and `developer` deletes them from the repo in a Markdown-only commit on `main` (`git commit --no-verify`). Plans like `docs/plans/mlm-01-initial-implementation.md` that aren't a migrated task's plan stay.
 

@@ -31,7 +31,7 @@ Tasks are **in transition** from `docs/tasks/` to Linear (team `MLM`, project "m
 
 You may run `linearis` only to **read**: `linearis usage`, `linearis <domain> usage`, and `read`/`list`/`search` commands on issues, projects and documents (e.g. to look up an issue the user mentions, or to check a pilot migration). Never run a command that creates, updates, comments on, assigns, archives or deletes anything in Linear, and never run `linearis auth login` (hand it to the user). Changes in Linear go to a subagent, like any other write. This restriction is yours to keep: there are no deny rules for it in `.claude/settings.json`.
 
-**Migrating tasks**: `project-manager` migrates them (pass the task paths) strictly in ascending ID order so `mlm-<nn>` becomes `MLM-<n>`, creating a Canceled placeholder issue for any ID without a task file, and lists the migrated task files and their plans in its report. Then have `developer` delete exactly those files in a Markdown-only commit on `main` (`--no-verify`).
+**Migrating tasks**: `project-manager` migrates them (pass the task paths) strictly in ascending ID order so `mlm-<nn>` becomes `MLM-<n>`, creating a Canceled placeholder issue for any ID without a task file, checks that each issue ended up in the "melaminapp" project (a move between teams can drop it), and lists the migrated task files and their plans in its report. Then have `developer` delete exactly those files in a Markdown-only commit on `main` (`--no-verify`).
 
 ## Workflows
 
