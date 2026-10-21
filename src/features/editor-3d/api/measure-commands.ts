@@ -4,9 +4,10 @@ import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
 import { CLEARED_MEASURE_TOOL, getMeasurementResult } from "./measure-utils";
 import { objectCommands } from "./object-commands";
 
-// "Medir" tool: click a start point, then a second one (or type a distance) to measure the distance
-// between them along the dominant floor axis and create a guide line, perpendicular to that axis, at the
-// measured end. The tool stays active for another measurement. Only `completeMeasurement` changes the
+// "Medir" tool: click a start point (on an object), then a second one (or type a distance) to measure
+// the distance between them along X or Y (the dominant one, never Z) and create a guide line at the
+// measured end and the second point's Z: vertical for an X measurement, horizontal along X for a Y
+// measurement (see `computeMeasurement`). The tool stays active for another measurement. Only `completeMeasurement` changes the
 // scene (and records a change in the history)
 export const measureCommands = {
 	// NOTE: The tool is mutually exclusive with box selection and the moving mode: turning it on turns
@@ -69,10 +70,7 @@ export const measureCommands = {
 
 		if (result === null || result.distance === 0) return;
 
-		objectCommands.addGuideLine({
-			axis: result.axis === "x" ? "z" : "x",
-			position: result.end,
-		});
+		objectCommands.addGuideLine(result.guide);
 		useInteractionStore.setState({ measurement: null });
 	},
 };

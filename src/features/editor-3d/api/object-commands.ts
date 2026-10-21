@@ -3,6 +3,7 @@ import { getInsertionPosition, getSpawnPosition, type InsertionTarget } from "..
 import { rotateQuarterTurn } from "../core/rotation";
 import type { Axis, Vector3 } from "../core/types";
 import type { GuideLineAxis, GuideLineObject } from "../objects/guide-line/guide-line.types";
+import { getGuideLinePosition } from "../objects/guide-line/guide-line.utils";
 import { getObjectBox, getObjectDefinition, isGuideObject } from "../objects/registry";
 import type { SceneObject, SceneObjectType } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
@@ -11,9 +12,10 @@ import { setRenamingObjectId } from "../store/interaction-store";
 import { createUniqueName, excludeGuideIds, keepCornerInPlace, updateObjects } from "./utils";
 
 type AddGuideLineParams = {
-	// Floor axis the line runs along
+	// Axis the line runs along (see `GuideLineAxis`)
 	axis: GuideLineAxis;
-	// In millimeters: a point of the line (it's placed on the floor)
+	// In millimeters: a point of the line (vertical guides are moved down to the floor, see
+	// `getGuideLinePosition`)
 	position: Vector3;
 };
 
@@ -60,7 +62,7 @@ export const objectCommands = {
 			name: createUniqueName({ label: definition.label, usedNames: objects.map(({ name }) => name) }),
 			type: "guide-line",
 			props: { axis },
-			position: { ...position, y: 0 },
+			position: getGuideLinePosition({ axis, position }),
 			rotation: { x: 0, y: 0, z: 0 },
 			groupId: null,
 			categoryId: null,

@@ -14,10 +14,9 @@ import type { Vector3 } from "../../core/types";
 import { formatMeasurementDistance, vectorToSceneUnits } from "../../core/units";
 import {
 	GUIDE_LINE_DASH_SIZE,
-	GUIDE_LINE_ELEVATION_MM,
 	GUIDE_LINE_GAP_SIZE,
-	GUIDE_LINE_HALF_LENGTH_MM,
 } from "../../objects/guide-line/guide-line.constants";
+import { getGuideLineSegment } from "../../objects/guide-line/guide-line.utils";
 import MarkerPoints from "../corner-move/marker-points";
 import {
 	MEASURE_COLOR,
@@ -28,8 +27,9 @@ import {
 } from "./measure.constants";
 
 // "Medir" tool: a marker on the point a click would pick (the snapped point under the pointer) and,
-// during a measurement, a line from the start to the measured end, the guide line a click (or Enter)
-// would create, and the measured distance next to the cursor. Everything is drawn on top and is ignored
+// during a measurement, a line from the start to the measured end (along X or Y), the guide line a click
+// (or Enter) would create (`result.guide`, drawn like the guide line itself), and the measured distance
+// next to the cursor. Everything is drawn on top and is ignored
 // by the raycasts, so it never blocks clicks or snapping
 function MeasurePreview(): React.ReactElement | null {
 	// --- HOOKS ---
@@ -125,18 +125,16 @@ function MeasurementLines({ pointer, result, start }: MeasurementLinesProps): Re
 
 // --- UTILS ---
 
-// The guide line `completeMeasurement` would create: perpendicular to the measured axis, through the
-// measured end, on the floor
-function getGuideLinePoints(result: MeasurementResult): [number, number, number][] {
-	const { axis, end } = result;
-	const center = { x: end.x, y: GUIDE_LINE_ELEVATION_MM, z: end.z };
-	const offset =
-		axis === "x" ? { x: 0, z: GUIDE_LINE_HALF_LENGTH_MM } : { x: GUIDE_LINE_HALF_LENGTH_MM, z: 0 };
-
-	return [
-		vectorToSceneUnits({ ...center, x: center.x - offset.x, z: center.z - offset.z }),
-		vectorToSceneUnits({ ...center, x: center.x + offset.x, z: center.z + offset.z }),
-	];
+// The guide line `completeMeasurement` would create, in scene units: the segment of the guide line,
+// moved to its position
+function getGuideLinePoints({ guide }: MeasurementResult): [number, number, number][] {
+	return getGuideLineSegment(guide).map((point) =>
+		vectorToSceneUnits({
+			x: guide.position.x + point.x,
+			y: guide.position.y + point.y,
+			z: guide.position.z + point.z,
+		}),
+	);
 }
 
 function ignoreRaycast(): void {

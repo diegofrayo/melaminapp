@@ -1,9 +1,11 @@
 import type { SceneObjectBase } from "../../core/types";
 
-export type GuideLineAxis = "x" | "z";
+// Axis the line runs along. The object's `position` is a point of the line:
+// - "x": horizontal, infinite along X, at `position.y` (its height) and `position.z`
+// - "y": vertical, from the floor (`position.y` is always 0) up, at `position.x` and `position.z`
+export type GuideLineAxis = "x" | "y";
 
 export type GuideLineProps = {
-	// Floor axis the line runs along (it is infinite in both directions)
 	axis: GuideLineAxis;
 };
 

@@ -3,22 +3,37 @@ import * as THREE from "three";
 import { editorQueries, type PointerTarget } from "../../api";
 import { getBoxCorners, getBoxEdgeMidpoints, getBoxEdges, type BoxEdge } from "../../core/box-anchors";
 import type { Axis, AxisAlignedBox, Vector3 } from "../../core/types";
-import { sceneUnitsToMm, vectorToSceneUnits } from "../../core/units";
+import { mmToSceneUnits, sceneUnitsToMm, vectorToSceneUnits } from "../../core/units";
+import { GUIDE_LINE_HALF_LENGTH_MM } from "../../objects/guide-line/guide-line.constants";
 import { getObjectBox } from "../../objects/registry";
-import { getClosestPointOnSegmentToRay } from "../ray-math";
+import { getClosestPointOnSegmentToRay, intersectRayWithPlane } from "../ray-math";
 import {
 	createPointerRaycaster,
 	findFloorHit,
 	findObjectFaceHit,
+	toMillimeters,
 	type ObjectFaceHit,
 } from "../scene-raycast";
 import { findClosestOnScreen, type ScreenContext } from "./screen-distance";
+
+// What the pointer hits over empty space (no snap target and no face). Defaults to the floor
+export type PointerEmptySpaceFallback =
+	| { type: "floor" }
+	// No point: `findPointerTarget` returns `null`
+	| { type: "none" }
+	// In scene units
+	| { type: "plane"; plane: THREE.Plane };
+
+// In scene units
+const MAX_PLANE_HIT_DISTANCE = mmToSceneUnits(GUIDE_LINE_HALF_LENGTH_MM);
 
 type FindPointerTargetParams = ScreenContext & {
 	// Objects that are never targets (e.g. the objects of the corner move)
 	excludeObjectIds: string[];
 	isSnappingEnabled: boolean;
 	scene: THREE.Scene;
+
+	emptySpaceFallback?: PointerEmptySpaceFallback;
 };
 
 // Point under the pointer, snapped to the objects, by priority:
@@ -26,8 +41,10 @@ type FindPointerTargetParams = ScreenContext & {
 //    `POINT_SNAP_RADIUS_PX` on screen (a corner wins a tie)
 // 2. With snapping enabled, the closest point of an edge of a visible, not excluded object within that radius
 // 3. The point of the face of a not excluded object under the pointer
-// 4. The point of the floor (Y = 0) under the pointer
-// `null` only when the pointer ray misses the floor too (e.g. above the horizon).
+// 4. Over empty space, `emptySpaceFallback`: the point of the floor (Y = 0) under the pointer (default),
+//    nothing, or the point of the given plane under the pointer (never below the floor)
+// `null` when the fallback is "none" or when the pointer ray misses the floor or the plane (e.g. above
+// the horizon, or a plane seen edge-on).
 // NOTE: Corners and edge midpoints are returned exactly as they are (they can have half millimeters),
 //       so a point snapped to them is exact (e.g. the source corner of a corner move lands exactly on
 //       them). Points under the pointer are rounded to millimeters.
@@ -35,6 +52,7 @@ export function findPointerTarget({
 	camera,
 	canvasRect,
 	clientPoint,
+	emptySpaceFallback = { type: "floor" },
 	excludeObjectIds,
 	isSnappingEnabled,
 	scene,
@@ -55,12 +73,34 @@ export function findPointerTarget({
 
 	if (faceHit !== null) return { kind: "face", point: getExactFacePoint(faceHit) };
 
-	const floorPoint = findFloorHit(raycaster.ray);
-
-	return floorPoint === null ? null : { kind: "floor", point: floorPoint };
+	return findEmptySpaceTarget({ fallback: emptySpaceFallback, ray: raycaster.ray });
 }
 
 // --- UTILS ---
+
+type FindEmptySpaceTargetParams = {
+	fallback: PointerEmptySpaceFallback;
+	ray: THREE.Ray;
+};
+
+function findEmptySpaceTarget({ fallback, ray }: FindEmptySpaceTargetParams): PointerTarget | null {
+	if (fallback.type === "none") return null;
+
+	if (fallback.type === "floor") {
+		const floorPoint = findFloorHit(ray);
+
+		return floorPoint === null ? null : { kind: "floor", point: floorPoint };
+	}
+
+	const planePoint = intersectRayWithPlane(ray, fallback.plane);
+
+	// NOTE: A plane seen almost edge-on is hit very far away, so that point is ignored too
+	if (planePoint === null || ray.origin.distanceTo(planePoint) > MAX_PLANE_HIT_DISTANCE) return null;
+
+	const point = toMillimeters(planePoint);
+
+	return { kind: "plane", point: { ...point, y: Math.max(0, point.y) } };
+}
 
 type FindPointSnapTargetParams = {
 	boxes: AxisAlignedBox[];

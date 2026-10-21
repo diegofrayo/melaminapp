@@ -43,4 +43,5 @@ export type {
 export type {
 	ComputeMeasurementReturn as MeasurementResult,
 	MeasurementAxis,
+	MeasurementGuide,
 } from "../core/measurement";

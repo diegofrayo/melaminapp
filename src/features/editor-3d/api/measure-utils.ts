@@ -12,7 +12,8 @@ type GetMeasurementResultParams = {
 
 // Result of the measurement in progress (see `computeMeasurement`). `null` without a measurement or
 // without a pointer.
-// NOTE: Both the commit and the preview use it, so the guide line is created where the preview shows it
+// NOTE: Both the commit and the preview use it (including its `guide`), so the guide line is created
+//       exactly where the preview shows it
 export function getMeasurementResult({
 	measurement,
 	pointer,

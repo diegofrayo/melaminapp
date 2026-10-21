@@ -24,7 +24,8 @@ export type InsertMenu = {
 // - "corner", "edge-midpoint" and "edge": magnetic snapping to an object
 // - "face": the point of the face of an object under the pointer
 // - "floor": the point of the floor under the pointer, on empty space
-export type PointerTargetKind = "corner" | "edge-midpoint" | "edge" | "face" | "floor";
+// - "plane": the point of the Medir tool's measuring plane under the pointer, over empty space
+export type PointerTargetKind = "corner" | "edge-midpoint" | "edge" | "face" | "floor" | "plane";
 
 export type PointerTarget = {
 	kind: PointerTargetKind;

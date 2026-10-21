@@ -1,4 +1,6 @@
 import type { Vector3 } from "../core/types";
+import type { GuideLineProps } from "./guide-line/guide-line.types";
+import { getGuideLinePosition } from "./guide-line/guide-line.utils";
 import { getObjectDefinitions } from "./registry";
 import type { SceneCategory, SceneDocument, SceneGroup, SceneObject } from "./scene-object.types";
 
@@ -135,8 +137,11 @@ function parseObjects(value: unknown): SceneObject[] {
 				name: item["name"],
 				type: definition.type,
 				props,
-				// NOTE: Guides always lie on the floor, unrotated, and are never grouped (see `ObjectDefinition.isGuide`)
-				position: isGuide ? { ...position, y: 0 } : position,
+				// NOTE: Guides are never rotated nor grouped (see `ObjectDefinition.isGuide`), vertical guides start on
+				//       the floor and horizontal ones are never below it (see `getGuideLinePosition`)
+				position: isGuide
+					? getGuideLinePosition({ axis: (props as GuideLineProps).axis, position })
+					: position,
 				rotation: isGuide ? { x: 0, y: 0, z: 0 } : rotation,
 				groupId: typeof item["groupId"] === "string" && !isGuide ? item["groupId"] : null,
 				categoryId: parseCategoryId(item["categoryId"]),
