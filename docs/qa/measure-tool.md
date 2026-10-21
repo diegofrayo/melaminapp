@@ -184,8 +184,10 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   2. Click A's bottom front right corner.
   3. Move the pointer over empty space on both sides of A and above it.
   4. Click on empty space.
-- **Expected**: Step 3: over empty space there is no marker and no label (the vertical plane through the start is seen edge-on), never a point at or near the camera. Step 4: nothing is created; the measurement stays in progress (Esc cancels it).
-- **Automation notes**: regression test for the MLM-38 QA round 1 finding: with the camera (almost) in the plane z = start.z, `findPointerTarget` with the `"plane"` fallback must return `null` for rays (nearly) parallel to the plane, not only for hits farther than 100 m. Failed in Chrome in QA round 1 (a guide was created at x ≈ 2797, the camera's X).
+  5. Press Esc, orbit the camera a little toward the front (so it looks at the board slightly from the front, about 5° or more off the side view), click A's bottom front right corner again and move the pointer straight up over empty space.
+  6. Repeat steps 2-3 from the top view ("TOP" face of the view cube).
+- **Expected**: Step 3: over empty space there is no marker and no label (the vertical plane through the start is seen edge-on), never a point at or near the camera. Step 4: nothing is created; the measurement stays in progress (Esc cancels it). Step 5: the marker and label come back (e.g. `700mm / 70cm` at 700 mm above the corner). Step 6: same as step 3 (from above, the vertical plane is also seen edge-on).
+- **Automation notes**: regression test for the MLM-38 QA round 1 finding: `findPointerTarget` with the `"plane"` fallback returns `null` when the camera's view direction or the ray is within 3° of the plane (`isPlaneSeenEdgeOn`), not only for hits farther than 100 m. Unit-testable with a camera at (3, 0.6, 0.0075) looking at (0, 0.2, 0.0075) and the plane z = 0.0075: `null` for any pointer; at 2° off the plane → `null`, at 4° / 25° / 90° → a point (700 mm above the corner in Chrome). Failed in Chrome in QA round 1 (a guide was created at x ≈ 2797, the camera's X); passed in QA round 2 (commit `5ee4ed1`).
 
 ## TC-measure-tool-20: The corner move still uses the floor over empty space
 - **Preconditions**: Medir off, moving mode on (`M`), A in the scene.

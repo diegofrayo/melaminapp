@@ -6,9 +6,9 @@ import { objectCommands } from "./object-commands";
 
 // "Medir" tool: click a start point (on an object), then a second one (or type a distance) to measure
 // the distance between them along X or Y (the dominant one, never Z) and create a guide line at the
-// measured end and the second point's Z: vertical for an X measurement, horizontal along X for a Y
-// measurement (see `computeMeasurement`). The tool stays active for another measurement. Only `completeMeasurement` changes the
-// scene (and records a change in the history)
+// measured end and the start's Z (the second point always takes it too): vertical for an X measurement,
+// horizontal along X for a Y measurement (see `computeMeasurement`). The tool stays active for another
+// measurement. Only `completeMeasurement` changes the scene (and records a change in the history)
 export const measureCommands = {
 	// NOTE: The tool is mutually exclusive with box selection and the moving mode: turning it on turns
 	//       them off (and cancels the corner move in progress, if any), and turning it off cancels the

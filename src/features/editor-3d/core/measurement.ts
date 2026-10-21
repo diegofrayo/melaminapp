@@ -32,7 +32,7 @@ export type ComputeMeasurementReturn = {
 	// In millimeters: the start moved by the distance on that axis, toward the pointer (the other
 	// coordinates are the start's)
 	end: Vector3;
-	// Guide line the measurement creates, at the measured end and the pointer's Z (the second point)
+	// Guide line the measurement creates, at the measured end and the start's Z (whatever the pointer's Z)
 	guide: MeasurementGuide;
 };
 
@@ -57,7 +57,7 @@ export function computeMeasurement({
 			: requestedDistance;
 	const end = { ...start, [axis]: start[axis] + direction * distance };
 
-	return { axis, direction, distance, end, guide: getMeasurementGuide({ axis, end, pointer }) };
+	return { axis, direction, distance, end, guide: getMeasurementGuide({ axis, end, start }) };
 }
 
 // --- UTILS ---
@@ -65,13 +65,14 @@ export function computeMeasurement({
 type GetMeasurementGuideParams = {
 	axis: MeasurementAxis;
 	end: Vector3;
-	pointer: Vector3;
+	start: Vector3;
 };
 
 // An X measurement creates a vertical guide (from the floor up) at the end's X; a Y measurement, a
-// horizontal guide along X at the end's height. Both at the pointer's Z
-function getMeasurementGuide({ axis, end, pointer }: GetMeasurementGuideParams): MeasurementGuide {
-	if (axis === "x") return { axis: "y", position: { x: end.x, y: 0, z: pointer.z } };
+// horizontal guide along X at the end's height. Both at the start's Z, so the guide's depth never
+// depends on the pointer
+function getMeasurementGuide({ axis, end, start }: GetMeasurementGuideParams): MeasurementGuide {
+	if (axis === "x") return { axis: "y", position: { x: end.x, y: 0, z: start.z } };
 
-	return { axis: "x", position: { x: end.x, y: end.y, z: pointer.z } };
+	return { axis: "x", position: { x: end.x, y: end.y, z: start.z } };
 }

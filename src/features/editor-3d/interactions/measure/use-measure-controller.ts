@@ -19,9 +19,8 @@ type UpdatePointerParams = {
 };
 
 // "Medir" tool: while it's active, the point under the pointer follows it (snapped to the corners,
-// edge midpoints and edges of the objects unless Alt is pressed, see `getMeasurePoint` for empty
-// space), a left click starts a measurement and
-// the next one completes it (creating its guide line), and a right click cancels the measurement in
+// edge midpoints and edges of the objects unless Alt is pressed; during a measurement it always takes
+// the start's Z, see `getMeasurePoint`), a left click starts a measurement and the next one completes it (creating its guide line), and a right click cancels the measurement in
 // progress (Esc too, see `useEditorShortcuts`). A left drag still orbits the camera and a right drag
 // pans it. The tool stays active after each measurement.
 // It must be used inside the `Canvas`, to access the camera.
@@ -147,7 +146,8 @@ export function useMeasureController(): void {
 
 // The Medir tool never falls back to the floor over empty space: before the first click there is no
 // point (a measurement only starts on an object), and during a measurement the point is on the vertical
-// X-Y plane through the start, so the second point stays in the start's X-Y plane
+// X-Y plane through the start (snaps and faces win over it, but `getMeasurePoint` moves them to the
+// start's Z too)
 function getEmptySpaceFallback(startZ: number | null): PointerEmptySpaceFallback {
 	if (startZ === null) return { type: "none" };
 
@@ -163,11 +163,15 @@ type GetMeasurePointParams = {
 	target: PointerTarget | null;
 };
 
-// NOTE: The point of the measuring plane takes the start's Z exactly (it can have half millimeters,
-//       e.g. a corner), instead of the rounded one of the hit
+// During a measurement the second point always takes the start's Z, whatever it snaps to or hits (a
+// corner, edge or face of an object at another depth, or the measuring plane): X/Y come from the target,
+// so snapping still sets the height or X exactly, but the marker, the preview and the guide stay in the
+// start's X-Y plane. Before the first click the point is the target's own
+// NOTE: It takes the start's Z exactly (it can have half millimeters, e.g. a corner), instead of the
+//       rounded one of a plane hit
 function getMeasurePoint({ startZ, target }: GetMeasurePointParams): PointerTarget["point"] | null {
 	if (target === null) return null;
-	if (target.kind === "plane" && startZ !== null) return { ...target.point, z: startZ };
+	if (startZ !== null) return { ...target.point, z: startZ };
 
 	return target.point;
 }
