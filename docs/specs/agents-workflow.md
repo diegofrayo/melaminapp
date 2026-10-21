@@ -2,13 +2,60 @@
 
 How a request moves through the agent team in this repo. The setup is defined in `.claude/agents/*.md` and in the Agents section of `CLAUDE.md`, which are the source of truth. If they change, update these diagrams too.
 
-The user only talks to the **coordinator**. The coordinator is read-only: it passes work to `project-manager`, `developer` and `qa` and reports back. The agents never talk to each other directly: they pass work along by writing files (task specs, plans, commits/PRs, QA docs).
+The user only talks to the **coordinator**. The coordinator is read-only (it never writes files and only runs read-only `linearis` commands): it passes work to `project-manager`, `developer` and `qa` and reports back. The agents never talk to each other directly: they pass work along by writing files (task specs, plans, commits/PRs, QA docs).
 
 - **Agent setup** (`.claude/agents/*.md`, the Agents section of `CLAUDE.md`, this file) is edited by `project-manager` (no task file) and committed by `developer` directly on `main` when the user asks.
-- **Markdown-only commits** (every staged file is `.md`: leftover docs after QA PASS, agent setup, backlog tasks) are made by `developer` with `git commit --no-verify`, skipping the pre-commit hook. If any non-`.md` file is staged, the hooks run as usual.
-- **PR titles** are `[<task ID>] <task title>`, e.g. `[mlm-01] Moving mode to avoid accidental moves while exploring the scene`.
+- **Markdown-only commits** (every staged file is `.md`: leftover docs after QA PASS, agent setup, backlog tasks, deleting migrated task and plan files) are made by `developer` with `git commit --no-verify`, skipping the pre-commit hook. If any non-`.md` file is staged, the hooks run as usual.
+- **Branches** are `<type>/mlm-<n>-<task-name-in-kebab-case>`, all lowercase, with the task number not zero-padded, e.g. `feat/mlm-9-group-ungroup-in-context-menu`.
+- **PR titles** are `[MLM-<n>] <task title>`, with no period, e.g. `[MLM-9] Selection actions (group/ungroup, hide, duplicate, delete) in the right-click menu`. The file-based ID converts by uppercasing the prefix and dropping the zero padding (`mlm-09` → `MLM-9`).
+- **Old names stay**: closed PRs and merged branches keep the names they were created with (e.g. `feat/mlm-09-…`, `[mlm-09] …`) and are never renamed. Existing task and plan files keep their file names (`docs/tasks/mlm-09-<slug>.md`) until they're migrated to Linear. Only new branches and PRs use the format above.
 - **Browser checks** by `developer` and `qa` run at a **2048x1144** viewport. Nobody tests, reports, plans or fixes layout below 1024x768, the smallest supported viewport; the user checks 1024x768 by hand (see "Supported viewports" in `docs/specs/editor-layout.md`).
 - **Task duration**: `developer` stamps the task's **Started** time once, when it first sets the task `in-progress`. `qa` fills **Finished** and **Duration** on PASS (wall-clock, so fix rounds count). The coordinator reports the duration to the user.
+- **Linear**: every agent has the `linearis` skill. Tasks are being migrated to Linear (see "Linear (in transition)" below); the diagrams describe the file-based workflow, which still applies until the migration is complete.
+
+## Linear (in transition)
+
+Tasks are being migrated from `docs/tasks/` to Linear. **Until the migration is complete, the file-based workflow in this document still applies**: task and plan files are the hand-off, and agents use Linear only when the coordinator asks for it (e.g. migrating a task, reading an issue).
+
+- **Target**: team `MLM` (dedicated to melaminapp; created by the user, https://linear.app/diegofrayo/team/MLM/overview), project "melaminapp" (https://linear.app/diegofrayo/project/melaminapp-a932827d2492/overview).
+- **Tool**: the `linearis` skill (`.agents/skills/linearis/SKILL.md`), which runs the `linearis` CLI through Bash. Run `linearis <domain> usage` before acting; don't guess flags.
+- **Access**: `project-manager`, `developer` and `qa` can run any `linearis` command (`project-manager` uses Bash only for `linearis`). The coordinator's `tools` only allow read-only commands (`linearis usage`, `<domain> usage`, and `read`/`list`/`search` on issues, projects and documents) and it never changes anything in Linear. Its read-only restriction is enforced by its prompt and `tools` list; there are no deny rules in `.claude/settings.json`, by decision. If those command patterns turn out not to match the CLI, they get adjusted then.
+- **IDs**: the task ID **is** the Linear issue identifier, `MLM-<n>` (`mlm-01` becomes `MLM-1`, `mlm-09` becomes `MLM-9`). Linear can't set custom identifiers: it numbers issues sequentially per team, so the IDs only line up if tasks are migrated in order (see "Migration order" below).
+- **Titles**: the issue title is just the task title, with no ID prefix, e.g. `Scene axes: fix flicker when zoomed out and fade out the line ends`.
+
+### Migration format
+
+How a `docs/tasks/<key>.md` file (and its plan) maps to Linear:
+
+| Task file                                                                                 | Linear                                                                                                        |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `# <ID>: <Title>`                                                                         | Issue `MLM-<n>` (identifier matches the task ID) titled `<Title>`, in team `MLM`, project "melaminapp"        |
+| **Status**                                                                                | Workflow state (see the mapping below)                                                                        |
+| **Type**, **Size**, **Ship**                                                              | Labels (see the mapping below)                                                                                |
+| **Created**, **Source**, **Shipped**, **Started**, **Finished**, **Duration**, **Branch** | Metadata block at the top of the description                                                                  |
+| Request, Problem, Proposed approach, Acceptance criteria, decisions, notes                | Description, below the metadata block                                                                         |
+| Each QA review round                                                                      | A separate issue comment                                                                                      |
+| Plan (`docs/plans/<key>.md`)                                                              | A Linear document attached to the project/issue                                                               |
+
+**Migration order**: tasks are migrated into team `MLM` strictly in ascending ID order (`mlm-01`, `mlm-02`, `mlm-03`, …), one issue per ID, so `mlm-<nn>` becomes `MLM-<nn without zero padding>`. Before creating an issue, check that the team's next identifier is the expected one; if it isn't, stop and report it instead of creating the issue. If an ID has no task file (a gap in the numbering), create a placeholder issue titled `Placeholder (unused ID)` in state Canceled, with no labels, to keep the numbering aligned. The **Branch** in the metadata block keeps the task's original value (e.g. `feat/mlm-09-…`); it isn't renamed. Pilot: `mlm-01` → `MLM-1` (first created as `DIE-5` in team `DIE` and moved to `MLM`).
+
+Field values map to these workspace labels and team `MLM` workflow states:
+
+| Task file field | Value                     | Linear                            |
+| --------------- | ------------------------- | --------------------------------- |
+| **Type**        | `feature`                 | Label `Feature`                   |
+| **Type**        | `bug`                     | Label `Bug`                       |
+| **Type**        | `refactor`, `improvement` | Label `Improvement`               |
+| **Size**        | `small` / `large`         | Label `size:small` / `size:large` |
+| **Ship**        | `main` / `branch + PR`    | Label `ship:main` / `ship:branch` |
+| **Status**      | `todo`                    | State Todo                        |
+| **Status**      | `in-progress`             | State In Progress                 |
+| **Status**      | `in-review`               | State In Review                   |
+| **Status**      | `done`                    | State Done                        |
+| **Status**      | `blocked`                 | State Blocked                     |
+| (no task file)  | placeholder for a gap     | State Canceled, no labels         |
+
+After a task is migrated, `project-manager` lists the migrated task file and its plan (when it has one) in its report, and `developer` deletes them from the repo in a Markdown-only commit on `main` (`git commit --no-verify`). Plans like `docs/plans/mlm-01-initial-implementation.md` that aren't a migrated task's plan stay.
 
 ## 1. Who talks to whom
 
@@ -26,7 +73,7 @@ flowchart LR
     DEV -->|reads| T & P
     DEV -->|writes| SRC[("src/**, docs/specs/")]
     DEV -->|"writes status + Started"| T
-    DEV -->|ship-changes| GIT[("main commit / branch + PR<br/>[mlm-XX] title")]
+    DEV -->|ship-changes| GIT[("main commit / branch + PR<br/>[MLM-n] title")]
 
     QA -->|reads| T & P & GIT
     QA -->|"writes QA review + status,<br/>Finished + Duration"| T & P
@@ -34,7 +81,13 @@ flowchart LR
 
     PM -.->|writes| AG[(".claude/agents/*.md, CLAUDE.md Agents,<br/>docs/specs/agents-workflow.md")]
     DEV -.->|"commits on main"| AG
+
+    C -.->|"reads only (linearis)"| LIN[("Linear: team MLM,<br/>project melaminapp")]
+    PM -.->|"migrates tasks when asked (linearis)"| LIN
+    DEV -.->|"deletes migrated task + plan files<br/>(.md-only commit on main)"| T & P
 ```
+
+The dotted Linear edges are the transition: `developer` and `qa` can also use `linearis` when the coordinator asks, but until the migration is complete the files above stay the hand-off.
 
 ## 2. How the coordinator routes a request
 
@@ -105,7 +158,7 @@ sequenceDiagram
     loop One task group at a time (T1–T3, T4–T6…)
         C->>DEV: Implement Tn of plan
         Note over DEV: First group only: stamps Started
-        DEV-->>C: Branch + PR URL ([mlm-XX] title)
+        DEV-->>C: Branch + PR URL ([MLM-n] title)
     end
 
     C->>QA: Task + plan + PR + branch

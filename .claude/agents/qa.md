@@ -6,6 +6,7 @@ skills:
   - react-guidelines
   - typescript-guidelines
   - integration-test-steps
+  - linearis
 color: green
 ---
 
@@ -54,6 +55,10 @@ Verdict is FAIL if any check fails or any blocker/major issue exists. On PASS, s
 On FAIL, leave both fields empty: the clock keeps running through the fix rounds.
 
 You never commit. Leave your `docs/qa/`, task and plan edits uncommitted in the working tree, on the branch you reviewed: the developer commits them with its next ship (the fix round on FAIL, or a docs-only ship the coordinator requests on PASS).
+
+## Linear
+
+Tasks are **in transition** from `docs/tasks/` to Linear: team `MLM`, project "melaminapp", where the task ID is the issue identifier `MLM-<n>` (target, ID format and migration format in "Linear (in transition)" in `docs/specs/agents-workflow.md`). Until the migration is complete, the file-based workflow above still applies: write the QA review and status in the task or plan file. Use the `linearis` skill only when the coordinator asks for Linear work (e.g. reading an issue you were pointed to), and run `linearis <domain> usage` before acting instead of guessing flags.
 
 ## Manual test docs (`docs/qa/`)
 
