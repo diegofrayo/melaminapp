@@ -71,6 +71,12 @@ export const editorQueries = {
 		return useInteractionStore.getState().cornerMove !== null;
 	},
 
+	// The current right press started during a corner move (see `isCornerMoveRightPress` in the
+	// interaction store)
+	isCornerMoveRightPress(): boolean {
+		return useInteractionStore.getState().isCornerMoveRightPress;
+	},
+
 	// Offset the corner move in progress applies to the selection (see `computeCornerMoveOffset`)
 	getCornerMoveOffset(): Vector3 | null {
 		return computeCornerMoveOffset({

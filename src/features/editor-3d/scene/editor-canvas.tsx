@@ -44,9 +44,20 @@ function EditorCanvas(): React.ReactElement {
 
 	// --- HANDLERS ---
 	// NOTE: During a corner move, a click on empty space moves the selection to the floor instead, and
-	//       with the "Medir" tool active it measures, so neither clears the selection
-	function handlePointerMissed(): void {
-		if (editorQueries.isCornerMoveActive() || editorQueries.isMeasureToolActive()) return;
+	//       with the "Medir" tool active it measures, so neither clears the selection. The right click
+	//       that cancels a corner move doesn't either, also when its `contextmenu` comes after the
+	//       release (Windows), once the corner move is already cancelled
+	function handlePointerMissed(event: MouseEvent): void {
+		const isCornerMoveContextMenu =
+			event.type === "contextmenu" && editorQueries.isCornerMoveRightPress();
+
+		if (
+			editorQueries.isCornerMoveActive() ||
+			editorQueries.isMeasureToolActive() ||
+			isCornerMoveContextMenu
+		) {
+			return;
+		}
 
 		editorCommands.clearSelection();
 	}

@@ -137,3 +137,14 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   3. Undo.
 - **Expected**: Step 1: the source-corner markers are those of A and of the box of A + B only (the guide adds no corner and doesn't stretch the box). Step 2: the ghost never snaps to the guide (it follows the floor), then snaps to B's corner; A and B move, the guide stays where it was (same position in an export). Step 3: one undo restores A and B.
 - **Automation notes**: `getSourceCornerCandidates` with a guide among `selectedObjects` returns the same points as without it; `startCornerMove` stores `objectIds` without the guide id; `findPointerTarget` never returns a guide's position (guides are excluded from `getObjectBoxes`). Verified in Chrome after the move of the finder to `interactions/point-snapping/`: corner to corner with snapping, Alt (face point, no snap) and right-click cancel behave as before.
+
+## TC-corner-move-18: Right-click cancel keeps the selection whatever the contextmenu order (MLM-33)
+Regression: on Windows the browser fires `contextmenu` after the right button's release, when the corner move is already cancelled, so the cancelling right click on empty space cleared the selection.
+- **Preconditions**: the default setup. For the Windows order without a Windows machine: Chrome DevTools console on the editor, with `const c = document.querySelector("canvas")`.
+- **Steps**:
+  1. Click one of A's corners, move the pointer over empty floor and right click without moving.
+  2. Windows (or simulated): pick A's corner again, move over empty floor, right click. To simulate, after picking run `const o = { button: 2, bubbles: true, clientX: 200, clientY: 600 }; c.dispatchEvent(new PointerEvent("pointerdown", o)); c.dispatchEvent(new PointerEvent("pointerup", o)); c.dispatchEvent(new MouseEvent("contextmenu", o));` (a point over empty floor).
+  3. Pick A's corner, then right-drag (pan) more than a few pixels and release.
+  4. With no corner move (A selected, no corner picked), right click on empty floor (and the simulated sequence of step 2).
+- **Expected**: 1-2: the ghost and line disappear, nothing moves, A stays selected, the insert menu doesn't open, no undo step. 3: the camera pans, the corner move stays active (ghost still follows the pointer). 4: same as before this fix: the insert menu opens and the selection is cleared.
+- **Automation notes**: with the corner move active, dispatch `pointerdown`/`pointerup` (button 2) then `contextmenu` on the canvas, and also `pointerdown`, `contextmenu`, `pointerup`; assert `selectedObjectIds` is unchanged in both orders. Without a corner move, assert the selection is cleared in both orders.

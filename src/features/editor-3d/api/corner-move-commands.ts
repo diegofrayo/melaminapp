@@ -42,6 +42,13 @@ export const cornerMoveCommands = {
 		useInteractionStore.setState({ cornerMove: { ...cornerMove, target } });
 	},
 
+	// See `isCornerMoveRightPress` in the interaction store
+	setIsCornerMoveRightPress(isCornerMoveRightPress: boolean): void {
+		if (useInteractionStore.getState().isCornerMoveRightPress === isCornerMoveRightPress) return;
+
+		useInteractionStore.setState({ isCornerMoveRightPress });
+	},
+
 	cancelCornerMove(): void {
 		useInteractionStore.setState(CLEARED_CORNER_MOVE);
 	},

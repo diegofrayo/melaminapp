@@ -77,6 +77,7 @@ export function useCornerMoveController(): void {
 
 				leftPress = isActive && event.button === 0 ? clientPoint : null;
 				rightPress = isActive && event.button === RIGHT_BUTTON ? clientPoint : null;
+				editorCommands.setIsCornerMoveRightPress(rightPress !== null);
 			}
 
 			function handlePointerUp(event: PointerEvent): void {

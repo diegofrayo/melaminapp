@@ -86,6 +86,10 @@ type InteractionState = {
 	// progress after it (see `CornerMove`)
 	hoveredSourceCorner: HoveredSourceCorner | null;
 	cornerMove: CornerMove | null;
+	// The current right press started while a corner move was active. It's kept after that press cancels
+	// the corner move, so the `contextmenu` of the same right click (fired after the release on Windows)
+	// doesn't clear the selection. Reset on the next press on the 3D view
+	isCornerMoveRightPress: boolean;
 
 	// While active, clicks on the 3D view measure distances and create guide lines instead of selecting
 	// or moving objects. It's mutually exclusive with box selection and the moving mode
@@ -111,6 +115,7 @@ export const useInteractionStore = create<InteractionState>()(() => ({
 	isMovingModeActive: false,
 	hoveredSourceCorner: null,
 	cornerMove: null,
+	isCornerMoveRightPress: false,
 	isMeasureToolActive: false,
 	measurePointer: null,
 	measureAxis: null,
