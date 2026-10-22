@@ -9,18 +9,39 @@ const NEARBY_DISTANCE_MM = 300;
 
 const AXES: Axis[] = ["x", "y", "z"];
 
-export type SnapGuide = {
+// Infinite plane perpendicular to `axis` that dragged edges snap to, whatever the distance to it on the
+// other axes (e.g. a guide line, see `getGuideLineSnapPlane`)
+export type SnapPlane = {
 	axis: Axis;
 
-	// "contact" when the edge touches the opposite face of the target, "alignment" when both are flush
-	kind: "contact" | "alignment";
-
-	// Coordinate (in millimeters) of the plane where both edges meet
+	// Coordinate of the plane, in millimeters
 	value: number;
 
-	// The object the dragged edge snapped to
-	targetBox: AxisAlignedBox;
+	// The object that defines the plane
+	objectId: string;
 };
+
+export type SnapGuide =
+	| {
+			axis: Axis;
+
+			// "contact" when the edge touches the opposite face of the target, "alignment" when both are flush
+			kind: "contact" | "alignment";
+
+			// Coordinate (in millimeters) of the plane where both edges meet
+			value: number;
+
+			// The object the dragged edge snapped to
+			targetBox: AxisAlignedBox;
+	  }
+	| {
+			axis: Axis;
+
+			// The dragged edge snapped to a `SnapPlane`
+			kind: "plane";
+			value: number;
+			objectId: string;
+	  };
 
 export type MovingEdge = {
 	axis: Axis;
@@ -35,6 +56,7 @@ type SnapEdgesParams = {
 	box: AxisAlignedBox;
 	edges: MovingEdge[];
 	otherBoxes: AxisAlignedBox[];
+	planes?: SnapPlane[];
 };
 
 type SnapEdgesReturn = {
@@ -48,7 +70,9 @@ type SnapEdgesReturn = {
 // Matching edges covers both cases needed to build furniture:
 // - contact: one face touching the opposite face of another board (min ↔ max)
 // - alignment: faces flush with the same face of another board (min ↔ min, max ↔ max)
-export function snapEdges({ box, edges, otherBoxes }: SnapEdgesParams): SnapEdgesReturn {
+// Edges also snap to the given planes, at any distance on the other axes. On each axis the closest
+// target wins, be it the edge of an object or a plane.
+export function snapEdges({ box, edges, otherBoxes, planes = [] }: SnapEdgesParams): SnapEdgesReturn {
 	const offsets: Partial<Record<Axis, number>> = {};
 	const guides: SnapGuide[] = [];
 
@@ -73,6 +97,17 @@ export function snapEdges({ box, edges, otherBoxes }: SnapEdgesParams): SnapEdge
 							targetBox: otherBox,
 						};
 					}
+				}
+			}
+		}
+
+		for (const plane of planes.filter((item) => item.axis === axis)) {
+			for (const edge of axisEdges) {
+				const offset = plane.value - edge.value;
+
+				if (Math.abs(offset) <= OBJECT_SNAP_THRESHOLD_MM && Math.abs(offset) < Math.abs(bestOffset)) {
+					bestOffset = offset;
+					bestGuide = { axis, kind: "plane", value: plane.value, objectId: plane.objectId };
 				}
 			}
 		}

@@ -24,18 +24,21 @@ import type { WoodSheetObject } from "./wood-sheet.types";
 function TexturedWoodSheet({
 	object,
 	isSelected,
+	isSnapTarget,
 }: SceneObjectComponentProps<WoodSheetObject>): React.ReactElement {
 	return (
 		<Suspense
 			fallback={
 				<WoodSheet
 					isSelected={isSelected}
+					isSnapTarget={isSnapTarget}
 					object={object}
 				/>
 			}
 		>
 			<TexturedWoodSheetMesh
 				isSelected={isSelected}
+				isSnapTarget={isSnapTarget}
 				object={object}
 			/>
 		</Suspense>

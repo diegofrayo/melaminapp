@@ -1,6 +1,7 @@
+import type { SnapPlane } from "../../core/object-snapping";
 import type { Vector3 } from "../../core/types";
 import { GUIDE_LINE_ELEVATION_MM, GUIDE_LINE_HALF_LENGTH_MM } from "./guide-line.constants";
-import type { GuideLineAxis } from "./guide-line.types";
+import type { GuideLineAxis, GuideLineObject } from "./guide-line.types";
 
 type GuideLinePlacement = {
 	axis: GuideLineAxis;
@@ -32,4 +33,12 @@ export function getGuideLineSegment({ axis, position }: GuideLinePlacement): [Ve
 		{ x: -GUIDE_LINE_HALF_LENGTH_MM, y: elevation, z: 0 },
 		{ x: GUIDE_LINE_HALF_LENGTH_MM, y: elevation, z: 0 },
 	];
+}
+
+// Plane dragged objects snap to: the X of a vertical guide, or the height of a horizontal one. Its Z
+// never counts, so a guide pulls an object however far in front of or behind it the object is
+export function getGuideLineSnapPlane({ id, position, props }: GuideLineObject): SnapPlane {
+	if (props.axis === "y") return { axis: "x", value: position.x, objectId: id };
+
+	return { axis: "y", value: position.y, objectId: id };
 }

@@ -66,6 +66,7 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 		const axisOrigin = new THREE.Vector3(...facePosition);
 
 		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: objectIds });
+		const planes = editorQueries.getGuideSnapPlanes();
 		const isSingleObject = objectIds.length === 1;
 
 		startDrag(event, {
@@ -84,6 +85,7 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 								},
 							],
 							otherBoxes,
+							planes,
 						})
 					: { guides: [], offsets: {} };
 				const objectOffset = offsets[axis];

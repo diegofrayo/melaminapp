@@ -122,8 +122,8 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
   3. Turn box selection on and drag a rectangle over a guide only.
   4. Drag A (moving mode) along a guide; start a Medir measurement on A and move the pointer over a guide in empty space.
   5. Open the add buttons and the right-click "Insertar aquí" list.
-- **Expected**: Step 1: the new board spawns next to A as if the guide didn't exist. Step 2: clicking the guide selects nothing (clears the selection); clicking where it crosses A selects A. Step 3: nothing is selected. Step 4: no snap guide/snapping to the guide line; the Medir marker stays on the measuring plane under the cursor, not on the guide. Step 5: no "Guía" entry in either.
-- **Automation notes**: `getObjectBoxes` excludes guides; `getCreatableObjectDefinitions()` has no `guide-line`; the line has a no-op `raycast`.
+- **Expected**: Step 1: the new board spawns next to A as if the guide didn't exist. Step 2: clicking the guide selects nothing (clears the selection); clicking where it crosses A selects A. Step 3: nothing is selected. Step 4: since MLM-48 A snaps to the guide line when one of its faces gets within 25 mm of it (see TC-measure-tool-34); the Medir marker stays on the measuring plane under the cursor, not on the guide. Step 5: no "Guía" entry in either.
+- **Automation notes**: `getObjectBoxes` excludes guides (they snap through `getGuideSnapPlanes` instead); `getCreatableObjectDefinitions()` has no `guide-line`; the line has a no-op `raycast`.
 
 ## TC-measure-tool-13: Scene file: export, import, local draft and validation
 - **Steps**:
@@ -346,3 +346,70 @@ TC-measure-tool-23 to 29 use this scene instead of the default one (A: 400 x 400
   3. Select a single guide, change its X or Elevación, reload the page.
 - **Expected**: Step 1: no "Posición" section for the guides (multiple selection is unchanged). Step 2: "Posición" and the other sections apply only to A; editing them never moves the guide. Step 3: after the reload (local draft) the guide is still at the edited position.
 - **Automation notes**: the multiple-selection inspector filters guides out with `isGuideObject`, unchanged by MLM-46.
+
+## Snapping to guide lines (MLM-48)
+
+Moving an object (moving mode, `M`) or dragging a resize handle (moving mode off) snaps the dragged faces to visible guides within 25 mm: a vertical guide pulls the left/right faces to its X, a horizontal one the bottom/top faces to its height. The guide's Z never counts, and a guide pulls an object however far away it is on the other axes. While snapped, the guide is drawn orange and thicker. Spec: "Snapping to guide lines" under "Guide lines" in `docs/specs/editor-interactions.md`.
+
+Preconditions for TC-measure-tool-34 to 39 (unless a case says otherwise): signed out, new project, viewport 2048x1144, default camera, and this scene imported (board A 400 x 400 x 15 mm centered at x = 0, so its faces are at x = -200 / 200 and y = 0 / 400; board B 400 x 400 x 15 mm with its left face at x = 520; a vertical guide G1 at x = 500, a horizontal guide G2 at height 600, a vertical guide G3 at x = -700 three meters behind, z = -3000, and a hidden vertical guide G4 at x = -300):
+
+```json
+{"app":"melaminapp","version":3,"categories":[],"groups":[],"objects":[
+{"id":"a","name":"Tablero A","type":"wood-sheet","props":{"width":400,"height":400,"thickness":15},"position":{"x":0,"y":200,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false},
+{"id":"b","name":"Tablero B","type":"wood-sheet","props":{"width":400,"height":400,"thickness":15},"position":{"x":720,"y":200,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false},
+{"id":"g1","name":"Guía 1","type":"guide-line","props":{"axis":"y"},"position":{"x":500,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false},
+{"id":"g2","name":"Guía 2","type":"guide-line","props":{"axis":"x"},"position":{"x":0,"y":600,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false},
+{"id":"g3","name":"Guía 3","type":"guide-line","props":{"axis":"y"},"position":{"x":-700,"y":0,"z":-3000},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":false},
+{"id":"g4","name":"Guía 4","type":"guide-line","props":{"axis":"y"},"position":{"x":-300,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"groupId":null,"categoryId":null,"isHidden":true}]}
+```
+
+Read positions and sizes in the inspector of the selected board, or with "Copiar el JSON de la escena".
+
+## TC-measure-tool-34: Moving on the floor snaps a face to a vertical guide
+- **Preconditions**: the scene above, minus board B (delete it), moving mode on (`M`).
+- **Steps**:
+  1. Drag A slowly to the right, keeping it at the same depth, until its right face is close to G1; stop there without releasing.
+  2. Keep dragging right a little (less than 25 mm), then further, until A's right face is clearly past G1.
+  3. Keep dragging until A's left face gets close to G1; release there.
+  4. Press `Ctrl/⌘ + Z`.
+- **Expected**: Step 1: once the right face is within 25 mm of G1, A jumps so its right face sits exactly on the guide (A's X is `300`, width unchanged) and G1 turns orange and thicker; no orange outline is drawn on A. Step 2: A stays stuck to G1 for small movements; once the face is more than 25 mm past it, A follows the pointer again (10 mm grid) and G1 goes back to black. Step 3: A's left face snaps onto G1 (X `700`), G1 is orange; after the release G1 is black again and A stays at X `700`. Step 4: one undo brings A back to X `0`.
+- **Automation notes**: `snapEdges` with `planes: [{ axis: "x", value: 500, objectId: "g1" }]` returns a `kind: "plane"` guide and the X offset; `useIsSnapTarget("g1")` is true while the drag is snapped.
+
+## TC-measure-tool-35: Moving up and down snaps to a horizontal guide
+- **Preconditions**: the scene above, moving mode on.
+- **Steps**:
+  1. Hold Shift and drag A up slowly until its top face is close to G2 (height 600).
+  2. Keep dragging up until its bottom face is close to G2; release.
+- **Expected**: Step 1: A's top face snaps to 600 (A's Y `400`, its bottom at 200) and G2 turns orange. Step 2: A's bottom face snaps to 600 (Y `800`) with G2 orange; G2 goes back to black after the release. G1 and G3 never turn orange during a vertical move (only Y is snapped).
+
+## TC-measure-tool-36: Resize handles snap to guides (also with Ctrl/⌘)
+- **Preconditions**: the scene above, minus board B, moving mode off; select A.
+- **Steps**:
+  1. Drag A's right width handle to the right until the face is close to G1; release.
+  2. Press `Ctrl/⌘ + Z`. Hold Ctrl (or ⌘) and drag the right width handle again close to G1; release.
+  3. Press `Ctrl/⌘ + Z`. Drag A's top height handle up close to G2; release.
+- **Expected**: Step 1: the right face snaps onto G1 while G1 is orange; after the release A is 700 mm wide, from x = -200 to 500. Step 2: the right face snaps onto G1 and the left face moves the same distance the other way: A is 1000 mm wide, from -500 to 500, centered at 0. Step 3: the top face snaps onto G2 (G2 orange): A is 600 mm high, bottom still on the floor. Each resize is one undo step.
+
+## TC-measure-tool-37: Guides pull at any distance, never on Z
+- **Preconditions**: the scene above, minus board B, moving mode on. Orbit the camera so A and G3 (3 m behind A, at x = -700) are both visible.
+- **Steps**:
+  1. Drag A to the left, keeping it in front (z ≈ 0), until its left face is close to x = -700.
+  2. Drag A back toward the middle and then straight backwards (toward z = -3000) and past it, keeping its X away from every guide.
+  3. Drag A's left face across x = -300 (the hidden G4) slowly.
+- **Expected**: Step 1: A's left face snaps to G3's X (A's X `-500`) even though G3 is 3 m behind it; G3 turns orange. Step 2: no guide turns orange and A never jumps to z = -3000 (front and back faces don't snap to a guide's Z); it moves on the 10 mm grid. Step 3: nothing snaps to the hidden G4 (no jump, no orange); show G4 from the objects list and repeat: now A snaps to x = -300 and G4 turns orange.
+
+## TC-measure-tool-38: The closest target wins; Alt disables guide snapping
+- **Preconditions**: the scene above (B's left face at x = 520, 20 mm right of G1), moving mode on.
+- **Steps**:
+  1. Drag A slowly to the right until its right face is a few millimeters before G1 (x ≈ 495).
+  2. Keep going slowly until the right face is between G1 and B (x ≈ 515).
+  3. Hold Alt and drag A's right face across G1 again.
+- **Expected**: Step 1: A snaps to G1 (right face at 500, G1 orange, no orange outline on B). Step 2: A snaps to B instead (right face at 520, touching B, orange contact outline between A and B, G1 black). Step 3: no snapping at all (no jump, G1 stays black, no outline), A follows the pointer to the millimeter.
+
+## TC-measure-tool-39: Multiple selections and groups snap by their outer faces; guides stay locked
+- **Preconditions**: the scene above, minus board B; right click the floor to the left of A and insert a board C ("Insertar aquí" → "Tablero"), so the selection A + C spans from C's left face to A's right face. Moving mode on.
+- **Steps**:
+  1. Select A and C (Ctrl/⌘ + click), drag them to the right until A's right face is near G1; release.
+  2. Group A and C, select the group, turn the moving mode off and drag the group's right width handle close to G1.
+  3. Select G1 in the objects list and try to drag it in the 3D view; press the arrow keys.
+- **Expected**: Step 1: the whole selection snaps so A's right face (the selection's right face) sits on G1, G1 orange; the inner faces never snap. Step 2: the group's right face snaps onto G1. Step 3: G1 can't be picked or moved in the 3D view nor nudged (unchanged); its position is still editable only in the inspector.

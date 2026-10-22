@@ -1,5 +1,5 @@
 import { translateBox } from "../../core/bounds";
-import { snapEdges, type SnapGuide } from "../../core/object-snapping";
+import { snapEdges, type SnapGuide, type SnapPlane } from "../../core/object-snapping";
 import { DRAG_SNAP_STEP_MM, snapToStep } from "../../core/snapping";
 import type { Axis, AxisAlignedBox, Vector3 } from "../../core/types";
 
@@ -7,6 +7,8 @@ type ComputeSnappedPositionParams = {
 	axes: Axis[];
 	isSnappingEnabled: boolean;
 	otherBoxes: AxisAlignedBox[];
+	// Planes of the guide lines (see `SnapPlane`)
+	planes: SnapPlane[];
 
 	// Box and position of the object when the drag started
 	startBox: AxisAlignedBox;
@@ -21,12 +23,13 @@ type ComputeSnappedPositionReturn = {
 	position: Vector3;
 };
 
-// Snaps the dragged position on the given axes. Snapping to other objects takes priority;
+// Snaps the dragged position on the given axes. Snapping to other objects and planes takes priority;
 // the axes that didn't snap to any object fall back to the grid.
 export function computeSnappedPosition({
 	axes,
 	isSnappingEnabled,
 	otherBoxes,
+	planes,
 	rawPosition,
 	startBox,
 	startPosition,
@@ -44,6 +47,7 @@ export function computeSnappedPosition({
 					{ axis, side: "max" as const, value: rawBox.max[axis] },
 				]),
 				otherBoxes,
+				planes,
 			})
 		: { guides: [], offsets: {} };
 	const position = { ...rawPosition };

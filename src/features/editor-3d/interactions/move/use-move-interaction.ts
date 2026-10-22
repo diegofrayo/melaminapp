@@ -36,7 +36,7 @@ type UseMoveInteractionReturn = {
 // Selects an object and, while the moving mode is active, drags it to move it.
 // - Moving mode active: pressing on the object selects it (if needed) and dragging moves it together
 //   with the rest of the selection (e.g. its whole group), on the floor plane, or up and down while
-//   holding Shift. Movement snaps to nearby objects and to a 10 mm grid, unless Alt is pressed.
+//   holding Shift. Movement snaps to nearby objects, guide lines and a 10 mm grid, unless Alt is pressed.
 // - Moving mode inactive: pressing does nothing, so a drag that starts on the object orbits the camera.
 //   A click (a press without dragging) selects the object instead.
 // In both modes, Ctrl/⌘ + click adds or removes the object from the selection.
@@ -75,6 +75,7 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		const startPositions = Object.fromEntries(movingObjects.map(({ id, position }) => [id, position]));
 		const startBox = getUnionBox(movingObjects.map(getObjectBox));
 		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: Object.keys(startPositions) });
+		const planes = editorQueries.getGuideSnapPlanes();
 
 		// NOTE: Lowest position of the grabbed object that keeps the whole selection above the floor
 		const minPositionY = object.position.y - startBox.min.y;
@@ -120,6 +121,7 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 					axes,
 					isSnappingEnabled: !moveEvent.altKey,
 					otherBoxes,
+					planes,
 					rawPosition: {
 						x: anchor.position.x + (mode === "horizontal" ? delta.x : 0),
 						y: anchor.position.y + (mode === "vertical" ? delta.y : 0),

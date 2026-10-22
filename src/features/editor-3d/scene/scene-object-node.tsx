@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 
-import { editorCommands, editorQueries, useIsMovingModeActive } from "../api";
+import { editorCommands, editorQueries, useIsMovingModeActive, useIsSnapTarget } from "../api";
 import { vectorToRadians, vectorToSceneUnits } from "../core/units";
 import { useMoveInteraction } from "../interactions/move/use-move-interaction";
 import { getObjectDefinition } from "../objects/registry";
@@ -21,6 +21,7 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 	// --- HOOKS ---
 	const { handleClick, handlePointerDown } = useMoveInteraction(object);
 	const isMovingModeActive = useIsMovingModeActive();
+	const isSnapTarget = useIsSnapTarget(object.id);
 
 	// --- COMPUTED STATES ---
 	const { Component } = getObjectDefinition(object.type);
@@ -80,6 +81,7 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 		>
 			<Component
 				isSelected={isSelected}
+				isSnapTarget={isSnapTarget}
 				object={object}
 			/>
 		</group>
