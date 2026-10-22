@@ -13,11 +13,11 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
 - **Automation notes**: render `EditorPage` with `isSignedIn=false`, mock `dataClient.auth.findCurrentUser` → `null`. Assert the `banner` (`header`) contains the buttons in that DOM order; `queryByRole("link", { name: "Mis proyectos" })` is null; the separators (`[aria-hidden]` spans) that are visible (`toBeVisible` needs real CSS; in jsdom assert the projects-link wrapper is `:empty`). The panel `complementary` landmark's first heading is "Objetos".
 
 ## TC-editor-toolbar-02: Layout and order, signed in
-- **Preconditions**: signed in, an existing cloud project open, with a local draft that differs from the cloud version (so the sync ping shows).
+- **Preconditions**: signed in, an existing cloud project open.
 - **Steps**:
   1. Look at the toolbar from left to right.
-- **Expected**: "Melaminapp" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, sync (with the amber ping dot) | undo, redo | box selection, moving mode | the five add buttons ... keyboard button ("Teclado y ratón") | sign out icon at the far right. One separator between each group.
-- **Automation notes**: mock `findCurrentUser` → user, `useCurrentProjectStore` with a project and `isOutOfSync: true`. Assert DOM order of the controls by accessible name; the sync button contains the ping span.
+- **Expected**: "Melaminapp" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, sync (no ping dot since MLM-42) | undo, redo | box selection, moving mode | the five add buttons ... keyboard button ("Teclado y ratón") | sign out icon at the far right. One separator between each group.
+- **Automation notes**: mock `findCurrentUser` → user, `useCurrentProjectStore` with a project. Assert DOM order of the controls by accessible name.
 
 ## TC-editor-toolbar-03: Add buttons are icon-only, named and show a tooltip
 - **Steps**:
@@ -56,8 +56,8 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
 - **Steps**:
   1. Look at the project block.
   2. Double-click the name, type a new name, press Enter.
-  3. Make the draft out of sync (open the project in another browser and save there, reload here).
-- **Expected**: Step 1: the name and status are each on one line, cut with an ellipsis; the block doesn't push the other groups out of the row. Step 2: the rename input appears in place; the new name is saved. Step 3: the long "no sincronizado" status is truncated and its tooltip shows it in full; the amber dot stays.
+  3. Hover the status line.
+- **Expected**: Step 1: the name and status are each on one line, cut with an ellipsis; the block doesn't push the other groups out of the row. Step 2: the rename input appears in place; the new name is saved. Step 3: its tooltip shows the full status; the amber dot stays. (The "no sincronizado" status was removed in MLM-42: a draft that differs from the cloud version is resolved by the conflict modal, see `docs/qa/project-sync.md`.)
 - **Automation notes**: mock `cloudProjects.update`; assert `renameCurrentProject` result in the store. Truncation is visual (Playwright: `scrollWidth > clientWidth` on the status span).
 
 ## TC-editor-toolbar-07: Error row

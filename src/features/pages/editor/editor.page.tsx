@@ -9,6 +9,7 @@ import { EditorBottomToolbar, EditorToolbar } from "~/features/editor-toolbar";
 import AccountControls from "./components/account-controls";
 import ProjectControls from "./components/project-controls";
 import ProjectsLink from "./components/projects-link";
+import SceneConflictModal from "./components/scene-conflict-modal";
 import SyncProjectButton from "./components/sync-project-button";
 import type { EditorPageProject } from "./editor.types";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
@@ -33,7 +34,7 @@ const NO_ERROR: PageError = { message: "", source: null };
 
 function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): React.ReactElement {
 	// --- HOOKS ---
-	useSceneAutosave({ isSignedIn, projectId, savedProject });
+	const { sceneConflict, keepSceneVersion } = useSceneAutosave({ isSignedIn, projectId, savedProject });
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
 
 	// --- STATES & REFS ---
@@ -81,6 +82,12 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 				</section>
 				<EditorPanel />
 			</div>
+			{sceneConflict !== null && (
+				<SceneConflictModal
+					conflict={sceneConflict}
+					onKeepVersion={keepSceneVersion}
+				/>
+			)}
 		</main>
 	);
 }

@@ -40,7 +40,6 @@ function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsPro
 	const user = useSessionStore((state) => state.user);
 	const project = useCurrentProjectStore((state) => state.project);
 	const savedSnapshot = useCurrentProjectStore((state) => state.savedSnapshot);
-	const isOutOfSync = useCurrentProjectStore((state) => state.isOutOfSync);
 	const objects = useSceneObjects();
 	const currentSnapshot = useSceneSnapshot();
 
@@ -54,7 +53,7 @@ function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsPro
 	const hasUnsavedChanges = project === null ? objects.length > 0 : currentSnapshot !== savedSnapshot;
 	const canSave = user !== null;
 	const statusLabel =
-		content.status[getStatusKey({ hasUnsavedChanges, isOutOfSync, isSaved: project !== null })].value;
+		content.status[getStatusKey({ hasUnsavedChanges, isSaved: project !== null })].value;
 	const projectName = project?.name ?? newProjectName;
 
 	// --- HANDLERS ---
@@ -138,10 +137,9 @@ function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsPro
 	}
 
 	// --- EFFECTS ---
-	// NOTE: Only saved projects are autosaved, because the first save asks for the name. An out of sync
-	//       project isn't autosaved either, so an old draft never overwrites a newer cloud version by itself
+	// NOTE: Only saved projects are autosaved, because the first save asks for the name
 	useCloudAutosave({
-		canAutosave: canSave && project !== null && hasUnsavedChanges && !isOutOfSync,
+		canAutosave: canSave && project !== null && hasUnsavedChanges,
 		onAutosave: save,
 	});
 
@@ -295,17 +293,14 @@ function useSceneSnapshot(): string {
 
 type GetStatusKeyParams = {
 	hasUnsavedChanges: boolean;
-	isOutOfSync: boolean;
 	isSaved: boolean;
 };
 
 function getStatusKey({
 	hasUnsavedChanges,
-	isOutOfSync,
 	isSaved,
-}: GetStatusKeyParams): "allSaved" | "notSaved" | "outOfSync" | "unsavedChanges" {
+}: GetStatusKeyParams): "allSaved" | "notSaved" | "unsavedChanges" {
 	if (!isSaved) return "notSaved";
-	if (isOutOfSync) return "outOfSync";
 
 	return hasUnsavedChanges ? "unsavedChanges" : "allSaved";
 }

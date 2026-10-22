@@ -29,6 +29,7 @@
 		"@supabase/supabase-js": "^2.117.3",
 		"class-variance-authority": "^0.7.1",
 		"cnfast": "^0.2.0",
+		"diff": "^9.0.0",
 		"intlayer": "^9.7.0",
 		"lucide-react": "^1.54.0",
 		"next": "^16.4.0",

@@ -33,7 +33,7 @@ export {
 	getObjectDefinitions,
 	isGuideObject,
 } from "./objects/registry";
-export { parseSceneDocument } from "./objects/scene-file";
+export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
 export type {
 	SceneCategory,
 	SceneDocument,

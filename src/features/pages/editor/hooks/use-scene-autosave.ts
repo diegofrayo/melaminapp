@@ -1,12 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import dataClient, { type SceneDraft } from "~/features/data-client";
-import { editorCommands, editorQueries, parseSceneDocument } from "~/features/editor-3d";
+import {
+	editorCommands,
+	editorQueries,
+	parseSceneDocument,
+	serializeSceneFile,
+	type SceneDocument,
+} from "~/features/editor-3d";
 
 import type { EditorPageProject } from "../editor.types";
 import {
 	clearCurrentProject,
-	markCurrentProjectAsOutOfSync,
 	serializeSceneDocument,
 	setCurrentProject,
 } from "../stores/current-project-store";
@@ -14,6 +19,16 @@ import {
 const AUTOSAVE_DELAY_MS = 500;
 // Scene id of the single draft that anonymous users share, whatever the URL is
 const ANONYMOUS_SCENE_ID = "anonymous";
+const EMPTY_SCENE: SceneDocument = { categories: [], groups: [], objects: [] };
+
+// The draft of a saved project differs from its cloud version, so the user has to keep one of them
+export type SceneConflict = {
+	projectId: string;
+	cloudDocument: SceneDocument;
+	localDocument: SceneDocument;
+};
+
+export type SceneVersion = "cloud" | "local";
 
 type UseSceneAutosaveParams = {
 	isSignedIn: boolean;
@@ -23,12 +38,27 @@ type UseSceneAutosaveParams = {
 	savedProject: EditorPageProject | null;
 };
 
+type UseSceneAutosaveReturn = {
+	// `null` when there's no conflict, or once it's resolved
+	sceneConflict: SceneConflict | null;
+	keepSceneVersion: (version: SceneVersion) => Promise<void>;
+};
+
 // Opens the scene of the editor URL, and saves it as a draft in the browser after every change, so a
-// reload doesn't lose the work. The draft wins over the saved project, because it has its unsaved changes.
+// reload doesn't lose the work. When the draft of a saved project differs from its cloud version, the
+// project isn't opened until the user keeps one of them (`sceneConflict` + `keepSceneVersion`).
 // Signed-in users have a draft per project; anonymous users have a single one, whatever the URL is.
 // The scene id identifies the draft (not the URL), so copies pasted in the same draft keep their categories.
 // It connects the editor with the data client, so neither knows about the other.
-export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSceneAutosaveParams): void {
+export function useSceneAutosave({
+	isSignedIn,
+	projectId,
+	savedProject,
+}: UseSceneAutosaveParams): UseSceneAutosaveReturn {
+	const [sceneConflict, setSceneConflict] = useState<SceneConflict | null>(null);
+	// NOTE: Finishes opening the project with the version the user keeps, while there's a conflict
+	const restoreVersionRef = useRef<((document: SceneDocument) => void) | null>(null);
+
 	useEffect(
 		function restoreAndAutosaveScene() {
 			const draftProjectId = isSignedIn ? projectId : null;
@@ -44,6 +74,14 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 				}, AUTOSAVE_DELAY_MS);
 			}
 
+			// NOTE: The editor store outlives the page, so the scene is always replaced (also with an
+			//       empty one), otherwise the scene of the previous project would stay
+			function restore(document: SceneDocument): void {
+				editorCommands.setSceneId(draftProjectId ?? ANONYMOUS_SCENE_ID);
+				editorCommands.restoreScene(document);
+				unsubscribeFromScene = editorQueries.subscribeToScene(scheduleDraftSave);
+			}
+
 			async function start(): Promise<void> {
 				const draft = await findDraft({ draftProjectId, isNewProject: savedProject === null });
 				const savedDocument =
@@ -57,27 +95,36 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 
 				if (isUnmounted) return;
 
-				if (savedProject !== null && savedDocument !== null) {
-					setCurrentProject({ id: savedProject.id, name: savedProject.name, document: savedDocument });
-
-					if (
-						draft !== null &&
-						serializeSceneDocument(draft) !== serializeSceneDocument(savedDocument)
-					) {
-						markCurrentProjectAsOutOfSync();
-					}
-				} else {
+				if (savedProject === null || savedDocument === null) {
 					clearCurrentProject();
+					restore(draft ?? EMPTY_SCENE);
+					return;
 				}
 
-				// NOTE: The editor store outlives the page, so the scene is always replaced (also with an
-				//       empty one), otherwise the scene of the previous project would stay
-				editorCommands.setSceneId(draftProjectId ?? ANONYMOUS_SCENE_ID);
-				editorCommands.restoreScene(
-					draft ?? savedDocument ?? { categories: [], groups: [], objects: [] },
-				);
+				const localDocument = draft === null ? null : toSceneDocument(draft);
 
-				unsubscribeFromScene = editorQueries.subscribeToScene(scheduleDraftSave);
+				// NOTE: Nothing is shown or autosaved until the user keeps one of the versions, so the
+				//       discarded one is never edited nor saved over the other
+				if (
+					localDocument !== null &&
+					serializeSceneDocument(localDocument) !== serializeSceneDocument(savedDocument)
+				) {
+					clearCurrentProject();
+					editorCommands.restoreScene(EMPTY_SCENE);
+					restoreVersionRef.current = (document): void => {
+						if (isUnmounted) return;
+
+						setCurrentProject({ id: savedProject.id, name: savedProject.name, document });
+						restore(document);
+						restoreVersionRef.current = null;
+						setSceneConflict(null);
+					};
+					setSceneConflict({ projectId: savedProject.id, cloudDocument: savedDocument, localDocument });
+					return;
+				}
+
+				setCurrentProject({ id: savedProject.id, name: savedProject.name, document: savedDocument });
+				restore(localDocument ?? savedDocument);
 			}
 
 			start().catch(() => undefined);
@@ -86,10 +133,32 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 				isUnmounted = true;
 				clearTimeout(saveTimeoutId);
 				unsubscribeFromScene();
+				restoreVersionRef.current = null;
+				setSceneConflict(null);
 			};
 		},
 		[isSignedIn, projectId, savedProject],
 	);
+
+	// NOTE: Keeping a version makes both copies equal: the cloud one is saved as the draft, and the local
+	//       one is uploaded to the cloud. It throws when that save fails, so the user can try again.
+	async function keepSceneVersion(version: SceneVersion): Promise<void> {
+		if (sceneConflict === null) return;
+
+		const { projectId: conflictProjectId, cloudDocument, localDocument } = sceneConflict;
+
+		if (version === "cloud") {
+			await dataClient.sceneDrafts.save(conflictProjectId, cloudDocument);
+		} else {
+			await dataClient.cloudProjects.saveScene(conflictProjectId, {
+				sceneFileContent: serializeSceneFile(localDocument),
+			});
+		}
+
+		restoreVersionRef.current?.(version === "cloud" ? cloudDocument : localDocument);
+	}
+
+	return { sceneConflict, keepSceneVersion };
 }
 
 // --- UTILS ---
@@ -114,6 +183,10 @@ async function findDraft({ draftProjectId, isNewProject }: FindDraftParams): Pro
 	await dataClient.sceneDrafts.delete(null);
 
 	return anonymousDraft;
+}
+
+function toSceneDocument({ categories, groups, objects }: SceneDraft): SceneDocument {
+	return { categories, groups, objects };
 }
 
 async function saveDraft(draftProjectId: string | null): Promise<void> {
