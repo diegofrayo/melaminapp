@@ -1,0 +1,57 @@
+# Project sync (local drafts and cloud saves)
+
+How the editor page keeps the scene in two places, a draft in the browser and a cloud project in Supabase, and what happens when they differ. Added in `MLM-42`, which replaced the old "out of sync" flag (the sync button's amber ping and the "no sincronizado" status) with a conflict modal.
+
+## Main files
+
+All under `src/features/pages/editor/`:
+
+- `hooks/use-scene-autosave.ts`: opens the scene of the editor URL, saves it as a local draft 500 ms after every change, and detects and resolves conflicts (`sceneConflict`, `keepSceneVersion`).
+- `hooks/use-cloud-autosave.ts`: saves a saved project to Supabase every 5 minutes while it has unsaved changes (driven by `components/project-controls.tsx`).
+- `stores/current-project-store.ts`: the open cloud project (`id`, `name`) and `savedSnapshot`, the scene as it was last saved, used to detect unsaved changes.
+- `components/scene-conflict-modal.tsx` (+ `.content.ts`): the conflict modal, rendered by `editor.page.tsx` while `sceneConflict !== null`.
+- `components/scene-conflict-modal.utils.ts`: `buildSceneDiffRows`, the pure side-by-side line diff (uses the `diff` package, jsdiff).
+- `components/sync-project-button.tsx`: the toolbar button that replaces the scene with the cloud version mid-session, after a confirmation dialog.
+- `editor.loader.server.ts`: reads the cloud project and its scene file on the server, for every page load of a signed-in user.
+
+## Opening a project
+
+`useSceneAutosave` runs once per page (the page is keyed by `projectId`):
+
+1. It reads the draft (`dataClient.sceneDrafts.findByProjectId`). A signed-in user has one draft per project. An anonymous user has a single draft (`null` project id), which moves to the project id when they sign in on a new project.
+2. It parses the cloud scene that the loader sent (`parseSceneDocument`). The draft data mapper parses drafts the same way, so the two are compared after the same normalization.
+3. It then takes one of three paths:
+   - **No saved project** (anonymous user or new project): `clearCurrentProject()` and restore the draft, or an empty scene.
+   - **Saved project, no draft or the draft equals the cloud scene**: `setCurrentProject` with the cloud scene, then restore the draft, or the cloud scene if there's no draft.
+   - **Saved project whose draft differs** (compared with `serializeSceneDocument`): a conflict. See below.
+
+Restoring a scene sets the editor's scene id, calls `editorCommands.restoreScene` (which clears the undo history) and subscribes the draft autosave.
+
+## Conflicts
+
+On a conflict the hook doesn't restore either version. It clears the current project, empties the editor scene (the editor store outlives the page, so the previous project's scene would otherwise stay), and doesn't subscribe the draft autosave. Nothing can be edited or saved over either version until the user chooses. It then sets `sceneConflict` (`projectId`, `cloudDocument`, `localDocument`), and the page shows `SceneConflictModal`.
+
+The modal:
+
+- **Can't be dismissed.** It's rendered with `visible` always `true`, and its `onCloseHandler` ignores Escape and backdrop clicks. It has no close button and goes away only when a version is kept (it unmounts when `sceneConflict` becomes `null`).
+- **Diff**: both scenes as pretty-printed JSON (`{ categories, groups, objects }`, 2-space indent), diffed by line. The cloud version is on the left, the local one on the right. Removed lines followed by added lines share rows, so a changed value reads as one line per side. Unchanged stretches keep 3 lines of context next to each change, and the rest collapse into a "N líneas sin cambios" row. It's a single CSS grid in one scroll container, so both sides always scroll together, and long lines wrap.
+- **Buttons**: "Mantener la versión de la nube" and "Mantener la versión de este navegador". Both are disabled while a choice is being saved, and the clicked one reads "Guardando…". If the save fails, the modal stays open with an inline error, and either choice can be tried again.
+
+`keepSceneVersion(version)` makes both copies equal before opening the project:
+
+- `"cloud"`: saves the cloud scene as the draft (`sceneDrafts.save`).
+- `"local"`: uploads the draft to the cloud (`cloudProjects.saveScene` with `serializeSceneFile(localDocument)`).
+
+Then it calls the pending restore: `setCurrentProject` with the kept scene (so the project shows no unsaved changes), restore it, subscribe the draft autosave, and clear `sceneConflict`. A reload right after doesn't show the modal again.
+
+## Invariants
+
+- A draft that differs from its cloud project is never shown, edited or autosaved before the user resolves the conflict, so neither version is overwritten by accident.
+- After a conflict is resolved, the draft and the cloud scene are equal and `savedSnapshot` matches the scene.
+- The cloud autosave only runs for a saved project with unsaved changes. There's no out-of-sync guard any more, because a conflict can't outlive the page load.
+- Anonymous users and new projects never get a conflict (there's no cloud version).
+
+## Extending it
+
+- A different diff view (e.g. a per-object change list) only needs a new builder next to `buildSceneDiffRows`. The modal receives both documents.
+- Detecting conflicts mid-session (e.g. a save from another browser) would need a fresh `cloudProjects.findScene` call, since the loader's scene is only read at page load.

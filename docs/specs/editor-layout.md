@@ -32,7 +32,7 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 1. "Melaminapp" (`h1`).
 2. `projectControls` slot → `ProjectControls`: the project name (double-click to rename) with, for signed-in users, the status line under it (one line, truncated, amber dot while there are unsaved changes, full text in a tooltip) and "Guardar" beside it (Ctrl/⌘ + S, tooltip "Guardar proyecto (Ctrl/⌘ + S)"; the first save opens the name popover anchored to it). Anonymous users only see the name.
 3. `projectsLink` slot → `ProjectsLink`: folder link to `/`, signed-in users only.
-4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `SyncProjectButton` (signed-in users with a saved project; pings while the draft is out of sync).
+4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `SyncProjectButton` (signed-in users with a saved project; see `docs/specs/project-sync.md`).
 5. `HistoryButtons`: undo, redo (disabled when there's nothing to undo/redo).
 6. `InteractionModeButtons`: box selection, moving mode, Medir (`MEASURE_TOOL` ruler-dimension-line icon, tooltip "Medir (L): …"), with pressed style + `aria-pressed`; only one can be on.
 7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.addObject(type)`.
