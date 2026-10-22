@@ -17,7 +17,12 @@ const guideLineDefinition: ObjectDefinition<GuideLineObject> = {
 	setSize: (props) => props,
 	resizableAxes: [],
 	isGuide: true,
-	isValidProps: (props) => GUIDE_LINE_AXES.some((axis) => axis === props["axis"]),
+	// NOTE: A guide without a valid axis is dropped, since its default would change where the line runs
+	parseProps: (props) => {
+		const axis = GUIDE_LINE_AXES.find((axisItem) => axisItem === props["axis"]);
+
+		return axis === undefined ? null : { axis };
+	},
 	Component: GuideLine,
 	Inspector: GuideLineInspector,
 };

@@ -8,7 +8,7 @@ All under `src/features/editor-3d/objects/wood-sheet/`:
 
 - `wood-sheet.types.ts`: `SheetLikeProps` (`color`, `height`, `thickness`, `width`), used by rails, shapes and the shared component/inspectors through `SheetLikeObject`; `WoodSheetProps` = `SheetLikeProps` + `grainDirection` + `edges`; `GrainDirection`, `EdgeGrainDirection`, `SheetEdge`, `WoodSheetEdgeFinish`.
 - `wood-sheet.constants.ts`: `GRAIN_DIRECTIONS`, `DEFAULT_GRAIN_DIRECTION`, `EDGE_GRAIN_DIRECTIONS`, `DEFAULT_EDGE_GRAIN_DIRECTION`, `SHEET_EDGES` (inspector order), `WOOD_GRAIN_TEXTURE_PATH`, `WOOD_GRAIN_TILE_SIZE_MM`, and the outline colors/widths shared by the plain and textured components.
-- `wood-sheet.definition.ts`: `createProps` defaults; registers `TexturedWoodSheet`, `TexturedWoodSheetInspector` and `TexturedWoodSheetMultipleInspector`.
+- `wood-sheet.definition.ts`: `createProps` defaults and `parseProps`; registers `TexturedWoodSheet`, `TexturedWoodSheetInspector` and `TexturedWoodSheetMultipleInspector`.
 - `wood-sheet.texture.ts`: pure UV mapping (`BOX_GEOMETRY_FACES`, `getFaceTextureTransform`).
 - `wood-sheet.textured.tsx`: the textured 3D component. `wood-sheet.tsx` is the plain box (rails, shapes and the loading fallback).
 - `wood-sheet.texture-fields.tsx`: `GrainDirectionSelect` (faces) and `WoodSheetEdgesFields` (per-edge toggle + direction select).
@@ -59,7 +59,7 @@ Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the unrotat
 
 ## Compatibility
 
-`parseObjects` (`objects/scene-file.ts`) fills missing props with `createProps()`, so scene files, drafts and cloud projects saved before textures existed load with vertical grain and plain edges. No `SCENE_FILE_VERSION` bump.
+`parseWoodSheetProps` (`wood-sheet.parse-props.ts`, the sheet's `parseProps`; see `docs/specs/scene-file.md`) gives each missing or invalid prop its `createProps()` default, edge by edge, so scene files, drafts and cloud projects saved before textures existed load with vertical grain and plain edges, and a malformed `edges` (e.g. `{}`) or `grainDirection` doesn't break the sheet. No `SCENE_FILE_VERSION` bump.
 
 ## Texture asset
 
