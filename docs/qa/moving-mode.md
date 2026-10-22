@@ -146,3 +146,15 @@ Task `mlm-08`: the moving mode and box selection are mutually exclusive (`api/se
   1. Press, quickly, in this order: `B`, `M`, `B`, `M`, `M`, `B`, Esc, `M`, `B`; mixing in clicks on both toolbar buttons.
 - **Expected**: after every press at most one of the two buttons is pressed, and the pressed one is the last mode turned on (or none after turning it off / Esc).
 - **Automation notes**: loop through a random sequence of `toggleBoxSelection` / `toggleMovingMode` / `setBoxSelectionActive(false)` calls and assert `!(isBoxSelectionActive && isMovingModeActive)` after each; also assert `selectionRectangle === null` after any call that turns a mode on.
+
+## TC-moving-mode-16: Turning box selection off mid-drag cancels the rectangle
+Task `MLM-10` (regression): the drag listeners used to survive the mode change, so the rectangle kept being drawn and the selection was replaced on release.
+- **Preconditions**: select A only. Box selection on (`B`).
+- **Steps**:
+  1. Press the left button on empty space and drag a rectangle over A and B; without releasing, press `M`.
+  2. Keep moving the mouse (also outside the 3D view), then release.
+  3. Drag A.
+  4. Repeat steps 1-2 pressing `B` instead of `M`, then with Esc, then with `L` (Medir), turning box selection back on (`B`) and reselecting only A before each one.
+  5. Box selection on, drag a rectangle over A and B and release normally; then Shift + drag over another object; then click A without dragging; then click empty space.
+- **Expected**: 1: the rectangle disappears as soon as `M` is pressed; the moving mode button is pressed and box selection's isn't. 2: no rectangle is drawn again; on release the selection is still only A. 3: A moves (one undo step). 4: same as 1-2 for each key: the rectangle disappears at once, the selection is still only A, and the new state is the expected one (`B`/Esc: no mode on, dragging A orbits; `L`: Medir on). Pressing `B` again afterwards and dragging a new rectangle selects as usual. 5: A and B end selected; the Shift drag adds to the selection; clicking A selects only A; clicking empty space clears the selection.
+- **Automation notes**: dispatch capture-phase `pointerdown` on the canvas container, a `pointermove` on `window`, then call `editorCommands.toggleMovingMode()` (or `setBoxSelectionActive(false)` / `setMeasureToolActive(true)`); assert `selectionRectangle === null`; dispatch more `pointermove` + `pointerup` on `window` and assert `selectionRectangle` stays `null` and the selected ids are unchanged.

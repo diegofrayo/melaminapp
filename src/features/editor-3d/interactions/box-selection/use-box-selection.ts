@@ -20,6 +20,7 @@ type ScreenPoint = {
 // While the box selection is active, dragging with the left button draws a rectangle, and the visible
 // objects touching it are selected (with their whole groups). Shift or Ctrl/⌘ adds them to the
 // selection. A click without dragging selects the objects under the pointer, or clears the selection.
+// Turning the mode off mid-drag (B, M, L or Esc) cancels the rectangle without changing the selection.
 // NOTE: The left button events are stopped before they reach the objects and the camera controls,
 //       so nothing is moved nor orbited while selecting. The right button still pans the camera.
 export function useBoxSelection(): void {
@@ -34,6 +35,8 @@ export function useBoxSelection(): void {
 
 			const { events, gl } = get();
 			const container = events.connected instanceof HTMLElement ? events.connected : gl.domElement;
+			// NOTE: Ends the drag in progress without selecting anything (called when the mode turns off mid-drag)
+			let cancelDrag: (() => void) | null = null;
 
 			function handlePointerDown(event: PointerEvent): void {
 				if (event.button !== 0) return;
@@ -53,11 +56,16 @@ export function useBoxSelection(): void {
 					setSelectionRectangle(rectangle);
 				}
 
-				function handlePointerUp(): void {
+				function stopDrag(): void {
 					window.removeEventListener("pointermove", handlePointerMove);
 					window.removeEventListener("pointerup", handlePointerUp);
 					window.removeEventListener("pointercancel", handlePointerUp);
 					setSelectionRectangle(null);
+					cancelDrag = null;
+				}
+
+				function handlePointerUp(): void {
+					stopDrag();
 					editorCommands.selectObjects(getObjectIdsInRectangle(rectangle), {
 						mode: isAdditive ? "add" : "replace",
 					});
@@ -66,6 +74,7 @@ export function useBoxSelection(): void {
 				window.addEventListener("pointermove", handlePointerMove);
 				window.addEventListener("pointerup", handlePointerUp);
 				window.addEventListener("pointercancel", handlePointerUp);
+				cancelDrag = stopDrag;
 			}
 
 			// NOTE: Clicks are handled on pointer up, so the ones of the 3D view are ignored
@@ -94,6 +103,7 @@ export function useBoxSelection(): void {
 			container.addEventListener("dblclick", handleClick, { capture: true });
 
 			return (): void => {
+				cancelDrag?.();
 				container.removeEventListener("pointerdown", handlePointerDown, { capture: true });
 				container.removeEventListener("click", handleClick, { capture: true });
 				container.removeEventListener("dblclick", handleClick, { capture: true });

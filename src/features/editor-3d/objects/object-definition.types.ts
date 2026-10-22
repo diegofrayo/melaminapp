@@ -44,9 +44,10 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 	// "Guide lines" in docs/specs/editor-interactions.md. `false` when omitted
 	isGuide?: boolean;
 
-	// Validates the props of an object read from outside the app, after filling the missing ones with
-	// `createProps()`. Objects with invalid props are dropped. Always valid when omitted
-	isValidProps?: (props: Record<string, unknown>) => boolean;
+	// Parses the props of an object read from outside the app (a file, a draft, pasted JSON...): returns
+	// the props of this type with each missing or invalid one replaced by its `createProps()` default
+	// (unknown keys are left out), or `null` to drop the object. See `parse-props.ts` for the helpers
+	parseProps: (props: Record<string, unknown>) => TObject["props"] | null;
 
 	// Renders the object centered at the origin. Position and rotation are applied by the editor.
 	Component: ComponentType<SceneObjectComponentProps<TObject>>;

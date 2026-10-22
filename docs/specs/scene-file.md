@@ -1,0 +1,51 @@
+# Scene file parsing
+
+How a scene coming from outside the app is validated before it reaches the editor. "Outside" means anything the app didn't just create in memory: an imported `.json` file, JSON pasted from the clipboard, a local draft and a cloud project. All of them go through the same parser, so a scene loads the same way whatever its source.
+
+## Main files
+
+All under `src/features/editor-3d/objects/`:
+
+- `scene-file.ts`: the format (`SCENE_FILE_VERSION`, `createSceneFile`, `serializeSceneFile`) and the parser: `parseSceneFile(content)` (checks `app === "melaminapp"` and throws otherwise) and `parseSceneDocument({ categories?, groups, objects })`.
+- `object-definition.types.ts`: `ObjectDefinition.parseProps`, the per-type props parser (required).
+- `parse-props.ts`: pure helpers for `parseProps`: `isRecord`, `parseNumberProp` (finite and ≥ `min`), `parseOptionProp` (one of a list), `parseStringProp`, `parseBooleanProp`. Each returns the value or the given fallback.
+- `wood-sheet/wood-sheet.parse-props.ts`: `parseSheetLikeProps` (shared by wood sheets, telescopic rails and shapes) and `parseWoodSheetProps` (adds `grainDirection` and `edges`).
+- Each type's `*.definition.ts`: its `parseProps`, built from its own `createProps()` defaults.
+
+Callers of the parser: `api/scene-commands.ts` (import), `store/clipboard.ts` (paste), `data-client/.../scene-drafts/data-mapper.ts` (local drafts), `data-client/.../cloud-projects/endpoints/find-scene.ts` (cloud projects) and `pages/editor/hooks/use-scene-autosave.ts`.
+
+## What the parser does
+
+`parseSceneDocument` is lenient: it never throws, it repairs or drops what's wrong and nothing is reported to the user.
+
+- **Objects** (`parseObjects`): an object without a string `id`/`name`, with an unknown `type`, an invalid `position`/`rotation` or a non-object `props` is dropped. Otherwise its props go through `definition.parseProps(props)`:
+  - every prop of the type is checked on its own; a missing or invalid one gets the `createProps()` default and the rest are kept as they are;
+  - only the type's own props are returned, so unknown keys are left out;
+  - `null` drops the object (only guide lines with an invalid `axis`, since a default axis would move the line).
+- **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed).
+
+### Prop rules
+
+The rules match what the inspector lets the user enter:
+
+| Type | Prop | Valid when |
+| --- | --- | --- |
+| `wood-sheet`, `telescopic-rail`, `shape` | `width`, `height`, `thickness` | finite number ≥ `MIN_SHEET_DIMENSION_MM` (1 mm) |
+| | `color` | any string |
+| `wood-sheet` | `grainDirection` | one of `GRAIN_DIRECTIONS` |
+| | `edges` | parsed edge by edge (`top`, `bottom`, `left`, `right`): a missing or non-object edge gets the default finish; inside an edge, `isTextured` is a boolean and `grainDirection` one of `EDGE_GRAIN_DIRECTIONS` |
+| `text` | `width`, `height` | finite number ≥ `MIN_TEXT_DIMENSION_MM` (1 mm) |
+| | `fontSize` | finite number ≥ `MIN_FONT_SIZE_PX` (1 px) |
+| | `color` | any string |
+| `measuring-tape` | `length` | finite number ≥ `MIN_TAPE_LENGTH_MM` (1 mm) |
+| | `labelsInterval` | one of `LABELS_INTERVALS` (10, 20 … 100) |
+| `guide-line` | `axis` | `"x"` or `"y"`; otherwise the guide is dropped |
+
+## Versions
+
+`SCENE_FILE_VERSION` (now 3) only changes when the format changes; the comment in `scene-file.ts` lists the versions. Adding a prop with a default doesn't need a new version: older files lack it and `parseProps` gives it the default. New object types don't need one either: older parsers drop unknown types.
+
+## Adding a prop or an object type
+
+- New prop: add it to the type, to `createProps()` and to `parseProps` with the matching helper (and the rule above).
+- New object type: `parseProps` is required by `ObjectDefinition`, so write it from the type's `createProps()` (see `text.definition.ts` for a flat example, `wood-sheet.parse-props.ts` for nested props). Reuse `parseSheetLikeProps` for box-like types.

@@ -1,6 +1,7 @@
 import type { Vector3 } from "../core/types";
 import type { GuideLineProps } from "./guide-line/guide-line.types";
 import { getGuideLinePosition } from "./guide-line/guide-line.utils";
+import { isRecord } from "./parse-props";
 import { getObjectDefinitions } from "./registry";
 import type { SceneCategory, SceneDocument, SceneGroup, SceneObject } from "./scene-object.types";
 
@@ -11,8 +12,9 @@ const SCENE_FILE_APP = "melaminapp";
 //       - v1: objects only
 //       - v2: adds groups (pieces of furniture)
 //       - v3: adds categories (folders of the objects list) and the `categoryId` of groups and objects
-//       Props added to an object type with a default don't need a new version, because the missing props
-//       are filled by `createProps()` when parsing (e.g. the `grainDirection` and `edges` of wood sheets).
+//       Props added to an object type with a default don't need a new version, because the missing or
+//       invalid props get their `createProps()` default when parsing (see `ObjectDefinition.parseProps`),
+//       e.g. the `grainDirection` and `edges` of wood sheets.
 //       New object types don't need a new version either, because older parsers drop the unknown types
 //       (e.g. the `guide-line` objects of the "Medir" tool).
 const SCENE_FILE_VERSION = 3;
@@ -53,8 +55,8 @@ type ParseSceneDocumentParams = {
 
 // Validates a scene coming from outside the app (a file, the browser storage...):
 // - invalid objects and groups are dropped
-// - missing props are filled with the defaults of their object type, and objects whose props are still
-//   invalid for their type (see `ObjectDefinition.isValidProps`) are dropped
+// - missing or invalid props get the defaults of their object type, one by one, and unknown props are left
+//   out (see `ObjectDefinition.parseProps`, which can also drop the object, e.g. a guide without axis)
 // - references to missing groups are removed, and so are the groups without objects
 // - references to missing categories are removed (empty categories are kept), and grouped objects
 //   lose their own category, because they follow their group's one
@@ -125,9 +127,9 @@ function parseObjects(value: unknown): SceneObject[] {
 		if (!definition || !isVector3(position) || !isVector3(rotation) || !isRecord(item["props"]))
 			return [];
 
-		const props = { ...definition.createProps(), ...item["props"] };
+		const props = definition.parseProps(item["props"]);
 
-		if (definition.isValidProps?.(props) === false) return [];
+		if (props === null) return [];
 
 		const isGuide = definition.isGuide === true;
 
@@ -153,10 +155,6 @@ function parseObjects(value: unknown): SceneObject[] {
 
 function parseCategoryId(value: unknown): string | null {
 	return typeof value === "string" ? value : null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isVector3(value: unknown): value is Vector3 {
