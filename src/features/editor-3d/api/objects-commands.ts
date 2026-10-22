@@ -15,6 +15,10 @@ import {
 
 type ResizeObjectsParams = {
 	axis: Axis;
+
+	// Where the min face of the objects ends up along the axis (see `resizeObjects`)
+	min?: number;
+
 	side: 1 | -1;
 	size: number;
 };
@@ -112,12 +116,18 @@ export const objectsCommands = {
 	},
 
 	// Resizes the objects as a single piece along a world axis (see `resizeObjects`)
-	resizeObjects(ids: string[], { axis, side, size }: ResizeObjectsParams): void {
+	resizeObjects(ids: string[], { axis, min, side, size }: ResizeObjectsParams): void {
 		const objectIds = excludeGuideIds(ids);
 
 		if (objectIds.length === 0) return;
 
-		const resizedObjects = resizeObjects({ axis, objects: getObjectsByIds(objectIds), side, size });
+		const resizedObjects = resizeObjects({
+			axis,
+			min,
+			objects: getObjectsByIds(objectIds),
+			side,
+			size,
+		});
 
 		recordChange({ coalesceKey: `resize-objects:${objectIds.join()}` });
 		updateObjects(objectIds, (object) => resizedObjects.find(({ id }) => id === object.id) ?? object);

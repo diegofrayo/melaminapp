@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { editorCommands, editorQueries } from "../../api";
 import { snapEdges } from "../../core/object-snapping";
 import { DRAG_SNAP_STEP_MM, snapToStep } from "../../core/snapping";
+import { getSymmetricResizeExtent } from "../../core/symmetric-resize";
 import type { Axis, AxisAlignedBox } from "../../core/types";
 import { mmToSceneUnits, vectorToSceneUnits } from "../../core/units";
 import { clearSnapGuides, setSnapGuides } from "../../store/interaction-store";
@@ -65,6 +66,7 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 		const axisOrigin = new THREE.Vector3(...facePosition);
 
 		const otherBoxes = editorQueries.getObjectBoxes({ excludeObjectIds: objectIds });
+		const isSingleObject = objectIds.length === 1;
 
 		startDrag(event, {
 			onDragMove({ nativeEvent, ray }) {
@@ -91,6 +93,27 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 				else if (isSnappingEnabled) size = startSize + snapToStep(distance, DRAG_SNAP_STEP_MM);
 
 				setSnapGuides(guides);
+
+				// NOTE: Ctrl/⌘ resizes a single object on both sides, read on every move so it can be
+				//       pressed or released mid-drag
+				if (isSingleObject && (nativeEvent.ctrlKey || nativeEvent.metaKey)) {
+					const extent = getSymmetricResizeExtent({
+						axis,
+						extent: { min: box.min[axis], max: box.max[axis] },
+						minSize: MIN_SIZE_MM,
+						offset: size - startSize,
+						side,
+					});
+
+					editorCommands.resizeObjects(objectIds, {
+						axis,
+						min: extent.min,
+						side,
+						size: extent.max - extent.min,
+					});
+					return;
+				}
+
 				editorCommands.resizeObjects(objectIds, { axis, side, size: Math.max(MIN_SIZE_MM, size) });
 			},
 			onDragEnd: clearSnapGuides,

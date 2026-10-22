@@ -9,6 +9,7 @@ All under `src/features/editor-3d/`:
 - `interactions/use-drag-interaction.ts`: generic drag (`startDrag`). Disables the `OrbitControls` on pointer down and re-enables them on pointer up; the drag only starts after `DRAG_THRESHOLD_PX` (3 px, exported), wraps it in `beginTransaction()`/`endTransaction()` (one undo step per drag) and shows the `grabbing` cursor.
 - `interactions/move/use-move-interaction.ts`: selection by click and moving by drag. Returns `handlePointerDown` and `handleClick`, wired in `scene/scene-object-node.tsx`.
 - `interactions/resize/resize-handles.tsx`, `resize-handle.tsx`: resize handles for a single selected object or a selected group, rendered by `scene/scene-objects.tsx`.
+- `api/resize-objects.ts` and `core/symmetric-resize.ts`: the resize behind the handles (see "Resize handles" below).
 - `interactions/box-selection/`: box (rectangle) selection mode.
 - `interactions/snapping/`: snapping and its guides while moving.
 - `interactions/insert-menu/`: the right-click menu (see below).
@@ -21,6 +22,12 @@ All under `src/features/editor-3d/`:
 - `objects/guide-line/`: the guide lines the tool creates (see "Guide lines" below).
 - `store/interaction-store.ts`: transient interaction state (`isBoxSelectionActive`, `isMovingModeActive`, `cornerMove`, `isMeasureToolActive`, `measurePointer`, `measureAxis`, `measurement`, snap guides…). Never saved nor in the undo history.
 - `shortcuts/use-editor-shortcuts.ts` and `shortcuts/editor-shortcuts-list.content.ts`: keyboard shortcuts and the list shown in the editor panel.
+
+## Resize handles
+
+A single selected object, or a selected group, shows a handle (a sphere at a constant screen size) at the center of each face along the axes it can be resized on. Dragging a handle moves that face along its axis (`resize-handle.tsx`), snapping its edge to other objects (`snapEdges`) and to a 10 mm grid unless Alt is pressed. The handle calls `editorCommands.resizeObjects(ids, { axis, side, size, min? })`, which `resizeObjects` (`api/resize-objects.ts`) applies as a single piece: objects that can't stretch along the axis keep their size and only move, the rest stretch (`core/stretch.ts`). By default the face opposite the dragged one stays in place; `min` sets where the min face ends up instead. Minimum size is 1 mm. Each drag is one undo step.
+
+- **Both sides (Ctrl/⌘)**: for a single object (not a group), holding Ctrl or ⌘ makes the opposite face move the same distance the other way, so the center stays put (500 mm dragged 10 mm out becomes 520 mm). The key is read on every pointer move, so pressing or releasing it mid-drag switches mode at once (on macOS ⌘ can be pressed after grabbing the handle). `getSymmetricResizeExtent` (`core/symmetric-resize.ts`) computes the new extent from the dragged face's offset (after snapping): shrinking stops at the minimum size, centered; on the Y axis the bottom never goes below the floor, or below where it already was for an object already under it. Dragging the top handle, the bottom stops at the floor and the top keeps following the pointer; dragging the bottom handle, the whole resize stops when the bottom reaches the floor. The resize without the key has no floor limit.
 
 ## Moving mode
 
