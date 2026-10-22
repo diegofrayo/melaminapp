@@ -90,9 +90,9 @@ export function useSortableListItem({
 		setIsDragged(false);
 	}
 
-	// NOTE: Not accepted drags (including every selection drag) are not handled, so they bubble up to the parent item (e.g. a group
-	//       dragged over the objects of another group is dropped next to that group, and a group
-	//       dragged over the header of a category is dropped into it)
+	// NOTE: Not accepted drags (including every selection drag) are not handled, so they bubble up
+	//       to the parent item (e.g. a group dragged over the objects of another group is dropped
+	//       next to that group, and a group dragged over the header of a category is dropped into it)
 	function handleDragOver(event: React.DragEvent<HTMLElement>): void {
 		if (!canDrop()) {
 			dropZone.dropZoneProps.onDragOver(event);
