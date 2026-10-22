@@ -17,6 +17,10 @@ export const GUIDE_LINE_COLOR = "#000000";
 // Same color as a selected measuring tape
 export const SELECTED_GUIDE_LINE_COLOR = "#0ea5e9";
 
+// Same color as the snap guides (`interactions/snapping/snap-guides.tsx`), shown while the objects being
+// dragged are snapped to the guide
+export const SNAPPED_GUIDE_LINE_COLOR = "#f97316";
+
 // In scene units (meters)
 export const GUIDE_LINE_DASH_SIZE = 0.05;
 export const GUIDE_LINE_GAP_SIZE = 0.03;

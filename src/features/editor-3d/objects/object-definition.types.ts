@@ -6,6 +6,8 @@ import type { Axis, SceneObjectBase, Vector3 } from "../core/types";
 
 export type SceneObjectComponentProps<TObject> = {
 	isSelected: boolean;
+	// Whether the objects being dragged are snapped to this one's snap plane (only guide lines have one)
+	isSnapTarget: boolean;
 	object: TObject;
 };
 

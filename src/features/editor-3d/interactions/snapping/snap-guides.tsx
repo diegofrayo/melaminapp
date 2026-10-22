@@ -18,11 +18,15 @@ function SnapGuides({ selectionBox }: SnapGuidesProps): React.ReactElement | nul
 	// --- HOOKS ---
 	const snapGuides = useInteractionStore((state) => state.snapGuides);
 
-	if (selectionBox === null || snapGuides.length === 0) return null;
+	// --- COMPUTED STATES ---
+	// NOTE: Snaps to a plane (a guide line) are shown by the guide line itself (see `useIsSnapTarget`)
+	const boxGuides = snapGuides.filter(isBoxSnapGuide);
+
+	if (selectionBox === null || boxGuides.length === 0) return null;
 
 	return (
 		<group>
-			{snapGuides.map((guide) => (
+			{boxGuides.map((guide) => (
 				<Line
 					key={guide.axis}
 					color={GUIDE_COLOR}
@@ -43,8 +47,14 @@ export default SnapGuides;
 
 // --- UTILS ---
 
+type BoxSnapGuide = Extract<SnapGuide, { targetBox: AxisAlignedBox }>;
+
+function isBoxSnapGuide(guide: SnapGuide): guide is BoxSnapGuide {
+	return guide.kind !== "plane";
+}
+
 type GetGuideOutlineParams = {
-	guide: SnapGuide;
+	guide: BoxSnapGuide;
 	selectedBox: AxisAlignedBox;
 };
 

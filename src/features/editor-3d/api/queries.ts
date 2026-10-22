@@ -1,5 +1,7 @@
 import type { MeasurementAxis } from "../core/measurement";
+import type { SnapPlane } from "../core/object-snapping";
 import type { AxisAlignedBox, Vector3 } from "../core/types";
+import { getGuideLineSnapPlane } from "../objects/guide-line/guide-line.utils";
 import { getObjectBox, isGuideObject } from "../objects/registry";
 import { serializeSceneFile } from "../objects/scene-file";
 import type { SceneDocument, SceneObject } from "../objects/scene-object.types";
@@ -36,6 +38,15 @@ export const editorQueries = {
 				(object) => !object.isHidden && !isGuideObject(object) && !excludeObjectIds.includes(object.id),
 			)
 			.map(getObjectBox);
+	},
+
+	// Planes of the visible guide lines, which dragged objects and resize handles snap to
+	getGuideSnapPlanes(): SnapPlane[] {
+		return useEditorStore
+			.getState()
+			.objects.flatMap((object) =>
+				object.type === "guide-line" && !object.isHidden ? [getGuideLineSnapPlane(object)] : [],
+			);
 	},
 
 	getObjects({ objectIds }: { objectIds: string[] }): SceneObject[] {

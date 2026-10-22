@@ -68,6 +68,14 @@ export function useRenamingObjectId(): string | null {
 	return useInteractionStore((state) => state.renamingObjectId);
 }
 
+// Whether the objects being dragged (moved or resized) are snapped to the given object's snap plane
+// (see `SnapPlane`), e.g. a guide line
+export function useIsSnapTarget(objectId: string): boolean {
+	return useInteractionStore((state) =>
+		state.snapGuides.some((guide) => guide.kind === "plane" && guide.objectId === objectId),
+	);
+}
+
 export function useHoveredSourceCorner(): HoveredSourceCorner | null {
 	return useInteractionStore((state) => state.hoveredSourceCorner);
 }
