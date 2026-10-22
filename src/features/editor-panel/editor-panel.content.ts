@@ -56,6 +56,8 @@ const editorPanelContent = {
 		position: {
 			elevation: t({ es: "Elevación" }),
 			cornerHint: t({ es: "Medida desde la esquina izquierda, inferior y trasera." }),
+			verticalGuideHint: t({ es: "Guía vertical: se mueve en X y Z." }),
+			horizontalGuideHint: t({ es: "Guía horizontal: se mueve en elevación y Z." }),
 		},
 		rotation: {
 			rotateAround: t({ es: "Rotar alrededor de" }),

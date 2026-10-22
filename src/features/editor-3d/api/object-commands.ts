@@ -2,6 +2,7 @@ import { getPositionFromCorner, getRotatedSize } from "../core/bounds";
 import { getInsertionPosition, getSpawnPosition, type InsertionTarget } from "../core/placement";
 import { rotateQuarterTurn } from "../core/rotation";
 import type { Axis, Vector3 } from "../core/types";
+import { GUIDE_LINE_MOVABLE_AXES } from "../objects/guide-line/guide-line.constants";
 import type { GuideLineAxis, GuideLineObject } from "../objects/guide-line/guide-line.types";
 import { getGuideLinePosition } from "../objects/guide-line/guide-line.utils";
 import type { MeasuringTapeObject } from "../objects/measuring-tape/measuring-tape.types";
@@ -144,6 +145,30 @@ export const objectCommands = {
 				...object,
 				position: getPositionFromCorner({ corner: newCorner, rotation: object.rotation, size }),
 			};
+		});
+	},
+
+	// Moves a guide line only along the axes allowed for its orientation (see `GUIDE_LINE_MOVABLE_AXES`);
+	// the other axes of `position` are ignored. Does nothing (no undo step) on other objects
+	moveGuideLine(objectId: string, position: Partial<Vector3>): void {
+		const guide = useEditorStore.getState().objects.find((object) => object.id === objectId);
+
+		if (guide?.type !== "guide-line") return;
+
+		const { axis } = guide.props;
+		const movedAxes = GUIDE_LINE_MOVABLE_AXES[axis].filter((movableAxis) => movableAxis in position);
+
+		if (movedAxes.length === 0) return;
+
+		recordChange({ coalesceKey: `guide-position:${objectId}:${movedAxes.join()}` });
+		updateObjects([objectId], (object) => {
+			const nextPosition = { ...object.position };
+
+			movedAxes.forEach((movedAxis) => {
+				nextPosition[movedAxis] = position[movedAxis] ?? nextPosition[movedAxis];
+			});
+
+			return { ...object, position: getGuideLinePosition({ axis, position: nextPosition }) };
 		});
 	},
 

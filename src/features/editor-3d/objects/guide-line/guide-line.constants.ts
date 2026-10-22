@@ -20,3 +20,10 @@ export const SELECTED_GUIDE_LINE_COLOR = "#0ea5e9";
 // In scene units (meters)
 export const GUIDE_LINE_DASH_SIZE = 0.05;
 export const GUIDE_LINE_GAP_SIZE = 0.03;
+
+// Position axes the user can change for each guide orientation: vertical guides always start on the
+// floor (their `y` is fixed) and horizontal ones are infinite along X (their `x` has no effect)
+export const GUIDE_LINE_MOVABLE_AXES: Record<GuideLineAxis, ["x" | "y", "z"]> = {
+	x: ["y", "z"],
+	y: ["x", "z"],
+};

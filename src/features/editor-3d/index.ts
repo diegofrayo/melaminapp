@@ -27,6 +27,7 @@ export {
 } from "./api";
 export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
 export { getUnionBox } from "./core/bounds";
+export { GUIDE_LINE_MOVABLE_AXES } from "./objects/guide-line/guide-line.constants";
 export { formatCentimeters, formatMeasurementDistance } from "./core/units";
 export {
 	getCreatableObjectDefinitions,

@@ -11,6 +11,7 @@ import {
 	type Vector3,
 } from "~/features/editor-3d";
 
+import GuideLinePositionFields from "./guide-line-position-fields";
 import InspectorHeader from "./inspector-header";
 import PanelSection from "./panel-section";
 import PositionFields from "./position-fields";
@@ -21,7 +22,8 @@ type ObjectInspectorProps = {
 	object: SceneObject;
 };
 
-// NOTE: Guides are locked (see `isGuideObject`), so only their name and actions are shown
+// NOTE: Guides are locked (see `isGuideObject`): besides their name and actions, only their position
+//       along the axes allowed for their orientation can be changed
 function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 	// --- HOOKS ---
 	const groups = useSceneGroups();
@@ -41,6 +43,13 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 					? {}
 					: { subtitle: `${content.inspector.inGroup.value} ${group.name}` })}
 			/>
+			{object.type === "guide-line" && (
+				<GuideLinePositionSection
+					axis={object.props.axis}
+					objectId={object.id}
+					position={object.position}
+				/>
+			)}
 			{!isGuide && <ObjectEditSections object={object} />}
 			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
@@ -103,5 +112,35 @@ function ObjectEditSections({ object }: ObjectEditSectionsProps): React.ReactEle
 				/>
 			</PanelSection>
 		</>
+	);
+}
+
+type GuideLinePositionSectionProps = {
+	axis: React.ComponentProps<typeof GuideLinePositionFields>["axis"];
+	objectId: string;
+	position: Vector3;
+};
+
+function GuideLinePositionSection({
+	axis,
+	objectId,
+	position,
+}: GuideLinePositionSectionProps): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("editor-panel");
+
+	// --- HANDLERS ---
+	function handlePositionChange(newPosition: Partial<Vector3>): void {
+		editorCommands.moveGuideLine(objectId, newPosition);
+	}
+
+	return (
+		<PanelSection title={content.inspector.position.value}>
+			<GuideLinePositionFields
+				axis={axis}
+				position={position}
+				onPositionChange={handlePositionChange}
+			/>
+		</PanelSection>
 	);
 }
