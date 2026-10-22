@@ -17,6 +17,7 @@ const SCENE_FILE_APP = "melaminapp";
 //       e.g. the `grainDirection` and `edges` of wood sheets.
 //       New object types don't need a new version either, because older parsers drop the unknown types
 //       (e.g. the `guide-line` objects of the "Medir" tool).
+//       Neither do the project `notes`: a file without them gets empty notes.
 const SCENE_FILE_VERSION = 3;
 
 type SceneFile = SceneDocument & {
@@ -24,8 +25,8 @@ type SceneFile = SceneDocument & {
 	version: typeof SCENE_FILE_VERSION;
 };
 
-export function createSceneFile({ categories, groups, objects }: SceneDocument): SceneFile {
-	return { app: SCENE_FILE_APP, version: SCENE_FILE_VERSION, categories, groups, objects };
+export function createSceneFile({ categories, groups, objects, notes }: SceneDocument): SceneFile {
+	return { app: SCENE_FILE_APP, version: SCENE_FILE_VERSION, categories, groups, objects, notes };
 }
 
 export function serializeSceneFile(document: SceneDocument): string {
@@ -43,6 +44,7 @@ export function parseSceneFile(content: string): SceneDocument {
 		categories: data["categories"],
 		groups: data["groups"],
 		objects: data["objects"],
+		notes: data["notes"],
 	});
 }
 
@@ -51,6 +53,8 @@ type ParseSceneDocumentParams = {
 	categories?: unknown;
 	groups: unknown;
 	objects: unknown;
+	// Missing in the scenes saved before the notes existed
+	notes?: unknown;
 };
 
 // Validates a scene coming from outside the app (a file, the browser storage...):
@@ -60,6 +64,7 @@ type ParseSceneDocumentParams = {
 // - references to missing groups are removed, and so are the groups without objects
 // - references to missing categories are removed (empty categories are kept), and grouped objects
 //   lose their own category, because they follow their group's one
+// - notes that aren't a string become empty notes
 // NOTE: Duplicated category names are kept as they are; names are only validated when creating or
 //       renaming a category
 export function parseSceneDocument(params: ParseSceneDocumentParams): SceneDocument {
@@ -78,7 +83,9 @@ export function parseSceneDocument(params: ParseSceneDocumentParams): SceneDocum
 		.filter((group) => objects.some((object) => object.groupId === group.id))
 		.map((group) => ({ ...group, categoryId: toExistingCategoryId(group.categoryId) }));
 
-	return { categories, groups, objects };
+	const notes = typeof params.notes === "string" ? params.notes : "";
+
+	return { categories, groups, objects, notes };
 }
 
 // --- UTILS ---

@@ -15,6 +15,7 @@ export type ProjectSceneFile = {
 	categories: unknown[];
 	groups: unknown[];
 	objects: unknown[];
+	notes: string;
 };
 
 // --- RAW ---

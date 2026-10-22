@@ -23,6 +23,7 @@ Callers of the parser: `api/scene-commands.ts` (import), `store/clipboard.ts` (p
   - only the type's own props are returned, so unknown keys are left out;
   - `null` drops the object (only guide lines with an invalid `axis`, since a default axis would move the line).
 - **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed).
+- **Notes** (`MLM-45`): the project notes, free plain text. A missing or non-string `notes` becomes `""`.
 
 ### Prop rules
 
@@ -43,7 +44,11 @@ The rules match what the inspector lets the user enter:
 
 ## Versions
 
-`SCENE_FILE_VERSION` (now 3) only changes when the format changes; the comment in `scene-file.ts` lists the versions. Adding a prop with a default doesn't need a new version: older files lack it and `parseProps` gives it the default. New object types don't need one either: older parsers drop unknown types.
+`SCENE_FILE_VERSION` (now 3) only changes when the format changes; the comment in `scene-file.ts` lists the versions. Adding a prop with a default doesn't need a new version: older files lack it and `parseProps` gives it the default. New object types don't need one either: older parsers drop unknown types. Neither did the top-level `notes` field: files and drafts without it load with empty notes.
+
+## Scene document vs. scene content
+
+`SceneDocument` (`scene-object.types.ts`) is everything that's saved and exported: `SceneContent` (`categories`, `groups`, `objects`) plus `notes`. The undo history (`history-store.ts`) and the clipboard (`clipboard.ts`) only use `SceneContent`: undo/redo never changes the notes, and copied objects carry `notes: ""` (pasting never changes the notes of the target project).
 
 ## Adding a prop or an object type
 

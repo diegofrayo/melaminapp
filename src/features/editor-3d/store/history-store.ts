@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import type { SceneDocument } from "../objects/scene-object.types";
+import type { SceneContent } from "../objects/scene-object.types";
 import { useEditorStore } from "./editor-store";
 
 const MAX_HISTORY_ENTRIES = 100;
@@ -10,10 +10,11 @@ const MAX_HISTORY_ENTRIES = 100;
 const COALESCE_WINDOW_MS = 1000;
 
 // NOTE: Every scene change creates new `categories`/`groups`/`objects` arrays (the store is immutable),
-//       so storing the array references is enough to snapshot the scene
+//       so storing the array references is enough to snapshot the scene. The project notes aren't
+//       snapshotted, so undo/redo never changes them.
 type HistoryState = {
-	future: SceneDocument[];
-	past: SceneDocument[];
+	future: SceneContent[];
+	past: SceneContent[];
 };
 
 export const useHistoryStore = create<HistoryState>()(() => ({
@@ -21,7 +22,7 @@ export const useHistoryStore = create<HistoryState>()(() => ({
 	past: [],
 }));
 
-let transactionSnapshot: SceneDocument | null = null;
+let transactionSnapshot: SceneContent | null = null;
 let lastCoalescedChange: { key: string; time: number } | null = null;
 
 type RecordChangeParams = {
@@ -89,20 +90,20 @@ export function clearHistory(): void {
 
 // --- UTILS ---
 
-function getCurrentDocument(): SceneDocument {
+function getCurrentDocument(): SceneContent {
 	const { categories, groups, objects } = useEditorStore.getState();
 
 	return { categories, groups, objects };
 }
 
-function pushToPast(document: SceneDocument): void {
+function pushToPast(document: SceneContent): void {
 	useHistoryStore.setState((state) => ({
 		future: [],
 		past: [...state.past, document].slice(-MAX_HISTORY_ENTRIES),
 	}));
 }
 
-function restoreDocument({ categories, groups, objects }: SceneDocument): void {
+function restoreDocument({ categories, groups, objects }: SceneContent): void {
 	lastCoalescedChange = null;
 	useEditorStore.setState((state) => ({
 		categories,

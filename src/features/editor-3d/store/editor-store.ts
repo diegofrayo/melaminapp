@@ -8,6 +8,10 @@ type EditorState = {
 	objects: SceneObject[];
 	selectedObjectIds: string[];
 
+	// Free text about the project. It's saved and exported with the scene, but it's not part of the
+	// undo history.
+	notes: string;
+
 	// Id of the open scene (the project id), to know if the clipboard content was copied from it.
 	// NOTE: It's not part of the scene document, so it's not saved, exported nor undone
 	sceneId: string | null;
@@ -19,5 +23,6 @@ export const useEditorStore = create<EditorState>()(() => ({
 	groups: [],
 	objects: [],
 	selectedObjectIds: [],
+	notes: "",
 	sceneId: null,
 }));

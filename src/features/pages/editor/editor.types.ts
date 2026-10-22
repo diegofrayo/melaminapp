@@ -6,4 +6,5 @@ export type EditorPageProject = {
 	categories: unknown[];
 	groups: unknown[];
 	objects: unknown[];
+	notes: string;
 };
