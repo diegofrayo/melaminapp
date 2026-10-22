@@ -25,22 +25,34 @@ export const sceneCommands = {
 	},
 
 	// Replaces the scene without an undo step, e.g. when restoring the autosaved scene on startup
-	restoreScene({ categories, groups, objects }: SceneDocument): void {
+	restoreScene({ categories, groups, objects, notes }: SceneDocument): void {
 		clearHistory();
-		useEditorStore.setState({ categories, groups, objects, selectedObjectIds: [] });
+		useEditorStore.setState({ categories, groups, objects, notes, selectedObjectIds: [] });
 	},
 
-	// Throws an error if the content is not a valid scene file. Importing can be undone.
+	// Throws an error if the content is not a valid scene file. Importing can be undone, but the notes
+	// (replaced by the file's ones) are not part of the undo history.
 	importSceneFile(content: string): void {
-		const { categories, groups, objects } = parseSceneFile(content);
+		const { categories, groups, objects, notes } = parseSceneFile(content);
 
 		recordChange();
-		useEditorStore.setState({ categories, groups, objects, selectedObjectIds: [] });
+		useEditorStore.setState({ categories, groups, objects, notes, selectedObjectIds: [] });
 	},
 
-	// Removes every object. It can be undone.
+	// Removes every object and the notes. Removing the objects can be undone, the notes can't.
 	clearScene(): void {
 		recordChange();
-		useEditorStore.setState({ categories: [], groups: [], objects: [], selectedObjectIds: [] });
+		useEditorStore.setState({
+			categories: [],
+			groups: [],
+			objects: [],
+			notes: "",
+			selectedObjectIds: [],
+		});
+	},
+
+	// Replaces the project notes. It's not an undo step.
+	setNotes(notes: string): void {
+		useEditorStore.setState({ notes });
 	},
 };

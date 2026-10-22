@@ -19,6 +19,7 @@ export { LogInIcon as LOG_IN } from "lucide-react";
 export { LogOutIcon as LOG_OUT } from "lucide-react";
 export { MoveIcon as MOVE } from "lucide-react";
 export { MoveHorizontalIcon as TELESCOPIC_RAIL } from "lucide-react";
+export { NotebookTextIcon as NOTES } from "lucide-react";
 export { PencilIcon as PENCIL } from "lucide-react";
 export { PlusIcon as PLUS } from "lucide-react";
 export { RectangleVerticalIcon as WOOD_SHEET } from "lucide-react";

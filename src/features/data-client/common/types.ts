@@ -7,6 +7,7 @@ export type SceneDraft = {
 	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
+	notes: string;
 	updatedAt: string;
 };
 
@@ -24,6 +25,7 @@ export type CloudProjectScene = {
 	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
+	notes: string;
 };
 
 export type User = {
@@ -37,6 +39,7 @@ export type SaveSceneDraftParams = {
 	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
+	notes: string;
 };
 
 export type CreateCloudProjectParams = {

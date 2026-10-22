@@ -38,6 +38,6 @@ export function clearCurrentProject(): void {
 	useCurrentProjectStore.setState({ project: null, savedSnapshot: null });
 }
 
-export function serializeSceneDocument({ categories, groups, objects }: SceneDocument): string {
-	return JSON.stringify({ categories, groups, objects });
+export function serializeSceneDocument({ categories, groups, objects, notes }: SceneDocument): string {
+	return JSON.stringify({ categories, groups, objects, notes });
 }

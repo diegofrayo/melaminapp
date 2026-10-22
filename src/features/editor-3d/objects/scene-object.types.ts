@@ -30,9 +30,15 @@ export type SceneGroup = {
 	categoryId: string | null;
 };
 
-// Everything that is saved, exported and included in the undo history
-export type SceneDocument = {
+// The objects, groups and categories of a scene: what the undo history snapshots and the clipboard copies
+export type SceneContent = {
 	categories: SceneCategory[];
 	groups: SceneGroup[];
 	objects: SceneObject[];
+};
+
+// Everything that is saved and exported
+export type SceneDocument = SceneContent & {
+	// Free text about the project (plain text). It's not part of the undo history.
+	notes: string;
 };

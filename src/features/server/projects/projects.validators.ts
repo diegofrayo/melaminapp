@@ -43,17 +43,27 @@ export function parseProjectName(body: unknown): string {
 
 // NOTE: Only the shape is checked. The editor validates the categories, groups and objects when it opens
 //       the file, and its object registry can't be imported on the server (it includes the 3D components).
-//       `categories` is missing in the files saved before v3, so it defaults to an empty list.
+//       `categories` is missing in the files saved before v3, so it defaults to an empty list, and `notes`
+//       is missing in the files saved before the project notes existed, so it defaults to empty notes.
 export function parseProjectSceneFile(body: unknown): ProjectSceneFile {
 	if (isRecord(body) && body["app"] === "melaminapp") {
-		const { version, categories = [], groups, objects } = body;
+		const { version, categories = [], groups, objects, notes } = body;
 		const hasValidShape =
 			typeof version === "number" &&
 			Array.isArray(categories) &&
 			Array.isArray(groups) &&
 			Array.isArray(objects);
 
-		if (hasValidShape) return { app: "melaminapp", version, categories, groups, objects };
+		if (hasValidShape) {
+			return {
+				app: "melaminapp",
+				version,
+				categories,
+				groups,
+				objects,
+				notes: typeof notes === "string" ? notes : "",
+			};
+		}
 	}
 
 	throw new ApiError(400, "Invalid Melaminapp scene file");

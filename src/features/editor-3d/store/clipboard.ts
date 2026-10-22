@@ -1,11 +1,11 @@
 import { createSceneFile, parseSceneFile } from "../objects/scene-file";
-import type { SceneDocument } from "../objects/scene-object.types";
+import type { SceneContent } from "../objects/scene-object.types";
 
 // The copied objects are written to the system clipboard as a scene file, so they can be pasted
 // into another project (even in another tab). The file has an extra `sourceSceneId` field with the
 // scene they were copied from, so a paste knows if it comes from another project. The last content
 // is also kept here, to know how many times it was pasted.
-type ClipboardContent = SceneDocument & {
+type ClipboardContent = SceneContent & {
 	text: string;
 
 	// Number of times the content was pasted, to place every new paste next to the previous one
@@ -18,13 +18,18 @@ type ClipboardContent = SceneDocument & {
 let clipboardContent: ClipboardContent | null = null;
 
 type SetClipboardContentParams = {
-	document: SceneDocument;
+	document: SceneContent;
 	sourceSceneId: string | null;
 };
 
 // Returns the text to write to the system clipboard
 export function setClipboardContent({ document, sourceSceneId }: SetClipboardContentParams): string {
-	const text = JSON.stringify({ ...createSceneFile(document), sourceSceneId }, null, 2);
+	// NOTE: The project notes aren't copied, only the objects
+	const text = JSON.stringify(
+		{ ...createSceneFile({ ...document, notes: "" }), sourceSceneId },
+		null,
+		2,
+	);
 	clipboardContent = { ...structuredClone(document), text, pasteCount: 0, sourceSceneId };
 
 	return text;
@@ -35,11 +40,18 @@ export function readClipboardContent(text: string): ClipboardContent | null {
 	if (clipboardContent?.text === text) return clipboardContent;
 
 	try {
-		const content = parseSceneFile(text);
+		const { categories, groups, objects } = parseSceneFile(text);
 
-		if (content.objects.length === 0) return null;
+		if (objects.length === 0) return null;
 
-		clipboardContent = { ...content, text, pasteCount: 0, sourceSceneId: parseSourceSceneId(text) };
+		clipboardContent = {
+			categories,
+			groups,
+			objects,
+			text,
+			pasteCount: 0,
+			sourceSceneId: parseSourceSceneId(text),
+		};
 
 		return clipboardContent;
 	} catch {

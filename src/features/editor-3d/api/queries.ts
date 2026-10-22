@@ -110,15 +110,13 @@ export const editorQueries = {
 	},
 
 	getSceneDocument(): SceneDocument {
-		const { categories, groups, objects } = useEditorStore.getState();
+		const { categories, groups, objects, notes } = useEditorStore.getState();
 
-		return { categories, groups, objects };
+		return { categories, groups, objects, notes };
 	},
 
 	exportSceneFile(): string {
-		const { categories, groups, objects } = useEditorStore.getState();
-
-		return serializeSceneFile({ categories, groups, objects });
+		return serializeSceneFile(editorQueries.getSceneDocument());
 	},
 
 	// Calls the listener every time the scene document changes. Returns the unsubscribe function.
@@ -127,10 +125,12 @@ export const editorQueries = {
 			const hasChanged =
 				state.objects !== previousState.objects ||
 				state.groups !== previousState.groups ||
-				state.categories !== previousState.categories;
+				state.categories !== previousState.categories ||
+				state.notes !== previousState.notes;
 
 			if (hasChanged) {
-				listener({ categories: state.categories, groups: state.groups, objects: state.objects });
+				const { categories, groups, objects, notes } = state;
+				listener({ categories, groups, objects, notes });
 			}
 		});
 	},

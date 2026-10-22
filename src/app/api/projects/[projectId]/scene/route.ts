@@ -14,7 +14,7 @@ type RouteContext = {
 	params: Promise<{ projectId: string }>;
 };
 
-// Returns the scene of a project, as it's stored in the private bucket (`{ categories, groups, objects }`).
+// Returns the scene of a project, as it's stored in the private bucket (`{ categories, groups, objects, notes }`).
 // The scene is empty when the project was created but its scene was never saved.
 export async function GET(_request: NextRequest, context: RouteContext): Promise<NextResponse> {
 	try {
@@ -30,6 +30,7 @@ export async function GET(_request: NextRequest, context: RouteContext): Promise
 			categories: result.sceneFile?.categories ?? [],
 			groups: result.sceneFile?.groups ?? [],
 			objects: result.sceneFile?.objects ?? [],
+			notes: result.sceneFile?.notes ?? "",
 		});
 	} catch (error) {
 		return handleApiError(error);
@@ -37,7 +38,7 @@ export async function GET(_request: NextRequest, context: RouteContext): Promise
 }
 
 // Saves the scene of a project as a JSON file in the private bucket.
-// Body: the scene file, in the same format the editor exports (`{ app, version, categories, groups, objects }`).
+// Body: the scene file, in the same format the editor exports (`{ app, version, categories, groups, objects, notes }`).
 export async function PUT(request: NextRequest, context: RouteContext): Promise<NextResponse> {
 	try {
 		const projectId = parseProjectId((await context.params).projectId);

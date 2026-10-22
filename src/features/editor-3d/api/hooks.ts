@@ -29,6 +29,10 @@ export function useSceneGroups(): SceneGroup[] {
 	return useEditorStore((state) => state.groups);
 }
 
+export function useSceneNotes(): string {
+	return useEditorStore((state) => state.notes);
+}
+
 export function useSelectedObjectIds(): string[] {
 	return useEditorStore((state) => state.selectedObjectIds);
 }

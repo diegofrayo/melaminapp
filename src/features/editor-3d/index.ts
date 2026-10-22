@@ -20,6 +20,7 @@ export {
 	useRenamingObjectId,
 	useSceneCategories,
 	useSceneGroups,
+	useSceneNotes,
 	useSceneObjects,
 	useSelectedObjectIds,
 	useSelection,

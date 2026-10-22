@@ -8,6 +8,7 @@ import {
 	editorQueries,
 	useSceneCategories,
 	useSceneGroups,
+	useSceneNotes,
 	useSceneObjects,
 } from "~/features/editor-3d";
 
@@ -284,10 +285,11 @@ function useSceneSnapshot(): string {
 	const categories = useSceneCategories();
 	const groups = useSceneGroups();
 	const objects = useSceneObjects();
+	const notes = useSceneNotes();
 
 	return useMemo(
-		() => serializeSceneDocument({ categories, groups, objects }),
-		[categories, groups, objects],
+		() => serializeSceneDocument({ categories, groups, objects, notes }),
+		[categories, groups, objects, notes],
 	);
 }
 

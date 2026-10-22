@@ -19,7 +19,7 @@ import {
 const AUTOSAVE_DELAY_MS = 500;
 // Scene id of the single draft that anonymous users share, whatever the URL is
 const ANONYMOUS_SCENE_ID = "anonymous";
-const EMPTY_SCENE: SceneDocument = { categories: [], groups: [], objects: [] };
+const EMPTY_SCENE: SceneDocument = { categories: [], groups: [], objects: [], notes: "" };
 
 // The draft of a saved project differs from its cloud version, so the user has to keep one of them
 export type SceneConflict = {
@@ -91,6 +91,7 @@ export function useSceneAutosave({
 								categories: savedProject.categories,
 								groups: savedProject.groups,
 								objects: savedProject.objects,
+								notes: savedProject.notes,
 							});
 
 				if (isUnmounted) return;
@@ -185,12 +186,12 @@ async function findDraft({ draftProjectId, isNewProject }: FindDraftParams): Pro
 	return anonymousDraft;
 }
 
-function toSceneDocument({ categories, groups, objects }: SceneDraft): SceneDocument {
-	return { categories, groups, objects };
+function toSceneDocument({ categories, groups, objects, notes }: SceneDraft): SceneDocument {
+	return { categories, groups, objects, notes };
 }
 
 async function saveDraft(draftProjectId: string | null): Promise<void> {
-	const { categories, groups, objects } = editorQueries.getSceneDocument();
+	const { categories, groups, objects, notes } = editorQueries.getSceneDocument();
 
-	await dataClient.sceneDrafts.save(draftProjectId, { categories, groups, objects });
+	await dataClient.sceneDrafts.save(draftProjectId, { categories, groups, objects, notes });
 }

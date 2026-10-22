@@ -18,6 +18,7 @@ The app is a desktop tool and is not meant to be responsive.
   - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode, Medir).
   - `components/add-object-buttons.tsx`: one icon-only button per `getCreatableObjectDefinitions()` entry (guide lines are left out), in registry order.
   - `editor-bottom-toolbar.tsx`: `EditorBottomToolbar`, the bar under the 3D view (see "Bottom toolbar"); `components/distance-input.tsx` (`DistanceInput`: label + focused millimeters input, Enter/Esc callbacks); texts in `editor-bottom-toolbar.content.ts` (key `editor-bottom-toolbar`).
+  - `components/project-notes-button.tsx`: `ProjectNotesButton`, the "Notas" button and the notes `Modal`; `project-notes-view.tsx` (view mode) and `project-notes-editor.tsx` (edit mode, native `<textarea>` since there's no textarea primitive); texts in `project-notes.content.ts` (key `project-notes`).
   - `components/shortcuts-button.tsx`: `ShortcutsButton`, the keyboard `ToolbarButton` that opens the "Teclado y ratón" `Modal`; `components/shortcuts-list.tsx`: `ShortcutsList`, the sections and rows of `EDITOR_SHORTCUTS_LIST` (`~/features/editor-3d`) shown in it.
   - `components/toolbar-button.tsx`: icon-only `GHOST` `SM` button with `aria-label` and a `Tooltip`, optional `aria-pressed` for toggles. `components/toolbar-separator.tsx`: the thin vertical separator.
   - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label, `shortcuts.title`/`shortcuts.close` for the shortcuts button and modal.
@@ -74,7 +75,16 @@ The keyboard and mouse reference is not in the panel: it's the toolbar's shortcu
 
 ## Bottom toolbar
 
-`EditorBottomToolbar` (`role="toolbar"`, `h-10`, top border) is always rendered under the 3D view, inside the canvas `<section>`, so the 3D view is 40px shorter and nothing else moves. For now it only holds, at its end, a `DistanceInput`, mounted (and focused) while it's needed: "Distancia (mm)" while a Medir measurement is in progress (`useMeasurement() !== null`, see "Medir tool" in `editor-interactions.md`), or "Longitud (mm)" while a measuring tape being placed has its start (`usePlacement()?.start !== null`, see "Placement mode"). The two never show together (the modes are exclusive). Like the top bar, it's DOM only and talks to the editor through `~/features/editor-3d`.
+`EditorBottomToolbar` (`role="toolbar"`, `h-10`, top border) is always rendered under the 3D view, inside the canvas `<section>`, so the 3D view is 40px shorter and nothing else moves. At its start it has the "Notas" button (see "Project notes" below). At its end it has a `DistanceInput`, mounted (and focused) while it's needed: "Distancia (mm)" while a Medir measurement is in progress (`useMeasurement() !== null`, see "Medir tool" in `editor-interactions.md`), or "Longitud (mm)" while a measuring tape being placed has its start (`usePlacement()?.start !== null`, see "Placement mode"). The two never show together (the modes are exclusive). Like the top bar, it's DOM only and talks to the editor through `~/features/editor-3d`.
+
+### Project notes
+
+`ProjectNotesButton` (`GHOST` `SM` button, `NOTES` icon + "Notas", `MLM-45`) opens a `Modal` titled "Notas del proyecto" (`w-[40rem]`, `max-h-[85dvh]`). It always opens in view mode:
+
+- **View** (`ProjectNotesView`): the notes as plain text (`whitespace-pre-wrap`, so line breaks are kept) in a grey box that scrolls inside the popup, or "Este proyecto aún no tiene notas." when the notes are empty or only whitespace. Buttons "Cerrar" and "Editar".
+- **Edit** (`ProjectNotesEditor`): a focused textarea holding a local draft of the notes, with "Cancelar" and "Guardar". Only "Guardar" calls `editorCommands.setNotes(draft)` and goes back to view mode. "Cancelar" goes back to view mode, and Esc or a backdrop click closes the modal; both discard the draft.
+
+The notes come from `useSceneNotes()`. They're part of the scene document but not of the undo history (see `scene-file.md` and "Project notes" in `project-sync.md`). The editor shortcuts ignore keys typed in the textarea, like in any dialog. The page's Ctrl/⌘ + S still works while editing and saves the project with the notes last saved in the modal, not the unsaved draft.
 
 ## Canvas sizing
 
