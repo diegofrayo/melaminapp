@@ -27,7 +27,7 @@ import {
 } from "./measure.constants";
 
 // "Medir" tool: a marker on the point a click would pick (the snapped point under the pointer) and,
-// during a measurement, a line from the start to the measured end (along X or Y), the guide line a click
+// during a measurement, a line from the start to the measured end (along X, Y or Z), the guide line a click
 // (or Enter) would create (`result.guide`, drawn like the guide line itself), and the measured distance
 // next to the cursor. Everything is drawn on top and is ignored
 // by the raycasts, so it never blocks clicks or snapping

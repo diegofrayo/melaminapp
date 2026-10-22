@@ -29,7 +29,7 @@ const editorShortcutsListContent = {
 					{
 						keys: t({ es: "Clic en dos puntos (Medir)" }),
 						action: t({
-							es: "Medir la distancia y crear una guía (Alt: sin imán; Esc o clic derecho: cancelar)",
+							es: "Medir la distancia y crear una guía (Shift: eje Z; Alt: sin imán; Esc o clic derecho: cancelar)",
 						}),
 					},
 					{

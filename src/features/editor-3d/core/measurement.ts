@@ -1,7 +1,8 @@
 import type { Vector3 } from "./types";
 
-// Axis a measurement of the "Medir" tool goes along: X (width) or Y (height), never Z
-export type MeasurementAxis = "x" | "y";
+// Axis a measurement of the "Medir" tool goes along: X (width), Y (height) or Z (depth, only while Shift
+// is held, see `findMeasurePointer`)
+export type MeasurementAxis = "x" | "y" | "z";
 
 // Guide line a measurement creates: the axis it runs along and a point of it
 export type MeasurementGuide = {
@@ -35,12 +36,13 @@ export type ComputeMeasurementReturn = {
 	// In millimeters: the start moved by the distance on that axis, toward the pointer (the other
 	// coordinates are the start's)
 	end: Vector3;
-	// Guide line the measurement creates, at the measured end and the start's Z (whatever the pointer's Z)
+	// Guide line the measurement creates, at the measured end (and the start's Z for an X or Y measurement,
+	// whatever the pointer's Z)
 	guide: MeasurementGuide;
 };
 
-// Measurement of the "Medir" tool: only one axis between X and Y counts, so the measured distance is
-// always horizontal (along X) or vertical, never along Z nor diagonal
+// Measurement of the "Medir" tool: only one axis counts, so the measured distance is always along X, Y or
+// Z (Z only when it's the given `axis`, the dominant axis is never Z), never diagonal
 export function computeMeasurement({
 	axis: givenAxis,
 	pointer,
@@ -70,7 +72,7 @@ type GetMeasurementAxisParams = {
 };
 
 // Dominant axis of `to - from` between X and Y (Z is ignored). A tie goes to "x"
-export function getMeasurementAxis({ from, to }: GetMeasurementAxisParams): MeasurementAxis {
+export function getMeasurementAxis({ from, to }: GetMeasurementAxisParams): "x" | "y" {
 	return Math.abs(to.y - from.y) > Math.abs(to.x - from.x) ? "y" : "x";
 }
 
@@ -84,9 +86,11 @@ type GetMeasurementGuideParams = {
 
 // An X measurement creates a vertical guide (from the floor up) at the end's X; a Y measurement, a
 // horizontal guide along X at the end's height. Both at the start's Z, so the guide's depth never
-// depends on the pointer
+// depends on the pointer. A Z measurement creates a vertical guide at the start's X and the end's Z
 function getMeasurementGuide({ axis, end, start }: GetMeasurementGuideParams): MeasurementGuide {
 	if (axis === "x") return { axis: "y", position: { x: end.x, y: 0, z: start.z } };
+
+	if (axis === "z") return { axis: "y", position: { x: start.x, y: 0, z: end.z } };
 
 	return { axis: "x", position: { x: end.x, y: end.y, z: start.z } };
 }
