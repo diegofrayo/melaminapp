@@ -11,14 +11,15 @@ import { findMeasurePointer } from "./find-measure-pointer";
 type UpdatePointerParams = {
 	clientPoint: ClientPoint;
 	isSnappingEnabled: boolean;
+	isZAxisLocked: boolean;
 };
 
 // "Medir" tool: while it's active, the point under the pointer follows it (snapped to the corners,
 // edge midpoints and edges of the objects unless Alt is pressed; during a measurement the axis comes
-// from the raw cursor movement and a snap only sets the coordinate along it, see `findMeasurePointer`), a
-// left click starts a measurement and the next one completes it (creating its guide line), and a right
-// click cancels the measurement in
-// progress (Esc too, see `useEditorShortcuts`). A left drag still orbits the camera and a right drag
+// from the raw cursor movement, or is Z while Shift is held, and a snap only sets the coordinate along
+// it, see `findMeasurePointer`), a left click starts a measurement and the next one completes it
+// (creating its guide line), and a right click cancels the measurement in progress (Esc too, see
+// `useEditorShortcuts`). A left drag still orbits the camera and a right drag
 // pans it. The tool stays active after each measurement.
 // It must be used inside the `Canvas`, to access the camera.
 export function useMeasureController(): void {
@@ -34,7 +35,11 @@ export function useMeasureController(): void {
 			let leftPress: ClientPoint | null = null;
 			let rightPress: ClientPoint | null = null;
 
-			function updatePointer({ clientPoint, isSnappingEnabled }: UpdatePointerParams): void {
+			function updatePointer({
+				clientPoint,
+				isSnappingEnabled,
+				isZAxisLocked,
+			}: UpdatePointerParams): void {
 				if (!editorQueries.isMeasureToolActive()) return;
 
 				const { camera, scene } = get();
@@ -43,6 +48,7 @@ export function useMeasureController(): void {
 					canvasRect: gl.domElement.getBoundingClientRect(),
 					clientPoint,
 					isSnappingEnabled,
+					isZAxisLocked,
 					scene,
 					start: editorQueries.getMeasurement()?.start ?? null,
 				});
@@ -56,7 +62,7 @@ export function useMeasureController(): void {
 
 			function handlePointerMove(event: PointerEvent): void {
 				lastClientPoint = { x: event.clientX, y: event.clientY };
-				updatePointer({ clientPoint: lastClientPoint, isSnappingEnabled: !event.altKey });
+				updatePointer({ clientPoint: lastClientPoint, ...getModifiers(event) });
 			}
 
 			// NOTE: During a measurement the last point is kept, so the measurement keeps its direction while
@@ -67,11 +73,13 @@ export function useMeasureController(): void {
 				if (editorQueries.getMeasurement() === null) editorCommands.setMeasurePointer(null);
 			}
 
-			// NOTE: Pressing or releasing Alt updates the point without moving the pointer
-			function handleAltKeyChange(event: KeyboardEvent): void {
-				if (event.key !== "Alt" || lastClientPoint === null) return;
+			// NOTE: Pressing or releasing Alt or Shift updates the point without moving the pointer. Over the
+			//       bottom toolbar (no `lastClientPoint`) the measurement keeps its axis, so Shift can be
+			//       released before typing the distance of a Z measurement
+			function handleModifierKeyChange(event: KeyboardEvent): void {
+				if (!MODIFIER_KEYS.includes(event.key) || lastClientPoint === null) return;
 
-				updatePointer({ clientPoint: lastClientPoint, isSnappingEnabled: !event.altKey });
+				updatePointer({ clientPoint: lastClientPoint, ...getModifiers(event) });
 			}
 
 			function handlePointerDown(event: PointerEvent): void {
@@ -108,7 +116,7 @@ export function useMeasureController(): void {
 
 				updatePointer({
 					clientPoint: { x: event.clientX, y: event.clientY },
-					isSnappingEnabled: !event.altKey,
+					...getModifiers(event),
 				});
 
 				if (editorQueries.getMeasurement() === null) editorCommands.startMeasurement();
@@ -120,8 +128,8 @@ export function useMeasureController(): void {
 			container.addEventListener("pointerdown", handlePointerDown);
 			container.addEventListener("pointerup", handlePointerUp);
 			window.addEventListener("click", handleClick);
-			window.addEventListener("keydown", handleAltKeyChange);
-			window.addEventListener("keyup", handleAltKeyChange);
+			window.addEventListener("keydown", handleModifierKeyChange);
+			window.addEventListener("keyup", handleModifierKeyChange);
 
 			return (): void => {
 				container.removeEventListener("pointermove", handlePointerMove);
@@ -129,8 +137,8 @@ export function useMeasureController(): void {
 				container.removeEventListener("pointerdown", handlePointerDown);
 				container.removeEventListener("pointerup", handlePointerUp);
 				window.removeEventListener("click", handleClick);
-				window.removeEventListener("keydown", handleAltKeyChange);
-				window.removeEventListener("keyup", handleAltKeyChange);
+				window.removeEventListener("keydown", handleModifierKeyChange);
+				window.removeEventListener("keyup", handleModifierKeyChange);
 			};
 		},
 		[get],
@@ -138,6 +146,14 @@ export function useMeasureController(): void {
 }
 
 // --- UTILS ---
+
+// Keys whose press or release changes the point under the pointer
+const MODIFIER_KEYS = ["Alt", "Shift"];
+
+// Alt disables snapping, and Shift makes a measurement go along Z
+function getModifiers(event: KeyboardEvent | MouseEvent): Omit<UpdatePointerParams, "clientPoint"> {
+	return { isSnappingEnabled: !event.altKey, isZAxisLocked: event.shiftKey };
+}
 
 function getDistance(from: ClientPoint, event: MouseEvent): number {
 	return Math.hypot(event.clientX - from.x, event.clientY - from.y);

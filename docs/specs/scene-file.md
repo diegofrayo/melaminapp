@@ -41,6 +41,7 @@ The rules match what the inspector lets the user enter:
 | `measuring-tape` | `length` | finite number ≥ `MIN_TAPE_LENGTH_MM` (1 mm) |
 | | `labelsInterval` | one of `LABELS_INTERVALS` (10, 20 … 100) |
 | `guide-line` | `axis` | `"x"` or `"y"`; otherwise the guide is dropped |
+| | `isDepthGuide` | `true` only on a vertical guide (`axis: "y"`); anything else (missing, scenes saved before MLM-50) is `false` |
 
 ## Versions
 
