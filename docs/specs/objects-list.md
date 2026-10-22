@@ -58,7 +58,7 @@ Files under `src/features/editor-panel/`:
 
 - `utils/get-objects-tree.ts`: builds `{ categories: [{ category, groups, objects }], groups, objects }` from the scene arrays.
 - `components/scene-objects-list.tsx`: renders categories, then root groups, then root objects; owns the expansion state, the reveal on selection and the root drop zone. The "Nueva categoría" button goes in the section header (`PanelSection`'s `actions` slot).
-- `components/category-list-item.tsx`: drag handle, `CollapseToggle`, folder icon + name (click toggles, double click renames with `CategoryRenameInput`), `DeleteCategoryButton`; then its groups and ungrouped objects, indented, or an "empty category" hint.
+- `components/category-list-item.tsx`: drag handle, `CollapseToggle`, folder icon + name (click toggles after `NAME_CLICK_TOGGLE_DELAY_MS` (250 ms), so a double click cancels it and renames with `CategoryRenameInput` without flashing the contents; the chevron toggles immediately), `DeleteCategoryButton`; then its groups and ungrouped objects, indented, or an "empty category" hint.
 - `components/group-list-item.tsx`: like before plus a `CollapseToggle`; its name still selects the group. `object-list-item.tsx` is shared by every object row.
 - `components/create-category-button.tsx`: button + `Modal` with a form; errors ("Escribe un nombre", "Ya existe una categoría con ese nombre") keep it open; closing discards the name and the error.
 - `components/category-rename-input.tsx`: inline rename with validation (Enter with an invalid name shows the error and keeps the field; blur discards an invalid name; Escape cancels). Groups and objects keep the plain `RenameInput` primitive.

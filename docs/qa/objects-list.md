@@ -191,3 +191,15 @@ Common setup ("base scene"): a new project with four wood sheets A, B, C, D; C a
   2. Reload the page.
 - **Expected**: Step 1: the project shows unsaved changes. Step 2: A and B are in "Cocina" (local draft).
 - **Automation notes**: same mocks as TC-objects-list-12; assert the local storage draft contains `categoryId` for A and B.
+
+## TC-objects-list-19: Double-clicking a category name renames it without flashing its contents (MLM-23)
+Regression: a double click used to toggle the category twice (open, close) before the rename input appeared.
+- **Preconditions**: 2048x1144 viewport, base scene; a category "Cocina" with "Mueble 1" and A moved into it, collapsed.
+- **Steps**:
+  1. Double-click the name "Cocina". Press Esc.
+  2. Expand "Cocina" with its chevron, then double-click its name. Press Esc.
+  3. Single-click the name "Cocina" twice, slowly (about a second apart).
+  4. Click the chevron of "Cocina" twice.
+  5. Hover the name "Cocina".
+- **Expected**: 1: the rename input appears and the contents never show at any point; after Esc the category is still collapsed. 2: the rename input appears, the contents stay visible the whole time, no flicker; after Esc it's still expanded. 3: each click toggles the category after a barely noticeable delay (it opens, then closes). 4: each chevron click toggles at once. 5: the tooltip reads "Clic para abrir o cerrar, doble clic para renombrar".
+- **Automation notes**: with fake timers, `dblclick` the name button (`click`, `click`, `dblclick`) and assert `onToggle` was never called and the rename input is shown; a single `click` calls `onToggle` only after advancing 250 ms; the chevron calls it synchronously. Unmounting with a pending toggle doesn't call it.

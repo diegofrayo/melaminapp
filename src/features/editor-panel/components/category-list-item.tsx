@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
 import cn from "@diegofrayo-pkg/cn";
@@ -22,6 +22,10 @@ import DropIndicator from "./drop-indicator";
 import GroupListItem from "./group-list-item";
 import ListItemLabel from "./list-item-label";
 import ObjectListItem from "./object-list-item";
+
+// NOTE: A single click on the name waits about the double click interval before toggling, so a double
+//       click (rename) cancels it instead of opening and closing the category
+const NAME_CLICK_TOGGLE_DELAY_MS = 250;
 
 // A category (folder) row of the objects list (`scene-objects-list.tsx`) with its groups and
 // ungrouped objects. Categories are reordered among themselves, and groups and ungrouped objects
@@ -60,6 +64,7 @@ function CategoryListItem({
 
 	// --- STATES & REFS ---
 	const [isRenaming, setIsRenaming] = useState(false);
+	const toggleTimeoutRef = useRef<number | null>(null);
 
 	// --- COMPUTED STATES ---
 	const { category, groups, objects } = treeCategory;
@@ -83,7 +88,16 @@ function CategoryListItem({
 		onToggle(category.id);
 	}
 
+	function handleNameClick(): void {
+		cancelPendingToggle();
+		toggleTimeoutRef.current = window.setTimeout(() => {
+			toggleTimeoutRef.current = null;
+			onToggle(category.id);
+		}, NAME_CLICK_TOGGLE_DELAY_MS);
+	}
+
 	function handleDoubleClick(): void {
+		cancelPendingToggle();
 		setIsRenaming(true);
 	}
 
@@ -102,6 +116,21 @@ function CategoryListItem({
 	function handleDropInto(draggedItem: DraggedListItem): void {
 		moveDraggedItemToCategory({ categoryId: category.id, draggedItem });
 	}
+
+	// --- UTILS ---
+	function cancelPendingToggle(): void {
+		if (toggleTimeoutRef.current === null) return;
+
+		window.clearTimeout(toggleTimeoutRef.current);
+		toggleTimeoutRef.current = null;
+	}
+
+	// --- EFFECTS ---
+	useEffect(function cancelPendingToggleOnUnmount() {
+		return (): void => {
+			if (toggleTimeoutRef.current !== null) window.clearTimeout(toggleTimeoutRef.current);
+		};
+	}, []);
 
 	return (
 		<li
@@ -135,7 +164,7 @@ function CategoryListItem({
 						size="SM"
 						title={content.categories.clickToToggle.value}
 						variant="GHOST"
-						onClick={handleToggle}
+						onClick={handleNameClick}
 						onDoubleClick={handleDoubleClick}
 					>
 						<ListItemLabel
