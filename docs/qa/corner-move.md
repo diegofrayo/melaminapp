@@ -146,7 +146,7 @@ Regression: on Windows the browser fires `contextmenu` after the right button's 
   2. Windows (or simulated): pick A's corner again, move over empty floor, right click. To simulate, after picking run `const o = { button: 2, bubbles: true, clientX: 200, clientY: 600 }; c.dispatchEvent(new PointerEvent("pointerdown", o)); c.dispatchEvent(new PointerEvent("pointerup", o)); c.dispatchEvent(new MouseEvent("contextmenu", o));` (a point over empty floor).
   3. Pick A's corner, then right-drag (pan) more than a few pixels and release.
   4. With no corner move (A selected, no corner picked), right click on empty floor (and the simulated sequence of step 2).
-- **Expected**: 1-2: the ghost and line disappear, nothing moves, A stays selected, the insert menu doesn't open, no undo step. 3: the camera pans, the corner move stays active (ghost still follows the pointer). 4: same as before this fix: the insert menu opens and the selection is cleared.
+- **Expected**: 1-2: the ghost and line disappear, nothing moves, A stays selected, the insert menu doesn't open, no undo step. 3: the camera pans, the corner move stays active (ghost still follows the pointer). 4: the insert menu opens and A stays selected (since MLM-43 right clicks never change the selection; before it, the selection was cleared).
 - **Automation notes**: with the corner move active, dispatch `pointerdown`/`pointerup` (button 2) then `contextmenu` on the canvas, and also `pointerdown`, `contextmenu`, `pointerup`; assert `selectedObjectIds` is unchanged in both orders. Without a corner move, assert the selection is cleared in both orders.
 
 ## TC-corner-move-19: Changing the moving objects cancels the corner move (MLM-34)

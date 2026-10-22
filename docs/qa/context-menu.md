@@ -123,3 +123,13 @@ Unless a case says otherwise, the preconditions are: signed out, new project, th
   3. With the moving mode on and a corner move in progress (see TC-corner-move-10), right click: the menu doesn't open. Right click again.
 - **Expected**: Step 1: the new sheet is placed against B's front face at the clicked point, as on `main`. Step 2: the new sheet is placed on the floor at the clicked point (Elevación 0). Step 3: the second right click opens the menu normally.
 - **Automation notes**: `findInsertionTarget` now uses `createPointerRaycaster` + `findObjectFaceHit` + `findFloorHit` from `interactions/scene-raycast.ts`; assert the same `InsertionTarget` (face normal + point, or floor with `normal: { axis: "y", direction: 1 }`) as before for the same camera and pointer. Verified in Chrome on the branch and on `main`: identical positions ((1000, 200, 107.5) and (-500, 200, 1200)).
+
+## TC-context-menu-15: A right click on empty space keeps the selection (MLM-43)
+Regression: R3F's `onPointerMissed` also runs for `contextmenu`, so a right click on empty floor or sky cleared the selection (on macOS before the menu opened, so it showed only the insert section).
+- **Preconditions**: 2048x1144 viewport; A and B selected.
+- **Steps**:
+  1. Right click on empty floor, away from every object.
+  2. Esc, then right click on the sky (above the floor).
+  3. Esc, then left click on empty floor.
+- **Expected**: 1-2: the menu shows "Agrupar", "Ocultar", "Duplicar", "Eliminar", divider and the insert section; after Esc, A and B are still selected (inspector "Selección múltiple", "2 objetos"). 3: the selection is cleared (left clicks on empty space still do).
+- **Automation notes**: call the canvas `onPointerMissed` handler with a `contextmenu` event and assert `selectedObjectIds` is unchanged; with a `click` event assert it's empty.
