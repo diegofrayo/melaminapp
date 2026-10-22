@@ -8,6 +8,8 @@ export type MeasurementAxis = "x" | "y" | "z";
 export type MeasurementGuide = {
 	// "x": horizontal, infinite along X. "y": vertical, from the floor up
 	axis: "x" | "y";
+	// Created by a Z measurement: objects snap to its Z instead of its X (see `GuideLineProps`)
+	isDepthGuide: boolean;
 	// In millimeters
 	position: Vector3;
 };
@@ -88,9 +90,9 @@ type GetMeasurementGuideParams = {
 // horizontal guide along X at the end's height. Both at the start's Z, so the guide's depth never
 // depends on the pointer. A Z measurement creates a vertical guide at the start's X and the end's Z
 function getMeasurementGuide({ axis, end, start }: GetMeasurementGuideParams): MeasurementGuide {
-	if (axis === "x") return { axis: "y", position: { x: end.x, y: 0, z: start.z } };
+	if (axis === "x") return { axis: "y", isDepthGuide: false, position: { x: end.x, y: 0, z: start.z } };
 
-	if (axis === "z") return { axis: "y", position: { x: start.x, y: 0, z: end.z } };
+	if (axis === "z") return { axis: "y", isDepthGuide: true, position: { x: start.x, y: 0, z: end.z } };
 
-	return { axis: "x", position: { x: end.x, y: end.y, z: start.z } };
+	return { axis: "x", isDepthGuide: false, position: { x: end.x, y: end.y, z: start.z } };
 }

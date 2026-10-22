@@ -16,6 +16,8 @@ import { createUniqueName, excludeGuideIds, keepCornerInPlace, updateObjects } f
 type AddGuideLineParams = {
 	// Axis the line runs along (see `GuideLineAxis`)
 	axis: GuideLineAxis;
+	// Marks a depth (a vertical guide from a Z measurement, see `GuideLineProps`)
+	isDepthGuide: boolean;
 	// In millimeters: a point of the line (vertical guides are moved down to the floor, see
 	// `getGuideLinePosition`)
 	position: Vector3;
@@ -86,14 +88,14 @@ export const objectCommands = {
 
 	// Adds a guide line (see `measureCommands.completeMeasurement`) as a single undo step. Unlike
 	// `addObject`, the selection doesn't change, so the user can keep measuring
-	addGuideLine({ axis, position }: AddGuideLineParams): void {
+	addGuideLine({ axis, isDepthGuide, position }: AddGuideLineParams): void {
 		const { objects } = useEditorStore.getState();
 		const definition = getObjectDefinition("guide-line");
 		const newObject: GuideLineObject = {
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: definition.label, usedNames: objects.map(({ name }) => name) }),
 			type: "guide-line",
-			props: { axis },
+			props: { axis, isDepthGuide },
 			position: getGuideLinePosition({ axis, position }),
 			rotation: { x: 0, y: 0, z: 0 },
 			groupId: null,

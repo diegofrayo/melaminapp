@@ -36,8 +36,11 @@ export function getGuideLineSegment({ axis, position }: GuideLinePlacement): [Ve
 }
 
 // Plane dragged objects snap to: the X of a vertical guide, or the height of a horizontal one. Its Z
-// never counts, so a guide pulls an object however far in front of or behind it the object is
+// doesn't count, so a guide pulls an object however far in front of or behind it the object is. A depth
+// guide (a vertical guide from a Z measurement) gives its Z instead, and its X doesn't count
 export function getGuideLineSnapPlane({ id, position, props }: GuideLineObject): SnapPlane {
+	if (props.isDepthGuide) return { axis: "z", value: position.z, objectId: id };
+
 	if (props.axis === "y") return { axis: "x", value: position.x, objectId: id };
 
 	return { axis: "y", value: position.y, objectId: id };

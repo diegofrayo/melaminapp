@@ -349,7 +349,7 @@ TC-measure-tool-23 to 29 use this scene instead of the default one (A: 400 x 400
 
 ## Snapping to guide lines (MLM-48)
 
-Moving an object (moving mode, `M`) or dragging a resize handle (moving mode off) snaps the dragged faces to visible guides within 25 mm: a vertical guide pulls the left/right faces to its X, a horizontal one the bottom/top faces to its height. The guide's Z never counts, and a guide pulls an object however far away it is on the other axes. While snapped, the guide is drawn orange and thicker. Spec: "Snapping to guide lines" under "Guide lines" in `docs/specs/editor-interactions.md`.
+Moving an object (moving mode, `M`) or dragging a resize handle (moving mode off) snaps the dragged faces to visible guides within 25 mm: a vertical guide pulls the left/right faces to its X, a horizontal one the bottom/top faces to its height, and a depth guide (a vertical guide created by a Z measurement, MLM-50) the front/back faces to its Z. Otherwise the guide's Z never counts, and a guide pulls an object however far away it is on the other axes. While snapped, the guide is drawn orange and thicker. Spec: "Snapping to guide lines" under "Guide lines" in `docs/specs/editor-interactions.md`.
 
 Preconditions for TC-measure-tool-34 to 39 (unless a case says otherwise): signed out, new project, viewport 2048x1144, default camera, and this scene imported (board A 400 x 400 x 15 mm centered at x = 0, so its faces are at x = -200 / 200 and y = 0 / 400; board B 400 x 400 x 15 mm with its left face at x = 520; a vertical guide G1 at x = 500, a horizontal guide G2 at height 600, a vertical guide G3 at x = -700 three meters behind, z = -3000, and a hidden vertical guide G4 at x = -300):
 
@@ -442,5 +442,16 @@ Read positions and sizes in the inspector of the selected board, or with "Copiar
   2. Release Alt (keep Shift), then cancel with Esc.
   3. Start a new measurement at the same corner, hold Shift, move the pointer in front of A (toward the viewer), then, with Shift still held, move the pointer down onto the bottom toolbar and release Shift there.
   4. Type `300` in "Distancia (mm)" and press Enter.
-- **Expected**: Step 1: the end doesn't snap to the corner: it follows the Z line under the cursor (the label is not exactly `15mm / 1,5cm`). Step 2: it snaps to the corner (`15mm / 1,5cm`) without moving the mouse; Esc cancels with no guide. Step 3: the measurement stays along Z after Shift is released over the toolbar. Step 4: a vertical guide at `{ x: 200, y: 0, z: 307.5 }` (300 mm toward the viewer from z = 7.5).
+- **Expected**: Step 1: the end doesn't snap to the corner: it follows the Z line under the cursor (the label is not exactly `15mm / 1,5cm`). Step 2: it snaps to the corner (`15mm / 1,5cm`) without moving the mouse; Esc cancels with no guide. Step 3: the measurement stays along Z after Shift is released over the toolbar. Step 4: a vertical guide at `{ x: 200, y: 0, z: 307.5 }` (300 mm toward the viewer from z = 7.5), with `props: { axis: "y", isDepthGuide: true }` in the scene JSON.
 - **Automation notes**: `findMeasurePointer` with `isSnappingEnabled: false` ignores snap targets; `setMeasurementTypedDistance(300)` with `measureAxis: "z"` and a pointer at z > 7.5 → guide z 307.5.
+
+## TC-measure-tool-43: Moving and resizing snap to a depth guide's Z (MLM-50 testing round 1)
+- **Preconditions**: the default scene (board A, front face at z = 7.5, back face at z = -7.5). Orbit the camera so A is seen from the front-right and above. With Medir on, click A's top front right corner (200, 400, 7.5), hold Shift, point toward the viewer, move down onto the bottom toolbar, release Shift, type `500` and press Enter: a depth guide "Guía 1" at z = 507.5 (`isDepthGuide: true` in "Copiar el JSON de la escena"). Turn Medir off and the moving mode on (`M`).
+- **Steps**:
+  1. Drag A slowly toward the viewer (along Z) until its front face is close to z = 507.5; stop without releasing.
+  2. Keep dragging until A's back face gets close to the guide; release.
+  3. Drag A sideways (along X) across the guide's X (x = 200).
+  4. Turn the moving mode off, select A and drag its front (thickness) resize handle toward the guide.
+  5. Import a scene whose guide has `"props":{"axis":"x","isDepthGuide":true}`, and one whose vertical guide has no `isDepthGuide`.
+- **Expected**: Step 1: within 25 mm, A jumps so its front face sits on z = 507.5 (A's Z `500`) and the guide turns orange and thicker. Step 2: the back face snaps (A's Z `515`); after the release the guide is black again. Step 3: no X snap to the guide (it doesn't turn orange as A's faces cross x = 200). Step 4: the front face snaps onto z = 507.5 and the guide turns orange. Step 5: the horizontal guide gets `isDepthGuide: false` and snaps on Y as before; the vertical guide without the prop gets `false` and snaps on X, never on Z (TC-measure-tool-37 still passes).
+- **Automation notes**: `getGuideLineSnapPlane` returns `{ axis: "z", value: 507.5 }` for a depth guide; `guideLineDefinition.parseProps({ axis: "x", isDepthGuide: true })` → `{ axis: "x", isDepthGuide: false }`, `parseProps({ axis: "y" })` → `isDepthGuide: false`.
