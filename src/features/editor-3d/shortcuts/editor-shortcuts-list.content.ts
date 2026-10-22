@@ -32,6 +32,12 @@ const editorShortcutsListContent = {
 							es: "Medir la distancia y crear una guía (Alt: sin imán; Esc o clic derecho: cancelar)",
 						}),
 					},
+					{
+						keys: t({ es: "Botón de añadir y clic en la vista 3D" }),
+						action: t({
+							es: "Insertar el objeto en ese punto; la cinta métrica, con dos clics (Alt: sin imán; Esc o clic derecho: cancelar)",
+						}),
+					},
 					{ keys: t({ es: "Ctrl/⌘ + clic" }), action: t({ es: "Añadir a la selección" }) },
 					{ keys: t({ es: "Doble clic" }), action: t({ es: "Seleccionar un tablero de un grupo" }) },
 					{
@@ -58,7 +64,7 @@ const editorShortcutsListContent = {
 					{
 						keys: t({ es: "Esc" }),
 						action: t({
-							es: "Cancelar el movimiento de esquina o la medición / salir de Medir o de la selección por área / quitar la selección",
+							es: "Cancelar el movimiento de esquina, la medición o la inserción / salir de Medir o de la selección por área / quitar la selección",
 						}),
 					},
 				],

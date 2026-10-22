@@ -17,7 +17,7 @@ The app is a desktop tool and is not meant to be responsive.
   - `editor-toolbar.tsx`: `EditorToolbar`, the row layout, separators and the error row.
   - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode, Medir).
   - `components/add-object-buttons.tsx`: one icon-only button per `getCreatableObjectDefinitions()` entry (guide lines are left out), in registry order.
-  - `editor-bottom-toolbar.tsx`: `EditorBottomToolbar`, the bar under the 3D view (see "Bottom toolbar"); `components/measure-distance-input.tsx`; texts in `editor-bottom-toolbar.content.ts` (key `editor-bottom-toolbar`).
+  - `editor-bottom-toolbar.tsx`: `EditorBottomToolbar`, the bar under the 3D view (see "Bottom toolbar"); `components/distance-input.tsx` (`DistanceInput`: label + focused millimeters input, Enter/Esc callbacks); texts in `editor-bottom-toolbar.content.ts` (key `editor-bottom-toolbar`).
   - `components/shortcuts-button.tsx`: `ShortcutsButton`, the keyboard `ToolbarButton` that opens the "Teclado y ratón" `Modal`; `components/shortcuts-list.tsx`: `ShortcutsList`, the sections and rows of `EDITOR_SHORTCUTS_LIST` (`~/features/editor-3d`) shown in it.
   - `components/toolbar-button.tsx`: icon-only `GHOST` `SM` button with `aria-label` and a `Tooltip`, optional `aria-pressed` for toggles. `components/toolbar-separator.tsx`: the thin vertical separator.
   - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label, `shortcuts.title`/`shortcuts.close` for the shortcuts button and modal.
@@ -35,7 +35,7 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `SyncProjectButton` (signed-in users with a saved project; see `docs/specs/project-sync.md`).
 5. `HistoryButtons`: undo, redo (disabled when there's nothing to undo/redo).
 6. `InteractionModeButtons`: box selection, moving mode, Medir (`MEASURE_TOOL` ruler-dimension-line icon, tooltip "Medir (L): …"), with pressed style + `aria-pressed`; only one can be on.
-7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.addObject(type)`.
+7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.startPlacement(type)` (the next click on the 3D view inserts it; see "Placement mode" in `editor-interactions.md`). The button of the placement in progress is pressed (`isPressed`, `aria-pressed`) and clicking it again cancels; another add button switches type.
 8. A flexible spacer, then `ShortcutsButton`: keyboard icon, tooltip and accessible name "Teclado y ratón", always rendered. It opens a `Modal` titled "Teclado y ratón" with `ShortcutsList` (scrolls inside the popup, which is capped at `max-h-[85dvh]`) and a "Cerrar" button; Esc and a backdrop click also close it.
 9. A separator, then the `accountControls` slot → `AccountControls`: sign out (icon) or "Iniciar sesión". It also loads the session for the whole editor and owns the sign-in modal.
 
@@ -74,7 +74,7 @@ The keyboard and mouse reference is not in the panel: it's the toolbar's shortcu
 
 ## Bottom toolbar
 
-`EditorBottomToolbar` (`role="toolbar"`, `h-10`, top border) is always rendered under the 3D view, inside the canvas `<section>`, so the 3D view is 40px shorter and nothing else moves. For now it only holds, at its end, the "Distancia (mm)" input of the Medir tool, mounted (and focused) while a measurement is in progress (`useMeasurement() !== null`); see "Medir tool" in `editor-interactions.md`. Like the top bar, it's DOM only and talks to the editor through `~/features/editor-3d`.
+`EditorBottomToolbar` (`role="toolbar"`, `h-10`, top border) is always rendered under the 3D view, inside the canvas `<section>`, so the 3D view is 40px shorter and nothing else moves. For now it only holds, at its end, a `DistanceInput`, mounted (and focused) while it's needed: "Distancia (mm)" while a Medir measurement is in progress (`useMeasurement() !== null`, see "Medir tool" in `editor-interactions.md`), or "Longitud (mm)" while a measuring tape being placed has its start (`usePlacement()?.start !== null`, see "Placement mode"). The two never show together (the modes are exclusive). Like the top bar, it's DOM only and talks to the editor through `~/features/editor-3d`.
 
 ## Canvas sizing
 

@@ -3,8 +3,8 @@ import { create } from "zustand";
 import type { MeasurementAxis } from "../core/measurement";
 import type { SnapGuide } from "../core/object-snapping";
 import type { InsertionTarget } from "../core/placement";
-import type { Vector3 } from "../core/types";
-import type { SceneObject } from "../objects/scene-object.types";
+import type { Axis, Vector3 } from "../core/types";
+import type { SceneObject, SceneObjectType } from "../objects/scene-object.types";
 
 // Rectangle in pixels, relative to the top left corner of the canvas
 export type ScreenRectangle = {
@@ -73,6 +73,26 @@ export type Measurement = {
 	typedDistance: number | null;
 };
 
+// Placement mode: an object type waiting for the point (or, for a measuring tape, the two points) where
+// it's inserted, picked with clicks on the 3D view
+export type Placement = {
+	type: SceneObjectType;
+	// Measuring tape only: its start (in millimeters), `null` until the first click
+	start: Vector3 | null;
+	// Measuring tape only: length typed in the bottom toolbar (in millimeters), used instead of the one to
+	// the pointer. `null` while nothing (or nothing valid) is typed
+	typedLength: number | null;
+};
+
+// Where the placement in progress would insert its object if the user clicked now
+export type PlacementPointer = {
+	// Measuring tape with a start only: the axis it goes along (`null` otherwise)
+	axis: Axis | null;
+	// In millimeters: the snapped point under the pointer and the surface it's on (always the floor's
+	// normal for a measuring tape)
+	target: InsertionTarget;
+};
+
 // Transient state of the interactions in progress. It's not part of the scene document,
 // so it's never saved nor included in the undo history.
 type InteractionState = {
@@ -102,6 +122,12 @@ type InteractionState = {
 	measureAxis: MeasurementAxis | null;
 	measurement: Measurement | null;
 
+	// While active, a click on the 3D view inserts an object of its type. It's mutually exclusive with box
+	// selection, the moving mode and the "Medir" tool
+	placement: Placement | null;
+	// `null` while the pointer is off the 3D view or over nothing a click could pick (e.g. the sky)
+	placementPointer: PlacementPointer | null;
+
 	// Object whose name is being edited in the objects list
 	renamingObjectId: string | null;
 
@@ -119,6 +145,8 @@ export const useInteractionStore = create<InteractionState>()(() => ({
 	measurePointer: null,
 	measureAxis: null,
 	measurement: null,
+	placement: null,
+	placementPointer: null,
 	renamingObjectId: null,
 	insertMenu: null,
 }));

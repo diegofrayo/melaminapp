@@ -117,7 +117,7 @@ Read guide positions with "Copiar el JSON de la escena" (or an export): `positio
 
 ## TC-measure-tool-12: Guides are excluded from placement, picking, box selection and snapping
 - **Steps**:
-  1. Create a guide far to the right of A (e.g. at x = 2000). Click the "Tablero" add button.
+  1. Create a guide far to the right of A (e.g. at x = 2000). Right click on the sky and pick "Tablero" in "Insertar aquí" (since MLM-44 the add buttons insert at a clicked point instead).
   2. With Medir off, click exactly on a guide over empty floor; then click where a guide crosses A.
   3. Turn box selection on and drag a rectangle over a guide only.
   4. Drag A (moving mode) along a guide; start a Medir measurement on A and move the pointer over a guide in empty space.

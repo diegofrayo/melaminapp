@@ -25,9 +25,9 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
   2. Move the mouse to the next add buttons one by one.
   3. Tab to an add button with the keyboard.
   4. Press Escape.
-  5. Click each of the five add buttons, then press Ctrl/⌘ + Z once.
-- **Expected**: Step 1: a dark tooltip "Tablero" appears below the button, above the canvas. Step 2: each tooltip ("Riel telescópico", "Forma", "Cinta métrica", "Texto") opens instantly when moving between adjacent buttons. Step 3: the focused button shows its tooltip. Step 4: the tooltip closes. Step 5: each click adds that object type (selected, listed in "Objetos"); one undo removes only the last added object. The buttons show only the icon (no text, no plus icon).
-- **Automation notes**: `within(getByRole("group", { name: "Añadir" })).getAllByRole("button")` has 5 items with names in registry order and no text content besides the svg. `userEvent.hover` + `findByRole("tooltip")` or `findByText("Tablero")` in the portal. Spy `editorCommands.addObject` and assert it's called with each type.
+  5. For each of the five add buttons: click it, then click an empty point of the floor (for "Cinta métrica", click two points of the floor). Then press Ctrl/⌘ + Z once.
+- **Expected**: Step 1: a dark tooltip "Tablero" appears below the button, above the canvas. Step 2: each tooltip ("Riel telescópico", "Forma", "Cinta métrica", "Texto") opens instantly when moving between adjacent buttons. Step 3: the focused button shows its tooltip. Step 4: the tooltip closes. Step 5: since MLM-44 the button only starts the placement (pressed style) and the click on the floor adds that object type there (selected, listed in "Objetos"; see `docs/qa/object-placement.md`); one undo removes only the last added object. The buttons show only the icon (no text, no plus icon).
+- **Automation notes**: `within(getByRole("group", { name: "Añadir" })).getAllByRole("button")` has 5 items with names in registry order and no text content besides the svg. `userEvent.hover` + `findByRole("tooltip")` or `findByText("Tablero")` in the portal. Spy `editorCommands.startPlacement` and assert it's called with each type.
 
 ## TC-editor-toolbar-04: Tooltips on every icon-only control, no native title
 - **Preconditions**: signed in, saved project with unsaved changes, something to undo.

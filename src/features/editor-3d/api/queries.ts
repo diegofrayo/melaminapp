@@ -9,6 +9,8 @@ import {
 	type CornerMove,
 	type HoveredSourceCorner,
 	type Measurement,
+	type Placement,
+	type PlacementPointer,
 } from "../store/interaction-store";
 import { getCategoryNameError, type CategoryNameError } from "./category-utils";
 import { computeCornerMoveOffset } from "./corner-move-utils";
@@ -93,6 +95,18 @@ export const editorQueries = {
 
 	getMeasureAxis(): MeasurementAxis | null {
 		return useInteractionStore.getState().measureAxis;
+	},
+
+	getPlacement(): Placement | null {
+		return useInteractionStore.getState().placement;
+	},
+
+	isPlacementActive(): boolean {
+		return useInteractionStore.getState().placement !== null;
+	},
+
+	getPlacementPointer(): PlacementPointer | null {
+		return useInteractionStore.getState().placementPointer;
 	},
 
 	getSceneDocument(): SceneDocument {

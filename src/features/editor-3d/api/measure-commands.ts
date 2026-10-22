@@ -4,6 +4,7 @@ import { useInteractionStore } from "../store/interaction-store";
 import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
 import { CLEARED_MEASURE_TOOL, getMeasurementResult } from "./measure-utils";
 import { objectCommands } from "./object-commands";
+import { CLEARED_PLACEMENT } from "./placement-utils";
 
 // "Medir" tool: click a start point (on an object), then a second one (or type a distance) to measure
 // the distance between them along X or Y (never Z, decided from the raw cursor movement) and create a guide line at the
@@ -11,8 +12,9 @@ import { objectCommands } from "./object-commands";
 // horizontal along X for a Y measurement (see `computeMeasurement`). The tool stays active for another
 // measurement. Only `completeMeasurement` changes the scene (and records a change in the history)
 export const measureCommands = {
-	// NOTE: The tool is mutually exclusive with box selection and the moving mode: turning it on turns
-	//       them off (and cancels the corner move in progress, if any), and turning it off cancels the
+	// NOTE: The tool is mutually exclusive with box selection, the moving mode and the placement mode:
+	//       turning it on turns them off (and cancels the corner move or the placement in progress, if
+	//       any), and turning it off cancels the
 	//       measurement in progress, if any
 	setMeasureToolActive(isActive: boolean): void {
 		useInteractionStore.setState({
@@ -24,6 +26,7 @@ export const measureCommands = {
 						isMovingModeActive: false,
 						selectionRectangle: null,
 						...CLEARED_CORNER_MOVE,
+						...CLEARED_PLACEMENT,
 					}
 				: {}),
 		});

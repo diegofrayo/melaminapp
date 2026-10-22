@@ -10,10 +10,12 @@ import {
 	type CornerMove,
 	type HoveredSourceCorner,
 	type Measurement,
+	type Placement,
 } from "../store/interaction-store";
 import { getSelection, type Selection } from "../store/selection";
 import { computeCornerMoveOffset } from "./corner-move-utils";
 import { getMeasurementResult } from "./measure-utils";
+import { getPlacementResult, type PlacementResult } from "./placement-utils";
 
 export function useSceneObjects(): SceneObject[] {
 	return useEditorStore((state) => state.objects);
@@ -106,4 +108,21 @@ export function useMeasurementResult(): ComputeMeasurementReturn | null {
 		() => getMeasurementResult({ axis, measurement, pointer }),
 		[axis, measurement, pointer],
 	);
+}
+
+// Placement mode: the object type waiting to be inserted (and the tape start), `null` while inactive
+export function usePlacement(): Placement | null {
+	return useInteractionStore((state) => state.placement);
+}
+
+export function useIsPlacementActive(): boolean {
+	return useInteractionStore((state) => state.placement !== null);
+}
+
+// What a click would do now in the placement in progress (see `getPlacementResult`)
+export function usePlacementResult(): PlacementResult | null {
+	const placement = usePlacement();
+	const pointer = useInteractionStore((state) => state.placementPointer);
+
+	return useMemo(() => getPlacementResult({ placement, pointer }), [placement, pointer]);
 }

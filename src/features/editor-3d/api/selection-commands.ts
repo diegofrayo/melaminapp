@@ -3,6 +3,7 @@ import { useInteractionStore } from "../store/interaction-store";
 import { getSelectableIds } from "../store/selection";
 import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
 import { CLEARED_MEASURE_TOOL } from "./measure-utils";
+import { CLEARED_PLACEMENT } from "./placement-utils";
 
 const TURNED_OFF_MEASURE_TOOL = { isMeasureToolActive: false, ...CLEARED_MEASURE_TOOL };
 
@@ -69,16 +70,21 @@ export const selectionCommands = {
 		useEditorStore.setState({ selectedObjectIds: [] });
 	},
 
-	// NOTE: Box selection, the moving mode and the "Medir" tool are mutually exclusive: box selection
-	// captures left drags, so the moving mode can't move anything while it's on, and the tool captures
-	// left clicks. Turning one on turns the others off (and cancels the corner move or the measurement in
-	// progress, if any)
+	// NOTE: Box selection, the moving mode, the "Medir" tool and the placement mode are mutually exclusive:
+	// box selection captures left drags, so the moving mode can't move anything while it's on, and the
+	// tool and the placement capture left clicks. Turning one on turns the others off (and cancels the
+	// corner move, the measurement or the placement in progress, if any)
 	setBoxSelectionActive(isActive: boolean): void {
 		useInteractionStore.setState({
 			isBoxSelectionActive: isActive,
 			selectionRectangle: null,
 			...(isActive
-				? { isMovingModeActive: false, ...CLEARED_CORNER_MOVE, ...TURNED_OFF_MEASURE_TOOL }
+				? {
+						isMovingModeActive: false,
+						...CLEARED_CORNER_MOVE,
+						...TURNED_OFF_MEASURE_TOOL,
+						...CLEARED_PLACEMENT,
+					}
 				: {}),
 		});
 	},
@@ -88,13 +94,19 @@ export const selectionCommands = {
 	},
 
 	// NOTE: The moving mode is UI state, so changing it doesn't record a change in the history.
-	// Turning it on turns box selection and the "Medir" tool off (see `setBoxSelectionActive`), and
+	// Turning it on turns box selection, the "Medir" tool and the placement off (see
+	// `setBoxSelectionActive`), and
 	// turning it off cancels the corner move in progress, if any
 	setMovingModeActive(isActive: boolean): void {
 		useInteractionStore.setState({
 			isMovingModeActive: isActive,
 			...(isActive
-				? { isBoxSelectionActive: false, selectionRectangle: null, ...TURNED_OFF_MEASURE_TOOL }
+				? {
+						isBoxSelectionActive: false,
+						selectionRectangle: null,
+						...TURNED_OFF_MEASURE_TOOL,
+						...CLEARED_PLACEMENT,
+					}
 				: CLEARED_CORNER_MOVE),
 		});
 	},

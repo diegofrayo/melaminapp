@@ -9,6 +9,7 @@ import { listOrderCommands } from "./list-order-commands";
 import { measureCommands } from "./measure-commands";
 import { objectCommands } from "./object-commands";
 import { objectsCommands } from "./objects-commands";
+import { placementCommands } from "./placement-commands";
 import { sceneCommands } from "./scene-commands";
 import { selectionCommands } from "./selection-commands";
 
@@ -22,6 +23,7 @@ export const editorCommands = {
 	...selectionCommands,
 	...cornerMoveCommands,
 	...measureCommands,
+	...placementCommands,
 	...sceneCommands,
 };
 
@@ -37,9 +39,12 @@ export type {
 	CornerMoveTargetKind,
 	HoveredSourceCorner,
 	Measurement,
+	Placement,
+	PlacementPointer,
 	PointerTarget,
 	PointerTargetKind,
 } from "../store/interaction-store";
+export type { PlacementResult } from "./placement-utils";
 export type {
 	ComputeMeasurementReturn as MeasurementResult,
 	MeasurementAxis,
