@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useCursor } from "@react-three/drei";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
 import { editorCommands, editorQueries } from "../../api";
@@ -12,13 +12,8 @@ import { mmToSceneUnits, vectorToSceneUnits } from "../../core/units";
 import { clearSnapGuides, setSnapGuides } from "../../store/interaction-store";
 import { getDistanceAlongAxis } from "../ray-math";
 import { useDragInteraction } from "../use-drag-interaction";
-
-const MIN_SIZE_MM = 1;
-const HANDLE_COLOR = "#0ea5e9";
-const HANDLE_HOVER_COLOR = "#0369a1";
-
-// NOTE: The handle is scaled with its distance to the camera, so it always looks the same size on screen
-const HANDLE_SCREEN_SIZE_FACTOR = 0.009;
+import { HANDLE_COLOR, HANDLE_HOVER_COLOR, MIN_SIZE_MM } from "./resize.constants";
+import { useConstantScreenSize } from "./use-constant-screen-size";
 
 type ResizeHandleProps = {
 	axis: Axis;
@@ -39,13 +34,7 @@ function ResizeHandle({ axis, box, objectIds, side }: ResizeHandleProps): React.
 
 	// --- HOOKS ---
 	useCursor(isHovered, axis === "y" ? "ns-resize" : "ew-resize");
-	useFrame(function keepConstantScreenSize({ camera }) {
-		const group = groupRef.current;
-		if (!group) return;
-
-		const distance = group.getWorldPosition(new THREE.Vector3()).distanceTo(camera.position);
-		group.scale.setScalar(distance * HANDLE_SCREEN_SIZE_FACTOR * (isHovered ? 1.35 : 1));
-	});
+	useConstantScreenSize({ groupRef, isHovered });
 
 	// --- COMPUTED STATES ---
 	const facePosition = vectorToSceneUnits({

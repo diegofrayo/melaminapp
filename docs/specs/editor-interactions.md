@@ -8,8 +8,8 @@ All under `src/features/editor-3d/`:
 
 - `interactions/use-drag-interaction.ts`: generic drag (`startDrag`). Disables the `OrbitControls` on pointer down and re-enables them on pointer up; the drag only starts after `DRAG_THRESHOLD_PX` (3 px, exported), wraps it in `beginTransaction()`/`endTransaction()` (one undo step per drag) and shows the `grabbing` cursor.
 - `interactions/move/use-move-interaction.ts`: selection by click and moving by drag. Returns `handlePointerDown` and `handleClick`, wired in `scene/scene-object-node.tsx`.
-- `interactions/resize/resize-handles.tsx`, `resize-handle.tsx`: resize handles for a single selected object or a selected group, rendered by `scene/scene-objects.tsx`.
-- `api/resize-objects.ts` and `core/symmetric-resize.ts`: the resize behind the handles (see "Resize handles" below).
+- `interactions/resize/resize-handles.tsx`, `resize-handle.tsx`, `corner-resize-handle.tsx`, `corner-resize-drag.ts`: face and corner resize handles for a single selected object or a selected group, rendered by `scene/scene-objects.tsx`. `use-constant-screen-size.ts` and `resize.constants.ts` are shared by both kinds of handle.
+- `api/resize-objects.ts`, `core/symmetric-resize.ts` and `core/corner-resize.ts`: the resize behind the handles (see "Resize handles" below).
 - `interactions/box-selection/`: box (rectangle) selection mode.
 - `interactions/snapping/`: snapping and its guides while moving (see "Snapping to guide lines" below).
 - `interactions/insert-menu/`: the right-click menu (see below).
@@ -29,6 +29,13 @@ All under `src/features/editor-3d/`:
 A single selected object, or a selected group, shows a handle (a sphere at a constant screen size) at the center of each face along the axes it can be resized on. Dragging a handle moves that face along its axis (`resize-handle.tsx`), snapping its edge to other objects and to guide lines (`snapEdges`, see "Snapping to guide lines") and to a 10 mm grid unless Alt is pressed. The handle calls `editorCommands.resizeObjects(ids, { axis, side, size, min? })`, which `resizeObjects` (`api/resize-objects.ts`) applies as a single piece: objects that can't stretch along the axis keep their size and only move, the rest stretch (`core/stretch.ts`). By default the face opposite the dragged one stays in place; `min` sets where the min face ends up instead. Minimum size is 1 mm. Each drag is one undo step.
 
 - **Both sides (Ctrl/⌘)**: for a single object (not a group), holding Ctrl or ⌘ makes the opposite face move the same distance the other way, so the center stays put (500 mm dragged 10 mm out becomes 520 mm). The key is read on every pointer move, so pressing or releasing it mid-drag switches mode at once (on macOS ⌘ can be pressed after grabbing the handle). `getSymmetricResizeExtent` (`core/symmetric-resize.ts`) computes the new extent from the dragged face's offset (after snapping): shrinking stops at the minimum size, centered; on the Y axis the bottom never goes below the floor, or below where it already was for an object already under it. Dragging the top handle, the bottom stops at the floor and the top keeps following the pointer; dragging the bottom handle, the whole resize stops when the bottom reaches the floor. The resize without the key has no floor limit.
+
+- **Corner handles**: a single selected object (not a group) with at least 2 resizable world axes also gets a small cube on each of the 8 corners of its box (`corner-resize-handle.tsx`), same colors and constant on-screen size as the face spheres, with the `nwse-resize` cursor. Telescopic rails and measuring tapes (1 resizable axis) get none. The drag (`createCornerResizeDragMove` in `corner-resize-drag.ts`) works on the faces of the corner's sides and keeps the opposite corner in place:
+  - **Plain drag**: the pointer is intersected with the horizontal plane through the corner and the X and Z faces follow it (width and depth). Axes the object can't resize along (`getResizableWorldAxes`) never change, so a standing wood sheet only changes its width.
+  - **Shift**: the corner moves only along Y (`getDistanceAlongAxis` on the vertical axis through it), changing only the height. Shift is read on every move; each switch re-anchors the drag at the current box and pointer, so nothing jumps.
+  - **Ctrl/⌘**: resizes from the center on the axes being changed (`getCornerResizeExtent` → `getSymmetricResizeExtent`, with the same floor rule on Y). Read on every move, relative to the anchored box.
+  - **No snapping**: no object, guide line or grid snapping; offsets are rounded to millimeters, minimum size 1 mm per axis.
+  - Every move calls `editorCommands.resizeObjects` once per changed axis with an explicit `min`, inside the drag transaction, so a corner drag is one undo step. Clicks on a cube stop propagation like the face handles.
 
 ## Moving mode
 
