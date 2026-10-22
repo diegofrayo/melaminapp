@@ -38,7 +38,8 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 	// --- COMPUTED STATES ---
 	const objectIds = objects.map(({ id }) => id);
 	const editableObjects = objects.filter((object) => !isGuideObject(object));
-	const objectsCountLabel = `${objects.length} ${content.inspector.boards.value}`;
+	const objectsNoun = objects.length === 1 ? content.inspector.object : content.inspector.objects;
+	const objectsCountLabel = `${objects.length} ${objectsNoun.value}`;
 	const editableObjectTypes = [...new Set(editableObjects.map(({ type }) => type))].filter(
 		(type) => getObjectDefinition(type).MultipleInspector !== undefined,
 	);

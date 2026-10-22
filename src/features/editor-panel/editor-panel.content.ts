@@ -50,7 +50,8 @@ const editorPanelContent = {
 			rotation: t({ es: "Rotación" }),
 			actions: t({ es: "Acciones" }),
 			multipleSelection: t({ es: "Selección múltiple" }),
-			boards: t({ es: "tableros" }),
+			object: t({ es: "objeto" }),
+			objects: t({ es: "objetos" }),
 		},
 		position: {
 			elevation: t({ es: "Elevación" }),

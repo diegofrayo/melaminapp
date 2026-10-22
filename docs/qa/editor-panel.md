@@ -127,3 +127,14 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
   3. Ctrl/⌘ + G to group them.
 - **Expected**: In every step the properties column shows the inspector header (icon + name, grey background, 16 px vertical padding) and then the "PROPIEDADES" section, whose header row is 24 px tall like the "OBJETOS" header. The inspector header's title row (icon + name) is at the same height as "OBJETOS" (fixed by hand after mlm-30 QA round 1 by changing the header padding from `py-3` to `py-4`); "PROPIEDADES" sits below the inspector header. Section titles, dividers and spacing look as before mlm-30 apart from the 8 px taller headers.
 - **Automation notes**: Playwright: compare the inspector header title's vertical center with the "Objetos" `h2` after each step (re-check the exact offset once, the fix wasn't measured in a browser) and the height of the first `section > :first-child` (24). jsdom can assert the heading order (`Propiedades`, `Posición`, `Rotación`, `Acciones`) per selection kind.
+
+## TC-editor-panel-14: Selection count label says "objeto(s)" for every type (MLM-37)
+Regression: the subtitle under "Selección múltiple" or a group's name always said "N tableros", also for measuring tapes, guides, rails, shapes and texts, and had no singular.
+- **Preconditions**: 2048x1144 viewport, `/project/<uuid>` open; a wood sheet A, a wood sheet B, a measuring tape M and a guide G (made with the Medir tool); A and B grouped as "Mueble 1"; a second group "Mueble 2" with a single object (group two objects, then delete one of them).
+- **Steps**:
+  1. Select the group "Mueble 1" in the objects list.
+  2. Select "Mueble 2".
+  3. Select M and G together (Ctrl/⌘ + click in the objects list).
+  4. Select "Mueble 1", M and G together.
+- **Expected**: 1: subtitle "2 objetos". 2: "1 objeto". 3: "2 objetos" (never "tableros"). 4: "4 objetos". The title stays the group name (1-2) or "Selección múltiple" (3-4).
+- **Automation notes**: render `ObjectsInspector` with 1 and with 3 objects of mixed types and assert the subtitle reads "1 objeto" / "3 objetos".
