@@ -50,7 +50,7 @@ Existing commands keep the invariants:
 
 ### Cross-project paste
 
-The editor store has a `sceneId` (not part of the document, the history or the file), set by the editor page with `editorCommands.setSceneId(projectId)` before restoring a project. `copyObjects` writes it into the clipboard text as an extra top-level `"sourceSceneId"` field (the text is still a valid scene file) and adds the categories the copied items reference, only so `parseSceneFile` keeps their `categoryId`s. `pasteObjects` keeps the categories only when `sourceSceneId` equals the current `sceneId` (same project, also from another tab or after a reload); otherwise (another project, or clipboard text without the field) every copy goes to the root.
+The editor store has a `sceneId` (not part of the document, the history or the file), set by the editor page (`use-scene-autosave.ts`) with `editorCommands.setSceneId()` before restoring a project. It identifies the local draft, not the URL: signed-in users get the project id, anonymous users the fixed `ANONYMOUS_SCENE_ID` (`"anonymous"`), since they share one draft whatever the URL is and `/` sends them to a new project id every visit. `copyObjects` writes it into the clipboard text as an extra top-level `"sourceSceneId"` field (the text is still a valid scene file) and adds the categories the copied items reference, only so `parseSceneFile` keeps their `categoryId`s. `pasteObjects` keeps the categories only when `sourceSceneId` equals the current `sceneId` (same project, also from another tab or after a reload); otherwise (another project, or clipboard text without the field) every copy goes to the root.
 
 ## Panel
 

@@ -12,6 +12,8 @@ import {
 } from "../stores/current-project-store";
 
 const AUTOSAVE_DELAY_MS = 500;
+// Scene id of the single draft that anonymous users share, whatever the URL is
+const ANONYMOUS_SCENE_ID = "anonymous";
 
 type UseSceneAutosaveParams = {
 	isSignedIn: boolean;
@@ -24,6 +26,7 @@ type UseSceneAutosaveParams = {
 // Opens the scene of the editor URL, and saves it as a draft in the browser after every change, so a
 // reload doesn't lose the work. The draft wins over the saved project, because it has its unsaved changes.
 // Signed-in users have a draft per project; anonymous users have a single one, whatever the URL is.
+// The scene id identifies the draft (not the URL), so copies pasted in the same draft keep their categories.
 // It connects the editor with the data client, so neither knows about the other.
 export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSceneAutosaveParams): void {
 	useEffect(
@@ -69,7 +72,7 @@ export function useSceneAutosave({ isSignedIn, projectId, savedProject }: UseSce
 
 				// NOTE: The editor store outlives the page, so the scene is always replaced (also with an
 				//       empty one), otherwise the scene of the previous project would stay
-				editorCommands.setSceneId(projectId);
+				editorCommands.setSceneId(draftProjectId ?? ANONYMOUS_SCENE_ID);
 				editorCommands.restoreScene(
 					draft ?? savedDocument ?? { categories: [], groups: [], objects: [] },
 				);

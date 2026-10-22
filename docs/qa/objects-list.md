@@ -203,3 +203,15 @@ Regression: a double click used to toggle the category twice (open, close) befor
   5. Hover the name "Cocina".
 - **Expected**: 1: the rename input appears and the contents never show at any point; after Esc the category is still collapsed. 2: the rename input appears, the contents stay visible the whole time, no flicker; after Esc it's still expanded. 3: each click toggles the category after a barely noticeable delay (it opens, then closes). 4: each chevron click toggles at once. 5: the tooltip reads "Clic para abrir o cerrar, doble clic para renombrar".
 - **Automation notes**: with fake timers, `dblclick` the name button (`click`, `click`, `dblclick`) and assert `onToggle` was never called and the rename input is shown; a single `click` calls `onToggle` only after advancing 250 ms; the chevron calls it synchronously. Unmounting with a pending toggle doesn't call it.
+
+## TC-objects-list-20: Signed-out paste keeps categories across new project URLs (MLM-24)
+Regression: signed-out users got a new project id on every visit to `/`, so a copy pasted after it went to the root although the category was in the (shared) draft.
+- **Preconditions**: 2048x1144 viewport, signed out, base scene; a category "Cocina" with "Mueble 1" and A moved into it.
+- **Steps**:
+  1. Select A, Ctrl/⌘ + C, Ctrl/⌘ + V.
+  2. Select "Mueble 1", Ctrl/⌘ + C. Go to `/` (the URL changes to a new `/project/<id>`, same scene restored), then Ctrl/⌘ + V.
+  3. Reload the page and Ctrl/⌘ + V again.
+  4. Delete "Cocina", then paste again.
+  5. Sign in, open a project P1 that has a category with an object, copy that object, open another project P2 and paste; then go back to P1, reload it and paste.
+- **Expected**: 1-3: every copy is in "Cocina". 4: the paste goes to the root. 5: in P2 the copy is at the root; in P1 it's in the category. Copies made while signed out and pasted after signing in go to the root (accepted).
+- **Automation notes**: render the editor page signed out with two different `projectId`s over the same anonymous draft and assert the store's `sceneId` is `"anonymous"` both times; signed in, assert it equals `projectId`.
