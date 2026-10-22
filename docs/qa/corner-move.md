@@ -148,3 +148,15 @@ Regression: on Windows the browser fires `contextmenu` after the right button's 
   4. With no corner move (A selected, no corner picked), right click on empty floor (and the simulated sequence of step 2).
 - **Expected**: 1-2: the ghost and line disappear, nothing moves, A stays selected, the insert menu doesn't open, no undo step. 3: the camera pans, the corner move stays active (ghost still follows the pointer). 4: same as before this fix: the insert menu opens and the selection is cleared.
 - **Automation notes**: with the corner move active, dispatch `pointerdown`/`pointerup` (button 2) then `contextmenu` on the canvas, and also `pointerdown`, `contextmenu`, `pointerup`; assert `selectedObjectIds` is unchanged in both orders. Without a corner move, assert the selection is cleared in both orders.
+
+## TC-corner-move-19: Changing the moving objects cancels the corner move (MLM-34)
+Regression: the source corner was kept as a point, so nudging A after picking its corner made the commit land 10 mm off target (A at x = 410 instead of 400).
+- **Preconditions**: the default setup; note A's X in the inspector.
+- **Steps**:
+  1. Click A's top front right corner, press → (nudges A by 10 mm), then click B's top front left corner.
+  2. Pick A's corner again, change A's X (or its width) in the inspector and press Enter, then move the pointer over B and click B's corner.
+  3. Nudge A with →, pick A's corner, press Ctrl/⌘ + Z (undoes the nudge), then click B's corner.
+  4. Select B, press ← (nudges B), then select A again. Pick A's top front right corner, move the pointer around and press/release Alt, press Ctrl/⌘ + Z (undoes B's nudge, A untouched, selection unchanged), then click B's top front left corner.
+  5. After step 1, hover A's corners again, pick the top front right one and click B's top front left corner.
+- **Expected**: 1-3: as soon as A changes, the orange ghost and line disappear; the next click doesn't move A (only the change itself is in the undo history, no corner-move step). 4: pointer moves, Alt and the undo of B's change keep the corner move (ghost still shown); the click moves A so its corner lands on B's (A's X = B's X − 600). 5: the corner markers come back on hover and the new corner move lands exactly on target.
+- **Automation notes**: unit-test `haveMovingObjectsChanged` (same references → false; a replaced, removed or undone object → true; other objects replaced or the array reordered → false). With a corner move active, call `nudgeObjects` on A and assert `getCornerMove()` is `null`; replace another object and assert it's kept.

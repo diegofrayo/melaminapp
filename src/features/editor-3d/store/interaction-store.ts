@@ -4,6 +4,7 @@ import type { MeasurementAxis } from "../core/measurement";
 import type { SnapGuide } from "../core/object-snapping";
 import type { InsertionTarget } from "../core/placement";
 import type { Vector3 } from "../core/types";
+import type { SceneObject } from "../objects/scene-object.types";
 
 // Rectangle in pixels, relative to the top left corner of the canvas
 export type ScreenRectangle = {
@@ -43,6 +44,9 @@ export type CornerMoveTarget = PointerTarget;
 // with a click on the corner and another one on the target
 export type CornerMove = {
 	objectIds: string[];
+	// The moving objects as they were when the source corner was picked. Scene objects are immutable,
+	// so a different reference in the scene means that one changed (and `sourceCorner` is stale)
+	movingObjects: SceneObject[];
 	// In millimeters
 	sourceCorner: Vector3;
 	// `null` while the pointer is not over a valid target

@@ -1,11 +1,12 @@
 import type { Vector3 } from "../core/types";
+import type { SceneObject } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import {
 	useInteractionStore,
 	type CornerMoveTarget,
 	type HoveredSourceCorner,
 } from "../store/interaction-store";
-import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
+import { CLEARED_CORNER_MOVE, haveMovingObjectsChanged } from "./corner-move-utils";
 import { objectsCommands } from "./objects-commands";
 import { editorQueries } from "./queries";
 import { excludeGuideIds } from "./utils";
@@ -24,12 +25,18 @@ export const cornerMoveCommands = {
 
 	// Starts moving the current selection (without its guides, which can't be moved) from the given corner
 	startCornerMove({ sourceCorner }: StartCornerMoveParams): void {
-		const objectIds = excludeGuideIds(useEditorStore.getState().selectedObjectIds);
+		const { objects, selectedObjectIds } = useEditorStore.getState();
+		const objectIds = excludeGuideIds(selectedObjectIds);
 
 		if (objectIds.length === 0) return;
 
 		useInteractionStore.setState({
-			cornerMove: { objectIds, sourceCorner, target: null },
+			cornerMove: {
+				movingObjects: objects.filter(({ id }) => objectIds.includes(id)),
+				objectIds,
+				sourceCorner,
+				target: null,
+			},
 			hoveredSourceCorner: null,
 		});
 	},
@@ -51,6 +58,17 @@ export const cornerMoveCommands = {
 
 	cancelCornerMove(): void {
 		useInteractionStore.setState(CLEARED_CORNER_MOVE);
+	},
+
+	// The source corner was saved as a point, so it's stale once any moving object changes (nudged,
+	// edited in the inspector, undo/redo, deleted): the corner move is cancelled and the user picks again.
+	// Changes to other objects keep it
+	cancelCornerMoveIfObjectsChanged(objects: SceneObject[]): void {
+		const { cornerMove } = useInteractionStore.getState();
+
+		if (cornerMove !== null && haveMovingObjectsChanged({ cornerMove, objects })) {
+			useInteractionStore.setState(CLEARED_CORNER_MOVE);
+		}
 	},
 
 	// Moves the objects by the offset of the corner move (see `getCornerMoveOffset`) as a single undo

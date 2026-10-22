@@ -37,3 +37,16 @@ export function computeCornerMoveOffset({
 		},
 	});
 }
+
+type HaveMovingObjectsChangedParams = {
+	cornerMove: CornerMove;
+	objects: SceneObject[];
+};
+
+// Whether any of the moving objects is no longer in `objects` as it was when the corner move started
+export function haveMovingObjectsChanged({
+	cornerMove,
+	objects,
+}: HaveMovingObjectsChangedParams): boolean {
+	return cornerMove.movingObjects.some((movingObject) => !objects.includes(movingObject));
+}

@@ -16,7 +16,7 @@ type UpdateTargetParams = {
 // Second step of the corner move, once the source corner is picked: the target follows the pointer
 // (snapping unless Alt is pressed), a left click moves the selection onto it and Esc (see
 // `useEditorShortcuts`) or a right click cancels it. A left drag still orbits the camera and a right drag
-// pans it. Changing the selection cancels it too.
+// pans it. Changing the selection or any of the moving objects cancels it too.
 // It must be used inside the `Canvas`, to access the camera.
 export function useCornerMoveController(): void {
 	// --- HOOKS ---
@@ -30,6 +30,12 @@ export function useCornerMoveController(): void {
 		},
 		[selectedObjectIds],
 	);
+
+	useEffect(function cancelOnMovingObjectsChange() {
+		return editorQueries.subscribeToScene(({ objects }) => {
+			editorCommands.cancelCornerMoveIfObjectsChanged(objects);
+		});
+	}, []);
 
 	useEffect(
 		function listenToCornerMovePointer() {
