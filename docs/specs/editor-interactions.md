@@ -73,6 +73,7 @@ State: `cornerMove` (`{ objectIds, sourceCorner, target }`) and `hoveredSourceCo
 - Double click selects a single object (even inside a group) and starts renaming it.
 - Arrow keys (Shift: ×10) nudge the selection.
 - Box selection captures left `pointerdown`/`click`/`dblclick` in the capture phase while active, so left drags draw the rectangle. That's why it's mutually exclusive with the moving mode and the "Medir" tool (which captures left clicks): turning one of the three on turns the other two off.
+- A box selection drag adds its `pointermove`/`pointerup`/`pointercancel` listeners to `window` (so moves and releases outside the canvas count). Turning box selection off mid-drag (`B`, `M`, `L`, Esc or a toolbar button) cancels the drag in the effect cleanup of `useBoxSelection` (`cancelDrag`): the listeners are removed and the rectangle cleared, and releasing doesn't change the selection.
 - Dragging on empty space orbits the camera; right drag pans.
 - Camera controls (`scene/scene-environment.tsx`, values in `scene-environment.constants.ts`): drei `OrbitControls` with the full polar range (`CAMERA_MAX_POLAR_ANGLE = Math.PI`, so the camera can orbit below the floor), half-speed rotation (`CAMERA_ROTATE_SPEED`), damping (`CAMERA_DAMPING_FACTOR`) and a maximum distance (`CAMERA_MAX_DISTANCE`). Because the camera can look from below, the floor axes sit 1 mm above the floor (`scene-axes.tsx`) so they never coincide with the bottom faces of objects resting on it.
 
