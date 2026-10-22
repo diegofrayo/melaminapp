@@ -76,9 +76,16 @@ function InsertMenuItem({ insertMenu, type }: InsertMenuItemProps): React.ReactE
 	const { icon, label } = getObjectDefinitions().find((definition) => definition.type === type)!;
 
 	// --- HANDLERS ---
-	// NOTE: Without a target (e.g. a click on the sky), the object is placed as from the objects library
+	// NOTE: A measuring tape takes two points, so the clicked one is its start and the placement mode
+	//       picks its end. Without a target (e.g. a click on the sky), it picks both, and any other object
+	//       is placed as it was before the placement mode (on the floor, to the right of the scene)
 	function handleClick(): void {
-		if (insertMenu.target === null) {
+		if (type === "measuring-tape") {
+			editorCommands.startPlacement(
+				type,
+				insertMenu.target === null ? {} : { start: insertMenu.target.point },
+			);
+		} else if (insertMenu.target === null) {
 			editorCommands.addObject(type);
 		} else {
 			editorCommands.addObject(type, insertMenu.target);

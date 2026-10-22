@@ -45,10 +45,11 @@ export function useEditorShortcuts(): void {
 			} else if (!isModifierPressed && key === "l") {
 				editorCommands.toggleMeasureTool();
 			} else if (key === "escape") {
-				// NOTE: The first Esc cancels the corner move or the measurement in progress, or turns the
-				//       "Medir" tool off, or leaves the box selection, the next one clears the selection
+				// NOTE: The first Esc cancels the corner move, the measurement or the placement in progress, or
+				//       turns the "Medir" tool off, or leaves the box selection, the next one clears the selection
 				if (editorQueries.isCornerMoveActive()) editorCommands.cancelCornerMove();
 				else if (editorQueries.getMeasurement() !== null) editorCommands.cancelMeasurement();
+				else if (editorQueries.isPlacementActive()) editorCommands.cancelPlacement();
 				else if (editorQueries.isMeasureToolActive()) editorCommands.setMeasureToolActive(false);
 				else if (useInteractionStore.getState().isBoxSelectionActive)
 					editorCommands.setBoxSelectionActive(false);

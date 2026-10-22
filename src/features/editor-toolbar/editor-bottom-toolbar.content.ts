@@ -5,6 +5,7 @@ const editorBottomToolbarContent = {
 	content: {
 		label: t({ es: "Barra de herramientas inferior" }),
 		measureDistance: t({ es: "Distancia (mm)" }),
+		tapeLength: t({ es: "Longitud (mm)" }),
 	},
 } satisfies Dictionary;
 

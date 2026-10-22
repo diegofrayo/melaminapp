@@ -3,16 +3,46 @@
 import { useIntlayer } from "next-intlayer";
 
 import { Box } from "~/components/primitive";
-import { useMeasurement } from "~/features/editor-3d";
+import { editorCommands, useMeasurement, usePlacement } from "~/features/editor-3d";
 
-import MeasureDistanceInput from "./components/measure-distance-input";
+import DistanceInput from "./components/distance-input";
 
-// Bottom bar of the editor page, always shown under the 3D view. While a measurement of the "Medir"
-// tool is in progress it shows, at its end, the input to type the distance in millimeters
+// Bottom bar of the editor page, always shown under the 3D view. At its end it shows the input to type a
+// distance in millimeters while a measurement of the "Medir" tool is in progress, or the length while a
+// measuring tape being placed has its start
 function EditorBottomToolbar(): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-bottom-toolbar");
 	const measurement = useMeasurement();
+	const placement = usePlacement();
+
+	// --- COMPUTED STATES ---
+	const isPlacingTapeEnd = placement !== null && placement.start !== null;
+
+	// --- HANDLERS ---
+	function handleMeasureDistanceChange(distance: number | null): void {
+		editorCommands.setMeasurementTypedDistance(distance);
+	}
+
+	function handleMeasureEnterPress(): void {
+		editorCommands.completeMeasurement();
+	}
+
+	function handleMeasureEscapePress(): void {
+		editorCommands.cancelMeasurement();
+	}
+
+	function handleTapeLengthChange(length: number | null): void {
+		editorCommands.setPlacementTypedLength(length);
+	}
+
+	function handleTapeEnterPress(): void {
+		editorCommands.completePlacement();
+	}
+
+	function handleTapeEscapePress(): void {
+		editorCommands.cancelPlacement();
+	}
 
 	return (
 		<Box
@@ -21,8 +51,24 @@ function EditorBottomToolbar(): React.ReactElement {
 			role="toolbar"
 		>
 			<Box className="min-w-4 flex-1" />
-			{/* NOTE: It mounts with each new measurement, so its text starts empty and it gets the focus */}
-			{measurement !== null && <MeasureDistanceInput />}
+			{/* NOTE: They mount with each new measurement or tape, so their text starts empty and they get the
+			          focus */}
+			{measurement !== null && (
+				<DistanceInput
+					label={content.measureDistance.value}
+					onDistanceChange={handleMeasureDistanceChange}
+					onEnterPress={handleMeasureEnterPress}
+					onEscapePress={handleMeasureEscapePress}
+				/>
+			)}
+			{isPlacingTapeEnd && (
+				<DistanceInput
+					label={content.tapeLength.value}
+					onDistanceChange={handleTapeLengthChange}
+					onEnterPress={handleTapeEnterPress}
+					onEscapePress={handleTapeEscapePress}
+				/>
+			)}
 		</Box>
 	);
 }

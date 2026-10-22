@@ -14,6 +14,7 @@ export {
 	useIsBoxSelectionActive,
 	useIsMeasureToolActive,
 	useIsMovingModeActive,
+	usePlacement,
 	useMeasurement,
 	useMeasurementResult,
 	useRenamingObjectId,

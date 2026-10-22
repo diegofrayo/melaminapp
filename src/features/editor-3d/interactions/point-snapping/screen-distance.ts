@@ -51,7 +51,7 @@ type GetScreenDistanceParams = {
 
 // Distance in pixels between the pointer and the point projected on the screen. `null` when the point is
 // behind the camera.
-function getScreenDistance({ point, screen }: GetScreenDistanceParams): number | null {
+export function getScreenDistance({ point, screen }: GetScreenDistanceParams): number | null {
 	const { camera, canvasRect, clientPoint } = screen;
 	const scenePoint = new THREE.Vector3(...vectorToSceneUnits(point));
 	const pointInCameraSpace = scenePoint.clone().applyMatrix4(camera.matrixWorldInverse);

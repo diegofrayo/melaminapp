@@ -33,8 +33,9 @@ function SceneObjectNode({ object, isSelected }: SceneObjectNodeProps): React.Re
 	function handleDoubleClick(event: ThreeEvent<MouseEvent>): void {
 		event.stopPropagation();
 
-		// NOTE: With the "Medir" tool active, both clicks are measuring clicks
-		if (editorQueries.isMeasureToolActive()) return;
+		// NOTE: With the "Medir" tool active, both clicks are measuring clicks, and in the placement mode
+		//       placing ones
+		if (editorQueries.isMeasureToolActive() || editorQueries.isPlacementActive()) return;
 
 		editorCommands.selectObject(object.id, { mode: "single" });
 

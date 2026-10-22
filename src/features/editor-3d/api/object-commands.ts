@@ -4,6 +4,7 @@ import { rotateQuarterTurn } from "../core/rotation";
 import type { Axis, Vector3 } from "../core/types";
 import type { GuideLineAxis, GuideLineObject } from "../objects/guide-line/guide-line.types";
 import { getGuideLinePosition } from "../objects/guide-line/guide-line.utils";
+import type { MeasuringTapeObject } from "../objects/measuring-tape/measuring-tape.types";
 import { getObjectBox, getObjectDefinition, isGuideObject } from "../objects/registry";
 import type { SceneObject, SceneObjectType } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
@@ -17,6 +18,15 @@ type AddGuideLineParams = {
 	// In millimeters: a point of the line (vertical guides are moved down to the floor, see
 	// `getGuideLinePosition`)
 	position: Vector3;
+};
+
+type AddMeasuringTapeParams = {
+	// In millimeters
+	length: number;
+	// In millimeters: center of the tape
+	position: Vector3;
+	// Points the tape along a world axis (see `computeTapePlacement`)
+	rotation: Vector3;
 };
 
 // Commands that change a single object.
@@ -47,6 +57,27 @@ export const objectCommands = {
 			categoryId: null,
 			isHidden: false,
 		} as SceneObject;
+
+		recordChange();
+		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectIds: [newObject.id] });
+	},
+
+	// Adds a measuring tape between two points (see `placementCommands.completePlacement`) as a single
+	// undo step, and selects it like `addObject`
+	addMeasuringTape({ length, position, rotation }: AddMeasuringTapeParams): void {
+		const { objects } = useEditorStore.getState();
+		const definition = getObjectDefinition("measuring-tape");
+		const newObject: MeasuringTapeObject = {
+			id: crypto.randomUUID(),
+			name: createUniqueName({ label: definition.label, usedNames: objects.map(({ name }) => name) }),
+			type: "measuring-tape",
+			props: { ...(definition.createProps() as MeasuringTapeObject["props"]), length },
+			position,
+			rotation,
+			groupId: null,
+			categoryId: null,
+			isHidden: false,
+		};
 
 		recordChange();
 		useEditorStore.setState({ objects: [...objects, newObject], selectedObjectIds: [newObject.id] });
