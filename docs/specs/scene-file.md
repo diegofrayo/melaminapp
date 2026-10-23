@@ -23,7 +23,7 @@ Callers of the parser: `api/scene-commands.ts` (import), `store/clipboard.ts` (p
   - only the type's own props are returned, so unknown keys are left out;
   - `null` drops the object (only guide lines with an invalid `axis`, since a default axis would move the line).
 - **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed).
-- **Notes** (`MLM-45`): the project notes, free plain text. A missing or non-string `notes` becomes `""`.
+- **Notes** (`MLM-45`): the project notes, free text stored as is (the notes modal renders it as Markdown, `MLM-51`). A missing or non-string `notes` becomes `""`.
 
 ### Prop rules
 

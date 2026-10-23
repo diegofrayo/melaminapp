@@ -2,6 +2,8 @@ import { useIntlayer } from "next-intlayer";
 
 import { Box, Button, Paragraph } from "~/components/primitive";
 
+import ProjectNotesMarkdown from "./project-notes-markdown";
+
 type ProjectNotesViewProps = {
 	notes: string;
 
@@ -10,7 +12,7 @@ type ProjectNotesViewProps = {
 	onEditClick: () => void;
 };
 
-// The project notes as plain text (line breaks kept), or an empty state when there are none
+// The project notes rendered as Markdown, or an empty state when there are none
 function ProjectNotesView({ notes, onClose, onEditClick }: ProjectNotesViewProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("project-notes");
@@ -22,11 +24,7 @@ function ProjectNotesView({ notes, onClose, onEditClick }: ProjectNotesViewProps
 	return (
 		<>
 			<Box className="min-h-24 flex-1 overflow-y-auto rounded-md border border-neutral-200 bg-neutral-50 p-3">
-				{hasNotes && (
-					<Paragraph className="text-sm break-words whitespace-pre-wrap text-neutral-800">
-						{notes}
-					</Paragraph>
-				)}
+				{hasNotes && <ProjectNotesMarkdown notes={notes} />}
 				{hasNotes === false && (
 					<Paragraph className="text-sm text-neutral-500">{content.empty}</Paragraph>
 				)}

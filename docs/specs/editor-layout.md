@@ -18,7 +18,7 @@ The app is a desktop tool and is not meant to be responsive.
   - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode, Medir).
   - `components/add-object-buttons.tsx`: one icon-only button per `getCreatableObjectDefinitions()` entry (guide lines are left out), in registry order.
   - `editor-bottom-toolbar.tsx`: `EditorBottomToolbar`, the bar under the 3D view (see "Bottom toolbar"); `components/distance-input.tsx` (`DistanceInput`: label + focused millimeters input, Enter/Esc callbacks); texts in `editor-bottom-toolbar.content.ts` (key `editor-bottom-toolbar`).
-  - `components/project-notes-button.tsx`: `ProjectNotesButton`, the "Notas" button and the notes `Modal`; `project-notes-view.tsx` (view mode) and `project-notes-editor.tsx` (edit mode, native `<textarea>` since there's no textarea primitive); texts in `project-notes.content.ts` (key `project-notes`).
+  - `components/project-notes-button.tsx`: `ProjectNotesButton`, the "Notas" button and the notes `Modal`; `project-notes-view.tsx` (view mode), `project-notes-markdown.tsx` (the notes rendered with `react-markdown`) and `project-notes-editor.tsx` (edit mode, native `<textarea>` since there's no textarea primitive); texts in `project-notes.content.ts` (key `project-notes`).
   - `components/shortcuts-button.tsx`: `ShortcutsButton`, the keyboard `ToolbarButton` that opens the "Teclado y ratón" `Modal`; `components/shortcuts-list.tsx`: `ShortcutsList`, the sections and rows of `EDITOR_SHORTCUTS_LIST` (`~/features/editor-3d`) shown in it.
   - `components/toolbar-button.tsx`: icon-only `GHOST` `SM` button with `aria-label` and a `Tooltip`, optional `aria-pressed` for toggles. `components/toolbar-separator.tsx`: the thin vertical separator.
   - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label, `shortcuts.title`/`shortcuts.close` for the shortcuts button and modal.
@@ -81,8 +81,16 @@ The keyboard and mouse reference is not in the panel: it's the toolbar's shortcu
 
 `ProjectNotesButton` (`GHOST` `SM` button, `NOTES` icon + "Notas", `MLM-45`) opens a `Modal` titled "Notas del proyecto" (`w-[40rem]`, `max-h-[85dvh]`). It always opens in view mode:
 
-- **View** (`ProjectNotesView`): the notes as plain text (`whitespace-pre-wrap`, so line breaks are kept) in a grey box that scrolls inside the popup, or "Este proyecto aún no tiene notas." when the notes are empty or only whitespace. Buttons "Cerrar" and "Editar".
-- **Edit** (`ProjectNotesEditor`): a focused textarea holding a local draft of the notes, with "Cancelar" and "Guardar". Only "Guardar" calls `editorCommands.setNotes(draft)` and goes back to view mode. "Cancelar" goes back to view mode, and Esc or a backdrop click closes the modal; both discard the draft.
+- **View** (`ProjectNotesView`): the notes rendered as Markdown by `ProjectNotesMarkdown` (`MLM-51`) in a grey box that scrolls inside the popup, or "Este proyecto aún no tiene notas." when the notes are empty or only whitespace. Buttons "Cerrar" and "Editar".
+- **Edit** (`ProjectNotesEditor`): a focused textarea with the raw Markdown as a local draft, a grey hint line under it ("Admite Markdown: …", `content.markdownHint`), and "Cancelar" and "Guardar". Only "Guardar" calls `editorCommands.setNotes(draft)` and goes back to view mode. "Cancelar" goes back to view mode, and Esc or a backdrop click closes the modal; both discard the draft.
+
+Markdown rendering (`project-notes-markdown.tsx`):
+
+- `react-markdown` with no plugins, so it's CommonMark only: headings, emphasis, lists, links, inline code and code blocks, blockquotes, horizontal rules. GFM (tables, task lists, strikethrough, bare-URL autolinks) isn't enabled; adding it means installing `remark-gfm` and passing it in `remarkPlugins`, plus styles for the new elements.
+- CommonMark line breaks: a single newline joins the lines into one paragraph; a blank line starts a new one.
+- Safe by default: it builds React elements (no `dangerouslySetInnerHTML`), raw HTML in the notes shows as escaped text, and unsafe URLs (`javascript:` etc.) get an empty `href` (the default `urlTransform`). Don't add `rehype-raw` without a sanitizer.
+- Links go through `MarkdownLink` (the `components` map), a native `<a>` with `target="_blank"` and `rel="noopener noreferrer"`, so the editor stays open. The `Link` primitive is for Next.js pages, so it isn't used.
+- Styling: there's no typography plugin, so the wrapper `Box` styles the elements with Tailwind descendant selectors (`[&_h1]:…`, `[&_ul]:…`) in its `classes.container`. Style a new element there.
 
 The notes come from `useSceneNotes()`. They're part of the scene document but not of the undo history (see `scene-file.md` and "Project notes" in `project-sync.md`). The editor shortcuts ignore keys typed in the textarea, like in any dialog. The page's Ctrl/⌘ + S still works while editing and saves the project with the notes last saved in the modal, not the unsaved draft.
 

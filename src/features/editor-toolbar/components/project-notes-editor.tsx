@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button } from "~/components/primitive";
+import { Box, Button, Paragraph } from "~/components/primitive";
 
 type ProjectNotesEditorProps = {
 	notes: string;
@@ -11,7 +11,7 @@ type ProjectNotesEditorProps = {
 	onSave: (notes: string) => void;
 };
 
-// Textarea to edit the project notes. It starts with the current notes and gets the focus when it mounts;
+// Textarea to edit the project notes (raw Markdown, with a short syntax hint under it). It starts with the current notes and gets the focus when it mounts;
 // nothing changes until "Guardar".
 // NOTE: There's no textarea primitive in `~/components/primitive`, so it uses the native element
 function ProjectNotesEditor({ notes, onCancel, onSave }: ProjectNotesEditorProps): React.ReactElement {
@@ -47,6 +47,7 @@ function ProjectNotesEditor({ notes, onCancel, onSave }: ProjectNotesEditorProps
 				autoFocus
 				onChange={handleDraftChange}
 			/>
+			<Paragraph className="text-xs text-neutral-500">{content.markdownHint}</Paragraph>
 			<Box className="flex justify-end gap-2">
 				<Button
 					variant="GHOST"
