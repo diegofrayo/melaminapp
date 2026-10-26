@@ -18,7 +18,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "LATERAL IZQUIERDO - NOGAL - CANTO DELGADO - L1 A1", (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes" and click "Copiar".
   2. Wait 2 seconds.
   3. Paste into an empty Google Sheets (or Excel) sheet at A1.
-- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2 (no "Canto" prefix); the edge cells hold 1 for a textured edge and are empty otherwise; Color reads "Blanco", Mueble and Rotar are empty; the description shows `PUERTA, "GRANDE" - BLANCO` in a single cell, with accents intact ("Descripción").
+- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2 (no "Canto" prefix); the edge cells hold 1 for a textured edge and are empty otherwise; Color reads "Blanco", Mueble and Rotar are empty; the description shows `BLANCO - PUERTA, "GRANDE"` in a single cell, with accents intact ("Descripción").
 
 ## TC-cutlist-09: Download CSV
 
@@ -81,7 +81,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Signed out (scene not saved as a project): open "Lista de cortes" and click "Descargar CSV".
   2. Signed in, in a saved project named "Cocina Ana": click "Descargar CSV".
   3. Open the file from step 2 in Excel (double-click) and in Google Sheets (File → Import).
-- **Expected**: Step 1: a file named `lista-de-cortes.csv` downloads. Step 2: a file named `Cocina Ana-lista-de-cortes.csv` downloads. Step 3: the same eleven columns as the copy (with the empty Mueble right after Color), header + one row per piece; accents (e.g. "Descripción") show correctly; the edge columns hold 1 or nothing; `PUERTA, "GRANDE" - BLANCO` stays in one cell with its quotes. Note: Excel in a locale that uses `;` as list separator may put everything in column A; the import in Google Sheets is the reference.
+- **Expected**: Step 1: a file named `lista-de-cortes.csv` downloads. Step 2: a file named `Cocina Ana-lista-de-cortes.csv` downloads. Step 3: the same eleven columns as the copy (with the empty Mueble right after Color), header + one row per piece; accents (e.g. "Descripción") show correctly; the edge columns hold 1 or nothing; `BLANCO - PUERTA, "GRANDE"` stays in one cell with its quotes. Note: Excel in a locale that uses `;` as list separator may put everything in column A; the import in Google Sheets is the reference.
 
 ## TC-cutlist-10: Modal with many pieces
 
@@ -136,11 +136,11 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-15: Identical pieces are grouped (Cantidad)
 
-- **Preconditions**: five visible white wood sheets of 600×400×15, vertical grain, no textured edges, named "Mueble: Lateral", "Mueble: Lateral", "mueble:lateral", "Mueble: Repisa" and "Mueble: Lateral", only the last one with notes ("con perforaciones"); one sheet X of 600×400×15 with the "Nogal" finish; one sheet Y of 400×600×15 with horizontal grain; one sheet Z like the first five but with "Con textura" on its top edge; one sheet T like the first five but 18 mm thick; one sheet H like the first five but with horizontal grain.
+- **Preconditions**: five visible white wood sheets of 600×400×15, vertical grain, no textured edges, none of them in a category, named "Mueble: Lateral", "Mueble: Lateral", "mueble: lateral", "Mueble: Repisa" and "Mueble: Lateral", only the last one with notes ("con perforaciones"); one sheet X of 600×400×15 with the "Nogal" finish; one sheet Y of 400×600×15 with horizontal grain; one sheet Z like the first five but with "Con textura" on its top edge; one sheet T like the first five but 18 mm thick; one sheet H like the first five but with horizontal grain.
 - **Steps**:
   1. Open "Lista de cortes".
   2. Close it, exclude one "Mueble: Lateral" from the cutlist (its checkbox) and hide the other one, and open it again.
-- **Expected**: Step 1: "Agrupar piezas iguales" is checked; the first three sheets are one row: Color "Blanco", Cantidad 3, 600, 400, Descripción "MUEBLE - BLANCO - LATERAL" ("mueble:lateral" gives the same description); "Mueble: Repisa" and the one with notes are separate rows (different description); X, Y, Z, T and H are separate rows with Cantidad 1 (different finish, rotated size, different edges, different thickness, different grain; T and H look identical to the grouped row in the table, since thickness and grain aren't columns); "Piezas: 10". Step 2: that row has Cantidad 1; "Piezas: 8".
+- **Expected**: Step 1: "Agrupar piezas iguales" is checked; the first three sheets are one row: Color "Blanco", Cantidad 3, 600, 400, Descripción "BLANCO - MUEBLE: LATERAL" ("mueble: lateral" gives the same description, since it's uppercased); "Mueble: Repisa" and the one with notes are separate rows (different description); X, Y, Z, T and H are separate rows with Cantidad 1 (different finish, rotated size, different edges, different thickness, different grain; T and H look identical to the grouped row in the table, since thickness and grain aren't columns); "Piezas: 10". Step 2: that row has Cantidad 1; "Piezas: 8".
 
 ## TC-cutlist-16: Turn grouping off
 
@@ -162,15 +162,15 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-18: Description format
 
-- **Preconditions**: wood sheets of different sizes:
-  - S1 "Estructura: Lateral", "Roble natural", notes "Some notes", "Con textura" on all four edges;
-  - S2 "Repisa", "Blanco", no notes, "Con textura" only on the left edge;
-  - S3 "Puertas: Puerta: izquierda", "Negro", notes on two lines ("abre" / "hacia fuera"), "Con textura" on the right and bottom edges;
-  - S4 "Fondo:", "Gris perla", no notes, no textured edges.
+- **Preconditions**: categories "Cocina" and "Closet"; wood sheets of different sizes:
+  - S1 "Estructura: Lateral", ungrouped in "Cocina", "Roble natural", notes "Some notes", "Con textura" on all four edges;
+  - S2 "Repisa", ungrouped with no category, "Blanco", no notes, "Con textura" only on the left edge;
+  - S3 "Puertas: Puerta: izquierda", in a group "Puertas" inside "Closet", "Negro", notes on two lines ("abre" / "hacia fuera"), "Con textura" on the right and bottom edges;
+  - S4 "Fondo:", in a group "Mesa" with no category, "Gris perla", no notes, no textured edges.
 - **Steps**:
   1. Open "Lista de cortes".
   2. Click "Copiar" and paste into a spreadsheet.
-- **Expected**: Step 1: the descriptions read S1 `ESTRUCTURA - ROBLE NATURAL - LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `REPISA - BLANCO - L1`; S3 `PUERTAS - NEGRO - PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (only the first ":" splits; the notes are on one line); S4 `FONDO - GRIS PERLA` (no empty parts). The edge columns read Canto B1, Canto B2, Canto A1, Canto A2. Step 2: the same descriptions in the Descripción column.
+- **Expected**: Step 1: the descriptions read S1 `COCINA - ROBLE NATURAL - ESTRUCTURA: LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `BLANCO - REPISA - L1` (no category, no empty slot); S3 `CLOSET - NEGRO - PUERTAS: PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (the group's category; the name isn't split at ":"; the notes are on one line); S4 `GRIS PERLA - FONDO:` (the group has no category, so it's skipped). The edge columns read Canto B1, Canto B2, Canto A1, Canto A2. Step 2: the same descriptions in the Descripción column.
 
 ## TC-cutlist-19: Rotated sheets (Base and Altura follow the scene)
 
@@ -191,3 +191,13 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   2. Click "Copiar" and paste into a spreadsheet.
   3. Click "Descargar CSV" and open the file.
 - **Expected**: Step 1: the edge headers read "Canto B1", "Canto B2", "Canto A1", "Canto A2", with "Sí", "No", "Sí", "No". Step 2: the headers read "B1", "B2", "A1", "A2" (no prefix), with 1, (empty), 1, (empty). Step 3: same as step 2.
+
+## TC-cutlist-21: Category in the description (MLM-55)
+
+- **Preconditions**: categories "Cocina" and "Baño"; two identical white sheets of 600×400×15 named "Repisa", no notes, no textured edges, one ungrouped in "Cocina" and one ungrouped in "Baño".
+- **Steps**:
+  1. Open "Lista de cortes" ("Agrupar piezas iguales" checked).
+  2. Close it, rename the category "Baño" to "Baño principal" in the objects list, and open it again.
+  3. Close it, drag the "Baño principal" sheet to the root of the objects list (out of any category), and open it again.
+  4. Close it, drag it into "Cocina", and open it again.
+- **Expected**: Step 1: two rows with Cantidad 1: `COCINA - BLANCO - REPISA` and `BAÑO - BLANCO - REPISA` (different categories aren't merged). Step 2: the second row reads `BAÑO PRINCIPAL - BLANCO - REPISA`. Step 3: it reads `BLANCO - REPISA`, still a separate row. Step 4: one row `COCINA - BLANCO - REPISA` with Cantidad 2.

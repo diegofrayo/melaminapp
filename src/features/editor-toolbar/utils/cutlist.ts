@@ -22,7 +22,8 @@ const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies read
 export type CutlistRow = {
 	// Id of the (first) sheet, used as the row key
 	id: string;
-	// The Descripción column, built from the name, finish, notes and edges (see `getCutlistDescription`)
+	// The Descripción column, built from the category, finish, name, notes and edges (see
+	// `getCutlistDescription`)
 	description: string;
 	quantity: number;
 	color: string;
@@ -49,22 +50,27 @@ type GetCutlistRowsParams = {
 // groups and ungrouped objects without a category
 export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
 	const tree = getObjectsTree(params);
-	const orderedObjects = [
-		...tree.categories.flatMap((category) => [
-			...category.groups.flatMap((group) => group.objects),
-			...category.objects,
-		]),
-		...tree.groups.flatMap((group) => group.objects),
-		...tree.objects,
+	// Each object with the name of its category (its group's, for grouped objects)
+	const orderedPieces = [
+		...tree.categories.flatMap(({ category, groups, objects }) =>
+			[...groups.flatMap((group) => group.objects), ...objects].map((object) => ({
+				category: category.name,
+				object,
+			})),
+		),
+		...[...tree.groups.flatMap((group) => group.objects), ...tree.objects].map((object) => ({
+			category: "",
+			object,
+		})),
 	];
 
 	const excludedGroupIds = new Set(
 		params.groups.filter((group) => group.isExcludedFromCutlist).map(({ id }) => id),
 	);
 
-	return orderedObjects
-		.filter(isVisibleWoodSheet)
-		.filter((object) => !isExcludedFromCutlist({ excludedGroupIds, object }))
+	return orderedPieces
+		.filter((piece): piece is CutlistPiece => isVisibleWoodSheet(piece.object))
+		.filter(({ object }) => !isExcludedFromCutlist({ excludedGroupIds, object }))
 		.map(toCutlistRow);
 }
 
@@ -250,7 +256,12 @@ function isExcludedFromCutlist({ excludedGroupIds, object }: IsExcludedFromCutli
 	);
 }
 
-function toCutlistRow(object: WoodSheetObject): CutlistRow {
+type CutlistPiece = {
+	category: string;
+	object: WoodSheetObject;
+};
+
+function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 	const { color, notes, thickness } = object.props;
 	const { base, edges, grainDirection, height } = orientSheet({
 		edges: {
@@ -267,7 +278,7 @@ function toCutlistRow(object: WoodSheetObject): CutlistRow {
 
 	return {
 		id: object.id,
-		description: getCutlistDescription({ color, edges, name: object.name, notes }),
+		description: getCutlistDescription({ category, color, edges, name: object.name, notes }),
 		quantity: 1,
 		color,
 		width: base,

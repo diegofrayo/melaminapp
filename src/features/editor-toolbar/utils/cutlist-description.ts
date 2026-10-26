@@ -10,6 +10,8 @@ const EDGE_CODES: ReadonlyArray<[SheetEdge, string]> = [
 ];
 
 type GetCutlistDescriptionParams = {
+	// Name of the piece's category (its group's, when it's in a group), or "" when it has none
+	category: string;
 	color: string;
 	// Whether each edge has a textured finish ("Con textura")
 	edges: Record<SheetEdge, boolean>;
@@ -17,33 +19,21 @@ type GetCutlistDescriptionParams = {
 	notes: string;
 };
 
-// Descripción of a piece: `<name part 1> - <finish> - <name part 2> - <notes> - <textured edges>`, in
-// uppercase. The name is split at its first ":" ("Estructura: Lateral" → "Estructura", "Lateral"), the
-// notes are put on one line, only the textured edges are listed (e.g. "L1 A1"), and empty parts are
-// skipped. E.g. "ESTRUCTURA - ROBLE NATURAL - LATERAL - SOME NOTES - L1 L2 A1 A2".
+// Descripción of a piece: `<category> - <finish> - <name> - <notes> - <textured edges>`, in uppercase.
+// The notes are put on one line, only the textured edges are listed (e.g. "L1 A1"), and empty parts
+// (e.g. no category) are skipped. E.g. "COCINA - ROBLE NATURAL - ESTRUCTURA: LATERAL - SOME NOTES - L1 L2 A1 A2".
 export function getCutlistDescription({
+	category,
 	color,
 	edges,
 	name,
 	notes,
 }: GetCutlistDescriptionParams): string {
-	const [namePart1, namePart2] = splitName(name);
 	const edgeCodes = EDGE_CODES.filter(([edge]) => edges[edge]).map(([, code]) => code);
 
-	return [namePart1, getFinishName(color), namePart2, notes.replace(/\s+/g, " "), edgeCodes.join(" ")]
+	return [category, getFinishName(color), name, notes.replace(/\s+/g, " "), edgeCodes.join(" ")]
 		.map((part) => part.trim())
 		.filter((part) => part !== "")
 		.join(" - ")
 		.toUpperCase();
-}
-
-// --- UTILS ---
-
-// NOTE: Only the first ":" splits the name, so the second part can contain more of them
-function splitName(name: string): [string, string] {
-	const separatorIndex = name.indexOf(":");
-
-	if (separatorIndex === -1) return [name, ""];
-
-	return [name.slice(0, separatorIndex), name.slice(separatorIndex + 1)];
 }
