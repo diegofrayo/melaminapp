@@ -37,6 +37,7 @@ export {
 	isGuideObject,
 } from "./objects/registry";
 export { getObjectsTree, type ObjectsTreeCategory } from "./objects/objects-tree";
+export { getFinishName } from "./objects/wood-sheet/wood-sheet.finishes";
 export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
 export type {
 	SceneCategory,

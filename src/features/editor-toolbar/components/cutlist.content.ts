@@ -9,13 +9,13 @@ const cutlistContent = {
 		piecesCount: t({ es: "Piezas:" }),
 		groupIdenticalPieces: t({ es: "Agrupar piezas iguales" }),
 		columns: {
-			name: t({ es: "Nombre" }),
+			color: t({ es: "Color" }),
+			furniture: t({ es: "Mueble" }),
 			quantity: t({ es: "Cantidad" }),
 			width: t({ es: "Ancho" }),
 			height: t({ es: "Alto" }),
-			thickness: t({ es: "Espesor" }),
-			notes: t({ es: "Notas" }),
-			grainDirection: t({ es: "Dirección veta" }),
+			description: t({ es: "Descripción" }),
+			rotate: t({ es: "Rotar" }),
 			edges: {
 				left: t({ es: "Canto izq." }),
 				right: t({ es: "Canto der." }),
@@ -24,10 +24,6 @@ const cutlistContent = {
 			},
 		},
 		sizesHint: t({ es: "Medidas en milímetros." }),
-		grainDirections: {
-			vertical: t({ es: "Vertical" }),
-			horizontal: t({ es: "Horizontal" }),
-		},
 		yes: t({ es: "Sí" }),
 		no: t({ es: "No" }),
 		copy: t({ es: "Copiar" }),

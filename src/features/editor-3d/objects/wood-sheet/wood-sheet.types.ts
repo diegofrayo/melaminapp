@@ -30,7 +30,7 @@ export type WoodSheetProps = SheetLikeProps & {
 	grainDirection: GrainDirection;
 	edges: Record<SheetEdge, WoodSheetEdgeFinish>;
 
-	// Free text about the piece (plain text), shown in the cutlist
+	// Free text about the piece (plain text)
 	notes: string;
 
 	// Left out of the cutlist (its group can also leave it out, see `SceneGroup`)

@@ -2,7 +2,7 @@ import cn from "@diegofrayo-pkg/cn";
 
 import { Box } from "~/components/primitive";
 
-import type { CutlistTable as CutlistTableData } from "../utils/cutlist";
+import type { CutlistTableColumn, CutlistTable as CutlistTableData } from "../utils/cutlist";
 
 type CutlistTableProps = {
 	// NOTE: Ids of the sheets, in the order of `table.rows`, used as the row keys
@@ -10,13 +10,12 @@ type CutlistTableProps = {
 	table: CutlistTableData;
 };
 
-// Columns that hold numbers (cantidad, ancho, alto, espesor) are right-aligned
-const NUMERIC_COLUMN_INDEXES = new Set([1, 2, 3, 4]);
-
-// The notes wrap (keeping their line breaks); every other column stays on one line
-const NOTES_COLUMN_INDEX = 5;
+// The description (the names of the pieces, several when they're grouped) wraps; every other column
+// stays on one line
+const WRAPPING_COLUMN_ID = "description";
 
 // Read-only table of the cutlist. It scrolls inside the modal, with the header row always visible.
+// Numeric columns are right-aligned.
 // NOTE: There are no table primitives in `~/components/primitive`, so it uses the native elements
 function CutlistTable({ rowIds, table }: CutlistTableProps): React.ReactElement {
 	// --- STYLES ---
@@ -28,13 +27,13 @@ function CutlistTable({ rowIds, table }: CutlistTableProps): React.ReactElement 
 	};
 
 	// --- UTILS ---
-	function getHeaderCellClassName(columnIndex: number): string {
-		return cn(classes.headerCell, NUMERIC_COLUMN_INDEXES.has(columnIndex) && "text-right");
+	function getHeaderCellClassName(column: CutlistTableColumn): string {
+		return cn(classes.headerCell, column.isNumeric && "text-right");
 	}
 
-	function getCellClassName(columnIndex: number): string {
-		if (NUMERIC_COLUMN_INDEXES.has(columnIndex)) return cn(classes.cell, "text-right tabular-nums");
-		if (columnIndex === NOTES_COLUMN_INDEX) return cn(classes.cell, "min-w-48 whitespace-pre-wrap");
+	function getCellClassName(column: CutlistTableColumn): string {
+		if (column.isNumeric) return cn(classes.cell, "text-right tabular-nums");
+		if (column.id === WRAPPING_COLUMN_ID) return cn(classes.cell, "min-w-48");
 
 		return cn(classes.cell, "whitespace-nowrap");
 	}
@@ -44,13 +43,13 @@ function CutlistTable({ rowIds, table }: CutlistTableProps): React.ReactElement 
 			<table className="w-full border-collapse">
 				<thead>
 					<tr>
-						{table.header.map((label, columnIndex) => (
+						{table.columns.map((column) => (
 							<th
-								key={label}
-								className={getHeaderCellClassName(columnIndex)}
+								key={column.id}
+								className={getHeaderCellClassName(column)}
 								scope="col"
 							>
-								{label}
+								{column.label}
 							</th>
 						))}
 					</tr>
@@ -61,13 +60,12 @@ function CutlistTable({ rowIds, table }: CutlistTableProps): React.ReactElement 
 							key={rowIds[rowIndex]}
 							className="hover:bg-neutral-50"
 						>
-							{cells.map((cell, columnIndex) => (
+							{table.columns.map((column, columnIndex) => (
 								<td
-									// NOTE: The header labels are unique, so they identify the column
-									key={table.header[columnIndex]}
-									className={getCellClassName(columnIndex)}
+									key={column.id}
+									className={getCellClassName(column)}
 								>
-									{cell}
+									{cells[columnIndex]}
 								</td>
 							))}
 						</tr>

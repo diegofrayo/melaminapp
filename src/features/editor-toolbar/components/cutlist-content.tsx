@@ -50,13 +50,13 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 	const rows = isGrouped ? groupCutlistRows(pieces) : pieces;
 	const labels: CutlistTableLabels = {
 		columns: {
-			name: content.columns.name.value,
+			color: content.columns.color.value,
+			furniture: content.columns.furniture.value,
 			quantity: content.columns.quantity.value,
 			width: content.columns.width.value,
 			height: content.columns.height.value,
-			thickness: content.columns.thickness.value,
-			notes: content.columns.notes.value,
-			grainDirection: content.columns.grainDirection.value,
+			description: content.columns.description.value,
+			rotate: content.columns.rotate.value,
 			edges: {
 				bottom: content.columns.edges.bottom.value,
 				left: content.columns.edges.left.value,
@@ -64,14 +64,12 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 				top: content.columns.edges.top.value,
 			},
 		},
-		grainDirections: {
-			horizontal: content.grainDirections.horizontal.value,
-			vertical: content.grainDirections.vertical.value,
-		},
 		no: content.no.value,
 		yes: content.yes.value,
 	};
-	const table = getCutlistTable({ labels, rows });
+	// NOTE: The exports have extra columns to fill in the spreadsheet (e.g. "Mueble")
+	const modalTable = getCutlistTable({ labels, rows, target: "modal" });
+	const exportTable = getCutlistTable({ labels, rows, target: "export" });
 	const isEmpty = pieces.length === 0;
 
 	// --- HANDLERS ---
@@ -85,7 +83,7 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 
 	function handleDownloadClick(): void {
 		downloadTextFile({
-			content: `${UTF8_BOM}${serializeCutlistCSV(table)}`,
+			content: `${UTF8_BOM}${serializeCutlistCSV(exportTable)}`,
 			fileName: `${getCSVBaseName()}.csv`,
 			mimeType: "text/csv;charset=utf-8",
 		});
@@ -93,7 +91,7 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 
 	// --- UTILS ---
 	async function copyTable(): Promise<void> {
-		await copyToClipboard(serializeCutlistTSV(table));
+		await copyToClipboard(serializeCutlistTSV(exportTable));
 		setIsCopied(true);
 	}
 
@@ -129,7 +127,7 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 			{isEmpty === false && (
 				<CutlistTable
 					rowIds={rows.map((row) => row.id)}
-					table={table}
+					table={modalTable}
 				/>
 			)}
 			<Box className="flex items-center gap-4">
