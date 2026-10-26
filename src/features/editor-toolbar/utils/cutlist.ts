@@ -22,6 +22,8 @@ const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies read
 export type CutlistRow = {
 	// Id of the (first) sheet, used as the row key
 	id: string;
+	// Name of the (first) sheet, shown on its piece in the "Tableros" modal
+	name: string;
 	// The Descripción column, built from the category, finish, name, notes and edges (see
 	// `getCutlistDescription`)
 	description: string;
@@ -278,6 +280,7 @@ function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 
 	return {
 		id: object.id,
+		name: object.name,
 		description: getCutlistDescription({ category, color, edges, name: object.name, notes }),
 		quantity: 1,
 		color,

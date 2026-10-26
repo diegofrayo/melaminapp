@@ -40,8 +40,19 @@ export type SceneContent = {
 	objects: SceneObject[];
 };
 
+// Stock boards the pieces of the project are cut from (the "Tableros" modal), in millimeters
+export type BoardSettings = {
+	// Size along the board's grain
+	length: number;
+	width: number;
+	// Width of the saw cut, left between the pieces
+	kerf: number;
+};
+
 // Everything that is saved and exported
 export type SceneDocument = SceneContent & {
 	// Free text about the project (plain text). It's not part of the undo history.
 	notes: string;
+	// Not part of the undo history either
+	boardSettings: BoardSettings;
 };

@@ -1,5 +1,6 @@
+import { DEFAULT_BOARD_SETTINGS } from "../objects/board-settings";
 import { parseSceneFile } from "../objects/scene-file";
-import type { SceneDocument } from "../objects/scene-object.types";
+import type { BoardSettings, SceneDocument } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import {
 	beginTransaction,
@@ -25,21 +26,36 @@ export const sceneCommands = {
 	},
 
 	// Replaces the scene without an undo step, e.g. when restoring the autosaved scene on startup
-	restoreScene({ categories, groups, objects, notes }: SceneDocument): void {
+	restoreScene({ categories, groups, objects, notes, boardSettings }: SceneDocument): void {
 		clearHistory();
-		useEditorStore.setState({ categories, groups, objects, notes, selectedObjectIds: [] });
+		useEditorStore.setState({
+			categories,
+			groups,
+			objects,
+			notes,
+			boardSettings,
+			selectedObjectIds: [],
+		});
 	},
 
 	// Throws an error if the content is not a valid scene file. Importing can be undone, but the notes
-	// (replaced by the file's ones) are not part of the undo history.
+	// and the board settings (replaced by the file's ones) are not part of the undo history.
 	importSceneFile(content: string): void {
-		const { categories, groups, objects, notes } = parseSceneFile(content);
+		const { categories, groups, objects, notes, boardSettings } = parseSceneFile(content);
 
 		recordChange();
-		useEditorStore.setState({ categories, groups, objects, notes, selectedObjectIds: [] });
+		useEditorStore.setState({
+			categories,
+			groups,
+			objects,
+			notes,
+			boardSettings,
+			selectedObjectIds: [],
+		});
 	},
 
-	// Removes every object and the notes. Removing the objects can be undone, the notes can't.
+	// Removes every object and the notes, and resets the board settings. Removing the objects can be
+	// undone, the rest can't.
 	clearScene(): void {
 		recordChange();
 		useEditorStore.setState({
@@ -47,6 +63,7 @@ export const sceneCommands = {
 			groups: [],
 			objects: [],
 			notes: "",
+			boardSettings: DEFAULT_BOARD_SETTINGS,
 			selectedObjectIds: [],
 		});
 	},
@@ -54,5 +71,10 @@ export const sceneCommands = {
 	// Replaces the project notes. It's not an undo step.
 	setNotes(notes: string): void {
 		useEditorStore.setState({ notes });
+	},
+
+	// Changes the stock boards of the "Tableros" modal (size and saw kerf). It's not an undo step.
+	setBoardSettings(settings: Partial<BoardSettings>): void {
+		useEditorStore.setState((state) => ({ boardSettings: { ...state.boardSettings, ...settings } }));
 	},
 };

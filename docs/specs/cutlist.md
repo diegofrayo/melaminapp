@@ -71,4 +71,5 @@ The `Checkbox` primitive (`src/components/primitive/checkbox/`) wraps Base UI's 
 ## Extending
 
 - A new column: add a definition to `getColumnDefinitions` (`id`, `label`, `isNumeric`, `getValue`, and `target` if it's only for the modal or the exports), its label to `CutlistTableLabels.columns` and `cutlist.content.ts`, and to `CutlistRow` if it needs new data (plus `getPieceKey`/`mergeRows` if it should decide or combine merged pieces).
+- The "Tableros" modal (`boards-layout.md`) lays out the same rows (`getCutlistRows`, not grouped) and uses their `name` (the sheet name, not a column) on each piece, so a change to which pieces are listed changes both.
 - Another object type in the cutlist (e.g. shapes): widen `isVisibleWoodSheet` in `utils/cutlist.ts` and decide what the sheet-only columns (color, edges) show for it.

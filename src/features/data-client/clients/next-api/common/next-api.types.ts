@@ -12,4 +12,6 @@ export type GetCloudProjectSceneResponse = {
 	objects: unknown[];
 	// Missing when the API runs an older version
 	notes?: unknown;
+	// Missing when the API runs an older version
+	boardSettings?: unknown;
 };

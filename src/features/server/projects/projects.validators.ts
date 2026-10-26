@@ -45,9 +45,10 @@ export function parseProjectName(body: unknown): string {
 //       the file, and its object registry can't be imported on the server (it includes the 3D components).
 //       `categories` is missing in the files saved before v3, so it defaults to an empty list, and `notes`
 //       is missing in the files saved before the project notes existed, so it defaults to empty notes.
+//       `boardSettings` is kept only when it's an object; the editor fills in the missing defaults.
 export function parseProjectSceneFile(body: unknown): ProjectSceneFile {
 	if (isRecord(body) && body["app"] === "melaminapp") {
-		const { version, categories = [], groups, objects, notes } = body;
+		const { version, categories = [], groups, objects, notes, boardSettings } = body;
 		const hasValidShape =
 			typeof version === "number" &&
 			Array.isArray(categories) &&
@@ -62,6 +63,7 @@ export function parseProjectSceneFile(body: unknown): ProjectSceneFile {
 				groups,
 				objects,
 				notes: typeof notes === "string" ? notes : "",
+				...(isRecord(boardSettings) ? { boardSettings } : {}),
 			};
 		}
 	}

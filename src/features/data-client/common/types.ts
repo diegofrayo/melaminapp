@@ -1,4 +1,4 @@
-import type { SceneCategory, SceneGroup, SceneObject } from "~/features/editor-3d";
+import type { BoardSettings, SceneCategory, SceneGroup, SceneObject } from "~/features/editor-3d";
 
 // --- DOMAIN MODELS ---
 
@@ -8,6 +8,7 @@ export type SceneDraft = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
 	notes: string;
+	boardSettings: BoardSettings;
 	updatedAt: string;
 };
 
@@ -26,6 +27,7 @@ export type CloudProjectScene = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
 	notes: string;
+	boardSettings: BoardSettings;
 };
 
 export type User = {
@@ -40,6 +42,7 @@ export type SaveSceneDraftParams = {
 	groups: SceneGroup[];
 	objects: SceneObject[];
 	notes: string;
+	boardSettings: BoardSettings;
 };
 
 export type CreateCloudProjectParams = {

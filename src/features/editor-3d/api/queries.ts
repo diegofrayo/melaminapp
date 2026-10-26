@@ -121,9 +121,9 @@ export const editorQueries = {
 	},
 
 	getSceneDocument(): SceneDocument {
-		const { categories, groups, objects, notes } = useEditorStore.getState();
+		const { categories, groups, objects, notes, boardSettings } = useEditorStore.getState();
 
-		return { categories, groups, objects, notes };
+		return { categories, groups, objects, notes, boardSettings };
 	},
 
 	exportSceneFile(): string {
@@ -137,11 +137,12 @@ export const editorQueries = {
 				state.objects !== previousState.objects ||
 				state.groups !== previousState.groups ||
 				state.categories !== previousState.categories ||
-				state.notes !== previousState.notes;
+				state.notes !== previousState.notes ||
+				state.boardSettings !== previousState.boardSettings;
 
 			if (hasChanged) {
-				const { categories, groups, objects, notes } = state;
-				listener({ categories, groups, objects, notes });
+				const { categories, groups, objects, notes, boardSettings } = state;
+				listener({ categories, groups, objects, notes, boardSettings });
 			}
 		});
 	},

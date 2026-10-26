@@ -18,6 +18,7 @@ export {
 	useMeasurement,
 	useMeasurementResult,
 	useRenamingObjectId,
+	useSceneBoardSettings,
 	useSceneCategories,
 	useSceneGroups,
 	useSceneNotes,
@@ -39,7 +40,9 @@ export {
 export { getObjectsTree, type ObjectsTreeCategory } from "./objects/objects-tree";
 export { getFinishName } from "./objects/wood-sheet/wood-sheet.finishes";
 export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
+export { DEFAULT_BOARD_SETTINGS, MIN_BOARD_SIZE_MM } from "./objects/board-settings";
 export type {
+	BoardSettings,
 	SceneCategory,
 	SceneDocument,
 	SceneGroup,

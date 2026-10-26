@@ -6,6 +6,7 @@ import { Box, Button, Icon, InlineText, RenameInput, TextInput, Tooltip } from "
 import dataClient from "~/features/data-client";
 import {
 	editorQueries,
+	useSceneBoardSettings,
 	useSceneCategories,
 	useSceneGroups,
 	useSceneNotes,
@@ -286,10 +287,11 @@ function useSceneSnapshot(): string {
 	const groups = useSceneGroups();
 	const objects = useSceneObjects();
 	const notes = useSceneNotes();
+	const boardSettings = useSceneBoardSettings();
 
 	return useMemo(
-		() => serializeSceneDocument({ categories, groups, objects, notes }),
-		[categories, groups, objects, notes],
+		() => serializeSceneDocument({ categories, groups, objects, notes, boardSettings }),
+		[categories, groups, objects, notes, boardSettings],
 	);
 }
 

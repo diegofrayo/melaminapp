@@ -7,4 +7,6 @@ export type EditorPageProject = {
 	groups: unknown[];
 	objects: unknown[];
 	notes: string;
+	// `null` in the files saved before the "Tableros" modal existed
+	boardSettings: Record<string, unknown> | null;
 };

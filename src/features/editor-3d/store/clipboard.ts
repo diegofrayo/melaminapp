@@ -1,3 +1,4 @@
+import { DEFAULT_BOARD_SETTINGS } from "../objects/board-settings";
 import { createSceneFile, parseSceneFile } from "../objects/scene-file";
 import type { SceneContent } from "../objects/scene-object.types";
 
@@ -24,9 +25,12 @@ type SetClipboardContentParams = {
 
 // Returns the text to write to the system clipboard
 export function setClipboardContent({ document, sourceSceneId }: SetClipboardContentParams): string {
-	// NOTE: The project notes aren't copied, only the objects
+	// NOTE: The project notes and board settings aren't copied, only the objects
 	const text = JSON.stringify(
-		{ ...createSceneFile({ ...document, notes: "" }), sourceSceneId },
+		{
+			...createSceneFile({ ...document, notes: "", boardSettings: DEFAULT_BOARD_SETTINGS }),
+			sourceSceneId,
+		},
 		null,
 		2,
 	);

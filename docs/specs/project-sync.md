@@ -34,7 +34,7 @@ On a conflict the hook doesn't restore either version. It clears the current pro
 The modal:
 
 - **Can't be dismissed.** It's rendered with `visible` always `true`, and its `onCloseHandler` ignores Escape and backdrop clicks. It has no close button and goes away only when a version is kept (it unmounts when `sceneConflict` becomes `null`).
-- **Diff**: both scenes as pretty-printed JSON (`{ categories, groups, objects, notes }`, 2-space indent), diffed by line. The cloud version is on the left, the local one on the right. Removed lines followed by added lines share rows, so a changed value reads as one line per side. Unchanged stretches keep 3 lines of context next to each change, and the rest collapse into a "N líneas sin cambios" row. It's a single CSS grid in one scroll container, so both sides always scroll together, and long lines wrap.
+- **Diff**: both scenes as pretty-printed JSON (`{ categories, groups, objects, notes, boardSettings }`, 2-space indent), diffed by line. The cloud version is on the left, the local one on the right. Removed lines followed by added lines share rows, so a changed value reads as one line per side. Unchanged stretches keep 3 lines of context next to each change, and the rest collapse into a "N líneas sin cambios" row. It's a single CSS grid in one scroll container, so both sides always scroll together, and long lines wrap.
 - **Buttons**: "Mantener la versión de la nube" and "Mantener la versión de este navegador". Both are disabled while a choice is being saved, and the clicked one reads "Guardando…". If the save fails, the modal stays open with an inline error, and either choice can be tried again.
 
 `keepSceneVersion(version)` makes both copies equal before opening the project:
@@ -47,6 +47,8 @@ Then it calls the pending restore: `setCurrentProject` with the kept scene (so t
 ## Project notes
 
 The project notes (`MLM-45`, see "Bottom toolbar" in `editor-layout.md`) are part of the `SceneDocument` (`notes: string`), so they follow the same paths as the objects: the draft autosave (`subscribeToScene` also fires when the notes change), `serializeSceneDocument` (saving notes marks the project as having unsaved changes), the cloud save and autosave (`exportSceneFile` includes them), the loader and `GET /api/projects/<id>/scene` (which default them to `""`), and the conflict diff.
+
+The board settings of the "Tableros" modal (`MLM-56`, `boardSettings`, see `boards-layout.md`) take the same paths as the notes: `subscribeToScene` fires when they change, `serializeSceneDocument` includes them (changing them marks the project as having unsaved changes), and the loader and `GET /api/projects/<id>/scene` return them as stored (`null` when missing; the editor fills in the defaults with `parseSceneDocument`). On the server, `parseProjectSceneFile` keeps `boardSettings` only when it's an object, without checking its fields.
 
 ## Invariants
 
