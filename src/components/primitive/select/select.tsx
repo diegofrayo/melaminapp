@@ -80,8 +80,11 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 		),
 		icon: cn("flex items-center text-inherit", selectStyles.icon),
 		value: cn("truncate", selectStyles.value),
+		// NOTE: The z-index goes on the positioner (the positioned element), so the popup also opens above
+		//       a modal (`z-50`, rendered before it)
+		positioner: cn("z-50"),
 		popup: cn(
-			"z-50 max-h-[min(var(--available-height),20rem)] w-(--anchor-width) overflow-y-auto border",
+			"max-h-[min(var(--available-height),20rem)] w-(--anchor-width) overflow-y-auto border",
 			selectStyles.popup,
 		),
 	};
@@ -124,6 +127,7 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 
 				<SelectPrimitive.Portal>
 					<SelectPrimitive.Positioner
+						className={classes.positioner}
 						side="bottom"
 						align="start"
 						sideOffset={4}

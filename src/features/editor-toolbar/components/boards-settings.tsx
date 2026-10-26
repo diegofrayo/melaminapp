@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, NumberInput, Select } from "~/components/primitive";
+import { Box, InlineText, NumberInput, Select } from "~/components/primitive";
 import {
 	editorCommands,
 	MIN_BOARD_SIZE_MM,
@@ -46,8 +46,8 @@ function BoardsSettings(): React.ReactElement {
 
 	// --- STYLES ---
 	const classes = {
-		selectContainer: "flex w-52 flex-col gap-1",
-		selectLabel: "mb-0 text-xs font-normal text-neutral-500",
+		selectContainer: "flex w-52 flex-col",
+		selectLabel: "text-xs text-neutral-500",
 		selectTrigger:
 			"h-8 rounded-md border border-neutral-300 bg-white px-2 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none",
 		selectItem: "text-sm",
@@ -81,26 +81,37 @@ function BoardsSettings(): React.ReactElement {
 
 	return (
 		<Box className="flex items-start gap-3">
-			<Select
-				className={classes.selectTrigger}
-				componentProps={{ label: content.settings.size.value }}
-				containerProps={{ className: classes.selectContainer }}
-				formattedValue={selectedSizeLabel}
-				id={sizeSelectId}
-				labelProps={{ className: classes.selectLabel }}
-				value={sizeValue}
-				onValueChange={handleSizeChange}
-			>
-				{sizeOptions.map((option) => (
-					<Select.Item
-						key={option.value}
-						className={classes.selectItem}
-						value={option.value}
+			{/* NOTE: Same structure as the `NumberInput` labels (a span wrapping the label, then the control
+			          with `mt-1`), so the select lines up with the inputs next to it */}
+			<Box className={classes.selectContainer}>
+				<InlineText>
+					<label
+						className={classes.selectLabel}
+						htmlFor={sizeSelectId}
 					>
-						{option.label}
-					</Select.Item>
-				))}
-			</Select>
+						{content.settings.size}
+					</label>
+				</InlineText>
+				<Box className="mt-1">
+					<Select
+						className={classes.selectTrigger}
+						formattedValue={selectedSizeLabel}
+						id={sizeSelectId}
+						value={sizeValue}
+						onValueChange={handleSizeChange}
+					>
+						{sizeOptions.map((option) => (
+							<Select.Item
+								key={option.value}
+								className={classes.selectItem}
+								value={option.value}
+							>
+								{option.label}
+							</Select.Item>
+						))}
+					</Select>
+				</Box>
+			</Box>
 			{sizeValue === CUSTOM_SIZE_VALUE && (
 				<>
 					<Box className={classes.numberInput}>

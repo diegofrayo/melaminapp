@@ -122,3 +122,13 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. In P1, copy the sheet. In P2, paste it and open "Tableros".
 - **Expected**: Step 1: P2 still uses "2800 × 2070 mm"; only the sheet was pasted.
+
+## TC-boards-15: Settings controls line up and the size options open (regression)
+
+- **Preconditions**: a scene with one wood sheet.
+- **Steps**:
+  1. Open "Tableros" and look at "Tamaño del tablero" and "Corte de sierra".
+  2. Choose "Personalizado" and look at the four controls.
+  3. Click the "Tamaño del tablero" select, then click its label.
+  4. Select a wood sheet and open the "Dirección de la veta" select in the inspector.
+- **Expected**: Step 1: both labels are on the same line and both boxes have the same height, with their tops and bottoms aligned. Step 2: "Largo", "Ancho" and "Corte de sierra" line up with the select the same way. Step 3: the list of sizes opens above the modal, below the select, and every option can be clicked; clicking the label focuses the select. Step 4: its options still open as before.
