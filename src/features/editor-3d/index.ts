@@ -36,6 +36,7 @@ export {
 	getObjectDefinitions,
 	isGuideObject,
 } from "./objects/registry";
+export { getObjectsTree, type ObjectsTreeCategory } from "./objects/objects-tree";
 export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
 export type {
 	SceneCategory,
@@ -44,5 +45,6 @@ export type {
 	SceneObject,
 	SceneObjectType,
 } from "./objects/scene-object.types";
+export type { GrainDirection, SheetEdge, WoodSheetObject } from "./objects/wood-sheet/wood-sheet.types";
 export { default as EditorCanvas } from "./scene/editor-canvas";
 export { EDITOR_SHORTCUTS_LIST } from "./shortcuts/editor-shortcuts-list";

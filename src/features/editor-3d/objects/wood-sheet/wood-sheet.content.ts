@@ -33,6 +33,8 @@ const woodSheetContent = {
 			right: t({ es: "Derecho" }),
 		},
 		textured: t({ es: "Con textura" }),
+		notes: t({ es: "Notas" }),
+		notesPlaceholder: t({ es: "Notas para el corte de esta pieza…" }),
 		edgeGrainDirections: {
 			lengthwise: t({ es: "A lo largo" }),
 			crosswise: t({ es: "A lo ancho" }),

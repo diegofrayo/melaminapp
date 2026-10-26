@@ -44,6 +44,7 @@ function createWoodSheetProps(): WoodSheetProps {
 			right: createEdgeFinish(),
 			top: createEdgeFinish(),
 		},
+		notes: "",
 	};
 }
 

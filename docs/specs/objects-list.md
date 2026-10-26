@@ -56,7 +56,7 @@ The editor store has a `sceneId` (not part of the document, the history or the f
 
 Files under `src/features/editor-panel/`:
 
-- `utils/get-objects-tree.ts`: builds `{ categories: [{ category, groups, objects }], groups, objects }` from the scene arrays.
+- `getObjectsTree` (`src/features/editor-3d/objects/objects-tree.ts`, exported from `~/features/editor-3d` so the cutlist follows the same order): builds `{ categories: [{ category, groups, objects }], groups, objects }` from the scene arrays.
 - `components/scene-objects-list.tsx`: renders categories, then root groups, then root objects; owns the expansion state, the reveal on selection and the root drop zone. The "Nueva categoría" button goes in the section header (`PanelSection`'s `actions` slot).
 - `components/category-list-item.tsx`: drag handle, `CollapseToggle`, folder icon + name (click toggles after `NAME_CLICK_TOGGLE_DELAY_MS` (250 ms), so a double click cancels it and renames with `CategoryRenameInput` without flashing the contents; the chevron toggles immediately), `DeleteCategoryButton`; then its groups and ungrouped objects, indented, or an "empty category" hint.
 - `components/group-list-item.tsx`: like before plus a `CollapseToggle`; its name still selects the group. `object-list-item.tsx` is shared by every object row.

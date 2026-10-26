@@ -2,6 +2,7 @@ import { Box } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
 import WoodSheetInspector from "./wood-sheet.inspector";
+import WoodSheetNotesField from "./wood-sheet.notes-field";
 import { GrainDirectionSelect, WoodSheetEdgesFields } from "./wood-sheet.texture-fields";
 import type { GrainDirection, WoodSheetObject, WoodSheetProps } from "./wood-sheet.types";
 
@@ -11,7 +12,7 @@ function TexturedWoodSheetInspector({
 	onPropsChange,
 }: ObjectInspectorProps<WoodSheetObject>): React.ReactElement {
 	// --- COMPUTED STATES ---
-	const { edges, grainDirection } = object.props;
+	const { edges, grainDirection, notes } = object.props;
 
 	// --- HANDLERS ---
 	function handleGrainDirectionChange(value: GrainDirection): void {
@@ -20,6 +21,10 @@ function TexturedWoodSheetInspector({
 
 	function handleEdgesChange(value: WoodSheetProps["edges"]): void {
 		onPropsChange({ edges: value });
+	}
+
+	function handleNotesChange(value: string): void {
+		onPropsChange({ notes: value });
 	}
 
 	return (
@@ -35,6 +40,10 @@ function TexturedWoodSheetInspector({
 			<WoodSheetEdgesFields
 				edges={edges}
 				onEdgesChange={handleEdgesChange}
+			/>
+			<WoodSheetNotesField
+				value={notes}
+				onValueChange={handleNotesChange}
 			/>
 		</Box>
 	);

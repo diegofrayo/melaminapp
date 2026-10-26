@@ -7,6 +7,7 @@ import { Button, Icon, Paragraph } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectCategoryId,
+	getObjectsTree,
 	useSceneCategories,
 	useSceneGroups,
 	useSceneObjects,
@@ -19,7 +20,6 @@ import {
 
 import { useListDropZone } from "../hooks/use-list-drop-zone";
 import { useObjectsListExpansion } from "../hooks/use-objects-list-expansion";
-import { getObjectsTree } from "../utils/get-objects-tree";
 import type { DraggedListItem } from "../utils/list-drag-state";
 import {
 	CATEGORIZABLE_LIST_IDS,

@@ -15,6 +15,7 @@ import {
 } from "~/features/editor-3d";
 
 import { downloadTextFile } from "../utils/download-text-file";
+import { getExportFileName } from "../utils/get-export-file-name";
 import ToolbarButton from "./toolbar-button";
 
 // Undo and redo
@@ -237,13 +238,4 @@ export function FileActions({
 			/>
 		</>
 	);
-}
-
-// --- UTILS ---
-
-// NOTE: Scenes not saved as a project yet have no name, so they are exported with the current date
-function getExportFileName(name: string | undefined): string {
-	const safeName = name?.replace(/[\\/:*?"<>|]/g, "-").trim() ?? "";
-
-	return safeName === "" ? `melaminapp-${new Date().toISOString().slice(0, 10)}` : safeName;
 }

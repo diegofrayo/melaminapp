@@ -29,6 +29,9 @@ export type WoodSheetEdgeFinish = {
 export type WoodSheetProps = SheetLikeProps & {
 	grainDirection: GrainDirection;
 	edges: Record<SheetEdge, WoodSheetEdgeFinish>;
+
+	// Free text about the piece (plain text), shown in the cutlist
+	notes: string;
 };
 
 export type WoodSheetObject = SceneObjectBase<"wood-sheet", WoodSheetProps>;

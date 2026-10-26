@@ -24,6 +24,7 @@ edges: Record<"top" | "bottom" | "left" | "right", {
 	isTextured: boolean;                      // default false (plain finish color)
 	grainDirection: "lengthwise" | "crosswise"; // default "lengthwise"
 }>;
+notes: string;                                // default "" (plain text, shown in the cutlist)
 ```
 
 `edges` is always replaced as a whole (the commands shallow-merge props), so `WoodSheetEdgesFields` sends a new full object on every change.
@@ -52,14 +53,14 @@ Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the unrotat
 
 ## Inspectors and history
 
-- Single sheet: the shared fields, then "Dirección de la veta" and the "Cantos" section (per edge: a "Con textura" toggle button with `aria-pressed`, and the edge's direction select only while textured).
-- Several wood sheets (the multiple inspector only shows when every selected object has the same type): the shared fields plus the face direction select, empty when the sheets differ. No per-edge controls.
+- Single sheet: the shared fields, then "Dirección de la veta", the "Cantos" section (per edge: a "Con textura" toggle button with `aria-pressed`, and the edge's direction select only while textured) and "Notas" (`wood-sheet.notes-field.tsx`, a native resizable `<textarea>` since there's no textarea primitive; each keystroke calls `onPropsChange({ notes })`, and consecutive keystrokes coalesce into one undo step). The notes and the "Con textura" edges feed the cutlist (`docs/specs/cutlist.md`), where a textured edge shows as "Sí" in its canto column.
+- Several wood sheets (the multiple inspector only shows when every selected object has the same type): the shared fields plus the face direction select, empty when the sheets differ. No per-edge controls and no notes.
 - Edits go through `onPropsChange` → `editorCommands.updateObjectProps` / `updateObjectsProps`, which call `recordChange()`: one undo step per change (rapid changes to the same prop within the coalesce window merge into one, like any other prop edit).
 - Rails and shapes keep the shared inspectors and the plain component.
 
 ## Compatibility
 
-`parseWoodSheetProps` (`wood-sheet.parse-props.ts`, the sheet's `parseProps`; see `docs/specs/scene-file.md`) gives each missing or invalid prop its `createProps()` default, edge by edge, so scene files, drafts and cloud projects saved before textures existed load with vertical grain and plain edges, and a malformed `edges` (e.g. `{}`) or `grainDirection` doesn't break the sheet. No `SCENE_FILE_VERSION` bump.
+`parseWoodSheetProps` (`wood-sheet.parse-props.ts`, the sheet's `parseProps`; see `docs/specs/scene-file.md`) gives each missing or invalid prop its `createProps()` default, edge by edge, so scene files, drafts and cloud projects saved before textures (or notes, `MLM-52`) existed load with vertical grain, plain edges and empty notes, and a malformed `edges` (e.g. `{}`) or `grainDirection` doesn't break the sheet. No `SCENE_FILE_VERSION` bump.
 
 ## Texture asset
 
