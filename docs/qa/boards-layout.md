@@ -19,7 +19,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros".
   2. Hover the piece.
-- **Expected**: Step 1: "Tableros necesarios: 1"; a group "Blanco · 15 mm" with "1 tablero · 4 % aprovechado"; "Tablero 1 · 1 pieza" and a grey board about 1.35 times as wide as it's tall, with a light blue piece in its top left corner, about a fifth of the board's length wide, reading "600 × 400" and "Lateral". Step 2: a tooltip reads "BLANCO - LATERAL (600 × 400 mm)" (the cutlist description, then the size).
+- **Expected**: Step 1: "Tableros necesarios: 1"; a group "Blanco · 15 mm" with "1 tablero · 4 % aprovechado"; "Tablero 1 · 1 pieza" and a grey board about 1.35 times as wide as it's tall, with a piece in its top left corner, about a fifth of the board's length wide, with the white wood texture and a light chip reading "600 × 400" and "Lateral". Step 2: a tooltip reads "BLANCO - LATERAL (600 × 400 mm)" (the cutlist description, then the size).
 
 ## TC-boards-03: Grain decides how a piece lies
 
@@ -132,3 +132,15 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Click the "Tamaño del tablero" select, then click its label.
   4. Select a wood sheet and open the "Dirección de la veta" select in the inspector.
 - **Expected**: Step 1: both labels are on the same line and both boxes have the same height, with their tops and bottoms aligned. Step 2: "Largo", "Ancho" and "Corte de sierra" line up with the select the same way. Step 3: the list of sizes opens above the modal, below the select, and every option can be clicked; clicking the label focuses the select. Step 4: its options still open as before.
+
+## TC-boards-16: Pieces show the wood texture of their finish
+
+- **Preconditions**: four 600 × 400 mm sheets with the finishes "Blanco", "Roble natural", "Nogal" and "Negro"; the first two with grain Horizontal, the last two Vertical. A fifth "Roble natural" sheet of 2000 × 400 mm, grain Horizontal.
+- **Steps**:
+  1. Look at the sheets in the 3D view, then open "Tableros".
+  2. Compare each piece with its sheet in the 3D view.
+  3. Look at the grain of every piece.
+  4. Look at the labels of the "Nogal" and "Negro" pieces.
+  5. Hover a piece.
+  6. Make the modal narrower by shrinking the browser window to 1280 px wide, then back.
+- **Expected**: Step 2: each piece has the wood grain tinted with its finish color, like the 3D sheet: light grain on "Blanco", warm brown on "Roble natural", dark brown on "Nogal", nearly black on "Negro" (no flat light blue pieces anymore). Step 3: on every piece, vertical grain ones included, the grain lines run horizontally (along the board's length); the 2000 mm piece shows about 3 repeats of the grain pattern along its length, the 600 mm ones about one; the grain isn't stretched or squashed. Step 4: the size and name are dark text on a light, slightly translucent chip, readable on the dark finishes. Step 5: the piece gets a blue outline and the tooltip shows its description. Step 6: the texture scales with the board, with no gaps or seams inside a piece.
