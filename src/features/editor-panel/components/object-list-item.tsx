@@ -14,6 +14,7 @@ import {
 
 import { useSortableListItem } from "../hooks/use-sortable-list-item";
 import { isToggleClick } from "../utils/is-toggle-click";
+import CutlistExcludedMark from "./cutlist-excluded-mark";
 import DragHandle from "./drag-handle";
 import DropIndicator from "./drop-indicator";
 import ListItemLabel from "./list-item-label";
@@ -43,6 +44,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 	// --- COMPUTED STATES ---
 	const { icon } = getObjectDefinition(object.type);
 	const isRenaming = renamingObjectId === object.id;
+	const isExcludedFromCutlist = object.type === "wood-sheet" && object.props.isExcludedFromCutlist;
 
 	// --- STYLES ---
 	const classes = {
@@ -109,6 +111,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 					/>
 				</Button>
 			)}
+			{isExcludedFromCutlist && <CutlistExcludedMark />}
 			<VisibilityToggle
 				isHidden={object.isHidden}
 				label={object.name}

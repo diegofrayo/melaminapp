@@ -4,10 +4,9 @@ import { useIntlayer } from "next-intlayer";
 import cn from "@diegofrayo-pkg/cn";
 
 import { Box, Button, Paragraph } from "~/components/primitive";
-import { editorCommands, type ListDropPosition } from "~/features/editor-3d";
+import { editorCommands, type ListDropPosition, type ObjectsTreeCategory } from "~/features/editor-3d";
 
 import { useSortableListItem } from "../hooks/use-sortable-list-item";
-import type { ObjectsTreeCategory } from "../utils/get-objects-tree";
 import type { DraggedListItem } from "../utils/list-drag-state";
 import {
 	CATEGORIZABLE_LIST_IDS,

@@ -1,3 +1,4 @@
+import type { SceneGroup } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { getObjectCategoryId } from "./category-utils";
@@ -21,10 +22,11 @@ export const groupCommands = {
 				.map((object) => getObjectCategoryId({ groups, object })),
 		);
 		const [sharedCategoryId = null] = categoryIds.size === 1 ? categoryIds : [];
-		const newGroup = {
+		const newGroup: SceneGroup = {
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: GROUP_LABEL, usedNames: groups.map(({ name }) => name) }),
 			categoryId: sharedCategoryId,
+			isExcludedFromCutlist: false,
 		};
 		const newObjects = objects.map((object) =>
 			objectIds.includes(object.id) ? { ...object, groupId: newGroup.id, categoryId: null } : object,
@@ -65,5 +67,19 @@ export const groupCommands = {
 		useEditorStore.setState((state) => ({
 			groups: state.groups.map((group) => (group.id === groupId ? { ...group, name } : group)),
 		}));
+	},
+
+	// Leaves every object of the group out of the cutlist, or brings back the ones that aren't left out
+	// on their own
+	setGroupExcludedFromCutlist(groupId: string, isExcludedFromCutlist: boolean): void {
+		const { groups } = useEditorStore.getState();
+		const group = groups.find(({ id }) => id === groupId);
+
+		if (group === undefined || group.isExcludedFromCutlist === isExcludedFromCutlist) return;
+
+		recordChange();
+		useEditorStore.setState({
+			groups: groups.map((item) => (item.id === groupId ? { ...item, isExcludedFromCutlist } : item)),
+		});
 	},
 };

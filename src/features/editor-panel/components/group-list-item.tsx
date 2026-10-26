@@ -15,6 +15,7 @@ import { useSortableListItem } from "../hooks/use-sortable-list-item";
 import { isToggleClick } from "../utils/is-toggle-click";
 import { OBJECTS_LIST_IDS } from "../utils/objects-list-ids";
 import CollapseToggle from "./collapse-toggle";
+import CutlistExcludedMark from "./cutlist-excluded-mark";
 import DragHandle from "./drag-handle";
 import DropIndicator from "./drop-indicator";
 import ListItemLabel from "./list-item-label";
@@ -138,6 +139,7 @@ function GroupListItem({
 						/>
 					</Button>
 				)}
+				{group.isExcludedFromCutlist && <CutlistExcludedMark />}
 				<VisibilityToggle
 					isHidden={isHidden}
 					label={group.name}

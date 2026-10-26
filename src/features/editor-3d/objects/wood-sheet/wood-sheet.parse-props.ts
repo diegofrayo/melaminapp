@@ -49,6 +49,11 @@ export function parseWoodSheetProps({
 			right: parseEdge("right"),
 			top: parseEdge("top"),
 		},
+		notes: parseStringProp({ fallback: defaults.notes, value: props["notes"] }),
+		isExcludedFromCutlist: parseBooleanProp({
+			fallback: defaults.isExcludedFromCutlist,
+			value: props["isExcludedFromCutlist"],
+		}),
 	};
 }
 

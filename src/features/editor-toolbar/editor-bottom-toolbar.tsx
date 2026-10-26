@@ -5,14 +5,21 @@ import { useIntlayer } from "next-intlayer";
 import { Box } from "~/components/primitive";
 import { editorCommands, useMeasurement, usePlacement } from "~/features/editor-3d";
 
+import CutlistButton from "./components/cutlist-button";
 import DistanceInput from "./components/distance-input";
 import ProjectNotesButton from "./components/project-notes-button";
 
+type EditorBottomToolbarProps = {
+	// Optional props
+	// NOTE: Project name, used to name the downloaded cutlist CSV
+	exportFileName?: string;
+};
+
 // Bottom bar of the editor page, always shown under the 3D view. At its start it has the "Notas" button
-// (the project notes modal). At its end it shows the input to type a
+// (the project notes modal) and the "Lista de cortes" button (the cutlist modal). At its end it shows the input to type a
 // distance in millimeters while a measurement of the "Medir" tool is in progress, or the length while a
 // measuring tape being placed has its start
-function EditorBottomToolbar(): React.ReactElement {
+function EditorBottomToolbar({ exportFileName }: EditorBottomToolbarProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-bottom-toolbar");
 	const measurement = useMeasurement();
@@ -53,6 +60,7 @@ function EditorBottomToolbar(): React.ReactElement {
 			role="toolbar"
 		>
 			<ProjectNotesButton />
+			<CutlistButton {...(exportFileName === undefined ? {} : { exportFileName })} />
 			<Box className="min-w-4 flex-1" />
 			{/* NOTE: They mount with each new measurement or tape, so their text starts empty and they get the
 			          focus */}

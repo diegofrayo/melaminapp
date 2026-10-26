@@ -14,6 +14,7 @@ import {
 	type Vector3,
 } from "~/features/editor-3d";
 
+import GroupCutlistSection from "./group-cutlist-section";
 import InspectorHeader from "./inspector-header";
 import PanelSection from "./panel-section";
 import PositionFields from "./position-fields";
@@ -44,6 +45,8 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 		(type) => getObjectDefinition(type).MultipleInspector !== undefined,
 	);
 	const hasEditableObjects = editableObjects.length > 0;
+	// NOTE: Only wood sheets go in the cutlist, so groups without any don't show the section
+	const hasCutlistSection = group !== undefined && objects.some(({ type }) => type === "wood-sheet");
 
 	return (
 		<>
@@ -66,6 +69,7 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 				</PanelSection>
 			)}
 			{hasEditableObjects && <ObjectsTransformSections objects={editableObjects} />}
+			{hasCutlistSection && <GroupCutlistSection group={group} />}
 			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
 					areHidden={objects.every((object) => object.isHidden)}

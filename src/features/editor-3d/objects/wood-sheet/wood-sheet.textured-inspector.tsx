@@ -1,7 +1,10 @@
-import { Box } from "~/components/primitive";
+import { useIntlayer } from "next-intlayer";
+
+import { Box, Checkbox } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
 import WoodSheetInspector from "./wood-sheet.inspector";
+import WoodSheetNotesField from "./wood-sheet.notes-field";
 import { GrainDirectionSelect, WoodSheetEdgesFields } from "./wood-sheet.texture-fields";
 import type { GrainDirection, WoodSheetObject, WoodSheetProps } from "./wood-sheet.types";
 
@@ -10,8 +13,11 @@ function TexturedWoodSheetInspector({
 	object,
 	onPropsChange,
 }: ObjectInspectorProps<WoodSheetObject>): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("wood-sheet");
+
 	// --- COMPUTED STATES ---
-	const { edges, grainDirection } = object.props;
+	const { edges, grainDirection, isExcludedFromCutlist, notes } = object.props;
 
 	// --- HANDLERS ---
 	function handleGrainDirectionChange(value: GrainDirection): void {
@@ -20,6 +26,14 @@ function TexturedWoodSheetInspector({
 
 	function handleEdgesChange(value: WoodSheetProps["edges"]): void {
 		onPropsChange({ edges: value });
+	}
+
+	function handleNotesChange(value: string): void {
+		onPropsChange({ notes: value });
+	}
+
+	function handleIncludeInCutlistChange(checked: boolean): void {
+		onPropsChange({ isExcludedFromCutlist: !checked });
 	}
 
 	return (
@@ -35,6 +49,15 @@ function TexturedWoodSheetInspector({
 			<WoodSheetEdgesFields
 				edges={edges}
 				onEdgesChange={handleEdgesChange}
+			/>
+			<WoodSheetNotesField
+				value={notes}
+				onValueChange={handleNotesChange}
+			/>
+			<Checkbox
+				checked={!isExcludedFromCutlist}
+				label={content.includeInCutlist.value}
+				onCheckedChange={handleIncludeInCutlistChange}
 			/>
 		</Box>
 	);

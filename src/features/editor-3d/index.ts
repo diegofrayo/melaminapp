@@ -26,7 +26,7 @@ export {
 	useSelection,
 } from "./api";
 export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
-export { getUnionBox } from "./core/bounds";
+export { getAxisMapping, getUnionBox } from "./core/bounds";
 export { GUIDE_LINE_MOVABLE_AXES } from "./objects/guide-line/guide-line.constants";
 export { formatCentimeters, formatMeasurementDistance } from "./core/units";
 export {
@@ -36,6 +36,8 @@ export {
 	getObjectDefinitions,
 	isGuideObject,
 } from "./objects/registry";
+export { getObjectsTree, type ObjectsTreeCategory } from "./objects/objects-tree";
+export { getFinishName } from "./objects/wood-sheet/wood-sheet.finishes";
 export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
 export type {
 	SceneCategory,
@@ -44,5 +46,6 @@ export type {
 	SceneObject,
 	SceneObjectType,
 } from "./objects/scene-object.types";
+export type { GrainDirection, SheetEdge, WoodSheetObject } from "./objects/wood-sheet/wood-sheet.types";
 export { default as EditorCanvas } from "./scene/editor-canvas";
 export { EDITOR_SHORTCUTS_LIST } from "./shortcuts/editor-shortcuts-list";

@@ -114,7 +114,14 @@ function parseGroups(value: unknown): SceneGroup[] {
 
 	return value.flatMap((item): SceneGroup[] =>
 		isRecord(item) && typeof item["id"] === "string" && typeof item["name"] === "string"
-			? [{ id: item["id"], name: item["name"], categoryId: parseCategoryId(item["categoryId"]) }]
+			? [
+					{
+						id: item["id"],
+						name: item["name"],
+						categoryId: parseCategoryId(item["categoryId"]),
+						isExcludedFromCutlist: item["isExcludedFromCutlist"] === true,
+					},
+				]
 			: [],
 	);
 }

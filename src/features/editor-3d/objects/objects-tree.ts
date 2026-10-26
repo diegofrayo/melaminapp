@@ -1,4 +1,4 @@
-import type { SceneCategory, SceneGroup, SceneObject } from "~/features/editor-3d";
+import type { SceneCategory, SceneGroup, SceneObject } from "./scene-object.types";
 
 type ObjectsTreeGroup = {
 	group: SceneGroup;
@@ -27,7 +27,7 @@ type GetObjectsTreeReturn = {
 	objects: SceneObject[];
 };
 
-// Tree shown by the objects list: categories with their groups and ungrouped objects, then the groups
+// Tree shown by the objects list (and followed by the cutlist): categories with their groups and ungrouped objects, then the groups
 // and ungrouped objects without a category. Inside each container the items keep the order of the
 // scene arrays, which is the order the user gave them by dragging.
 export function getObjectsTree({

@@ -56,7 +56,7 @@ The editor store has a `sceneId` (not part of the document, the history or the f
 
 Files under `src/features/editor-panel/`:
 
-- `utils/get-objects-tree.ts`: builds `{ categories: [{ category, groups, objects }], groups, objects }` from the scene arrays.
+- `getObjectsTree` (`src/features/editor-3d/objects/objects-tree.ts`, exported from `~/features/editor-3d` so the cutlist follows the same order): builds `{ categories: [{ category, groups, objects }], groups, objects }` from the scene arrays.
 - `components/scene-objects-list.tsx`: renders categories, then root groups, then root objects; owns the expansion state, the reveal on selection and the root drop zone. The "Nueva categoría" button goes in the section header (`PanelSection`'s `actions` slot).
 - `components/category-list-item.tsx`: drag handle, `CollapseToggle`, folder icon + name (click toggles after `NAME_CLICK_TOGGLE_DELAY_MS` (250 ms), so a double click cancels it and renames with `CategoryRenameInput` without flashing the contents; the chevron toggles immediately), `DeleteCategoryButton`; then its groups and ungrouped objects, indented, or an "empty category" hint.
 - `components/group-list-item.tsx`: like before plus a `CollapseToggle`; its name still selects the group. `object-list-item.tsx` is shared by every object row.
@@ -91,3 +91,4 @@ Drags an item doesn't accept aren't handled, so they bubble to the parent: a cat
 - A new drop zone that should take the whole selection passes `acceptsSelectionDrags: true` to `useListDropZone` and calls `moveDraggedItemToCategory` on drop.
 - A new command that creates groups or objects must set `categoryId` following the invariants (grouped objects `null`).
 - Category-level actions (hide all, select contents) would go in `category-list-item.tsx`, using the tree's `groups`/`objects`.
+- Row marks: object and group rows show `CutlistExcludedMark` (before the visibility button) when their own `isExcludedFromCutlist` is on (see `cutlist.md`). Other per-row marks go in the same spot.

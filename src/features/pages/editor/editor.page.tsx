@@ -78,7 +78,7 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 					className="relative grid min-w-0 grid-rows-[minmax(0,1fr)_auto]"
 				>
 					<EditorCanvas />
-					<EditorBottomToolbar />
+					<EditorBottomToolbar {...(projectName === undefined ? {} : { exportFileName: projectName })} />
 				</section>
 				<EditorPanel />
 			</div>
