@@ -171,3 +171,14 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes".
   2. Click "Copiar" and paste into a spreadsheet.
 - **Expected**: Step 1: the descriptions read S1 `ESTRUCTURA - ROBLE NATURAL - LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `REPISA - BLANCO - L1`; S3 `PUERTAS - NEGRO - PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (only the first ":" splits; the notes are on one line); S4 `FONDO - GRIS PERLA` (no empty parts). The edge columns still read B1, B2, A1, A2. Step 2: the same descriptions in the Descripción column.
+
+## TC-cutlist-19: Rotated sheets (Base and Altura follow the scene)
+
+- **Preconditions**: one wood sheet, width ("Ancho") 600, height ("Alto") 400, thickness 15, "Con textura" on its own left edge only, named "Prueba".
+- **Steps**:
+  1. Open "Lista de cortes" (no rotation).
+  2. Rotate the sheet 90° in Z (it stands, 400 wide and 600 tall in the scene) and open the cutlist.
+  3. Reset the rotation, rotate 90° in Y (side panel: 600 deep, 400 tall) and open the cutlist.
+  4. Reset the rotation, rotate 90° in X and then 90° in Z (lying flat: 400 along X, 600 along Z) and open the cutlist.
+  5. Look at the inspector's "Ancho" and "Alto" fields.
+- **Expected**: Step 1: Base 600, Altura 400, B1 "Sí", A1 "No"; description ends in "L1". Step 2: Base 400, Altura 600; the textured edge moves to A1 ("Sí"), B1 "No"; description ends in "A1". Step 3: Base 600, Altura 400, B1 "Sí". Step 4: Base 400, Altura 600, A1 "Sí" (the bug: before the fix it showed Base 600, Altura 400). Step 5: the inspector still shows Ancho 600 and Alto 400 (unchanged by the rotation).

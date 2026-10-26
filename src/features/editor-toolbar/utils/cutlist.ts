@@ -10,13 +10,15 @@ import {
 } from "~/features/editor-3d";
 
 import { getCutlistDescription } from "./cutlist-description";
+import { orientSheet } from "./cutlist-orientation";
 
 // Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet), labelled
 // B1, B2, A1 and A2
 const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies readonly SheetEdge[];
 
 // One piece to cut (a visible wood sheet), or several identical ones merged by `groupCutlistRows`.
-// Sizes in millimeters.
+// Sizes in millimeters. Sizes, edges and grain are oriented as the sheet is placed in the scene (see
+// `orientSheet`), not as the sheet's own unrotated width/height.
 export type CutlistRow = {
 	// Id of the (first) sheet, used as the row key
 	id: string;
@@ -24,13 +26,15 @@ export type CutlistRow = {
 	description: string;
 	quantity: number;
 	color: string;
+	// Base and Altura
 	width: number;
 	height: number;
 	// NOTE: Not columns, but pieces of different thickness or grain direction are never merged
 	thickness: number;
 	grainDirection: GrainDirection;
 
-	// Whether each edge has a textured finish ("Con textura"), shown as an edge band in the cutlist
+	// Whether each edge has a textured finish ("Con textura"), shown as an edge band in the cutlist.
+	// `top`/`bottom` run along Base (A1/A2) and `left`/`right` along Altura (B1/B2)
 	edges: Record<SheetEdge, boolean>;
 };
 
@@ -219,20 +223,26 @@ function isExcludedFromCutlist({ excludedGroupIds, object }: IsExcludedFromCutli
 }
 
 function toCutlistRow(object: WoodSheetObject): CutlistRow {
-	const { color, grainDirection, height, notes, thickness, width } = object.props;
-	const edges = {
-		bottom: object.props.edges.bottom.isTextured,
-		left: object.props.edges.left.isTextured,
-		right: object.props.edges.right.isTextured,
-		top: object.props.edges.top.isTextured,
-	};
+	const { color, notes, thickness } = object.props;
+	const { base, edges, grainDirection, height } = orientSheet({
+		edges: {
+			bottom: object.props.edges.bottom.isTextured,
+			left: object.props.edges.left.isTextured,
+			right: object.props.edges.right.isTextured,
+			top: object.props.edges.top.isTextured,
+		},
+		grainDirection: object.props.grainDirection,
+		height: object.props.height,
+		rotation: object.rotation,
+		width: object.props.width,
+	});
 
 	return {
 		id: object.id,
 		description: getCutlistDescription({ color, edges, name: object.name, notes }),
 		quantity: 1,
 		color,
-		width,
+		width: base,
 		height,
 		thickness,
 		grainDirection,
