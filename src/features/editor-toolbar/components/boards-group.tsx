@@ -3,7 +3,7 @@ import { useIntlayer } from "next-intlayer";
 import { Box, InlineText, Paragraph, Title } from "~/components/primitive";
 import { getFinishName, type BoardSettings } from "~/features/editor-3d";
 
-import type { BoardsGroup as BoardsGroupData } from "../utils/boards-layout";
+import { formatBoardsCount, type BoardsGroup as BoardsGroupData } from "../utils/boards-layout";
 import BoardDrawing from "./board-drawing";
 
 type BoardsGroupProps = {
@@ -19,7 +19,7 @@ function BoardsGroup({ group, settings }: BoardsGroupProps): React.ReactElement 
 
 	// --- COMPUTED STATES ---
 	const boardsLabel =
-		group.boards.length === 1 ? content.boardsCount.one.value : content.boardsCount.other.value;
+		group.boardsCount === 1 ? content.boardsCount.one.value : content.boardsCount.other.value;
 	const usagePercentage = Math.round(group.usage * 100);
 	const hasUnplacedPieces = group.unplacedPieces.length > 0;
 
@@ -39,7 +39,7 @@ function BoardsGroup({ group, settings }: BoardsGroupProps): React.ReactElement 
 					{getFinishName(group.color)} · {Math.round(group.thickness)} {content.settings.unit}
 				</Title>
 				<InlineText className="text-xs text-neutral-500 tabular-nums">
-					{group.boards.length} {boardsLabel} · {usagePercentage} % {content.usage}
+					{formatBoardsCount(group.boardsCount)} {boardsLabel} · {usagePercentage} % {content.usage}
 				</InlineText>
 			</Box>
 			{hasUnplacedPieces && (

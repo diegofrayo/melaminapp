@@ -8,7 +8,7 @@ import {
 	useSceneObjects,
 } from "~/features/editor-3d";
 
-import { getBoardsLayout } from "../utils/boards-layout";
+import { formatBoardsCount, getBoardsLayout } from "../utils/boards-layout";
 import { getCutlistRows } from "../utils/cutlist";
 import BoardsGroup from "./boards-group";
 import BoardsSettings from "./boards-settings";
@@ -33,7 +33,7 @@ function BoardsLayoutContent({ onClose }: BoardsLayoutContentProps): React.React
 	// --- COMPUTED STATES ---
 	const rows = getCutlistRows({ categories, groups, objects });
 	const boardsGroups = getBoardsLayout({ rows, settings });
-	const totalBoards = boardsGroups.reduce((total, group) => total + group.boards.length, 0);
+	const totalBoards = boardsGroups.reduce((total, group) => total + group.boardsCount, 0);
 	const isEmpty = rows.length === 0;
 
 	return (
@@ -42,7 +42,9 @@ function BoardsLayoutContent({ onClose }: BoardsLayoutContentProps): React.React
 				<BoardsSettings />
 				<Paragraph className="pb-1.5 text-sm text-neutral-700">
 					{content.totalBoards}{" "}
-					<InlineText className="font-semibold tabular-nums">{totalBoards}</InlineText>
+					<InlineText className="font-semibold tabular-nums">
+						{formatBoardsCount(totalBoards)}
+					</InlineText>
 				</Paragraph>
 			</Box>
 			{isEmpty && (

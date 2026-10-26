@@ -16,6 +16,7 @@ const boardsLayoutContent = {
 		},
 		totalBoards: t({ es: "Tableros necesarios:" }),
 		board: t({ es: "Tablero" }),
+		halfBoard: t({ es: "(medio)" }),
 		boardsCount: {
 			one: t({ es: "tablero" }),
 			other: t({ es: "tableros" }),

@@ -14,11 +14,13 @@ type BoardDrawingProps = {
 	board: Board;
 	// 1-based, for its title
 	number: number;
+	// The full board, to draw half boards at the same scale
 	settings: BoardSettings;
 };
 
 // One board of the "Tableros" modal, drawn to scale and lying down (its length, the grain, runs
-// horizontally), with its pieces in place. What's not covered by a piece is waste.
+// horizontally), with its pieces in place. What's not covered by a piece is waste. A half board is drawn
+// at its real size, so it's narrower (cut across its length) or shorter (cut along it) than a full one.
 function BoardDrawing({ board, number, settings }: BoardDrawingProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("boards-layout");
@@ -26,21 +28,27 @@ function BoardDrawing({ board, number, settings }: BoardDrawingProps): React.Rea
 	// --- COMPUTED STATES ---
 	const piecesLabel =
 		board.pieces.length === 1 ? content.piecesCount.one.value : content.piecesCount.other.value;
+	// NOTE: Its width relative to a full board's (the grid cell), and its own proportions
+	const boardStyle: React.CSSProperties = {
+		width: toPercentage(board.length, settings.length),
+		aspectRatio: `${board.length} / ${board.width}`,
+	};
 
 	return (
 		<Box as="article">
 			<InlineText className="mb-1 block text-xs text-neutral-500">
-				{content.board} {number} · {board.pieces.length} {piecesLabel}
+				{content.board} {number}
+				{board.isHalf && ` ${content.halfBoard.value}`} · {board.pieces.length} {piecesLabel}
 			</InlineText>
 			<Box
-				className="relative w-full overflow-hidden border border-neutral-400 bg-neutral-200"
-				style={{ aspectRatio: `${settings.length} / ${settings.width}` }}
+				className="relative overflow-hidden border border-neutral-400 bg-neutral-200"
+				style={boardStyle}
 			>
 				{board.pieces.map((piece) => (
 					<BoardPieceDrawing
 						key={piece.row.id}
+						board={board}
 						piece={piece}
-						settings={settings}
 					/>
 				))}
 			</Box>
@@ -53,14 +61,14 @@ export default BoardDrawing;
 // --- COMPONENTS ---
 
 type BoardPieceDrawingProps = {
+	board: Board;
 	piece: BoardPiece;
-	settings: BoardSettings;
 };
 
 // A piece on its board, with the wood grain of the 3D view tinted by its finish color, labeled with its
 // size (Base × Altura, as in the cutlist) and its name on a light chip, which are cut off when the piece
 // is too small for them. Hovering it shows its cutlist description.
-function BoardPieceDrawing({ piece, settings }: BoardPieceDrawingProps): React.ReactElement {
+function BoardPieceDrawing({ board, piece }: BoardPieceDrawingProps): React.ReactElement {
 	// --- HOOKS ---
 	const id = useId();
 
@@ -71,10 +79,10 @@ function BoardPieceDrawing({ piece, settings }: BoardPieceDrawingProps): React.R
 	const size = `${Math.round(row.width)} × ${Math.round(row.height)}`;
 	// NOTE: Percentages of the board, so the drawing scales with the modal
 	const position: React.CSSProperties = {
-		left: toPercentage(rect.x, settings.length),
-		top: toPercentage(rect.y, settings.width),
-		width: toPercentage(rect.width, settings.length),
-		height: toPercentage(rect.height, settings.width),
+		left: toPercentage(rect.x, board.length),
+		top: toPercentage(rect.y, board.width),
+		width: toPercentage(rect.width, board.length),
+		height: toPercentage(rect.height, board.width),
 		backgroundColor: row.color,
 	};
 

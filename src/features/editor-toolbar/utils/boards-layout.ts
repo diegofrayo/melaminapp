@@ -18,6 +18,11 @@ export type BoardPiece = {
 };
 
 export type Board = {
+	// Size of this board in millimeters: the full board, or half of it (see `isHalf`)
+	length: number;
+	width: number;
+	// Half of a board (cut across or along its length), used when its pieces fit in it
+	isHalf: boolean;
 	pieces: BoardPiece[];
 };
 
@@ -27,9 +32,11 @@ export type BoardsGroup = {
 	color: string;
 	thickness: number;
 	boards: Board[];
+	// Number of boards to buy, where a half board counts as 0.5
+	boardsCount: number;
 	// Pieces bigger than the board (keeping their grain along it), so they can't be cut from it
 	unplacedPieces: CutlistRow[];
-	// Area of the pieces over the area of the boards, from 0 to 1
+	// Area of the pieces over the area of the boards (half boards count their own area), from 0 to 1
 	usage: number;
 };
 
@@ -42,7 +49,8 @@ type GetBoardsLayoutParams = {
 // Lays out the pieces on as few boards as it can, in groups of the same color and thickness (in the order
 // their first piece is listed). Every cut runs from edge to edge of the remaining rectangle (guillotine
 // cuts, the way a panel saw cuts a board), `settings.kerf` is left between the pieces for the saw, and
-// the pieces keep their grain along the board's length, so they're never rotated.
+// the pieces keep their grain along the board's length, so they're never rotated. Then every board less
+// than half used becomes a half board when its pieces fit in one (see `toHalfBoard`).
 // NOTE: It's a heuristic (first fit decreasing): the biggest pieces go first, each one in the first board
 //       with room for it (in its smallest free rectangle that fits), opening a new board when none has
 export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): BoardsGroup[] {
@@ -58,9 +66,18 @@ export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): Boar
 	);
 }
 
+// A number of boards, with a decimal comma for half boards, e.g. 2 -> "2", 2.5 -> "2,5"
+export function formatBoardsCount(count: number): string {
+	return count.toLocaleString("es", { maximumFractionDigits: 1 });
+}
+
 // --- UTILS ---
 
-type BoardState = Board & {
+// A board used less than this (pieces' area over the board's area) is cut in half when its pieces fit
+const HALF_BOARD_MAX_USAGE = 0.5;
+
+type BoardState = {
+	pieces: BoardPiece[];
 	// Rectangles still free for pieces, left over after the cuts
 	freeRects: BoardRect[];
 };
@@ -71,6 +88,8 @@ type PieceSize = {
 	height: number;
 };
 
+type BoardSize = Pick<Board, "length" | "width">;
+
 type LayOutGroupParams = {
 	id: string;
 	// Never empty, and all with the same color and thickness
@@ -80,41 +99,112 @@ type LayOutGroupParams = {
 
 function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 	const [firstRow] = rows as [CutlistRow, ...CutlistRow[]];
-	const boards: BoardState[] = [];
-	const unplacedPieces: CutlistRow[] = [];
-	const pieces = rows.map(getPieceSize).sort(comparePieceSizes);
-
-	pieces.forEach((piece) => {
-		if (piece.width > settings.length || piece.height > settings.width) {
-			unplacedPieces.push(piece.row);
-			return;
-		}
-
-		const isPlaced = boards.some((board) => placePiece({ board, kerf: settings.kerf, piece }));
-
-		if (isPlaced) return;
-
-		const newBoard: BoardState = {
-			pieces: [],
-			freeRects: [{ x: 0, y: 0, width: settings.length, height: settings.width }],
-		};
-		placePiece({ board: newBoard, kerf: settings.kerf, piece });
-		boards.push(newBoard);
+	const fullSize: BoardSize = { length: settings.length, width: settings.width };
+	const { boards, unplacedPieces } = packPieces({
+		kerf: settings.kerf,
+		pieces: rows.map(getPieceSize),
+		size: fullSize,
 	});
+	const finalBoards = boards.map(
+		(pieces): Board =>
+			toHalfBoard({ kerf: settings.kerf, pieces, size: fullSize }) ?? {
+				...fullSize,
+				isHalf: false,
+				pieces,
+			},
+	);
 
-	const piecesArea = boards
+	const piecesArea = finalBoards
 		.flatMap((board) => board.pieces)
-		.reduce((total, { rect }) => total + rect.width * rect.height, 0);
-	const boardsArea = boards.length * settings.length * settings.width;
+		.reduce((total, { rect }) => total + getArea(rect), 0);
+	const boardsArea = finalBoards.reduce((total, board) => total + board.length * board.width, 0);
 
 	return {
 		id,
 		color: firstRow.color,
 		thickness: firstRow.thickness,
-		boards: boards.map((board) => ({ pieces: board.pieces })),
+		boards: finalBoards,
+		boardsCount: finalBoards.reduce((total, board) => total + (board.isHalf ? 0.5 : 1), 0),
 		unplacedPieces,
 		usage: boardsArea === 0 ? 0 : piecesArea / boardsArea,
 	};
+}
+
+type PackPiecesParams = {
+	kerf: number;
+	pieces: PieceSize[];
+	size: BoardSize;
+};
+
+type PackPiecesReturn = {
+	// The pieces of each board
+	boards: BoardPiece[][];
+	unplacedPieces: CutlistRow[];
+};
+
+// First fit decreasing: the biggest pieces go first, each one in the first board with room for it,
+// opening a new board when none has
+function packPieces({ kerf, pieces, size }: PackPiecesParams): PackPiecesReturn {
+	const boards: BoardState[] = [];
+	const unplacedPieces: CutlistRow[] = [];
+
+	[...pieces].sort(comparePieceSizes).forEach((piece) => {
+		if (piece.width > size.length || piece.height > size.width) {
+			unplacedPieces.push(piece.row);
+			return;
+		}
+
+		const isPlaced = boards.some((board) => placePiece({ board, kerf, piece }));
+
+		if (isPlaced) return;
+
+		const newBoard: BoardState = {
+			pieces: [],
+			freeRects: [{ x: 0, y: 0, width: size.length, height: size.width }],
+		};
+		placePiece({ board: newBoard, kerf, piece });
+		boards.push(newBoard);
+	});
+
+	return { boards: boards.map((board) => board.pieces), unplacedPieces };
+}
+
+type ToHalfBoardParams = {
+	kerf: number;
+	// The pieces of a full board
+	pieces: BoardPiece[];
+	size: BoardSize;
+};
+
+// When the pieces use less than half of the board, they're laid out again on half a board: first cut
+// across its length (so the grain still runs along the longest side), then along it. Returns the first
+// half they all fit in, or `null` when the board stays whole (more used, or the pieces don't fit in a
+// half, e.g. a long one). A half is exactly half the board; the saw cut that splits it isn't taken off.
+function toHalfBoard({ kerf, pieces, size }: ToHalfBoardParams): Board | null {
+	const piecesArea = pieces.reduce((total, { rect }) => total + getArea(rect), 0);
+
+	if (piecesArea >= size.length * size.width * HALF_BOARD_MAX_USAGE) return null;
+
+	const pieceSizes = pieces.map(({ rect, row }) => ({ row, width: rect.width, height: rect.height }));
+	const halfSizes: BoardSize[] = [
+		{ length: size.length / 2, width: size.width },
+		{ length: size.length, width: size.width / 2 },
+	];
+
+	for (const halfSize of halfSizes) {
+		const result = packPieces({ kerf, pieces: pieceSizes, size: halfSize });
+		const [halfPieces] = result.boards;
+		const fitsInOneHalf =
+			result.boards.length === 1 && result.unplacedPieces.length === 0 && halfPieces !== undefined;
+
+		if (fitsInOneHalf) return { ...halfSize, isHalf: true, pieces: halfPieces };
+	}
+
+	return null;
+}
+
+function getArea(rect: BoardRect): number {
+	return rect.width * rect.height;
 }
 
 function getGroupKey(row: CutlistRow): string {

@@ -1,6 +1,6 @@
 # Boards layout
 
-Manual test cases for the "Tableros" modal (`MLM-56`): the button in the bottom toolbar, the board settings (size presets, custom size, saw kerf) and how they're saved, the groups by color and thickness, the boards drawn with their pieces, and the pieces that don't fit. Code: `src/features/editor-toolbar/components/board*.tsx`, `src/features/editor-toolbar/utils/boards-layout.ts`, `src/features/editor-3d/objects/board-settings.ts`. Specs: `docs/specs/boards-layout.md`, `docs/specs/scene-file.md`, `docs/specs/cutlist.md`.
+Manual test cases for the "Tableros" modal (`MLM-56`): the button in the bottom toolbar, the board settings (size presets, custom size, saw kerf) and how they're saved, the groups by color and thickness, the boards drawn with their pieces, half boards, and the pieces that don't fit. Code: `src/features/editor-toolbar/components/board*.tsx`, `src/features/editor-toolbar/utils/boards-layout.ts`, `src/features/editor-3d/objects/board-settings.ts`. Specs: `docs/specs/boards-layout.md`, `docs/specs/scene-file.md`, `docs/specs/cutlist.md`.
 
 Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and wood sheets with the default 15 mm thickness and "Blanco" finish. Boards are drawn lying down: their length (the grain) runs horizontally.
 
@@ -19,7 +19,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros".
   2. Hover the piece.
-- **Expected**: Step 1: "Tableros necesarios: 1"; a group "Blanco · 15 mm" with "1 tablero · 4 % aprovechado"; "Tablero 1 · 1 pieza" and a grey board about 1.35 times as wide as it's tall, with a piece in its top left corner, about a fifth of the board's length wide, with the white wood texture and a light chip reading "600 × 400" and "Lateral". Step 2: a tooltip reads "BLANCO - LATERAL (600 × 400 mm)" (the cutlist description, then the size).
+- **Expected**: Step 1: "Tableros necesarios: 0,5"; a group "Blanco · 15 mm" with "0,5 tableros · 8 % aprovechado"; "Tablero 1 (medio) · 1 pieza" and a grey half board (1400 × 2070, cut across the length) a bit taller than wide, half as wide as a full board would be, with a piece in its top left corner, a bit less than half of the half board's length wide, with the white wood texture and a light chip reading "600 × 400" and "Lateral". Step 2: a tooltip reads "BLANCO - LATERAL (600 × 400 mm)" (the cutlist description, then the size).
 
 ## TC-boards-03: Grain decides how a piece lies
 
@@ -34,14 +34,14 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros".
   2. Look closely at where two pieces meet.
-- **Expected**: Step 1: "Tableros necesarios: 2"; the group reads "2 tableros · 44 % aprovechado"; "Tablero 1 · 9 piezas" and "Tablero 2 · 3 piezas", side by side. Every piece is inside its board and no two pieces overlap; pieces are laid out in rows and columns that a saw could cut edge to edge. Step 2: there's a thin grey gap between neighbouring pieces (the 4 mm kerf), but pieces touch the board's top and left edges.
+- **Expected**: Step 1: "Tableros necesarios: 1,5"; the group reads "1,5 tableros · 59 % aprovechado"; "Tablero 1 · 9 piezas" and "Tablero 2 (medio) · 3 piezas", side by side, the second one as tall as the first and half as wide, with the 3 pieces in a column. Every piece is inside its board and no two pieces overlap; pieces are laid out in rows and columns that a saw could cut edge to edge. Step 2: there's a thin grey gap between neighbouring pieces (the 4 mm kerf), but pieces touch the board's top and left edges.
 
 ## TC-boards-05: Groups by color and thickness
 
 - **Preconditions**: three 600 × 400 mm sheets: A "Blanco" 15 mm, B "Nogal" 15 mm, C "Blanco" 18 mm. In the objects list, A is above B, and B above C.
 - **Steps**:
   1. Open "Tableros".
-- **Expected**: Step 1: "Tableros necesarios: 3", and three groups in this order, each with one board and one piece: "Blanco · 15 mm" (A), "Nogal · 15 mm" (B), "Blanco · 18 mm" (C).
+- **Expected**: Step 1: "Tableros necesarios: 1,5", and three groups in this order, each with "0,5 tableros", one half board and one piece: "Blanco · 15 mm" (A), "Nogal · 15 mm" (B), "Blanco · 18 mm" (C).
 
 ## TC-boards-06: Same pieces as the cutlist
 
@@ -86,7 +86,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros".
   2. Choose "Personalizado" and set "Largo" to 3100.
-- **Expected**: Step 1: one group "Blanco · 15 mm" with "1 tablero"; under its header, in red, "No caben en el tablero: Puerta (3000 × 500)"; the board only has "Repisa"; "Tableros necesarios: 1". Step 2: the red line is gone and both pieces are on the board.
+- **Expected**: Step 1: one group "Blanco · 15 mm" with "0,5 tableros"; under its header, in red, "No caben en el tablero: Puerta (3000 × 500)"; the board, a half one, only has "Repisa"; "Tableros necesarios: 0,5". Step 2: the red line is gone and both pieces are on one half board cut along the length ("Tablero 1 (medio)", as long as a full board and half as tall), still "0,5".
 
 ## TC-boards-11: Rotated sheets
 
@@ -144,3 +144,13 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   5. Hover a piece.
   6. Make the modal narrower by shrinking the browser window to 1280 px wide, then back.
 - **Expected**: Step 2: each piece has the wood grain tinted with its finish color, like the 3D sheet: light grain on "Blanco", warm brown on "Roble natural", dark brown on "Nogal", nearly black on "Negro" (no flat light blue pieces anymore). Step 3: on every piece, vertical grain ones included, the grain lines run horizontally (along the board's length); the 2000 mm piece shows about 3 repeats of the grain pattern along its length, the 600 mm ones about one; the grain isn't stretched or squashed. Step 4: the size and name are dark text on a light, slightly translucent chip, readable on the dark finishes. Step 5: the piece gets a blue outline and the tooltip shows its description. Step 6: the texture scales with the board, with no gaps or seams inside a piece.
+
+## TC-boards-17: Half boards
+
+- **Steps**:
+  1. Add one sheet "Larga" of 2000 × 400 mm, grain Horizontal, and open "Tableros".
+  2. Change it to 1200 × 1500 mm and open "Tableros".
+  3. Change it to 2500 × 1500 mm and open "Tableros".
+  4. Change it to 2000 × 1500 mm and open "Tableros".
+  5. With the 2000 × 1500 sheet, add a second sheet of 600 × 400 mm (same finish and thickness) and open "Tableros".
+- **Expected**: Step 1: it doesn't fit in a half cut across the length (1400 mm long), so it's on a half cut along it: "Tablero 1 (medio)", as wide as a full board and half as tall (2800 × 1035), "0,5 tableros · 28 % aprovechado", "Tableros necesarios: 0,5". Step 2: a half cut across the length: as tall as a full board and half as wide (1400 × 2070), "0,5 tableros · 62 % aprovechado". Step 3: it fits in neither half, so the board stays whole: "Tablero 1" without "(medio)", "1 tablero · 65 % aprovechado", "Tableros necesarios: 1". Step 4: it uses more than half of the board (52 %), so the board stays whole: "1 tablero · 52 % aprovechado". Step 5: both pieces are on one whole board: "1 tablero".
