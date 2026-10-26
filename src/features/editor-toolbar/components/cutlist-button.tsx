@@ -36,8 +36,7 @@ function CutlistButton({ exportFileName }: CutlistButtonProps): React.ReactEleme
 				variant="GHOST"
 				onClick={handleOpenClick}
 			>
-				{/* NOTE: There's no scissors/table icon in the catalog (`~/components/primitive`), so it reuses the wood sheet one */}
-				<Icon name="WOOD_SHEET" />
+				<Icon name="TABLE" />
 				{content.button}
 			</Button>
 			{/* NOTE: The popup fits the viewport, the table scrolls so the buttons stay reachable */}

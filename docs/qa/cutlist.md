@@ -11,7 +11,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Look at the bottom bar under the 3D view.
   2. Click "Lista de cortes".
   3. Press Esc. Open it again and click the dark backdrop. Open it again and click "Cerrar".
-- **Expected**: Step 1: right after "Notas" there's a button with the wood sheet icon and the label "Lista de cortes". Step 2: a modal titled "Lista de cortes" opens with "No hay tableros visibles en la escena.", a footer reading "Piezas: 0 · Medidas en milímetros.", and the buttons "Copiar" and "Descargar CSV" disabled and "Cerrar" enabled. Step 3: each action closes the modal.
+- **Expected**: Step 1: right after "Notas" there's a button with a table icon (a grid) and the label "Lista de cortes". Step 2: a modal titled "Lista de cortes" opens with "No hay tableros visibles en la escena.", a footer reading "Piezas: 0 · Medidas en milímetros.", and the buttons "Copiar" and "Descargar CSV" disabled and "Cerrar" enabled. Step 3: each action closes the modal.
 
 ## TC-cutlist-02: Columns and values
 

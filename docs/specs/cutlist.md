@@ -4,7 +4,7 @@ The cutlist (`MLM-52`) lists the scene's visible wood sheets as pieces to cut, i
 
 ## Main files
 
-- `src/features/editor-toolbar/components/cutlist-button.tsx`: `CutlistButton`, the bottom toolbar button (`GHOST` `SM`, `WOOD_SHEET` icon, since the icon catalog has no scissors/table icon and `src/components/primitive/` isn't edited here) and the `Modal` (`w-[72rem]`, `max-h-[85dvh]`) titled "Lista de cortes".
+- `src/features/editor-toolbar/components/cutlist-button.tsx`: `CutlistButton`, the bottom toolbar button (`GHOST` `SM`, `TABLE` icon) and the `Modal` (`w-[72rem]`, `max-h-[85dvh]`) titled "Lista de cortes".
 - `components/cutlist-content.tsx`: `CutlistContent`, the modal body. It reads the scene with `useSceneObjects`/`useSceneGroups`/`useSceneCategories`, builds the rows and the text table, and renders the table (or "No hay tableros visibles en la escena."), a footer with "Piezas: N · Medidas en milímetros.", "Copiar", "Descargar CSV" and "Cerrar". It's only mounted while the modal is open (Base UI unmounts the closed dialog), so the bottom toolbar doesn't re-render on every scene change.
 - `components/cutlist-table.tsx`: `CutlistTable`, a native `<table>` (no table primitive) in a box that scrolls on both axes, with a sticky header row. Sizes are right-aligned with tabular numbers; notes wrap and keep their line breaks; the other columns don't wrap.
 - `components/cutlist.content.ts` (key `cutlist`): every label, including the column headers, "Sí"/"No", the grain direction labels and the CSV file name suffix.

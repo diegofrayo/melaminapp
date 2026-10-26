@@ -31,6 +31,7 @@ export { RulerDimensionLineIcon as MEASURE_TOOL } from "lucide-react";
 export { SaveIcon as SAVE } from "lucide-react";
 export { ShapesIcon as SHAPE } from "lucide-react";
 export { SquareDashedMousePointerIcon as BOX_SELECTION } from "lucide-react";
+export { TableIcon as TABLE } from "lucide-react";
 export { Trash2Icon as TRASH } from "lucide-react";
 export { TypeIcon as TEXT } from "lucide-react";
 export { Undo2Icon as UNDO } from "lucide-react";
