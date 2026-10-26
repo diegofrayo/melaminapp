@@ -7,8 +7,10 @@ const cutlistContent = {
 		title: t({ es: "Lista de cortes" }),
 		empty: t({ es: "No hay tableros visibles en la escena." }),
 		piecesCount: t({ es: "Piezas:" }),
+		groupIdenticalPieces: t({ es: "Agrupar piezas iguales" }),
 		columns: {
 			name: t({ es: "Nombre" }),
+			quantity: t({ es: "Cantidad" }),
 			width: t({ es: "Ancho" }),
 			height: t({ es: "Alto" }),
 			thickness: t({ es: "Espesor" }),

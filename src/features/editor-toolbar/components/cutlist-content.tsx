@@ -3,12 +3,13 @@ import { useIntlayer } from "next-intlayer";
 
 import { copyToClipboard } from "@diegofrayo-pkg/utilities/browser/clipboard";
 
-import { Box, Button, Icon, Paragraph } from "~/components/primitive";
+import { Box, Button, Checkbox, Icon, Paragraph } from "~/components/primitive";
 import { useSceneCategories, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
 
 import {
 	getCutlistRows,
 	getCutlistTable,
+	groupCutlistRows,
 	serializeCutlistCSV,
 	serializeCutlistTSV,
 	type CutlistTableLabels,
@@ -28,8 +29,9 @@ type CutlistContentProps = {
 	onClose: () => void;
 };
 
-// Body of the cutlist modal: the table of visible wood sheets (or an empty message) and the buttons
-// to copy it as TSV and download it as CSV.
+// Body of the cutlist modal: the table of visible wood sheets (or an empty message), the "Agrupar piezas
+// iguales" checkbox (on every time the modal opens; when off, one row per piece with Cantidad 1) and
+// the buttons to copy what's shown as TSV and download it as CSV.
 // NOTE: It's only mounted while the modal is open, so it doesn't re-render on every scene change
 //       otherwise
 function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React.ReactElement {
@@ -41,12 +43,15 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 
 	// --- STATES & REFS ---
 	const [isCopied, setIsCopied] = useState(false);
+	const [isGrouped, setIsGrouped] = useState(true);
 
 	// --- COMPUTED STATES ---
-	const rows = getCutlistRows({ categories, groups, objects });
+	const pieces = getCutlistRows({ categories, groups, objects });
+	const rows = isGrouped ? groupCutlistRows(pieces) : pieces;
 	const labels: CutlistTableLabels = {
 		columns: {
 			name: content.columns.name.value,
+			quantity: content.columns.quantity.value,
 			width: content.columns.width.value,
 			height: content.columns.height.value,
 			thickness: content.columns.thickness.value,
@@ -67,9 +72,13 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 		yes: content.yes.value,
 	};
 	const table = getCutlistTable({ labels, rows });
-	const isEmpty = rows.length === 0;
+	const isEmpty = pieces.length === 0;
 
 	// --- HANDLERS ---
+	function handleGroupedChange(checked: boolean): void {
+		setIsGrouped(checked);
+	}
+
 	function handleCopyClick(): void {
 		copyTable().catch(() => undefined);
 	}
@@ -123,9 +132,15 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 					table={table}
 				/>
 			)}
-			<Box className="flex items-center gap-2">
+			<Box className="flex items-center gap-4">
+				<Checkbox
+					checked={isGrouped}
+					label={content.groupIdenticalPieces.value}
+					onCheckedChange={handleGroupedChange}
+				/>
+				{/* NOTE: Counts pieces, not rows, so it's the same whether they're grouped or not */}
 				<Paragraph className="flex-1 text-xs text-neutral-500">
-					{content.piecesCount} {rows.length} · {content.sizesHint}
+					{content.piecesCount} {pieces.length} · {content.sizesHint}
 				</Paragraph>
 				<Button
 					disabled={isEmpty}

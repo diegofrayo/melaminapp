@@ -10,11 +10,11 @@ type CutlistTableProps = {
 	table: CutlistTableData;
 };
 
-// Columns that hold numbers (ancho, alto, espesor) are right-aligned
-const NUMERIC_COLUMN_INDEXES = new Set([1, 2, 3]);
+// Columns that hold numbers (cantidad, ancho, alto, espesor) are right-aligned
+const NUMERIC_COLUMN_INDEXES = new Set([1, 2, 3, 4]);
 
 // The notes wrap (keeping their line breaks); every other column stays on one line
-const NOTES_COLUMN_INDEX = 4;
+const NOTES_COLUMN_INDEX = 5;
 
 // Read-only table of the cutlist. It scrolls inside the modal, with the header row always visible.
 // NOTE: There are no table primitives in `~/components/primitive`, so it uses the native elements
