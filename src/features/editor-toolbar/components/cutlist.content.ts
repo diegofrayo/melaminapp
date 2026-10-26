@@ -12,8 +12,8 @@ const cutlistContent = {
 			color: t({ es: "Color" }),
 			furniture: t({ es: "Mueble" }),
 			quantity: t({ es: "Cantidad" }),
-			width: t({ es: "Ancho" }),
-			height: t({ es: "Alto" }),
+			width: t({ es: "Base" }),
+			height: t({ es: "Altura" }),
 			description: t({ es: "Descripción" }),
 			rotate: t({ es: "Rotar" }),
 			edges: {
