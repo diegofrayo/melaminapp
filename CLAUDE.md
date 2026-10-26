@@ -24,6 +24,8 @@ Required env vars (validated in `src/constants/index.ts`): `SUPABASE_URL`, `SUPA
 
 ESLint is strict (`eslint.config.mts`): kebab-case filenames everywhere under `src/` (middle extensions like `.definition.ts` are allowed), explicit function return types, `import type` for types, max 3 params per function (use an object param), max 300 lines per file and 150 per function, no negated conditions / `else` after `return`. Path aliases: `~/*` → `src/*`, `@diegofrayo-pkg/*` → `src/lib/@diegofrayo-pkg/*` (a vendored copy of the author's shared utilities package).
 
+`src/components/primitive/` is also copied from that package, but it can be changed freely when a task needs it (new or extended primitives, new icons in `icon/icon-catalog/library-icons.ts`); the user keeps it in sync with the shared repo. `src/lib/@diegofrayo-pkg/` stays untouched.
+
 ## Architecture
 
 ### Editor (`src/features/editor-3d/`)

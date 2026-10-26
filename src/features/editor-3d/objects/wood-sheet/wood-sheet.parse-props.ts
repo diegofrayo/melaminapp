@@ -50,6 +50,10 @@ export function parseWoodSheetProps({
 			top: parseEdge("top"),
 		},
 		notes: parseStringProp({ fallback: defaults.notes, value: props["notes"] }),
+		isExcludedFromCutlist: parseBooleanProp({
+			fallback: defaults.isExcludedFromCutlist,
+			value: props["isExcludedFromCutlist"],
+		}),
 	};
 }
 

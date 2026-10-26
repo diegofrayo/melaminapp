@@ -34,6 +34,7 @@ const woodSheetContent = {
 		},
 		textured: t({ es: "Con textura" }),
 		notes: t({ es: "Notas" }),
+		includeInCutlist: t({ es: "Incluir en la lista de cortes" }),
 		notesPlaceholder: t({ es: "Notas para el corte de esta pieza…" }),
 		edgeGrainDirections: {
 			lengthwise: t({ es: "A lo largo" }),

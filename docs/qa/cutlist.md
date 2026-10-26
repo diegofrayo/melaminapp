@@ -91,3 +91,46 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes" and scroll the table down and right.
   2. Resize the window to 1280x800 and open it again.
 - **Expected**: Step 1: the modal fits the window; the table scrolls inside it while the title, the header row (sticky) and the footer buttons stay visible. Step 2: same; the table scrolls horizontally if the columns don't fit, and the page itself doesn't scroll.
+
+## TC-cutlist-11: Skip a single sheet
+
+- **Preconditions**: three visible wood sheets A, B, C, ungrouped.
+- **Steps**:
+  1. Select B and look at the end of its inspector.
+  2. Uncheck "Incluir en la lista de cortes" and open "Lista de cortes".
+  3. Close it and look at B's row in the objects list; hover the small icon.
+  4. Press Ctrl/⌘ + Z, then open "Lista de cortes".
+  5. Select a telescopic rail, a shape and a text, one by one.
+- **Expected**: Step 1: an "Incluir en la lista de cortes" checkbox, checked. Step 2: only A and C, "Piezas: 2"; "Copiar" and the CSV contain only A and C. Step 3: B's row has a muted list-with-X icon before the eye button; its tooltip reads "Excluido de la lista de cortes"; A and C have no icon. Step 4: the checkbox is checked again, the icon is gone and B is back in the cutlist. Step 5: none of their inspectors has the checkbox.
+
+## TC-cutlist-12: Several sheets (mixed state)
+
+- **Preconditions**: wood sheets A, B, C; B excluded (TC-cutlist-11 step 2).
+- **Steps**:
+  1. Select A, B and C (box selection or Ctrl/⌘ + click in the list).
+  2. Click the checkbox.
+  3. Click it again.
+  4. Press Ctrl/⌘ + Z.
+- **Expected**: Step 1: the multiple inspector shows "Incluir en la lista de cortes" in the indeterminate state (a dash). Step 2: it becomes checked; the three are in the cutlist and no list row has the icon. Step 3: unchecked; the three rows show the icon and the cutlist is empty (export buttons disabled). Step 4: back to all checked (one undo step).
+
+## TC-cutlist-13: Skip a group (the group wins)
+
+- **Preconditions**: a group "Mueble" with sheets G1, G2 and a telescopic rail; G2 excluded on its own; a group "Rieles" with only telescopic rails.
+- **Steps**:
+  1. Select "Mueble" (click its row in the objects list) and look at its inspector.
+  2. Uncheck "Incluir el grupo en la lista de cortes", then open "Lista de cortes".
+  3. Close it; look at the rows of "Mueble", G1 and G2 in the objects list.
+  4. Check the group's box again and open "Lista de cortes".
+  5. Select "Rieles".
+  6. Press Ctrl/⌘ + Z until the group change is undone, one step at a time.
+- **Expected**: Step 1: a "Lista de cortes" section with the checked checkbox "Incluir el grupo en la lista de cortes" (plus, under Propiedades, the sheets' own "Incluir en la lista de cortes" checkbox, indeterminate since G2 is excluded). Step 2: neither G1 nor G2 is listed. Step 3: the "Mueble" row and G2's row show the icon; G1's row doesn't. Step 4: G1 is listed, G2 still isn't. Step 5: no "Lista de cortes" section (no wood sheets). Step 6: each group checkbox change is one undo step.
+
+## TC-cutlist-14: Skip flags are saved and copied
+
+- **Preconditions**: signed in, a saved project with an excluded sheet S and an excluded group "Mueble".
+- **Steps**:
+  1. Reload the page.
+  2. Copy S and "Mueble" (select, Ctrl/⌘ + C, Ctrl/⌘ + V) and duplicate S (Ctrl/⌘ + D).
+  3. Group two included sheets (Ctrl/⌘ + G).
+  4. Export the scene, start a new scene, import the file; also import a scene JSON exported before this change.
+- **Expected**: Step 1: S and "Mueble" are still excluded (checkboxes unchecked, icons in the list). Step 2: the copies are excluded too. Step 3: the new group is included (checked). Step 4: the imported scene keeps every flag; the old file loads with every sheet and group included.

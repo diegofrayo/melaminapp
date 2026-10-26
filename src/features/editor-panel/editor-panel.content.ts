@@ -4,6 +4,7 @@ const editorPanelContent = {
 	key: "editor-panel",
 	content: {
 		objectsList: {
+			excludedFromCutlist: t({ es: "Excluido de la lista de cortes" }),
 			title: t({ es: "Objetos" }),
 			emptyScene: t({ es: "La escena está vacía. Añade un tablero para empezar." }),
 			showAll: t({ es: "Mostrar todo" }),
@@ -52,6 +53,8 @@ const editorPanelContent = {
 			multipleSelection: t({ es: "Selección múltiple" }),
 			object: t({ es: "objeto" }),
 			objects: t({ es: "objetos" }),
+			cutlist: t({ es: "Lista de cortes" }),
+			includeGroupInCutlist: t({ es: "Incluir el grupo en la lista de cortes" }),
 		},
 		position: {
 			elevation: t({ es: "Elevación" }),

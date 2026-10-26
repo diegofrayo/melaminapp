@@ -31,8 +31,9 @@ type GetCutlistRowsParams = {
 	objects: SceneObject[];
 };
 
-// Visible wood sheets in the order of the objects list: each category (its groups' objects, then its
-// ungrouped objects), then the groups and ungrouped objects without a category
+// Visible wood sheets that aren't left out of the cutlist (by their own flag or their group's), in the
+// order of the objects list: each category (its groups' objects, then its ungrouped objects), then the
+// groups and ungrouped objects without a category
 export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
 	const tree = getObjectsTree(params);
 	const orderedObjects = [
@@ -44,7 +45,14 @@ export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
 		...tree.objects,
 	];
 
-	return orderedObjects.filter(isVisibleWoodSheet).map(toCutlistRow);
+	const excludedGroupIds = new Set(
+		params.groups.filter((group) => group.isExcludedFromCutlist).map(({ id }) => id),
+	);
+
+	return orderedObjects
+		.filter(isVisibleWoodSheet)
+		.filter((object) => !isExcludedFromCutlist({ excludedGroupIds, object }))
+		.map(toCutlistRow);
 }
 
 // Texts of the table that depend on the language
@@ -116,6 +124,19 @@ export function serializeCutlistTSV(table: CutlistTable): string {
 
 function isVisibleWoodSheet(object: SceneObject): object is WoodSheetObject {
 	return object.type === "wood-sheet" && object.isHidden === false;
+}
+
+type IsExcludedFromCutlistParams = {
+	excludedGroupIds: Set<string>;
+	object: WoodSheetObject;
+};
+
+// NOTE: The group wins: a sheet of an excluded group is left out even if its own flag is off
+function isExcludedFromCutlist({ excludedGroupIds, object }: IsExcludedFromCutlistParams): boolean {
+	return (
+		object.props.isExcludedFromCutlist ||
+		(object.groupId !== null && excludedGroupIds.has(object.groupId))
+	);
 }
 
 function toCutlistRow(object: WoodSheetObject): CutlistRow {

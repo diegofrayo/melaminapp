@@ -28,6 +28,9 @@ export type SceneGroup = {
 	id: string;
 	name: string;
 	categoryId: string | null;
+
+	// Leaves every object of the group out of the cutlist, whatever their own flag says
+	isExcludedFromCutlist: boolean;
 };
 
 // The objects, groups and categories of a scene: what the undo history snapshots and the clipboard copies

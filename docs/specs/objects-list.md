@@ -91,3 +91,4 @@ Drags an item doesn't accept aren't handled, so they bubble to the parent: a cat
 - A new drop zone that should take the whole selection passes `acceptsSelectionDrags: true` to `useListDropZone` and calls `moveDraggedItemToCategory` on drop.
 - A new command that creates groups or objects must set `categoryId` following the invariants (grouped objects `null`).
 - Category-level actions (hide all, select contents) would go in `category-list-item.tsx`, using the tree's `groups`/`objects`.
+- Row marks: object and group rows show `CutlistExcludedMark` (before the visibility button) when their own `isExcludedFromCutlist` is on (see `cutlist.md`). Other per-row marks go in the same spot.

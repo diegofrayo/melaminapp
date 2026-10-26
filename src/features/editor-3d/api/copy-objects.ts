@@ -86,6 +86,7 @@ export function createObjectCopies({
 			id: crypto.randomUUID(),
 			name: createUniqueName({ label: GROUP_LABEL, usedNames: groupNames }),
 			categoryId: toTargetCategoryId(group.categoryId),
+			isExcludedFromCutlist: group.isExcludedFromCutlist,
 		};
 
 		groupNames.push(newGroup.name);

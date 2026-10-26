@@ -22,7 +22,7 @@ Callers of the parser: `api/scene-commands.ts` (import), `store/clipboard.ts` (p
   - every prop of the type is checked on its own; a missing or invalid one gets the `createProps()` default and the rest are kept as they are;
   - only the type's own props are returned, so unknown keys are left out;
   - `null` drops the object (only guide lines with an invalid `axis`, since a default axis would move the line).
-- **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed).
+- **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed). A group's `isExcludedFromCutlist` is `true` only when it's exactly `true` (missing in older files → `false`, see `cutlist.md`).
 - **Notes** (`MLM-45`): the project notes, free text stored as is (the notes modal renders it as Markdown, `MLM-51`). A missing or non-string `notes` becomes `""`.
 
 ### Prop rules
@@ -36,6 +36,7 @@ The rules match what the inspector lets the user enter:
 | `wood-sheet` | `grainDirection` | one of `GRAIN_DIRECTIONS` |
 | | `edges` | parsed edge by edge (`top`, `bottom`, `left`, `right`): a missing or non-object edge gets the default finish; inside an edge, `isTextured` is a boolean and `grainDirection` one of `EDGE_GRAIN_DIRECTIONS` |
 | | `notes` | string (default `""`) |
+| | `isExcludedFromCutlist` | boolean (default `false`) |
 | `text` | `width`, `height` | finite number ≥ `MIN_TEXT_DIMENSION_MM` (1 mm) |
 | | `fontSize` | finite number ≥ `MIN_FONT_SIZE_PX` (1 px) |
 | | `color` | any string |

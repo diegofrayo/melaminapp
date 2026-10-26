@@ -16,7 +16,7 @@ The cutlist (`MLM-52`) lists the scene's visible wood sheets as pieces to cut, i
 
 ## Data flow
 
-1. **Rows**: `getCutlistRows` orders the objects with `getObjectsTree` (`editor-3d/objects/objects-tree.ts`, exported from `~/features/editor-3d`, the same tree the objects list renders): each category (its groups' objects, then its ungrouped objects), then the groups and the ungrouped objects without a category. It keeps only `type === "wood-sheet"` objects with `isHidden === false`; rails, shapes, measuring tapes, texts and guide lines never appear.
+1. **Rows**: `getCutlistRows` orders the objects with `getObjectsTree` (`editor-3d/objects/objects-tree.ts`, exported from `~/features/editor-3d`, the same tree the objects list renders): each category (its groups' objects, then its ungrouped objects), then the groups and the ungrouped objects without a category. It keeps only `type === "wood-sheet"` objects with `isHidden === false` that aren't left out of the cutlist (see "Skipping pieces" below); rails, shapes, measuring tapes, texts and guide lines never appear.
 2. **Columns** (in this order): Nombre (`name`), Ancho (`width`), Alto (`height`), Espesor (`thickness`), Notas (`props.notes`), Dirección veta (`grainDirection`: "Vertical"/"Horizontal"), Canto izq., Canto der., Canto sup., Canto inf. Sizes are millimeters rounded to integers. A canto is "Sí" when that edge is textured (`edges[edge].isTextured`, "Con textura" in the inspector) and "No" otherwise. Edges are named after the unrotated sheet, as in the inspector, so the "sup." edge of a rotated sheet may not be on top in the scene.
 3. **Copy** ("Copiar"): `copyToClipboard(serializeCutlistTSV(table))`: header + rows, tab-separated, `\n` between rows; tabs and line breaks inside a cell (multi-line notes) become a space so each piece stays on one row. The button shows a check and "Copiado" for 2 s.
 4. **Download** ("Descargar CSV"): `downloadTextFile` with a UTF-8 BOM + `serializeCutlistCSV(table)` (comma-separated, CRLF; cells containing `,`, `"` or a line break are quoted, with `"` doubled), `text/csv;charset=utf-8`. The file is `<project name>-lista-de-cortes.csv` (the name passed through `getExportFileName`), or `lista-de-cortes.csv` when the scene isn't a saved project. The page passes the project name as `exportFileName` to `EditorBottomToolbar`, like it does to `EditorToolbar`.
@@ -25,6 +25,19 @@ The cutlist (`MLM-52`) lists the scene's visible wood sheets as pieces to cut, i
 ## Per-sheet notes
 
 `WoodSheetProps.notes` (plain text, default `""`) is edited in the single wood sheet inspector ("Notas", `wood-sheet.notes-field.tsx`; see `wood-sheet-textures.md`) and shown in the Notas column. It's saved with the sheet (drafts, cloud projects, exported files) and parsed by `parseWoodSheetProps` (see `scene-file.md`).
+
+## Skipping pieces
+
+Everything is in the cutlist by default. Two flags, both `false` by default and both parsed with that default (so older scenes load with everything included), leave pieces out:
+
+- `WoodSheetProps.isExcludedFromCutlist`: the sheet's own flag. Edited with the "Incluir en la lista de cortes" `Checkbox` (checked = included) in the single wood sheet inspector, and in the multiple wood sheets inspector, where it's checked/unchecked when the sheets agree and indeterminate when they differ; clicking it sets all of them (`updateObjectsProps`, one undo step; clicking while indeterminate includes them all).
+- `SceneGroup.isExcludedFromCutlist`: the group's flag, edited with "Incluir el grupo en la lista de cortes" in a "Lista de cortes" section of the group inspector (`editor-panel/components/group-cutlist-section.tsx`, shown only when the group has at least one wood sheet) through `editorCommands.setGroupExcludedFromCutlist(groupId, value)` (calls `recordChange()`). New groups start included; copies (copy/paste, duplicate) keep the flag. Parsed in `parseGroups` (`scene-file.ts`).
+
+Rule (`isExcludedFromCutlist` in `utils/cutlist.ts`): **the group wins**. A sheet is left out when its own flag is on, or when it's in a group whose flag is on, whatever its own flag says. Left-out sheets aren't listed at all: not in the table, the "Piezas" count, the TSV or the CSV.
+
+In the objects list, rows of sheets and groups whose **own** flag is on show `CutlistExcludedMark` (`editor-panel/components/cutlist-excluded-mark.tsx`): a muted `CUTLIST_EXCLUDED` icon (lucide `ListX`) before the visibility button, with the tooltip "Excluido de la lista de cortes". Sheets inside an excluded group don't get their own mark; the group row shows it.
+
+The `Checkbox` primitive (`src/components/primitive/checkbox/`) wraps Base UI's `Checkbox` with its label (`checked`, `indeterminate`, `label`, `onCheckedChange`).
 
 ## Extending
 

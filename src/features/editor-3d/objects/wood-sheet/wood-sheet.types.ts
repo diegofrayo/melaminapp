@@ -32,6 +32,9 @@ export type WoodSheetProps = SheetLikeProps & {
 
 	// Free text about the piece (plain text), shown in the cutlist
 	notes: string;
+
+	// Left out of the cutlist (its group can also leave it out, see `SceneGroup`)
+	isExcludedFromCutlist: boolean;
 };
 
 export type WoodSheetObject = SceneObjectBase<"wood-sheet", WoodSheetProps>;
