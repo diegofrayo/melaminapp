@@ -26,7 +26,7 @@ export {
 	useSelection,
 } from "./api";
 export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
-export { getAxisMapping, getUnionBox } from "./core/bounds";
+export { getUnionBox } from "./core/bounds";
 export { GUIDE_LINE_MOVABLE_AXES } from "./objects/guide-line/guide-line.constants";
 export { formatCentimeters, formatMeasurementDistance } from "./core/units";
 export {
@@ -38,6 +38,7 @@ export {
 } from "./objects/registry";
 export { getObjectsTree, type ObjectsTreeCategory } from "./objects/objects-tree";
 export { getFinishName } from "./objects/wood-sheet/wood-sheet.finishes";
+export { orientSheet } from "./objects/wood-sheet/wood-sheet.orientation";
 export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
 export type {
 	SceneCategory,

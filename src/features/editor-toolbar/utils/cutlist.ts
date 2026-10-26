@@ -1,6 +1,7 @@
 import {
 	getFinishName,
 	getObjectsTree,
+	orientSheet,
 	type GrainDirection,
 	type SceneCategory,
 	type SceneGroup,
@@ -10,7 +11,6 @@ import {
 } from "~/features/editor-3d";
 
 import { getCutlistDescription } from "./cutlist-description";
-import { orientSheet } from "./cutlist-orientation";
 
 // Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet), labelled
 // B1, B2, A1 and A2

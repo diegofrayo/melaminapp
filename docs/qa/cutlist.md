@@ -181,7 +181,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Reset the rotation, rotate 90° in Y (side panel: 600 deep, 400 tall) and open the cutlist.
   4. Reset the rotation, rotate 90° in X and then 90° in Z (lying flat: 400 along X, 600 along Z) and open the cutlist.
   5. Look at the inspector's "Ancho" and "Alto" fields.
-- **Expected**: Step 1: Base 600, Altura 400, B1 "Sí", A1 "No"; description ends in "L1". Step 2: Base 400, Altura 600; the textured edge moves to A1 ("Sí"), B1 "No"; description ends in "A1". Step 3: Base 600, Altura 400, B1 "Sí". Step 4: Base 400, Altura 600, A1 "Sí" (the bug: before the fix it showed Base 600, Altura 400). Step 5: the inspector still shows Ancho 600 and Alto 400 (unchanged by the rotation).
+- **Expected**: Step 1: Base 600, Altura 400, B1 "Sí", A1 "No"; description ends in "L1". Step 2: Base 400, Altura 600; the textured edge moves to A1 ("Sí"), B1 "No"; description ends in "A1". Step 3: Base 600, Altura 400, B1 "Sí". Step 4: Base 400, Altura 600, A1 "Sí" (the bug: before the fix it showed Base 600, Altura 400). Step 5: the inspector shows Ancho 400 and Alto 600, matching Base and Altura (since `MLM-53`; before it always showed 600 and 400).
 
 ## TC-cutlist-20: Edge columns in the modal vs the exports
 

@@ -6,6 +6,7 @@ import { formatCentimeters } from "../../core/units";
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
 import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
+import { isSheetSwappedByRotation } from "./wood-sheet.orientation";
 import type { SheetLikeObject } from "./wood-sheet.types";
 
 function WoodSheetInspector({
@@ -16,15 +17,20 @@ function WoodSheetInspector({
 	const content = useIntlayer("wood-sheet");
 
 	// --- COMPUTED STATES ---
-	const { color, height, thickness, width } = object.props;
+	const { color, thickness } = object.props;
+	// NOTE: Ancho and Alto follow the sheet as placed (see `orientSheet`), so after some rotations they
+	//       show and edit its own height and width respectively
+	const isSwapped = isSheetSwappedByRotation(object.rotation);
+	const widthProp = isSwapped ? "height" : "width";
+	const heightProp = isSwapped ? "width" : "height";
 
 	// --- HANDLERS ---
 	function handleWidthChange(value: number): void {
-		onPropsChange({ width: value });
+		onPropsChange({ [widthProp]: value });
 	}
 
 	function handleHeightChange(value: number): void {
-		onPropsChange({ height: value });
+		onPropsChange({ [heightProp]: value });
 	}
 
 	function handleThicknessChange(value: number): void {
@@ -43,7 +49,7 @@ function WoodSheetInspector({
 					min={MIN_SHEET_DIMENSION_MM}
 					formatHint={formatCentimeters}
 					unit="mm"
-					value={width}
+					value={object.props[widthProp]}
 					onValueChange={handleWidthChange}
 				/>
 				<NumberInput
@@ -51,7 +57,7 @@ function WoodSheetInspector({
 					min={MIN_SHEET_DIMENSION_MM}
 					formatHint={formatCentimeters}
 					unit="mm"
-					value={height}
+					value={object.props[heightProp]}
 					onValueChange={handleHeightChange}
 				/>
 				<NumberInput

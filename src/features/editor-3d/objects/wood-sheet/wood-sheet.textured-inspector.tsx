@@ -5,6 +5,11 @@ import { Box, Checkbox } from "~/components/primitive";
 import type { ObjectInspectorProps } from "../object-definition.types";
 import WoodSheetInspector from "./wood-sheet.inspector";
 import WoodSheetNotesField from "./wood-sheet.notes-field";
+import {
+	isSheetSwappedByRotation,
+	orientGrainDirection,
+	orientSheetEdges,
+} from "./wood-sheet.orientation";
 import { GrainDirectionSelect, WoodSheetEdgesFields } from "./wood-sheet.texture-fields";
 import type { GrainDirection, WoodSheetObject, WoodSheetProps } from "./wood-sheet.types";
 
@@ -18,14 +23,17 @@ function TexturedWoodSheetInspector({
 
 	// --- COMPUTED STATES ---
 	const { edges, grainDirection, isExcludedFromCutlist, notes } = object.props;
+	// NOTE: The grain direction and the edges follow the sheet as placed, like Ancho and Alto (see
+	//       `orientSheet`). The swaps are their own inverse, so they also map the edits back.
+	const isSwapped = isSheetSwappedByRotation(object.rotation);
 
 	// --- HANDLERS ---
 	function handleGrainDirectionChange(value: GrainDirection): void {
-		onPropsChange({ grainDirection: value });
+		onPropsChange({ grainDirection: orientGrainDirection(value, isSwapped) });
 	}
 
 	function handleEdgesChange(value: WoodSheetProps["edges"]): void {
-		onPropsChange({ edges: value });
+		onPropsChange({ edges: orientSheetEdges(value, isSwapped) });
 	}
 
 	function handleNotesChange(value: string): void {
@@ -43,11 +51,11 @@ function TexturedWoodSheetInspector({
 				onPropsChange={onPropsChange}
 			/>
 			<GrainDirectionSelect
-				value={grainDirection}
+				value={orientGrainDirection(grainDirection, isSwapped)}
 				onValueChange={handleGrainDirectionChange}
 			/>
 			<WoodSheetEdgesFields
-				edges={edges}
+				edges={orientSheetEdges(edges, isSwapped)}
 				onEdgesChange={handleEdgesChange}
 			/>
 			<WoodSheetNotesField

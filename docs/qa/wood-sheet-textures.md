@@ -136,3 +136,16 @@ Unless a case says otherwise, the preconditions are: signed out, new project, on
   5. Note the texture count again.
 - **Expected**: The count in step 5 is the same as in step 1 (texture clones with the same settings share one GPU texture, so it may stay at a small constant). The count never keeps growing with each cycle. No console errors or WebGL warnings.
 - **Automation notes**: spy on `Texture.prototype.dispose` and assert every clone created by `SheetFaceMaterial` is disposed once the face unmounts (sheet deleted or edge un-textured); assert `gl.info.memory.textures` after the cycles equals the initial value.
+
+## TC-wood-sheet-textures-17: Grain direction and edges follow a rotated sheet as placed (MLM-53)
+- **Preconditions**: 2048x1144 viewport, `/project/<uuid>` open; wood sheet A, Ancho 600, Alto 400, "Dirección de la veta" "Vertical", "Con textura" on "Izquierdo" only, selected.
+- **Steps**:
+  1. Rotate A +90° in X, then +90° in Z (lying flat, 400 along X, 600 along Z).
+  2. Look at "Dirección de la veta" and the "Cantos" section, and at the grain on the top face in the 3D view.
+  3. Open "Lista de cortes" and compare the edge columns, then close it.
+  4. Set "Dirección de la veta" to "Vertical".
+  5. In "Cantos", turn on "Con textura" for "Derecho".
+  6. Open "Lista de cortes" again, then close it.
+  7. Rotate A back to X 0°, Z 0° (−90° in Z, then −90° in X).
+- **Expected**: 2: the direction reads "Horizontal", and the grain runs along X (along Ancho); "Superior" is the textured edge, the other three aren't. 3: A1 "Sí", B1/B2/A2 "No", matching "Superior". 4: the grain turns to run along Z (along Alto). 5: one of the two 600 mm edges running along Z (along Alto) turns textured in 3D. 6: B2 "Sí" and A1 "Sí", the others "No". 7: unrotated, the inspector reads "Horizontal", "Izquierdo" and "Inferior" textured (the same stored props shown with the sheet's own names).
+- **Automation notes**: unit-test `orientSheetEdges` and `orientGrainDirection`: applying each twice returns the input; with `isSwapped` false they return the input unchanged.

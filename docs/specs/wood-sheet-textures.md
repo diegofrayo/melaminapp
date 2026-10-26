@@ -11,6 +11,7 @@ All under `src/features/editor-3d/objects/wood-sheet/`:
 - `wood-sheet.definition.ts`: `createProps` defaults and `parseProps`; registers `TexturedWoodSheet`, `TexturedWoodSheetInspector` and `TexturedWoodSheetMultipleInspector`.
 - `wood-sheet.texture.ts`: pure UV mapping (`BOX_GEOMETRY_FACES`, `getFaceTextureTransform`).
 - `wood-sheet.textured.tsx`: the textured 3D component. `wood-sheet.tsx` is the plain box (rails, shapes and the loading fallback).
+- `wood-sheet.orientation.ts`: how a sheet reads as placed (`MLM-53`): `isSheetSwappedByRotation(rotation)` (its own height is Base, the size along X, or Z for a side panel), `orientSheetEdges`, `orientGrainDirection` and `orientSheet` (used by the cutlist). Every swap is its own inverse, so the same functions map stored props to placed values and edits back.
 - `wood-sheet.texture-fields.tsx`: `GrainDirectionSelect` (faces) and `WoodSheetEdgesFields` (per-edge toggle + direction select).
 - `wood-sheet.textured-inspector.tsx` / `wood-sheet.textured-multiple-inspector.tsx`: wrap the shared `WoodSheetInspector` / `WoodSheetMultipleInspector` and add the texture fields.
 - `wood-sheet.content.ts`: all the labels.
@@ -43,7 +44,7 @@ Everything is in the sheet's own, unrotated frame (x = width, y = height, z = th
 | Left/right edges (±x) | `lengthwise` ("A lo largo") | y, along the edge |
 | Left/right edges (±x) | `crosswise` ("A lo ancho") | z, through the thickness |
 
-Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the unrotated sheet: after a rotation the "top" edge may not be on top in the scene (accepted by the user).
+This table is how the props are **stored**. The inspector shows them **as placed** (`MLM-53`): when the rotation turns the sheet's own height into Base (`isSheetSwappedByRotation`, the same rule as the cutlist, see "Orientation" in `docs/specs/cutlist.md`), "Ancho"/"Alto" show and edit `height`/`width`, "Vertical"/"Horizontal" swap, and the edges are renamed (own left → "Superior", right → "Inferior", top → "Izquierdo", bottom → "Derecho"). Edge names follow Base/Altura, not the scene's up/down, so on an upside-down sheet "Superior" may be at the bottom in the scene. Before `MLM-53`, the inspector always used the unrotated names.
 
 ## Rendering
 
@@ -57,7 +58,8 @@ Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the unrotat
 - Single sheet: the shared fields, then "Dirección de la veta", the "Cantos" section (per edge: a "Con textura" toggle button with `aria-pressed`, and the edge's direction select only while textured) and "Notas" (`wood-sheet.notes-field.tsx`, a native resizable `<textarea>` since there's no textarea primitive; each keystroke calls `onPropsChange({ notes })`, and consecutive keystrokes coalesce into one undo step). Last comes the "Incluir en la lista de cortes" checkbox. The checkbox, the name, the finish, the notes and the "Con textura" edges feed the cutlist (`docs/specs/cutlist.md`), where a textured edge shows as "Sí" in its canto column.
 - Several wood sheets (the multiple inspector only shows when every selected object has the same type): the shared fields plus the face direction select, empty when the sheets differ. No per-edge controls and no notes. It also has the "Incluir en la lista de cortes" checkbox, indeterminate when the sheets differ.
 - Edits go through `onPropsChange` → `editorCommands.updateObjectProps` / `updateObjectsProps`, which call `recordChange()`: one undo step per change (rapid changes to the same prop within the coalesce window merge into one, like any other prop edit).
-- Rails and shapes keep the shared inspectors and the plain component.
+- Rails and shapes keep the shared inspectors and the plain component. The shared `WoodSheetInspector` orients "Ancho"/"Alto" for them too.
+- The multiple inspector shows and sets the **stored** grain direction: one `onPropsChange` is applied to every selected sheet, so it can't follow each sheet's rotation.
 
 ## Compatibility
 
