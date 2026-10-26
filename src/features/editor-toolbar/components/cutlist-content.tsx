@@ -57,6 +57,7 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 			height: content.columns.height.value,
 			description: content.columns.description.value,
 			rotate: content.columns.rotate.value,
+			edgePrefix: content.columns.edgePrefix.value,
 			edges: {
 				bottom: content.columns.edges.bottom.value,
 				left: content.columns.edges.left.value,

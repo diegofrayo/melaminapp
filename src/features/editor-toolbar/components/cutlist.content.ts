@@ -16,6 +16,7 @@ const cutlistContent = {
 			height: t({ es: "Altura" }),
 			description: t({ es: "Descripción" }),
 			rotate: t({ es: "Rotar" }),
+			edgePrefix: t({ es: "Canto" }),
 			edges: {
 				left: t({ es: "B1" }),
 				right: t({ es: "B2" }),

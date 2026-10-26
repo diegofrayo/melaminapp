@@ -2,7 +2,7 @@
 
 Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, grouping, skipping pieces), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16). Since round 5 the modal columns are Color, Cantidad, Base, Altura, Descripción, Rotar and the four edge columns (B1 = left, B2 = right, A1 = top, A2 = bottom), and the exports add Mueble after Color.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16). Since round 5 the modal columns are Color, Cantidad, Base, Altura, Descripción, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No), and the exports add Mueble after Color and use B1, B2, A1, A2 with 1/empty.
 
 ## TC-cutlist-01: Button, modal and empty state
 
@@ -18,7 +18,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "LATERAL IZQUIERDO - NOGAL - CANTO DELGADO - L1 A1", (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "LATERAL IZQUIERDO - NOGAL - CANTO DELGADO - L1 A1", (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes" and click "Copiar".
   2. Wait 2 seconds.
   3. Paste into an empty Google Sheets (or Excel) sheet at A1.
-- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2; Color reads "Blanco", Mueble and Rotar are empty; the description shows `PUERTA, "GRANDE" - BLANCO` in a single cell, with accents intact ("Descripción").
+- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2 (no "Canto" prefix); the edge cells hold 1 for a textured edge and are empty otherwise; Color reads "Blanco", Mueble and Rotar are empty; the description shows `PUERTA, "GRANDE" - BLANCO` in a single cell, with accents intact ("Descripción").
 
 ## TC-cutlist-09: Download CSV
 
@@ -81,7 +81,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Signed out (scene not saved as a project): open "Lista de cortes" and click "Descargar CSV".
   2. Signed in, in a saved project named "Cocina Ana": click "Descargar CSV".
   3. Open the file from step 2 in Excel (double-click) and in Google Sheets (File → Import).
-- **Expected**: Step 1: a file named `lista-de-cortes.csv` downloads. Step 2: a file named `Cocina Ana-lista-de-cortes.csv` downloads. Step 3: the same eleven columns as the copy (with the empty Mueble right after Color), header + one row per piece; accents (e.g. "Descripción", "Sí") show correctly; `PUERTA, "GRANDE" - BLANCO` stays in one cell with its quotes. Note: Excel in a locale that uses `;` as list separator may put everything in column A; the import in Google Sheets is the reference.
+- **Expected**: Step 1: a file named `lista-de-cortes.csv` downloads. Step 2: a file named `Cocina Ana-lista-de-cortes.csv` downloads. Step 3: the same eleven columns as the copy (with the empty Mueble right after Color), header + one row per piece; accents (e.g. "Descripción") show correctly; the edge columns hold 1 or nothing; `PUERTA, "GRANDE" - BLANCO` stays in one cell with its quotes. Note: Excel in a locale that uses `;` as list separator may put everything in column A; the import in Google Sheets is the reference.
 
 ## TC-cutlist-10: Modal with many pieces
 
@@ -170,7 +170,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Lista de cortes".
   2. Click "Copiar" and paste into a spreadsheet.
-- **Expected**: Step 1: the descriptions read S1 `ESTRUCTURA - ROBLE NATURAL - LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `REPISA - BLANCO - L1`; S3 `PUERTAS - NEGRO - PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (only the first ":" splits; the notes are on one line); S4 `FONDO - GRIS PERLA` (no empty parts). The edge columns still read B1, B2, A1, A2. Step 2: the same descriptions in the Descripción column.
+- **Expected**: Step 1: the descriptions read S1 `ESTRUCTURA - ROBLE NATURAL - LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `REPISA - BLANCO - L1`; S3 `PUERTAS - NEGRO - PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (only the first ":" splits; the notes are on one line); S4 `FONDO - GRIS PERLA` (no empty parts). The edge columns read Canto B1, Canto B2, Canto A1, Canto A2. Step 2: the same descriptions in the Descripción column.
 
 ## TC-cutlist-19: Rotated sheets (Base and Altura follow the scene)
 
@@ -182,3 +182,12 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   4. Reset the rotation, rotate 90° in X and then 90° in Z (lying flat: 400 along X, 600 along Z) and open the cutlist.
   5. Look at the inspector's "Ancho" and "Alto" fields.
 - **Expected**: Step 1: Base 600, Altura 400, B1 "Sí", A1 "No"; description ends in "L1". Step 2: Base 400, Altura 600; the textured edge moves to A1 ("Sí"), B1 "No"; description ends in "A1". Step 3: Base 600, Altura 400, B1 "Sí". Step 4: Base 400, Altura 600, A1 "Sí" (the bug: before the fix it showed Base 600, Altura 400). Step 5: the inspector still shows Ancho 600 and Alto 400 (unchanged by the rotation).
+
+## TC-cutlist-20: Edge columns in the modal vs the exports
+
+- **Preconditions**: one wood sheet (no rotation) with "Con textura" on its own left and top edges only.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Click "Copiar" and paste into a spreadsheet.
+  3. Click "Descargar CSV" and open the file.
+- **Expected**: Step 1: the edge headers read "Canto B1", "Canto B2", "Canto A1", "Canto A2", with "Sí", "No", "Sí", "No". Step 2: the headers read "B1", "B2", "A1", "A2" (no prefix), with 1, (empty), 1, (empty). Step 3: same as step 2.

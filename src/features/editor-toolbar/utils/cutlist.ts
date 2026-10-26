@@ -93,6 +93,8 @@ export type CutlistTableLabels = {
 		description: string;
 		rotate: string;
 		edges: Record<SheetEdge, string>;
+		// Shown before the edge headers in the modal ("Canto B1"), not in the exports ("B1")
+		edgePrefix: string;
 	};
 	no: string;
 	yes: string;
@@ -122,7 +124,7 @@ type GetCutlistTableParams = {
 // The cells of the cutlist as text. The modal and the exports share the columns, except the ones only
 // shown in one of them (the empty "Mueble" is export-only).
 export function getCutlistTable({ labels, rows, target }: GetCutlistTableParams): CutlistTable {
-	const columns = getColumnDefinitions(labels).filter(
+	const columns = getColumnDefinitions({ labels, target }).filter(
 		(column) => column.target === undefined || column.target === target,
 	);
 
@@ -155,9 +157,21 @@ type CutlistColumnDefinition = CutlistTableColumn & {
 	getValue: (row: CutlistRow) => string;
 };
 
+type GetColumnDefinitionsParams = {
+	labels: CutlistTableLabels;
+	target: CutlistTableTarget;
+};
+
 // Columns of the cutlist, in order. "Mueble" and "Rotar" are always empty, to be filled in the
-// spreadsheet.
-function getColumnDefinitions({ columns, no, yes }: CutlistTableLabels): CutlistColumnDefinition[] {
+// spreadsheet. The edge columns read "Canto B1" with "Sí"/"No" in the modal, and "B1" with "1"/empty
+// in the exports.
+function getColumnDefinitions({
+	labels,
+	target,
+}: GetColumnDefinitionsParams): CutlistColumnDefinition[] {
+	const { columns, no, yes } = labels;
+	const isModal = target === "modal";
+
 	return [
 		{ id: "color", label: columns.color, isNumeric: false, getValue: (row) => getFinishName(row.color) },
 		{
@@ -194,11 +208,25 @@ function getColumnDefinitions({ columns, no, yes }: CutlistTableLabels): Cutlist
 		{ id: "rotate", label: columns.rotate, isNumeric: false, getValue: () => "" },
 		...CUTLIST_EDGES.map((edge) => ({
 			id: `edge-${edge}`,
-			label: columns.edges[edge],
+			label: isModal ? `${columns.edgePrefix} ${columns.edges[edge]}` : columns.edges[edge],
 			isNumeric: false,
-			getValue: (row: CutlistRow): string => (row.edges[edge] ? yes : no),
+			getValue: (row: CutlistRow): string =>
+				getEdgeValue({ hasEdge: row.edges[edge], isModal, no, yes }),
 		})),
 	];
+}
+
+type GetEdgeValueParams = {
+	hasEdge: boolean;
+	isModal: boolean;
+	no: string;
+	yes: string;
+};
+
+function getEdgeValue({ hasEdge, isModal, no, yes }: GetEdgeValueParams): string {
+	if (isModal) return hasEdge ? yes : no;
+
+	return hasEdge ? "1" : "";
 }
 
 function getHeader(table: CutlistTable): string[] {
