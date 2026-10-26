@@ -26,6 +26,7 @@ const boardsLayoutContent = {
 			other: t({ es: "piezas" }),
 		},
 		usage: t({ es: "aprovechado" }),
+		freeSpace: t({ es: "libre" }),
 		unplacedPieces: t({ es: "No caben en el tablero:" }),
 		hint: t({
 			es: "Medidas en milímetros. La veta del tablero va a lo largo (horizontal en el dibujo) y las piezas no se rotan.",

@@ -19,7 +19,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros".
   2. Hover the piece.
-- **Expected**: Step 1: "Tableros necesarios: 0,5"; a group "Blanco · 15 mm" with "0,5 tableros · 8 % aprovechado"; "Tablero 1 (medio) · 1 pieza" and a grey half board (1400 × 2070, cut across the length) a bit taller than wide, half as wide as a full board would be, with a piece in its top left corner, a bit less than half of the half board's length wide, with the white wood texture and a light chip reading "600 × 400" and "Lateral". Step 2: a tooltip reads "BLANCO - LATERAL (600 × 400 mm)" (the cutlist description, then the size).
+- **Expected**: Step 1: "Tableros necesarios: 0,5"; a group "Blanco · 15 mm" with "0,5 tableros · 8 % aprovechado"; "Tablero 1 (medio) · 1 pieza · 92 % libre" and a grey half board (1400 × 2070, cut across the length) a bit taller than wide, half as wide as a full board would be, with a piece in its top left corner, a bit less than half of the half board's length wide, with the white wood texture and a light chip reading "600 × 400" and "Lateral". Step 2: a tooltip reads "BLANCO - LATERAL (600 × 400 mm)" (the cutlist description, then the size).
 
 ## TC-boards-03: Grain decides how a piece lies
 
@@ -34,7 +34,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros".
   2. Look closely at where two pieces meet.
-- **Expected**: Step 1: "Tableros necesarios: 1,5"; the group reads "1,5 tableros · 59 % aprovechado"; "Tablero 1 · 9 piezas" and "Tablero 2 (medio) · 3 piezas", side by side, the second one as tall as the first and half as wide, with the 3 pieces in a column. Every piece is inside its board and no two pieces overlap; pieces are laid out in rows and columns that a saw could cut edge to edge. Step 2: there's a thin grey gap between neighbouring pieces (the 4 mm kerf), but pieces touch the board's top and left edges.
+- **Expected**: Step 1: "Tableros necesarios: 1,5"; the group reads "1,5 tableros · 59 % aprovechado"; "Tablero 1 · 9 piezas · 33 % libre" and "Tablero 2 (medio) · 3 piezas · 58 % libre", side by side, the second one as tall as the first and half as wide, with the 3 pieces in a column. Every piece is inside its board and no two pieces overlap; pieces are laid out in rows and columns that a saw could cut edge to edge. Step 2: there's a thin grey gap between neighbouring pieces (the 4 mm kerf), but pieces touch the board's top and left edges.
 
 ## TC-boards-05: Groups by color and thickness
 
@@ -154,3 +154,12 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   4. Change it to 2000 × 1500 mm and open "Tableros".
   5. With the 2000 × 1500 sheet, add a second sheet of 600 × 400 mm (same finish and thickness) and open "Tableros".
 - **Expected**: Step 1: it doesn't fit in a half cut across the length (1400 mm long), so it's on a half cut along it: "Tablero 1 (medio)", as wide as a full board and half as tall (2800 × 1035), "0,5 tableros · 28 % aprovechado", "Tableros necesarios: 0,5". Step 2: a half cut across the length: as tall as a full board and half as wide (1400 × 2070), "0,5 tableros · 62 % aprovechado". Step 3: it fits in neither half, so the board stays whole: "Tablero 1" without "(medio)", "1 tablero · 65 % aprovechado", "Tableros necesarios: 1". Step 4: it uses more than half of the board (52 %), so the board stays whole: "1 tablero · 52 % aprovechado". Step 5: both pieces are on one whole board: "1 tablero".
+
+## TC-boards-18: Free space of each board
+
+- **Preconditions**: the scene of TC-boards-04.
+- **Steps**:
+  1. Open "Tableros" and read the title above each board.
+  2. Set "Corte de sierra" to 0, then back to 4.
+  3. Delete any three of the six 560 × 720 sheets and open "Tableros" again.
+- **Expected**: Step 1: "Tablero 1 · 9 piezas · 33 % libre" and "Tablero 2 (medio) · 3 piezas · 58 % libre" (the half board's free space is over its own, half, area). Step 2: the percentages don't change (the kerf only moves the pieces apart; the pieces' area is the same). Step 3: one board, "Tablero 1 · 9 piezas · 33 % libre"; the group reads "1 tablero · 67 % aprovechado" (free and used add up to 100 %, up to rounding).

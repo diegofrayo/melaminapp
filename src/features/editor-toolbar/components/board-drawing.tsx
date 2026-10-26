@@ -8,7 +8,7 @@ import {
 	type BoardSettings,
 } from "~/features/editor-3d";
 
-import type { Board, BoardPiece } from "../utils/boards-layout";
+import { getBoardFreeSpace, type Board, type BoardPiece } from "../utils/boards-layout";
 
 type BoardDrawingProps = {
 	board: Board;
@@ -21,6 +21,7 @@ type BoardDrawingProps = {
 // One board of the "Tableros" modal, drawn to scale and lying down (its length, the grain, runs
 // horizontally), with its pieces in place. What's not covered by a piece is waste. A half board is drawn
 // at its real size, so it's narrower (cut across its length) or shorter (cut along it) than a full one.
+// Its title shows how much of it is free (not covered by pieces).
 function BoardDrawing({ board, number, settings }: BoardDrawingProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("boards-layout");
@@ -28,6 +29,7 @@ function BoardDrawing({ board, number, settings }: BoardDrawingProps): React.Rea
 	// --- COMPUTED STATES ---
 	const piecesLabel =
 		board.pieces.length === 1 ? content.piecesCount.one.value : content.piecesCount.other.value;
+	const freeSpacePercentage = Math.round(getBoardFreeSpace(board) * 100);
 	// NOTE: Its width relative to a full board's (the grid cell), and its own proportions
 	const boardStyle: React.CSSProperties = {
 		width: toPercentage(board.length, settings.length),
@@ -38,7 +40,8 @@ function BoardDrawing({ board, number, settings }: BoardDrawingProps): React.Rea
 		<Box as="article">
 			<InlineText className="mb-1 block text-xs text-neutral-500">
 				{content.board} {number}
-				{board.isHalf && ` ${content.halfBoard.value}`} · {board.pieces.length} {piecesLabel}
+				{board.isHalf && ` ${content.halfBoard.value}`} · {board.pieces.length} {piecesLabel} ·{" "}
+				{freeSpacePercentage} % {content.freeSpace}
 			</InlineText>
 			<Box
 				className="relative overflow-hidden border border-neutral-400 bg-neutral-200"

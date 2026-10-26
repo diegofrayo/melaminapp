@@ -66,6 +66,14 @@ export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): Boar
 	);
 }
 
+// Part of the board not covered by its pieces (the saw kerf included), from 0 to 1, over the board's own
+// area (half the board's for a half board)
+export function getBoardFreeSpace(board: Board): number {
+	const piecesArea = board.pieces.reduce((total, { rect }) => total + getArea(rect), 0);
+
+	return 1 - piecesArea / (board.length * board.width);
+}
+
 // A number of boards, with a decimal comma for half boards, e.g. 2 -> "2", 2.5 -> "2,5"
 export function formatBoardsCount(count: number): string {
 	return count.toLocaleString("es", { maximumFractionDigits: 1 });
