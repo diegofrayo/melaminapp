@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import dataClient, { type SceneDraft } from "~/features/data-client";
 import {
+	DEFAULT_BOARD_SETTINGS,
 	editorCommands,
 	editorQueries,
 	parseSceneDocument,
@@ -19,7 +20,13 @@ import {
 const AUTOSAVE_DELAY_MS = 500;
 // Scene id of the single draft that anonymous users share, whatever the URL is
 const ANONYMOUS_SCENE_ID = "anonymous";
-const EMPTY_SCENE: SceneDocument = { categories: [], groups: [], objects: [], notes: "" };
+const EMPTY_SCENE: SceneDocument = {
+	categories: [],
+	groups: [],
+	objects: [],
+	notes: "",
+	boardSettings: DEFAULT_BOARD_SETTINGS,
+};
 
 // The draft of a saved project differs from its cloud version, so the user has to keep one of them
 export type SceneConflict = {
@@ -92,6 +99,7 @@ export function useSceneAutosave({
 								groups: savedProject.groups,
 								objects: savedProject.objects,
 								notes: savedProject.notes,
+								boardSettings: savedProject.boardSettings,
 							});
 
 				if (isUnmounted) return;
@@ -186,12 +194,24 @@ async function findDraft({ draftProjectId, isNewProject }: FindDraftParams): Pro
 	return anonymousDraft;
 }
 
-function toSceneDocument({ categories, groups, objects, notes }: SceneDraft): SceneDocument {
-	return { categories, groups, objects, notes };
+function toSceneDocument({
+	categories,
+	groups,
+	objects,
+	notes,
+	boardSettings,
+}: SceneDraft): SceneDocument {
+	return { categories, groups, objects, notes, boardSettings };
 }
 
 async function saveDraft(draftProjectId: string | null): Promise<void> {
-	const { categories, groups, objects, notes } = editorQueries.getSceneDocument();
+	const { categories, groups, objects, notes, boardSettings } = editorQueries.getSceneDocument();
 
-	await dataClient.sceneDrafts.save(draftProjectId, { categories, groups, objects, notes });
+	await dataClient.sceneDrafts.save(draftProjectId, {
+		categories,
+		groups,
+		objects,
+		notes,
+		boardSettings,
+	});
 }

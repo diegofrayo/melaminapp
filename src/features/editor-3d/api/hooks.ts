@@ -2,7 +2,12 @@ import { useMemo } from "react";
 
 import type { ComputeMeasurementReturn } from "../core/measurement";
 import type { Vector3 } from "../core/types";
-import type { SceneCategory, SceneGroup, SceneObject } from "../objects/scene-object.types";
+import type {
+	BoardSettings,
+	SceneCategory,
+	SceneGroup,
+	SceneObject,
+} from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { useHistoryStore } from "../store/history-store";
 import {
@@ -31,6 +36,10 @@ export function useSceneGroups(): SceneGroup[] {
 
 export function useSceneNotes(): string {
 	return useEditorStore((state) => state.notes);
+}
+
+export function useSceneBoardSettings(): BoardSettings {
+	return useEditorStore((state) => state.boardSettings);
 }
 
 export function useSelectedObjectIds(): string[] {

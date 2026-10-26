@@ -10,8 +10,8 @@ const MAX_HISTORY_ENTRIES = 100;
 const COALESCE_WINDOW_MS = 1000;
 
 // NOTE: Every scene change creates new `categories`/`groups`/`objects` arrays (the store is immutable),
-//       so storing the array references is enough to snapshot the scene. The project notes aren't
-//       snapshotted, so undo/redo never changes them.
+//       so storing the array references is enough to snapshot the scene. The project notes and the
+//       board settings aren't snapshotted, so undo/redo never changes them.
 type HistoryState = {
 	future: SceneContent[];
 	past: SceneContent[];

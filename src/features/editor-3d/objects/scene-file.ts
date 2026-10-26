@@ -1,4 +1,5 @@
 import type { Vector3 } from "../core/types";
+import { parseBoardSettings } from "./board-settings";
 import type { GuideLineProps } from "./guide-line/guide-line.types";
 import { getGuideLinePosition } from "./guide-line/guide-line.utils";
 import { isRecord } from "./parse-props";
@@ -17,7 +18,8 @@ const SCENE_FILE_APP = "melaminapp";
 //       e.g. the `grainDirection` and `edges` of wood sheets.
 //       New object types don't need a new version either, because older parsers drop the unknown types
 //       (e.g. the `guide-line` objects of the "Medir" tool).
-//       Neither do the project `notes`: a file without them gets empty notes.
+//       Neither do the project `notes` (a file without them gets empty notes) nor the `boardSettings`
+//       (a file without them gets the default boards).
 const SCENE_FILE_VERSION = 3;
 
 type SceneFile = SceneDocument & {
@@ -25,8 +27,22 @@ type SceneFile = SceneDocument & {
 	version: typeof SCENE_FILE_VERSION;
 };
 
-export function createSceneFile({ categories, groups, objects, notes }: SceneDocument): SceneFile {
-	return { app: SCENE_FILE_APP, version: SCENE_FILE_VERSION, categories, groups, objects, notes };
+export function createSceneFile({
+	categories,
+	groups,
+	objects,
+	notes,
+	boardSettings,
+}: SceneDocument): SceneFile {
+	return {
+		app: SCENE_FILE_APP,
+		version: SCENE_FILE_VERSION,
+		categories,
+		groups,
+		objects,
+		notes,
+		boardSettings,
+	};
 }
 
 export function serializeSceneFile(document: SceneDocument): string {
@@ -45,6 +61,7 @@ export function parseSceneFile(content: string): SceneDocument {
 		groups: data["groups"],
 		objects: data["objects"],
 		notes: data["notes"],
+		boardSettings: data["boardSettings"],
 	});
 }
 
@@ -55,6 +72,8 @@ type ParseSceneDocumentParams = {
 	objects: unknown;
 	// Missing in the scenes saved before the notes existed
 	notes?: unknown;
+	// Missing in the scenes saved before the "Tableros" modal existed
+	boardSettings?: unknown;
 };
 
 // Validates a scene coming from outside the app (a file, the browser storage...):
@@ -65,6 +84,7 @@ type ParseSceneDocumentParams = {
 // - references to missing categories are removed (empty categories are kept), and grouped objects
 //   lose their own category, because they follow their group's one
 // - notes that aren't a string become empty notes
+// - missing or invalid board settings get their defaults, one by one
 // NOTE: Duplicated category names are kept as they are; names are only validated when creating or
 //       renaming a category
 export function parseSceneDocument(params: ParseSceneDocumentParams): SceneDocument {
@@ -85,7 +105,7 @@ export function parseSceneDocument(params: ParseSceneDocumentParams): SceneDocum
 
 	const notes = typeof params.notes === "string" ? params.notes : "";
 
-	return { categories, groups, objects, notes };
+	return { categories, groups, objects, notes, boardSettings: parseBoardSettings(params.boardSettings) };
 }
 
 // --- UTILS ---

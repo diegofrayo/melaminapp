@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-import type { SceneCategory, SceneGroup, SceneObject } from "../objects/scene-object.types";
+import { DEFAULT_BOARD_SETTINGS } from "../objects/board-settings";
+import type {
+	BoardSettings,
+	SceneCategory,
+	SceneGroup,
+	SceneObject,
+} from "../objects/scene-object.types";
 
 type EditorState = {
 	categories: SceneCategory[];
@@ -11,6 +17,9 @@ type EditorState = {
 	// Free text about the project. It's saved and exported with the scene, but it's not part of the
 	// undo history.
 	notes: string;
+
+	// Stock boards of the "Tableros" modal. Saved and exported with the scene, not part of the undo history
+	boardSettings: BoardSettings;
 
 	// Id of the open scene (the project id), to know if the clipboard content was copied from it.
 	// NOTE: It's not part of the scene document, so it's not saved, exported nor undone
@@ -24,5 +33,6 @@ export const useEditorStore = create<EditorState>()(() => ({
 	objects: [],
 	selectedObjectIds: [],
 	notes: "",
+	boardSettings: DEFAULT_BOARD_SETTINGS,
 	sceneId: null,
 }));

@@ -37,8 +37,8 @@ export function buildSceneDiffRows({
 
 // --- UTILS ---
 
-function serializeForDiff({ categories, groups, objects, notes }: SceneDocument): string {
-	return `${JSON.stringify({ categories, groups, objects, notes }, null, 2)}\n`;
+function serializeForDiff({ categories, groups, objects, notes, boardSettings }: SceneDocument): string {
+	return `${JSON.stringify({ categories, groups, objects, notes, boardSettings }, null, 2)}\n`;
 }
 
 function alignChanges(changes: Change[]): LinesRow[] {

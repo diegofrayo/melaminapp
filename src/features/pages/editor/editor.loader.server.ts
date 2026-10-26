@@ -28,6 +28,7 @@ export async function loadEditorPage(projectId: string): Promise<LoadEditorPageR
 			groups: result.sceneFile?.groups ?? [],
 			objects: result.sceneFile?.objects ?? [],
 			notes: result.sceneFile?.notes ?? "",
+			boardSettings: result.sceneFile?.boardSettings ?? null,
 		},
 	};
 }

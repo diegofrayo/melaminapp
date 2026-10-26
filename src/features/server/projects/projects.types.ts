@@ -16,6 +16,8 @@ export type ProjectSceneFile = {
 	groups: unknown[];
 	objects: unknown[];
 	notes: string;
+	// Not validated, like the objects. Missing in the files saved before the "Tableros" modal existed.
+	boardSettings?: Record<string, unknown>;
 };
 
 // --- RAW ---
