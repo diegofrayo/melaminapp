@@ -55,7 +55,7 @@ The page builds `errorMessage` from `ProjectControls` (save/rename errors) and `
 
 ## Tooltips
 
-`Tooltip` (`~/components/primitive`) wraps Base UI's tooltip: `<Tooltip content="…" side?="bottom">` around one trigger element, which is passed through Base UI's `render`, so no wrapper element is added and the trigger keeps its own props, ref and disabled state (e.g. the save button's ref used by Ctrl/⌘ + S and the name popover). `Tooltip.Provider` (300 ms delay) wraps the toolbar row, so moving between adjacent buttons shows the next tooltip instantly.
+`Tooltip` (`~/components/primitive`) wraps Base UI's tooltip: `<Tooltip content="…" side?="bottom">` around one trigger element, which is passed through Base UI's `render`, so no wrapper element is added and the trigger keeps its own props, ref and disabled state (e.g. the save button's ref used by Ctrl/⌘ + S and the name popover). A `\n` in `content` starts a new line (`whitespace-pre-line`). `Tooltip.Provider` (300 ms delay) wraps the toolbar row, so moving between adjacent buttons shows the next tooltip instantly.
 
 Use it for icon-only buttons and truncated text instead of the native `title`. Every control in the toolbar uses it; the side panel's buttons still use `title`.
 
