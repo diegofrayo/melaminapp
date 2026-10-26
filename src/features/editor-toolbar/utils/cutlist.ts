@@ -9,6 +9,8 @@ import {
 	type WoodSheetObject,
 } from "~/features/editor-3d";
 
+import { getCutlistDescription } from "./cutlist-description";
+
 // Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet), labelled
 // B1, B2, A1 and A2
 const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies readonly SheetEdge[];
@@ -18,7 +20,8 @@ const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies read
 export type CutlistRow = {
 	// Id of the (first) sheet, used as the row key
 	id: string;
-	name: string;
+	// The Descripción column, built from the name, finish, notes and edges (see `getCutlistDescription`)
+	description: string;
 	quantity: number;
 	color: string;
 	width: number;
@@ -62,8 +65,8 @@ export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
 }
 
 // Merges identical pieces into one row with their `quantity`. Pieces are identical when their sizes
-// (rounded to the millimeter, as shown), thickness, grain direction, edges and finish color match; names
-// don't need to. A merged row lists each distinct name (", ") and stays where its first piece is.
+// (rounded to the millimeter, as shown), thickness, grain direction, edges, finish color and description
+// (so their names and notes) match. A merged row stays where its first piece is.
 export function groupCutlistRows(rows: CutlistRow[]): CutlistRow[] {
 	const groupedRows = new Map<string, CutlistRow[]>();
 
@@ -178,7 +181,12 @@ function getColumnDefinitions({ columns, no, yes }: CutlistTableLabels): Cutlist
 			isNumeric: true,
 			getValue: (row) => formatMillimeters(row.height),
 		},
-		{ id: "description", label: columns.description, isNumeric: false, getValue: (row) => row.name },
+		{
+			id: "description",
+			label: columns.description,
+			isNumeric: false,
+			getValue: (row) => row.description,
+		},
 		{ id: "rotate", label: columns.rotate, isNumeric: false, getValue: () => "" },
 		...CUTLIST_EDGES.map((edge) => ({
 			id: `edge-${edge}`,
@@ -211,23 +219,24 @@ function isExcludedFromCutlist({ excludedGroupIds, object }: IsExcludedFromCutli
 }
 
 function toCutlistRow(object: WoodSheetObject): CutlistRow {
-	const { color, edges, grainDirection, height, thickness, width } = object.props;
+	const { color, grainDirection, height, notes, thickness, width } = object.props;
+	const edges = {
+		bottom: object.props.edges.bottom.isTextured,
+		left: object.props.edges.left.isTextured,
+		right: object.props.edges.right.isTextured,
+		top: object.props.edges.top.isTextured,
+	};
 
 	return {
 		id: object.id,
-		name: object.name,
+		description: getCutlistDescription({ color, edges, name: object.name, notes }),
 		quantity: 1,
 		color,
 		width,
 		height,
 		thickness,
 		grainDirection,
-		edges: {
-			bottom: edges.bottom.isTextured,
-			left: edges.left.isTextured,
-			right: edges.right.isTextured,
-			top: edges.top.isTextured,
-		},
+		edges,
 	};
 }
 
@@ -239,23 +248,16 @@ function getPieceKey(row: CutlistRow): string {
 		row.grainDirection,
 		CUTLIST_EDGES.map((edge) => row.edges[edge]),
 		row.color.toLowerCase(),
+		row.description,
 	]);
 }
 
-// NOTE: `rows` is never empty (a key only exists once a row is added to it)
+// NOTE: `rows` is never empty (a key only exists once a row is added to it), and its pieces share
+//       everything but their id and quantity
 function mergeRows(rows: CutlistRow[]): CutlistRow {
 	const [firstRow] = rows as [CutlistRow, ...CutlistRow[]];
 
-	return {
-		...firstRow,
-		name: getDistinctValues(rows.map(({ name }) => name)).join(", "),
-		quantity: rows.reduce((total, { quantity }) => total + quantity, 0),
-	};
-}
-
-// Distinct non-empty values, in their first order
-function getDistinctValues(values: string[]): string[] {
-	return [...new Set(values.filter((value) => value !== ""))];
+	return { ...firstRow, quantity: rows.reduce((total, { quantity }) => total + quantity, 0) };
 }
 
 // NOTE: Sizes can be fractional after a resize, but pieces are cut to the millimeter

@@ -18,7 +18,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Ancho, Alto, Descripción, Rotar, B1, B2, A1, A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "Lateral izquierdo", (empty), "Sí", "No", "Sí", "No"; Cantidad, Ancho and Alto are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Ancho, Alto, Descripción, Rotar, B1, B2, A1, A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "LATERAL IZQUIERDO - NOGAL - CANTO DELGADO - L1 A1", (empty), "Sí", "No", "Sí", "No"; Cantidad, Ancho and Alto are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -53,7 +53,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Press Ctrl/⌘ + Shift + Z (redo).
   4. Select the rail. Then select A and B together.
   5. Type a note in A, then open "Lista de cortes".
-- **Expected**: Step 1: the field reads "mango grand"; moving mode doesn't toggle and the sheet isn't deleted. Step 2: the whole note typed in step 1 disappears in one undo step. Step 3: it comes back. Step 4: the rail's inspector has no "Notas" field, and neither does the inspector for several sheets. Step 5: the cutlist has no Notas column and the note doesn't appear anywhere in it.
+- **Expected**: Step 1: the field reads "mango grand"; moving mode doesn't toggle and the sheet isn't deleted. Step 2: the whole note typed in step 1 disappears in one undo step. Step 3: it comes back. Step 4: the rail's inspector has no "Notas" field, and neither does the inspector for several sheets. Step 5: there's no Notas column; the note appears, uppercased, inside A's Descripción.
 
 ## TC-cutlist-07: Notes are saved and loaded
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes" and click "Copiar".
   2. Wait 2 seconds.
   3. Paste into an empty Google Sheets (or Excel) sheet at A1.
-- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Ancho, Alto, Descripción, Rotar, B1, B2, A1, A2; Color reads "Blanco", Mueble and Rotar are empty; the description shows `Puerta, "grande"` in a single cell, with accents intact ("Descripción").
+- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Ancho, Alto, Descripción, Rotar, B1, B2, A1, A2; Color reads "Blanco", Mueble and Rotar are empty; the description shows `PUERTA, "GRANDE" - BLANCO` in a single cell, with accents intact ("Descripción").
 
 ## TC-cutlist-09: Download CSV
 
@@ -81,7 +81,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Signed out (scene not saved as a project): open "Lista de cortes" and click "Descargar CSV".
   2. Signed in, in a saved project named "Cocina Ana": click "Descargar CSV".
   3. Open the file from step 2 in Excel (double-click) and in Google Sheets (File → Import).
-- **Expected**: Step 1: a file named `lista-de-cortes.csv` downloads. Step 2: a file named `Cocina Ana-lista-de-cortes.csv` downloads. Step 3: the same eleven columns as the copy (with the empty Mueble right after Color), header + one row per piece; accents (e.g. "Descripción", "Sí") show correctly; `Puerta, "grande"` stays in one cell with its quotes. Note: Excel in a locale that uses `;` as list separator may put everything in column A; the import in Google Sheets is the reference.
+- **Expected**: Step 1: a file named `lista-de-cortes.csv` downloads. Step 2: a file named `Cocina Ana-lista-de-cortes.csv` downloads. Step 3: the same eleven columns as the copy (with the empty Mueble right after Color), header + one row per piece; accents (e.g. "Descripción", "Sí") show correctly; `PUERTA, "GRANDE" - BLANCO` stays in one cell with its quotes. Note: Excel in a locale that uses `;` as list separator may put everything in column A; the import in Google Sheets is the reference.
 
 ## TC-cutlist-10: Modal with many pieces
 
@@ -136,11 +136,11 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-15: Identical pieces are grouped (Cantidad)
 
-- **Preconditions**: five visible white wood sheets of 600×400×15, vertical grain, no textured edges, named "Lateral izq.", "Lateral der.", "Lateral izq.", "Repisa", "Repisa", with different notes; one sheet X of 600×400×15 with the "Nogal" finish; one sheet Y of 400×600×15 with horizontal grain; one sheet Z like the first five but with "Con textura" on its top edge; one sheet T like the first five but 18 mm thick; one sheet H like the first five but with horizontal grain.
+- **Preconditions**: five visible white wood sheets of 600×400×15, vertical grain, no textured edges, named "Mueble: Lateral", "Mueble: Lateral", "mueble:lateral", "Mueble: Repisa" and "Mueble: Lateral", only the last one with notes ("con perforaciones"); one sheet X of 600×400×15 with the "Nogal" finish; one sheet Y of 400×600×15 with horizontal grain; one sheet Z like the first five but with "Con textura" on its top edge; one sheet T like the first five but 18 mm thick; one sheet H like the first five but with horizontal grain.
 - **Steps**:
   1. Open "Lista de cortes".
-  2. Close it, exclude one "Lateral izq." from the cutlist (its checkbox) and hide "Lateral der.", and open it again.
-- **Expected**: Step 1: "Agrupar piezas iguales" is checked; the first five sheets are one row: Color "Blanco", Cantidad 5, 600, 400, Descripción "Lateral izq., Lateral der., Repisa" (different notes don't matter); X, Y, Z, T and H are separate rows with Cantidad 1 (different finish, rotated size, different canto, different thickness, different grain; T and H look identical to the grouped row in the table, since thickness and grain aren't columns); "Piezas: 10". Step 2: that row has Cantidad 3 and Descripción "Lateral izq., Repisa"; "Piezas: 8".
+  2. Close it, exclude one "Mueble: Lateral" from the cutlist (its checkbox) and hide the other one, and open it again.
+- **Expected**: Step 1: "Agrupar piezas iguales" is checked; the first three sheets are one row: Color "Blanco", Cantidad 3, 600, 400, Descripción "MUEBLE - BLANCO - LATERAL" ("mueble:lateral" gives the same description); "Mueble: Repisa" and the one with notes are separate rows (different description); X, Y, Z, T and H are separate rows with Cantidad 1 (different finish, rotated size, different edges, different thickness, different grain; T and H look identical to the grouped row in the table, since thickness and grain aren't columns); "Piezas: 10". Step 2: that row has Cantidad 1; "Piezas: 8".
 
 ## TC-cutlist-16: Turn grouping off
 
@@ -150,7 +150,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   2. Click "Copiar", paste into a spreadsheet; click "Descargar CSV" and open it.
   3. Check "Agrupar piezas iguales" again; click "Copiar" and paste.
   4. Uncheck it, close the modal and open it again.
-- **Expected**: Step 1: one row per sheet (10 rows) in the objects list order, each with Cantidad 1 and its own name as Descripción; "Piezas: 10" (unchanged). Step 2: the clipboard and the CSV have the 10 rows with the export columns (Mueble after Color, Cantidad all 1). Step 3: back to the grouped rows (Cantidad 5 for the first one); the pasted data is grouped too. Step 4: the modal opens grouped again (the checkbox is checked).
+- **Expected**: Step 1: one row per sheet (10 rows) in the objects list order, each with Cantidad 1 and its own Descripción; "Piezas: 10" (unchanged). Step 2: the clipboard and the CSV have the 10 rows with the export columns (Mueble after Color, Cantidad all 1). Step 3: back to the grouped rows (Cantidad 3 for the first one); the pasted data is grouped too. Step 4: the modal opens grouped again (the checkbox is checked).
 
 ## TC-cutlist-17: Color column
 
@@ -159,3 +159,15 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes".
   2. Import the edited JSON and open "Lista de cortes" again.
 - **Expected**: Step 1: Color is the first column and reads "Blanco", "Gris perla" and "Roble natural" (the names of the inspector's finish picker). Step 2: the edited sheet's Color reads `#123456`.
+
+## TC-cutlist-18: Description format
+
+- **Preconditions**: wood sheets of different sizes:
+  - S1 "Estructura: Lateral", "Roble natural", notes "Some notes", "Con textura" on all four edges;
+  - S2 "Repisa", "Blanco", no notes, "Con textura" only on the left edge;
+  - S3 "Puertas: Puerta: izquierda", "Negro", notes on two lines ("abre" / "hacia fuera"), "Con textura" on the right and bottom edges;
+  - S4 "Fondo:", "Gris perla", no notes, no textured edges.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Click "Copiar" and paste into a spreadsheet.
+- **Expected**: Step 1: the descriptions read S1 `ESTRUCTURA - ROBLE NATURAL - LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `REPISA - BLANCO - L1`; S3 `PUERTAS - NEGRO - PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (only the first ":" splits; the notes are on one line); S4 `FONDO - GRIS PERLA` (no empty parts). The edge columns still read B1, B2, A1, A2. Step 2: the same descriptions in the Descripción column.

@@ -9,7 +9,7 @@ type WoodSheetNotesFieldProps = {
 	onValueChange: (value: string) => void;
 };
 
-// Free-text notes of a single sheet (not shown in the cutlist). Every keystroke updates the sheet; the
+// Free-text notes of a single sheet (part of its cutlist description). Every keystroke updates the sheet; the
 // history merges consecutive edits of the notes into one undo step (`updateObjectProps` coalesces by
 // prop name).
 // NOTE: There's no textarea primitive in `~/components/primitive`, so it uses the native element
