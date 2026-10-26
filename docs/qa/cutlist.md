@@ -2,7 +2,7 @@
 
 Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, grouping, skipping pieces), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16). Since round 5 the modal columns are Color, Cantidad, Ancho, Alto, Descripción, Rotar and the four cantos, and the exports add Mueble after Color.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16). Since round 5 the modal columns are Color, Cantidad, Ancho, Alto, Descripción, Rotar and the four edge columns (B1 = left, B2 = right, A1 = top, A2 = bottom), and the exports add Mueble after Color.
 
 ## TC-cutlist-01: Button, modal and empty state
 
@@ -15,10 +15,10 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-02: Columns and values
 
-- **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only.
+- **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Ancho, Alto, Descripción, Rotar, Canto izq., Canto der., Canto sup., Canto inf. (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "Lateral izquierdo", (empty), "Sí", "No", "Sí", "No"; Cantidad, Ancho and Alto are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Ancho, Alto, Descripción, Rotar, B1, B2, A1, A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "Lateral izquierdo", (empty), "Sí", "No", "Sí", "No"; Cantidad, Ancho and Alto are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes" and click "Copiar".
   2. Wait 2 seconds.
   3. Paste into an empty Google Sheets (or Excel) sheet at A1.
-- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Ancho, Alto, Descripción, Rotar, Canto izq., Canto der., Canto sup., Canto inf.; Color reads "Blanco", Mueble and Rotar are empty; the description shows `Puerta, "grande"` in a single cell, with accents intact ("Descripción").
+- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Ancho, Alto, Descripción, Rotar, B1, B2, A1, A2; Color reads "Blanco", Mueble and Rotar are empty; the description shows `Puerta, "grande"` in a single cell, with accents intact ("Descripción").
 
 ## TC-cutlist-09: Download CSV
 

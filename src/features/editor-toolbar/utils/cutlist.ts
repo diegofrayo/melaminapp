@@ -9,7 +9,8 @@ import {
 	type WoodSheetObject,
 } from "~/features/editor-3d";
 
-// Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet)
+// Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet), labelled
+// B1, B2, A1 and A2
 const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies readonly SheetEdge[];
 
 // One piece to cut (a visible wood sheet), or several identical ones merged by `groupCutlistRows`.
