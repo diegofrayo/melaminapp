@@ -155,8 +155,6 @@ export const objectsCommands = {
 			...getCopySources({ groups, objects, sourceObjects: selectedObjects }),
 			offset: getCopiesOffset({ copyIndex: 0, objects: selectedObjects }),
 			targetCategoryIds: categories.map(({ id }) => id),
-			usedGroupNames: groups.map(({ name }) => name),
-			usedObjectNames: objects.map(({ name }) => name),
 		});
 
 		recordChange();

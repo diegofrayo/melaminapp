@@ -45,7 +45,7 @@ Existing commands keep the invariants:
 
 - `moveGroupInList` / `moveObjectInList`: the moved item takes the target's `categoryId`, so dropping next to an item of another container moves it there. `moveObjectInList` only reorders two ungrouped objects or two objects of the same group (never changes the grouping).
 - `groupObjects`: the new group gets the effective category shared by all the grouped objects, or `null` if they differ. `ungroupObjects`: the freed objects get the group's category.
-- Duplicate and paste (`createObjectCopies`, sources normalized by `getCopySources`): copied groups keep their `categoryId`; an ungrouped copy keeps the source's effective category (a copy of an object from a partially copied group goes to that group's category). Only ids listed in `targetCategoryIds` are kept, the rest become `null`. Pasting never creates categories.
+- Duplicate and paste (`createObjectCopies`, sources normalized by `getCopySources`): every copy (object or group) keeps the exact name of its source (`MLM-58`: no number is added, so names can repeat; only new objects and new groups get a numbered name through `createUniqueName`). Copied groups keep their `categoryId`; an ungrouped copy keeps the source's effective category (a copy of an object from a partially copied group goes to that group's category). Only ids listed in `targetCategoryIds` are kept, the rest become `null`. Pasting never creates categories.
 - `removeObjects` keeps the categories; `clearScene`, `importSceneFile` and `restoreScene` replace them.
 
 ### Cross-project paste

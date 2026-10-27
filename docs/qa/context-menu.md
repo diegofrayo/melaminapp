@@ -79,7 +79,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, th
   1. Right click, click "Duplicar".
   2. Press `Ctrl/⌘ + Z`.
   3. Group A and B, select the group, right click, click "Duplicar".
-- **Expected**: Step 1: the menu closes; a copy of A appears next to it (same as Ctrl/⌘+D) and the copy is selected. Step 2: the copy is removed in one step. Step 3: a copy of the whole group (new "Mueble N") appears and is selected.
+- **Expected**: Step 1: the menu closes; a copy of A appears next to it (same as Ctrl/⌘+D) and the copy is selected. Step 2: the copy is removed in one step. Step 3: a copy of the whole group appears and is selected; since MLM-58 the new group has the source group's name ("Mueble 1"), not a new "Mueble N".
 - **Automation notes**: compare object count and `selectedObjectIds` before/after; assert the same result as `editorCommands.duplicateObjects`.
 
 ## TC-context-menu-10: Eliminar
@@ -133,3 +133,14 @@ Regression: R3F's `onPointerMissed` also runs for `contextmenu`, so a right clic
   3. Esc, then left click on empty floor.
 - **Expected**: 1-2: the menu shows "Agrupar", "Ocultar", "Duplicar", "Eliminar", divider and the insert section; after Esc, A and B are still selected (inspector "Selección múltiple", "2 objetos"). 3: the selection is cleared (left clicks on empty space still do).
 - **Automation notes**: call the canvas `onPointerMissed` handler with a `contextmenu` event and assert `selectedObjectIds` is unchanged; with a `click` event assert it's empty.
+
+## TC-context-menu-16: Duplicar keeps the original names (MLM-58)
+- **Preconditions**: 2048x1144 viewport; A renamed to "Lateral", B renamed to "Riel 2"; C keeps its default name.
+- **Steps**:
+  1. Select "Lateral", right click on it, click "Duplicar".
+  2. Select "Riel 2", press Ctrl/⌘ + D.
+  3. Select "Lateral" and "Riel 2" (Ctrl/⌘ + click), right click, click "Duplicar".
+  4. Group one "Lateral" and C, rename the group to "Cajonera", select it and press Ctrl/⌘ + D.
+  5. Add a wood sheet with the toolbar button, then select two loose objects and group them (Ctrl/⌘ + G).
+- **Expected**: Step 1: the objects list shows two "Lateral" rows; the copy is selected and its inspector name is "Lateral" (not "Lateral 2"). Step 2: two "Riel 2" rows (not "Riel 3"). Step 3: one more "Lateral" and one more "Riel 2". Step 4: a second group "Cajonera" (not "Mueble N") with a "Lateral" and a copy of C with C's exact name. Step 5: the new sheet still gets a numbered "Tablero N" (next free number) and the new group a numbered "Mueble N".
+- **Automation notes**: after `editorCommands.duplicateObjects(ids)`, assert every new object's `name` equals its source's and every new group's `name` equals its source group's.

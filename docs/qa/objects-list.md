@@ -215,3 +215,14 @@ Regression: signed-out users got a new project id on every visit to `/`, so a co
   5. Sign in, open a project P1 that has a category with an object, copy that object, open another project P2 and paste; then go back to P1, reload it and paste.
 - **Expected**: 1-3: every copy is in "Cocina". 4: the paste goes to the root. 5: in P2 the copy is at the root; in P1 it's in the category. Copies made while signed out and pasted after signing in go to the root (accepted).
 - **Automation notes**: render the editor page signed out with two different `projectId`s over the same anonymous draft and assert the store's `sceneId` is `"anonymous"` both times; signed in, assert it equals `projectId`.
+
+## TC-objects-list-21: Copy/paste keeps the original names (MLM-58)
+- **Preconditions**: 2048x1144 viewport, base scene; A renamed to "Lateral"; "Mueble 1" renamed to "Cajonera"; for step 4, signed in with a second project P2.
+- **Steps**:
+  1. Select "Lateral", Ctrl/⌘ + C, then Ctrl/⌘ + V twice.
+  2. Select the "Cajonera" group, Ctrl/⌘ + C, Ctrl/⌘ + V.
+  3. Select B and "Mueble 2" (Ctrl/⌘ + click in the list), Ctrl/⌘ + C, Ctrl/⌘ + V.
+  4. Copy "Lateral", open P2 and paste.
+  5. Back in the first project, press Ctrl/⌘ + Z.
+- **Expected**: Step 1: three "Lateral" rows (no "Lateral 2"/"Lateral 3"), the copies placed next to each other. Step 2: a second "Cajonera" group whose objects are named exactly "C" and "D" like the originals. Step 3: a second "B" and a second "Mueble 2" with "E" and "F" unchanged. Step 4: the copy in P2 is called "Lateral". Step 5: the last paste is undone in one step. Renaming a copy only changes that copy.
+- **Automation notes**: call `pasteObjects(text)` with clipboard text of named objects and groups; assert the new objects and groups have the same `name`s as the text and new ids.

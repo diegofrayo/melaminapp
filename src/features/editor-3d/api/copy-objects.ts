@@ -5,7 +5,7 @@ import { SPAWN_GAP_MM } from "../core/placement";
 import type { Axis, AxisAlignedBox, Vector3 } from "../core/types";
 import type { SceneGroup, SceneObject } from "../objects/scene-object.types";
 import { getObjectCategoryId } from "./category-utils";
-import { createUniqueName, getObjectsBox } from "./utils";
+import { getObjectsBox } from "./utils";
 
 export const GROUP_LABEL = getIntlayer("editor-api").groupLabel;
 
@@ -55,10 +55,6 @@ type CreateObjectCopiesParams = {
 
 	// Categories the copies can keep. The copies of items from any other category go to the root.
 	targetCategoryIds: string[];
-
-	// Names already in the scene, so the copies get unique ones
-	usedGroupNames: string[];
-	usedObjectNames: string[];
 };
 
 type CreateObjectCopiesReturn = {
@@ -67,42 +63,35 @@ type CreateObjectCopiesReturn = {
 };
 
 // Creates copies of the source objects (and their groups) with new ids, moved by the given offset.
-// The copies keep the category of their source.
+// The copies keep the name and the category of their source.
 export function createObjectCopies({
 	offset,
 	sourceGroups,
 	sourceObjects,
 	targetCategoryIds,
-	usedGroupNames,
-	usedObjectNames,
 }: CreateObjectCopiesParams): CreateObjectCopiesReturn {
-	const groupNames = [...usedGroupNames];
-	const objectNames = [...usedObjectNames];
 	const newGroupIds = new Map<string, string>();
 	const toTargetCategoryId = (categoryId: string | null): string | null =>
 		categoryId !== null && targetCategoryIds.includes(categoryId) ? categoryId : null;
 	const newGroups = sourceGroups.map((group): SceneGroup => {
 		const newGroup = {
 			id: crypto.randomUUID(),
-			name: createUniqueName({ label: GROUP_LABEL, usedNames: groupNames }),
+			name: group.name,
 			categoryId: toTargetCategoryId(group.categoryId),
 			isExcludedFromCutlist: group.isExcludedFromCutlist,
 		};
 
-		groupNames.push(newGroup.name);
 		newGroupIds.set(group.id, newGroup.id);
 
 		return newGroup;
 	});
 	const newObjects = sourceObjects.map((object): SceneObject => {
-		const name = createUniqueName({ label: object.name.replace(/ \d+$/, ""), usedNames: objectNames });
 		const groupId = object.groupId === null ? null : (newGroupIds.get(object.groupId) ?? null);
-		objectNames.push(name);
 
 		return {
 			...structuredClone(object),
 			id: crypto.randomUUID(),
-			name,
+			name: object.name,
 			position: {
 				x: object.position.x + offset.x,
 				y: object.position.y + offset.y,
