@@ -76,7 +76,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, mo
 - **Preconditions**: default, camera under the floor.
 - **Steps**:
   1. Click A to select it, then drag one of its resize handles.
-  2. Turn the moving mode on and drag A; then drag B up and down.
+  2. Turn the moving mode on and drag A; then click B (this turns the mode off, since MLM-60), press `M` and drag B up and down.
   3. Right-click empty floor area to open the insert menu and add an object.
   4. Undo and redo.
 - **Expected**: Selection, resize and move work from below as they do from above. The inserted object is placed on the floor at the pointer position. Undo/redo restore the expected states; the camera is not part of the history.

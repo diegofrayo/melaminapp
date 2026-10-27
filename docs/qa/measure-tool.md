@@ -366,7 +366,7 @@ Preconditions for TC-measure-tool-34 to 39 (unless a case says otherwise): signe
 Read positions and sizes in the inspector of the selected board, or with "Copiar el JSON de la escena".
 
 ## TC-measure-tool-34: Moving on the floor snaps a face to a vertical guide
-- **Preconditions**: the scene above, minus board B (delete it), moving mode on (`M`).
+- **Preconditions**: the scene above, minus board B (delete it), A selected, moving mode on (`M`).
 - **Steps**:
   1. Drag A slowly to the right, keeping it at the same depth, until its right face is close to G1; stop there without releasing.
   2. Keep dragging right a little (less than 25 mm), then further, until A's right face is clearly past G1.
@@ -376,7 +376,7 @@ Read positions and sizes in the inspector of the selected board, or with "Copiar
 - **Automation notes**: `snapEdges` with `planes: [{ axis: "x", value: 500, objectId: "g1" }]` returns a `kind: "plane"` guide and the X offset; `useIsSnapTarget("g1")` is true while the drag is snapped.
 
 ## TC-measure-tool-35: Moving up and down snaps to a horizontal guide
-- **Preconditions**: the scene above, moving mode on.
+- **Preconditions**: the scene above, A selected, moving mode on.
 - **Steps**:
   1. Hold Shift and drag A up slowly until its top face is close to G2 (height 600).
   2. Keep dragging up until its bottom face is close to G2; release.
@@ -391,7 +391,7 @@ Read positions and sizes in the inspector of the selected board, or with "Copiar
 - **Expected**: Step 1: the right face snaps onto G1 while G1 is orange; after the release A is 700 mm wide, from x = -200 to 500. Step 2: the right face snaps onto G1 and the left face moves the same distance the other way: A is 1000 mm wide, from -500 to 500, centered at 0. Step 3: the top face snaps onto G2 (G2 orange): A is 600 mm high, bottom still on the floor. Each resize is one undo step.
 
 ## TC-measure-tool-37: Guides pull at any distance, never on Z
-- **Preconditions**: the scene above, minus board B, moving mode on. Orbit the camera so A and G3 (3 m behind A, at x = -700) are both visible.
+- **Preconditions**: the scene above, minus board B, A selected, moving mode on. Orbit the camera so A and G3 (3 m behind A, at x = -700) are both visible.
 - **Steps**:
   1. Drag A to the left, keeping it in front (z ≈ 0), until its left face is close to x = -700.
   2. Drag A back toward the middle and then straight backwards (toward z = -3000) and past it, keeping its X away from every guide.
@@ -399,7 +399,7 @@ Read positions and sizes in the inspector of the selected board, or with "Copiar
 - **Expected**: Step 1: A's left face snaps to G3's X (A's X `-500`) even though G3 is 3 m behind it; G3 turns orange. Step 2: no guide turns orange and A never jumps to z = -3000 (front and back faces don't snap to a guide's Z); it moves on the 10 mm grid. Step 3: nothing snaps to the hidden G4 (no jump, no orange); show G4 from the objects list and repeat: now A snaps to x = -300 and G4 turns orange.
 
 ## TC-measure-tool-38: The closest target wins; Alt disables guide snapping
-- **Preconditions**: the scene above (B's left face at x = 520, 20 mm right of G1), moving mode on.
+- **Preconditions**: the scene above (B's left face at x = 520, 20 mm right of G1), A selected, moving mode on.
 - **Steps**:
   1. Drag A slowly to the right until its right face is a few millimeters before G1 (x ≈ 495).
   2. Keep going slowly until the right face is between G1 and B (x ≈ 515).
@@ -446,7 +446,7 @@ Read positions and sizes in the inspector of the selected board, or with "Copiar
 - **Automation notes**: `findMeasurePointer` with `isSnappingEnabled: false` ignores snap targets; `setMeasurementTypedDistance(300)` with `measureAxis: "z"` and a pointer at z > 7.5 → guide z 307.5.
 
 ## TC-measure-tool-43: Moving and resizing snap to a depth guide's Z (MLM-50 testing round 1)
-- **Preconditions**: the default scene (board A, front face at z = 7.5, back face at z = -7.5). Orbit the camera so A is seen from the front-right and above. With Medir on, click A's top front right corner (200, 400, 7.5), hold Shift, point toward the viewer, move down onto the bottom toolbar, release Shift, type `500` and press Enter: a depth guide "Guía 1" at z = 507.5 (`isDepthGuide: true` in "Copiar el JSON de la escena"). Turn Medir off and the moving mode on (`M`).
+- **Preconditions**: the default scene (board A, front face at z = 7.5, back face at z = -7.5). Orbit the camera so A is seen from the front-right and above. With Medir on, click A's top front right corner (200, 400, 7.5), hold Shift, point toward the viewer, move down onto the bottom toolbar, release Shift, type `500` and press Enter: a depth guide "Guía 1" at z = 507.5 (`isDepthGuide: true` in "Copiar el JSON de la escena"). Turn Medir off, select A and turn the moving mode on (`M`).
 - **Steps**:
   1. Drag A slowly toward the viewer (along Z) until its front face is close to z = 507.5; stop without releasing.
   2. Keep dragging until A's back face gets close to the guide; release.
