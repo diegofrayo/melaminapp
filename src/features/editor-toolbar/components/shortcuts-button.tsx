@@ -32,7 +32,7 @@ function ShortcutsButton(): React.ReactElement {
 			/>
 			{/* NOTE: The popup fits the viewport, the list scrolls so "Cerrar" stays reachable */}
 			<Modal
-				className="flex max-h-[85dvh] w-[28rem] max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-lg outline-none"
+				className="flex max-h-[85dvh] w-3xl max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-lg outline-none"
 				visible={isOpen}
 				onCloseHandler={handleClose}
 			>
