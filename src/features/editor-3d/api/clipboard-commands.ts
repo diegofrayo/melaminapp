@@ -37,9 +37,9 @@ export const clipboardCommands = {
 	},
 
 	// Pastes the objects copied as text (see `copyObjects`) next to the originals (see `getCopiesOffset`);
-	// each new paste goes next to the previous one. A copied group is pasted as a new group. The pasted
-	// objects become the selection. Texts without objects (other than guides, which are never pasted) are
-	// ignored.
+	// each new paste goes next to the previous one. A copied group is pasted as a new group. The copies keep
+	// the names of their sources. The pasted objects become the selection. Texts without objects (other than
+	// guides, which are never pasted) are ignored.
 	// The copies keep their categories only when they come from this same scene (also from another tab
 	// or after a reload); the ones copied from another project go to the root of the objects list.
 	pasteObjects(text: string): void {
@@ -56,8 +56,6 @@ export const clipboardCommands = {
 			sourceGroups: content.groups,
 			sourceObjects,
 			targetCategoryIds: isFromThisScene ? categories.map(({ id }) => id) : [],
-			usedGroupNames: groups.map(({ name }) => name),
-			usedObjectNames: objects.map(({ name }) => name),
 		});
 
 		increasePasteCount();
