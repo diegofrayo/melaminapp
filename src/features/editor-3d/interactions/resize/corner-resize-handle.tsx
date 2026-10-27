@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import { useCursor } from "@react-three/drei";
-import type { ThreeEvent } from "@react-three/fiber";
+import { useThree, type ThreeEvent } from "@react-three/fiber";
 import type * as THREE from "three";
 
 import type { Axis, AxisAlignedBox } from "../../core/types";
 import { vectorToSceneUnits } from "../../core/units";
+import { clearSnapGuides } from "../../store/interaction-store";
 import { useDragInteraction } from "../use-drag-interaction";
 import { createCornerResizeDragMove, type CornerSides } from "./corner-resize-drag";
 import { HANDLE_COLOR, HANDLE_HOVER_COLOR } from "./resize.constants";
@@ -15,21 +16,25 @@ const CUBE_SIZE = 1.5;
 
 type CornerResizeHandleProps = {
 	box: AxisAlignedBox;
-	objectId: string;
+
+	// A single object, or a set of objects resized as a single piece (e.g. a group)
+	objectIds: string[];
+
 	resizableAxes: Axis[];
 	sides: CornerSides;
 };
 
-// Cube placed at one corner of a single object. Dragging it resizes width and depth together, or only
-// the height while holding Shift (see `createCornerResizeDragMove`).
+// Cube placed at one corner of an object, or of a set of objects (e.g. a group). Dragging it resizes
+// one axis at a time, the one that best matches the pointer movement (see `createCornerResizeDragMove`).
 function CornerResizeHandle({
 	box,
-	objectId,
+	objectIds,
 	resizableAxes,
 	sides,
 }: CornerResizeHandleProps): React.ReactElement {
 	// --- HOOKS ---
 	const { startDrag } = useDragInteraction();
+	const getThreeState = useThree((state) => state.get);
 
 	// --- STATES & REFS ---
 	const [isHovered, setIsHovered] = useState(false);
@@ -51,7 +56,20 @@ function CornerResizeHandle({
 		if (event.nativeEvent.button !== 0) return;
 
 		event.stopPropagation();
-		startDrag(event, { onDragMove: createCornerResizeDragMove({ objectId, resizableAxes, sides }) });
+		const { size } = getThreeState();
+
+		startDrag(event, {
+			onDragMove: createCornerResizeDragMove({
+				box,
+				camera: event.camera,
+				objectIds,
+				resizableAxes,
+				sides,
+				startPointer: { x: event.nativeEvent.clientX, y: event.nativeEvent.clientY },
+				viewport: { height: size.height, width: size.width },
+			}),
+			onDragEnd: clearSnapGuides,
+		});
 	}
 
 	// NOTE: Same as the face handles: keeps the click from reaching the object behind the handle, which

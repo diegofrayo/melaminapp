@@ -24,9 +24,8 @@ function ResizeHandles({ objects }: ResizeHandlesProps): React.ReactElement {
 	const axes = AXES.filter((axis) =>
 		objects.some((object) => getResizableWorldAxes(object).includes(axis)),
 	);
-	// NOTE: Only a single object with at least 2 resizable axes gets corner handles
-	const [singleObject] = objects;
-	const hasCornerHandles = objects.length === 1 && singleObject !== undefined && axes.length >= 2;
+	// NOTE: Corner handles change one axis at a time, so they're only useful with at least 2 axes
+	const hasCornerHandles = axes.length >= 2;
 
 	return (
 		<group>
@@ -46,7 +45,7 @@ function ResizeHandles({ objects }: ResizeHandlesProps): React.ReactElement {
 					<CornerResizeHandle
 						key={`${sides.x}${sides.y}${sides.z}`}
 						box={box}
-						objectId={singleObject.id}
+						objectIds={objectIds}
 						resizableAxes={axes}
 						sides={sides}
 					/>
