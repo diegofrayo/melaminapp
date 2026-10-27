@@ -6,6 +6,7 @@ import { Button, RenameInput } from "~/components/primitive";
 import {
 	editorCommands,
 	getObjectDefinition,
+	isCutlistObject,
 	useRenamingObjectId,
 	useSelectedObjectIds,
 	type ListDropPosition,
@@ -44,7 +45,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 	// --- COMPUTED STATES ---
 	const { icon } = getObjectDefinition(object.type);
 	const isRenaming = renamingObjectId === object.id;
-	const isExcludedFromCutlist = object.type === "wood-sheet" && object.props.isExcludedFromCutlist;
+	const isExcludedFromCutlist = isCutlistObject(object) && object.props.isExcludedFromCutlist;
 
 	// --- STYLES ---
 	const classes = {

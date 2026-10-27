@@ -1,5 +1,6 @@
 import { getAxisAlignedBox, getAxisMapping } from "../core/bounds";
 import type { Axis, AxisAlignedBox } from "../core/types";
+import groovedBoardDefinition from "./grooved-board/grooved-board.definition";
 import guideLineDefinition from "./guide-line/guide-line.definition";
 import measuringTapeDefinition from "./measuring-tape/measuring-tape.definition";
 import type { ObjectDefinition } from "./object-definition.types";
@@ -16,6 +17,7 @@ type ObjectRegistry = {
 // NOTE: Register every new object type here
 const objectRegistry: ObjectRegistry = {
 	"wood-sheet": woodSheetDefinition,
+	"grooved-board": groovedBoardDefinition,
 	"measuring-tape": measuringTapeDefinition,
 	"telescopic-rail": telescopicRailDefinition,
 	shape: shapeDefinition,

@@ -38,6 +38,7 @@ export {
 	isGuideObject,
 } from "./objects/registry";
 export { getObjectsTree, type ObjectsTreeCategory } from "./objects/objects-tree";
+export { type CutlistObject, type CutlistObjectType, isCutlistObject } from "./objects/cutlist-objects";
 export { getFinishName } from "./objects/wood-sheet/wood-sheet.finishes";
 export {
 	WOOD_GRAIN_TEXTURE_PATH,
@@ -53,6 +54,6 @@ export type {
 	SceneObject,
 	SceneObjectType,
 } from "./objects/scene-object.types";
-export type { GrainDirection, SheetEdge, WoodSheetObject } from "./objects/wood-sheet/wood-sheet.types";
+export type { GrainDirection, SheetEdge } from "./objects/wood-sheet/wood-sheet.types";
 export { default as EditorCanvas } from "./scene/editor-canvas";
 export { EDITOR_SHORTCUTS_LIST } from "./shortcuts/editor-shortcuts-list";

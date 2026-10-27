@@ -1,4 +1,4 @@
-import type { BoardSettings } from "~/features/editor-3d";
+import type { BoardSettings, CutlistObjectType } from "~/features/editor-3d";
 
 import { packPieces } from "./boards-layout-packing";
 import { getPieceArea, joinNarrowPieces } from "./boards-layout-strips";
@@ -36,9 +36,11 @@ export type Board = {
 	pieces: BoardPiece[];
 };
 
-// Pieces of the same finish color and thickness, cut from the same kind of board
+// Pieces of the same type (wood sheets or grooved boards), finish color and thickness, cut from the same
+// kind of board
 export type BoardsGroup = {
 	id: string;
+	objectType: CutlistObjectType;
 	color: string;
 	thickness: number;
 	boards: Board[];
@@ -67,9 +69,9 @@ type GetBoardsLayoutParams = {
 	settings: BoardSettings;
 };
 
-// Lays out the pieces on as few boards as it can, in groups of the same color and thickness (in the order
-// their first piece is listed). Every cut runs from edge to edge of the remaining rectangle (guillotine
-// cuts, the way a panel saw cuts a board), `settings.kerf` is left between the pieces for the saw, and
+// Lays out the pieces on as few boards as it can, in groups of the same type, color and thickness (in the
+// order their first piece is listed). Every cut runs from edge to edge of the remaining rectangle
+// (guillotine cuts, the way a panel saw cuts a board), `settings.kerf` is left between the pieces for the saw, and
 // the pieces keep their grain along the board's length, so they're never rotated. Then every board less
 // than half used becomes a half board when its pieces fit in one (see `toHalfBoard`). Pieces under
 // `NARROW_PIECE_MAX_SIZE_MM` on a side are first joined into blocks, packed as one piece each (see
@@ -109,7 +111,7 @@ const HALF_BOARD_MAX_USAGE = 0.5;
 
 type LayOutGroupParams = {
 	id: string;
-	// Never empty, and all with the same color and thickness
+	// Never empty, and all with the same type, color and thickness
 	rows: CutlistRow[];
 	settings: BoardSettings;
 };
@@ -138,6 +140,7 @@ function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 
 	return {
 		id,
+		objectType: firstRow.objectType,
 		color: firstRow.color,
 		thickness: firstRow.thickness,
 		boards: finalBoards,
@@ -187,7 +190,7 @@ function toHalfBoard({ kerf, pieces, size }: ToHalfBoardParams): Board | null {
 }
 
 function getGroupKey(row: CutlistRow): string {
-	return JSON.stringify([row.color.toLowerCase(), Math.round(row.thickness)]);
+	return JSON.stringify([row.objectType, row.color.toLowerCase(), Math.round(row.thickness)]);
 }
 
 // The board's grain runs along its length, so the piece's side along its own grain goes there. Sizes are
