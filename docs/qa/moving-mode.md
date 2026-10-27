@@ -60,14 +60,14 @@ Unless a case says otherwise, the preconditions are: signed out, new project, tw
 ## TC-moving-mode-06: Mode on, dragging moves the selection
 - **Preconditions**: mode on.
 - **Steps**:
-  1. Press on A (unselected) and drag it on the floor.
+  1. Select A in the objects list (since MLM-60, pressing an unselected object turns the mode off, see TC-moving-mode-17), then press on A and drag it on the floor.
   2. Hold Shift while dragging A.
   3. Hold Alt while dragging A near B.
   4. Drag A down while holding Shift.
   5. Select A and B (`Ctrl/⌘ + click`), drag B.
   6. Select the group (A + C), drag C.
   7. Undo once after each drag.
-- **Expected**: 1: A gets selected and moves on the floor, snapping to B and to a 10 mm grid. 2: A moves up and down. 3: no snapping. 4: A stops at the floor. 5: both move together. 6: the whole group moves. 7: each drag is undone in one step. While dragging the cursor is `grabbing`; after releasing over the object it's `move` again.
+- **Expected**: 1: A moves on the floor, snapping to B and to a 10 mm grid. 2: A moves up and down. 3: no snapping. 4: A stops at the floor. 5: both move together. 6: the whole group moves. 7: each drag is undone in one step. While dragging the cursor is `grabbing`; after releasing over the object it's `move` again.
 - **Automation notes**: set `editorCommands.setMovingModeActive(true)`; dispatch pointer events; assert positions, `setObjectPositions` calls and history length +1 per drag.
 
 ## TC-moving-mode-07: Mode on, no resize handles
@@ -91,7 +91,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, tw
 ## TC-moving-mode-09: The mode persists and isn't saved
 - **Preconditions**: mode on.
 - **Steps**:
-  1. Click empty space, select A, select B, undo and redo a move.
+  1. Click empty space, select A and then B in the objects list, undo and redo a move.
   2. New scene (toolbar), import a scene file.
   3. Export the scene and open the JSON.
   4. Reload the page.
@@ -158,3 +158,50 @@ Task `MLM-10` (regression): the drag listeners used to survive the mode change, 
   5. Box selection on, drag a rectangle over A and B and release normally; then Shift + drag over another object; then click A without dragging; then click empty space.
 - **Expected**: 1: the rectangle disappears as soon as `M` is pressed; the moving mode button is pressed and box selection's isn't. 2: no rectangle is drawn again; on release the selection is still only A. 3: A moves (one undo step). 4: same as 1-2 for each key: the rectangle disappears at once, the selection is still only A, and the new state is the expected one (`B`/Esc: no mode on, dragging A orbits; `L`: Medir on). Pressing `B` again afterwards and dragging a new rectangle selects as usual. 5: A and B end selected; the Shift drag adds to the selection; clicking A selects only A; clicking empty space clears the selection.
 - **Automation notes**: dispatch capture-phase `pointerdown` on the canvas container, a `pointermove` on `window`, then call `editorCommands.toggleMovingMode()` (or `setBoxSelectionActive(false)` / `setMeasureToolActive(true)`); assert `selectionRectangle === null`; dispatch more `pointermove` + `pointerup` on `window` and assert `selectionRectangle` stays `null` and the selected ids are unchanged.
+
+## TC-moving-mode-17: Clicking another object turns the mode off
+Task `MLM-60`: with the mode on, a press without Ctrl/⌘ on an object outside the selection selects it and turns the mode off.
+- **Preconditions**: A selected, moving mode on (`M`).
+- **Steps**:
+  1. Click B (no drag).
+  2. Look at the toolbar and at B.
+  3. Press `M`, then drag B a little.
+- **Expected**: 1: only B is selected. 2: the moving mode button isn't pressed (`aria-pressed="false"`), B's resize handles are shown, the corner markers are gone and the hover cursor over B is `pointer`. 3: the mode is on again and B moves (one undo step).
+- **Automation notes**: `editorCommands.setMovingModeActive(true)`, select A; dispatch pointerdown + click with `delta = 0` on B; assert `getSelectedObjectIds()` is `[B.id]` and `isMovingModeActive()` is false.
+
+## TC-moving-mode-18: Pressing another object and dragging orbits, nothing moves
+- **Preconditions**: A selected, moving mode on. Note A's and B's positions in the inspector.
+- **Steps**:
+  1. Press the left button on B and drag across the view, then release.
+  2. Look at the undo button, then press `Ctrl/⌘ + Z` once.
+  3. Turn the mode on, click empty space (selection cleared, mode still on) and click A.
+- **Expected**: 1: B is selected, the mode turns off and the camera orbits; neither A nor B moves. 2: the drag added no undo step (undo reverts whatever was done before, not a move). 3: A is selected and the mode is off.
+- **Automation notes**: dispatch pointerdown on B, pointermove > 3 px on `window`, pointerup; assert positions and history length unchanged, `controls.enabled` never set to false, `isMovingModeActive()` false.
+
+## TC-moving-mode-19: Groups, selected objects and Ctrl/⌘ keep the mode on
+- **Preconditions**: group A with a third sheet C (select A and C, `Ctrl/⌘ + G`); click A (the whole group is selected); moving mode on.
+- **Steps**:
+  1. Press on C and drag.
+  2. Press on A and drag.
+  3. Double click C.
+  4. `Ctrl/⌘ + click` B, then `Ctrl/⌘ + click` B again.
+  5. With the mode off, click B; press `M`; click the group A + C in the objects list.
+- **Expected**: 1 and 2: the mode stays on and the whole group moves (one undo step each). 3: only C is selected (renaming in the objects list) and the mode stays on. 4: B is added, then removed; the mode stays on. 5: the group is selected from the list and the mode stays on.
+- **Automation notes**: assert `isMovingModeActive()` true after each step; positions of A and C change by the same offset.
+
+## TC-moving-mode-20: Other selection changes leave the mode on
+- **Preconditions**: A selected, moving mode on.
+- **Steps**:
+  1. Click B's row in the objects list.
+  2. Press Esc.
+  3. Press `Ctrl/⌘ + A`, then click empty space.
+  4. Select A in the objects list, drag it (it's selected), then undo and redo.
+- **Expected**: after every step the moving mode button is still pressed. Step 1: B is selected. Step 2: the selection is cleared. Step 3: everything is selected, then nothing. Step 4: A moves, the undo restores it and the redo moves it again.
+- **Automation notes**: call the matching `editorCommands` (`selectObject` from the list, `clearSelection`, `selectAll`, `undo`/`redo`) and assert `isMovingModeActive()` stays true.
+
+## TC-moving-mode-21: A corner move in progress isn't affected
+- **Preconditions**: A selected, moving mode on, B apart from A.
+- **Steps**:
+  1. Click a corner of A (the corner move starts), then click a corner of B.
+- **Expected**: A's corner lands on B's corner (see `docs/qa/corner-move.md`); B isn't selected, A stays selected and the mode stays on.
+- **Automation notes**: with `isCornerMoveActive()` true, a pointerdown on B returns before the selection logic; assert `getSelectedObjectIds()` is `[A.id]` and the mode is on.

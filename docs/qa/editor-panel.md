@@ -51,13 +51,14 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
 - **Expected**: Step 1: the properties column shows the object inspector, the 3D view keeps its width and the list scrolls so the selected row is visible. Step 2: the selection clears, the properties column shows the empty state and the 3D view keeps its width. Step 3: same as step 1. In every step a cube still looks like a cube (no stretching), and after each change clicking an object in the 3D view selects the object under the pointer.
 - **Automation notes**: Playwright only (WebGL). Assert the selected row (`[data-list-item-id="<id>"]`) is within the list's visible rect, the canvas width never changes, and `canvas.width / canvas.height` equals the canvas element's CSS aspect (times DPR) after each change.
 
-## TC-editor-panel-06: Press and drag an unselected object in moving mode (regression for mlm-19 round 1)
-- **Preconditions**: two wood sheets apart, nothing selected, moving mode on.
+## TC-editor-panel-06: Press and drag an object in moving mode (regression for mlm-19 round 1)
+Since MLM-60, pressing an unselected object with the moving mode on selects it and turns the mode off instead of dragging it, so the sheet is selected first.
+- **Preconditions**: two wood sheets apart, one of them selected, moving mode on.
 - **Steps**:
   1. Press the left button on one wood sheet and, without releasing, move the pointer a few pixels, then hold still.
   2. Release, then drag it a bit more.
   3. Undo (Ctrl/⌘ + Z).
-- **Expected**: Step 1: the object is selected and the properties column shows its inspector (the 3D view doesn't resize since `mlm-29`); the object's position (see the inspector's Posición inputs) doesn't change by more than one 10 mm snap step; it doesn't jump tens of centimeters. Step 2: the object follows the pointer. Step 3: one undo per drag restores the previous position.
+- **Expected**: Step 1: the object stays selected and the properties column shows its inspector (the 3D view doesn't resize since `mlm-29`); the object's position (see the inspector's Posición inputs) doesn't change by more than one 10 mm snap step; it doesn't jump tens of centimeters. Step 2: the object follows the pointer. Step 3: one undo per drag restores the previous position.
 - **Automation notes**: Playwright only (WebGL). Read the inspector's X / Elevación / Z inputs right after pointerdown + a 400 ms wait and after a 4 px `mouse.move`; assert the delta is below ~20 mm. Then `mouse.move` 50 px more and assert the position changed (the drag still works). Verified in round 2 with headless Chromium at 1440x900: 0 mm after 4 px, then -100 / -80 mm (X / Z) after 54 px.
 
 ## TC-editor-panel-07: Box selection, resize handles and dragging with the side panel
@@ -78,12 +79,12 @@ A "long scene" below means a scene with at least 30 list rows (e.g. add 30 wood 
 - **Expected**: Step 1: the "Mostrar todo (1 …)" button appears inside the objects column, below the list. Step 2: the object is visible again and the button disappears. Step 3: the empty-scene message shows inside the objects column.
 - **Automation notes**: jsdom is enough: assert the button and the empty-scene paragraph are descendants of the "Objetos" region; spy `editorCommands.showAllObjects`.
 
-## TC-editor-panel-09: Shift and fast moves on a press that selects (regression for mlm-19 round 1)
-- **Preconditions**: one wood sheet on the floor, nothing selected, moving mode on.
+## TC-editor-panel-09: Shift and fast moves on a press (regression for mlm-19 round 1)
+- **Preconditions**: one wood sheet on the floor, selected, moving mode on (since MLM-60 a press on an unselected sheet turns the mode off instead of dragging).
 - **Steps**:
   1. Press the left button on the sheet and immediately move the pointer ~40 px to the right in one quick motion, then release.
-  2. Undo (Ctrl/⌘ + Z), click empty space to deselect.
-  3. Press on the sheet, wait until the properties column shows the inspector, move ~30 px, hold Shift and move the pointer ~40 px up, release Shift and move ~30 px to the right, release the button.
+  2. Undo (Ctrl/⌘ + Z).
+  3. Press on the sheet, wait a moment, move ~30 px, hold Shift and move the pointer ~40 px up, release Shift and move ~30 px to the right, release the button.
   4. Undo once.
 - **Expected**: Step 1: the sheet moves a few centimeters to the right following the pointer, never a jump of tens of centimeters. Step 3: holding Shift doesn't make the sheet jump, it only goes up (Elevación grows, X/Z unchanged); releasing Shift doesn't jump either (at most one 10 mm snap step) and the sheet moves on the floor plane again at the new height. Step 4: the whole drag is undone in one step (Elevación 0, original X/Z).
 - **Automation notes**: Playwright only (WebGL). Same position reads as TC-editor-panel-06 (inspector inputs). Use `keyboard.down("Shift")`/`up("Shift")` between `mouse.move` calls; assert each mode switch changes the position by less than ~20 mm and the vertical phase only changes Elevación.

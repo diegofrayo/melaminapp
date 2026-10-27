@@ -74,7 +74,7 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
 
 ## TC-editor-toolbar-08: Canvas sizing and hit-testing below the toolbar
 - **Steps**:
-  1. Add two wood sheets apart. Turn moving mode on and drag one; check it follows the cursor.
+  1. Add two wood sheets apart. Select one, turn moving mode on and drag it; check it follows the cursor.
   2. Turn box selection on and drag a rectangle around both.
   3. Right-click empty floor and on an object.
   4. Drag a resize handle.

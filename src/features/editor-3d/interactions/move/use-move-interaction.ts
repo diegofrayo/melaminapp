@@ -34,9 +34,10 @@ type UseMoveInteractionReturn = {
 };
 
 // Selects an object and, while the moving mode is active, drags it to move it.
-// - Moving mode active: pressing on the object selects it (if needed) and dragging moves it together
-//   with the rest of the selection (e.g. its whole group), on the floor plane, or up and down while
-//   holding Shift. Movement snaps to nearby objects, guide lines and a 10 mm grid, unless Alt is pressed.
+// - Moving mode active: pressing on a selected object and dragging moves it together with the rest of the
+//   selection (e.g. its whole group), on the floor plane, or up and down while holding Shift. Movement
+//   snaps to nearby objects, guide lines and a 10 mm grid, unless Alt is pressed. Pressing an object
+//   outside the selection selects it and turns the moving mode off instead (a drag then orbits the camera).
 // - Moving mode inactive: pressing does nothing, so a drag that starts on the object orbits the camera.
 //   A click (a press without dragging) selects the object instead.
 // In both modes, Ctrl/⌘ + click adds or removes the object from the selection.
@@ -64,8 +65,12 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 			return;
 		}
 
+		// NOTE: Pressing an object outside the selection selects it (its whole group, if any) and turns the
+		//       moving mode off, so a drag from this press orbits the camera instead of moving it (MLM-60)
 		if (!editorQueries.getSelectedObjectIds().includes(object.id)) {
 			editorCommands.selectObject(object.id);
+			editorCommands.setMovingModeActive(false);
+			return;
 		}
 
 		// NOTE: Guides can't be moved, so they stay where they are (e.g. after selecting everything)
@@ -146,7 +151,8 @@ export function useMoveInteraction(object: SceneObject): UseMoveInteractionRetur
 		});
 	}
 
-	// NOTE: With the moving mode active, the selection already happened on pointer down
+	// NOTE: With the moving mode active, the selection already happened on pointer down. When that press
+	//       turned the mode off, this click selects the same object again, which changes nothing
 	function handleClick(event: ThreeEvent<MouseEvent>): void {
 		const { nativeEvent } = event;
 
