@@ -6,6 +6,7 @@ import {
 	getObjectBox,
 	getObjectDefinition,
 	getUnionBox,
+	isCutlistObject,
 	isGuideObject,
 	type Axis,
 	type SceneGroup,
@@ -45,8 +46,8 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 		(type) => getObjectDefinition(type).MultipleInspector !== undefined,
 	);
 	const hasEditableObjects = editableObjects.length > 0;
-	// NOTE: Only wood sheets go in the cutlist, so groups without any don't show the section
-	const hasCutlistSection = group !== undefined && objects.some(({ type }) => type === "wood-sheet");
+	// NOTE: Only wood sheets and grooved boards go in the cutlist, so groups without any don't show the section
+	const hasCutlistSection = group !== undefined && objects.some(isCutlistObject);
 
 	return (
 		<>

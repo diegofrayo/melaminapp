@@ -1,12 +1,14 @@
 import {
 	getFinishName,
 	getObjectsTree,
+	isCutlistObject,
+	type CutlistObject,
+	type CutlistObjectType,
 	type GrainDirection,
 	type SceneCategory,
 	type SceneGroup,
 	type SceneObject,
 	type SheetEdge,
-	type WoodSheetObject,
 } from "~/features/editor-3d";
 
 import { getCutlistDescription } from "./cutlist-description";
@@ -16,7 +18,7 @@ import { orientSheet } from "./cutlist-orientation";
 // B1, B2, A1 and A2
 const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies readonly SheetEdge[];
 
-// One piece to cut (a visible wood sheet), or several identical ones merged by `groupCutlistRows`.
+// One piece to cut (a visible wood sheet or grooved board), or several identical ones merged by `groupCutlistRows`.
 // Sizes in millimeters. Sizes, edges and grain are oriented as the sheet is placed in the scene (see
 // `orientSheet`), not as the sheet's own unrotated width/height.
 export type CutlistRow = {
@@ -28,6 +30,8 @@ export type CutlistRow = {
 	// `getCutlistDescription`)
 	description: string;
 	quantity: number;
+	// Kind of board it's cut from: pieces of different types are never merged nor packed together
+	objectType: CutlistObjectType;
 	color: string;
 	// Base and Altura
 	width: number;
@@ -47,7 +51,7 @@ type GetCutlistRowsParams = {
 	objects: SceneObject[];
 };
 
-// Visible wood sheets that aren't left out of the cutlist (by their own flag or their group's), in the
+// Visible wood sheets and grooved boards that aren't left out of the cutlist (by their own flag or their group's), in the
 // order of the objects list: each category (its groups' objects, then its ungrouped objects), then the
 // groups and ungrouped objects without a category
 export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
@@ -71,12 +75,12 @@ export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
 	);
 
 	return orderedPieces
-		.filter((piece): piece is CutlistPiece => isVisibleWoodSheet(piece.object))
+		.filter((piece): piece is CutlistPiece => isVisibleCutlistObject(piece.object))
 		.filter(({ object }) => !isExcludedFromCutlist({ excludedGroupIds, object }))
 		.map(toCutlistRow);
 }
 
-// Merges identical pieces into one row with their `quantity`. Pieces are identical when their sizes
+// Merges identical pieces into one row with their `quantity`. Pieces are identical when their type, sizes
 // (rounded to the millimeter, as shown), thickness, grain direction, edges, finish color and description
 // (so their names and notes) match. A merged row stays where its first piece is.
 export function groupCutlistRows(rows: CutlistRow[]): CutlistRow[] {
@@ -241,13 +245,13 @@ function getHeader(table: CutlistTable): string[] {
 	return table.columns.map(({ label }) => label);
 }
 
-function isVisibleWoodSheet(object: SceneObject): object is WoodSheetObject {
-	return object.type === "wood-sheet" && object.isHidden === false;
+function isVisibleCutlistObject(object: SceneObject): object is CutlistObject {
+	return isCutlistObject(object) && object.isHidden === false;
 }
 
 type IsExcludedFromCutlistParams = {
 	excludedGroupIds: Set<string>;
-	object: WoodSheetObject;
+	object: CutlistObject;
 };
 
 // NOTE: The group wins: a sheet of an excluded group is left out even if its own flag is off
@@ -260,19 +264,14 @@ function isExcludedFromCutlist({ excludedGroupIds, object }: IsExcludedFromCutli
 
 type CutlistPiece = {
 	category: string;
-	object: WoodSheetObject;
+	object: CutlistObject;
 };
 
 function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 	const { color, notes, thickness } = object.props;
 	const { base, edges, grainDirection, height } = orientSheet({
-		edges: {
-			bottom: object.props.edges.bottom.isTextured,
-			left: object.props.edges.left.isTextured,
-			right: object.props.edges.right.isTextured,
-			top: object.props.edges.top.isTextured,
-		},
-		grainDirection: object.props.grainDirection,
+		edges: getTexturedEdges(object),
+		grainDirection: getGrainDirection(object),
 		height: object.props.height,
 		rotation: object.rotation,
 		width: object.props.width,
@@ -283,6 +282,7 @@ function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 		name: object.name,
 		description: getCutlistDescription({ category, color, edges, name: object.name, notes }),
 		quantity: 1,
+		objectType: object.type,
 		color,
 		width: base,
 		height,
@@ -292,8 +292,29 @@ function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 	};
 }
 
+// NOTE: Grooved boards have no edge finishes
+function getTexturedEdges(object: CutlistObject): Record<SheetEdge, boolean> {
+	if (object.type === "grooved-board") {
+		return { bottom: false, left: false, right: false, top: false };
+	}
+
+	return {
+		bottom: object.props.edges.bottom.isTextured,
+		left: object.props.edges.left.isTextured,
+		right: object.props.edges.right.isTextured,
+		top: object.props.edges.top.isTextured,
+	};
+}
+
+// NOTE: Grooved boards have no grain, so they're laid out like a sheet with the default (vertical) grain:
+//       their height runs along the board's length, and they're never rotated
+function getGrainDirection(object: CutlistObject): GrainDirection {
+	return object.type === "grooved-board" ? "vertical" : object.props.grainDirection;
+}
+
 function getPieceKey(row: CutlistRow): string {
 	return JSON.stringify([
+		row.objectType,
 		formatMillimeters(row.width),
 		formatMillimeters(row.height),
 		formatMillimeters(row.thickness),

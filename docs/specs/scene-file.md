@@ -38,6 +38,11 @@ The rules match what the inspector lets the user enter:
 | | `edges` | parsed edge by edge (`top`, `bottom`, `left`, `right`): a missing or non-object edge gets the default finish; inside an edge, `isTextured` is a boolean and `grainDirection` one of `EDGE_GRAIN_DIRECTIONS` |
 | | `notes` | string (default `""`) |
 | | `isExcludedFromCutlist` | boolean (default `false`) |
+| `grooved-board` | `width`, `height` | finite number ≥ `MIN_SHEET_DIMENSION_MM` (1 mm) |
+| | `thickness` | always `GROOVED_BOARD_THICKNESS_MM` (3 mm), whatever the file says |
+| | `color` | any string |
+| | `notes` | string (default `""`) |
+| | `isExcludedFromCutlist` | boolean (default `false`) |
 | `text` | `width`, `height` | finite number ≥ `MIN_TEXT_DIMENSION_MM` (1 mm) |
 | | `fontSize` | finite number ≥ `MIN_FONT_SIZE_PX` (1 px) |
 | | `color` | any string |
