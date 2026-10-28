@@ -24,7 +24,7 @@ Callers of the parser: `api/scene-commands.ts` (import), `store/clipboard.ts` (p
   - `null` drops the object (only guide lines with an invalid `axis`, since a default axis would move the line).
 - **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed). A group's `isExcludedFromCutlist` is `true` only when it's exactly `true` (missing in older files → `false`, see `cutlist.md`).
 - **Notes** (`MLM-45`): the project notes, free text stored as is (the notes modal renders it as Markdown, `MLM-51`). A missing or non-string `notes` becomes `""`.
-- **Board settings** (`MLM-56`): the stock boards of the "Tableros" modal, `boardSettings: { length, width, kerf }` in millimeters (see `boards-layout.md`). `parseBoardSettings` (`objects/board-settings.ts`) checks each field on its own: `length` and `width` must be finite numbers ≥ `MIN_BOARD_SIZE_MM` (1 mm), `kerf` a finite number ≥ 0; a missing or invalid field (or a missing or non-object `boardSettings`) gets its `DEFAULT_BOARD_SETTINGS` value (2800, 2070, 4).
+- **Board settings** (`MLM-56`): the stock boards of the "Tableros" modal, `boardSettings: { length, width, kerf }` in millimeters (see `boards-layout.md`). `parseBoardSettings` (`objects/board-settings.ts`) checks each field on its own: `length` and `width` must be finite numbers ≥ `MIN_BOARD_SIZE_MM` (1 mm), `kerf` a finite number ≥ 0; a missing or invalid field (or a missing or non-object `boardSettings`) gets its `DEFAULT_BOARD_SETTINGS` value (2440, 2150, 4).
 
 ### Prop rules
 
@@ -36,6 +36,11 @@ The rules match what the inspector lets the user enter:
 | | `color` | any string |
 | `wood-sheet` | `grainDirection` | one of `GRAIN_DIRECTIONS` |
 | | `edges` | parsed edge by edge (`top`, `bottom`, `left`, `right`): a missing or non-object edge gets the default finish; inside an edge, `isTextured` is a boolean and `grainDirection` one of `EDGE_GRAIN_DIRECTIONS` |
+| | `notes` | string (default `""`) |
+| | `isExcludedFromCutlist` | boolean (default `false`) |
+| `grooved-board` | `width`, `height` | finite number ≥ `MIN_SHEET_DIMENSION_MM` (1 mm) |
+| | `thickness` | always `GROOVED_BOARD_THICKNESS_MM` (3 mm), whatever the file says |
+| | `color` | any string |
 | | `notes` | string (default `""`) |
 | | `isExcludedFromCutlist` | boolean (default `false`) |
 | `text` | `width`, `height` | finite number ≥ `MIN_TEXT_DIMENSION_MM` (1 mm) |

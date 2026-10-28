@@ -11,6 +11,7 @@ import {
 
 // Common sizes of the melamine boards, in millimeters (length × width)
 const BOARD_SIZE_PRESETS = [
+	{ length: 2440, width: 2150 },
 	{ length: 2800, width: 2070 },
 	{ length: 2440, width: 1830 },
 	{ length: 2150, width: 1830 },

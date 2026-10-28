@@ -1,8 +1,8 @@
 import { isRecord, parseNumberProp } from "./parse-props";
 import type { BoardSettings } from "./scene-object.types";
 
-// NOTE: 2800 × 2070 mm is the board the user buys; the kerf is a common panel saw blade
-export const DEFAULT_BOARD_SETTINGS: BoardSettings = { length: 2800, width: 2070, kerf: 4 };
+// NOTE: 2440 × 2150 mm is the board the user buys; the kerf is a common panel saw blade
+export const DEFAULT_BOARD_SETTINGS: BoardSettings = { length: 2440, width: 2150, kerf: 4 };
 
 export const MIN_BOARD_SIZE_MM = 1;
 

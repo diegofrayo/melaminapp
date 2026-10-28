@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { NumberField } from "@base-ui/react/number-field";
 
+import cn from "@diegofrayo-pkg/cn";
+
 import Paragraph from "./paragraph";
 
 // NOTE: These interactions update the value immediately. Typing only updates it on blur or Enter,
@@ -23,6 +25,8 @@ type NumberInputProps = {
 	// NOTE: Returns a short text shown below the input (e.g. the value in another unit)
 	formatHint?: (value: number) => string;
 	min?: number;
+	// NOTE: Shows the value without letting it change (no typing, scrubbing or stepping)
+	readOnly?: boolean;
 	step?: number;
 	unit?: string;
 
@@ -34,6 +38,7 @@ function NumberInput({
 	label,
 	value,
 	min,
+	readOnly = false,
 	step = 1,
 	unit,
 	formatHint,
@@ -56,6 +61,16 @@ function NumberInput({
 	// NOTE: Uses the draft so the hint follows what is being typed
 	const hintValue = draftValue ?? value;
 	const hint = formatHint === undefined || hintValue === null ? null : formatHint(hintValue);
+
+	// --- STYLES ---
+	const classes = {
+		label: cn("text-xs text-neutral-500", readOnly ? "cursor-default" : "cursor-ew-resize"),
+		scrubArea: cn("select-none", readOnly ? "cursor-default" : "cursor-ew-resize"),
+		group: cn(
+			"mt-1 flex h-8 items-center rounded-md border border-neutral-300 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500",
+			readOnly ? "bg-neutral-100 text-neutral-500" : "bg-white",
+		),
+	};
 
 	// --- HANDLERS ---
 	function handleValueChange(
@@ -93,21 +108,22 @@ function NumberInput({
 			className="flex min-w-0 flex-col"
 			format={{ maximumFractionDigits: 1 }}
 			largeStep={step * 10}
+			readOnly={readOnly}
 			step={step}
 			value={draftValue}
 			{...(min === undefined ? {} : { min })}
 			onValueChange={handleValueChange}
 			onValueCommitted={handleValueCommitted}
 		>
-			<NumberField.ScrubArea className="cursor-ew-resize select-none">
+			<NumberField.ScrubArea className={classes.scrubArea}>
 				<label
-					className="cursor-ew-resize text-xs text-neutral-500"
+					className={classes.label}
 					htmlFor={inputId}
 				>
 					{label}
 				</label>
 			</NumberField.ScrubArea>
-			<NumberField.Group className="mt-1 flex h-8 items-center rounded-md border border-neutral-300 bg-white focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500">
+			<NumberField.Group className={classes.group}>
 				<NumberField.Input
 					className="w-full min-w-0 bg-transparent px-2 text-sm tabular-nums outline-none"
 					id={inputId}
