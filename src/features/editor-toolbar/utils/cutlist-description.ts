@@ -31,9 +31,19 @@ export function getCutlistDescription({
 }: GetCutlistDescriptionParams): string {
 	const edgeCodes = EDGE_CODES.filter(([edge]) => edges[edge]).map(([, code]) => code);
 
-	return [category, getFinishName(color), name, notes.replace(/\s+/g, " "), edgeCodes.join(" ")]
+	return [category, getFinishName(color), name, getSingleLineNotes(notes), edgeCodes.join(" ")]
 		.map((part) => part.trim())
 		.filter((part) => part !== "")
 		.join(" - ")
 		.toUpperCase();
+}
+
+// The lines of the notes joined with " - ", skipping the blank ones. E.g. "a\n\nb" gives "a - b".
+function getSingleLineNotes(notes: string): string {
+	return notes
+		.split("\n")
+		.map((line) => line.trim())
+		.filter((line) => line !== "")
+		.join(" - ")
+		.replace(/\s+/g, " ");
 }
