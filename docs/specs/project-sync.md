@@ -12,7 +12,26 @@ All under `src/features/pages/editor/`:
 - `components/scene-conflict-modal.tsx` (+ `.content.ts`): the conflict modal, rendered by `editor.page.tsx` while `sceneConflict !== null`.
 - `components/scene-conflict-modal.utils.ts`: `buildSceneDiffRows`, the pure side-by-side line diff (uses the `diff` package, jsdiff).
 - `components/sync-project-button.tsx`: the toolbar button that replaces the scene with the cloud version mid-session, after a confirmation dialog.
-- `editor.loader.server.ts`: reads the cloud project and its scene file on the server, for every page load of a signed-in user.
+- `editor.loader.server.ts`: reads the cloud project and its scene file from the backend, for every page load of a signed-in user.
+
+## Backend
+
+Cloud projects are served by the `backend` repo (`src/projects/melaminapp/`, routes under `/melaminapp/projects`). Next.js only keeps session management, because only it can refresh the session cookies.
+
+```
+Browser ---> Next /api/projects/* (proxy) ---> Fastify /melaminapp/projects/*
+Next loaders --------------------------------> Authorization: Bearer <token>
+```
+
+- `src/app/api/projects/[[...path]]/route.ts`: the proxy. It reads the token with `getAccessToken` (`supabase.server.ts`), forwards the body as it is and answers with plain JSON, so the `next-api` client doesn't know about the backend.
+- `src/features/server/backend.client.ts`: `callBackend`, used by the proxy and the page loaders. It unwraps `{ status, data }`, and turns an error into `ApiError`: a 4xx keeps its status and the backend's `error.details` as the message; anything else is a generic 500.
+- `GET /melaminapp/projects/<id>` returns `{ project, scene }`, the single call the editor loader makes. The browser only uses `GET .../scene`.
+
+Invariants:
+
+- The proxy only forwards `[]`, `[<project id>]` and `[<project id>, "archive" | "scene"]`, and answers 404 to the rest. The path is part of the backend URL, so forwarding anything else could send the user's token to other backend routes (`..` segments).
+- `getAccessToken` doesn't verify the token; the backend does on every request, and uses it for the database, so RLS applies. The loaders still call `supabase.auth.getUser()` first, so a revoked session opens the page as anonymous instead of failing.
+- To add an endpoint: add the route in the backend; add its shape to `isProjectsPath` if it's a new path; the `next-api` client calls it as usual.
 
 ## Opening a project
 
@@ -46,9 +65,9 @@ Then it calls the pending restore: `setCurrentProject` with the kept scene (so t
 
 ## Project notes
 
-The project notes (`MLM-45`, see "Bottom toolbar" in `editor-layout.md`) are part of the `SceneDocument` (`notes: string`), so they follow the same paths as the objects: the draft autosave (`subscribeToScene` also fires when the notes change), `serializeSceneDocument` (saving notes marks the project as having unsaved changes), the cloud save and autosave (`exportSceneFile` includes them), the loader and `GET /api/projects/<id>/scene` (which default them to `""`), and the conflict diff.
+The project notes (`MLM-45`, see "Bottom toolbar" in `editor-layout.md`) are part of the `SceneDocument` (`notes: string`), so they follow the same paths as the objects: the draft autosave (`subscribeToScene` also fires when the notes change), `serializeSceneDocument` (saving notes marks the project as having unsaved changes), the cloud save and autosave (`exportSceneFile` includes them), the backend's scene routes (which default them to `""`), and the conflict diff.
 
-The board settings of the "Tableros" modal (`MLM-56`, `boardSettings`, see `boards-layout.md`) take the same paths as the notes: `subscribeToScene` fires when they change, `serializeSceneDocument` includes them (changing them marks the project as having unsaved changes), and the loader and `GET /api/projects/<id>/scene` return them as stored (`null` when missing; the editor fills in the defaults with `parseSceneDocument`). On the server, `parseProjectSceneFile` keeps `boardSettings` only when it's an object, without checking its fields.
+The board settings of the "Tableros" modal (`MLM-56`, `boardSettings`, see `boards-layout.md`) take the same paths as the notes: `subscribeToScene` fires when they change, `serializeSceneDocument` includes them (changing them marks the project as having unsaved changes), and the backend's scene routes return them as stored (`null` when missing; the editor fills in the defaults with `parseSceneDocument`). The backend keeps `boardSettings` only when it's an object, without checking its fields.
 
 ## Invariants
 

@@ -6,6 +6,8 @@ import { throwError } from "@diegofrayo-pkg/utilities/errors";
 
 import { EnvVars } from "~/constants";
 
+import { ApiError } from "./api-route.utils";
+
 // NOTE: Every refresh of the session sets the cookies again, so it lasts this long since the last visit
 const SESSION_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 
@@ -41,4 +43,17 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient> {
 			},
 		},
 	);
+}
+
+// Token of the session, to call the backend as the signed-in user. It also refreshes the session when the
+// token expired.
+// NOTE: `getSession` doesn't verify the token, the backend does it in every request.
+export async function getAccessToken(supabase: SupabaseClient): Promise<string> {
+	const { data } = await supabase.auth.getSession();
+
+	if (data.session === null) {
+		throw new ApiError(401, "Unauthorized");
+	}
+
+	return data.session.access_token;
 }

@@ -27,7 +27,7 @@ History snapshots `categories` together with `groups`/`objects`, and `subscribeT
 
 - Scene file **v3** (`objects/scene-file.ts`, `SCENE_FILE_VERSION = 3`) adds `categories` and `categoryId`. `parseSceneDocument({ categories?, groups, objects })` is lenient: a missing `categories` (v1/v2 files, old drafts, old cloud scenes) is `[]`, invalid items are dropped (first one wins for a repeated id), a non-string `categoryId` is `null`, and the invariants above are applied.
 - Local drafts are written as raw `version: 3` (`RawSceneDraft.categories?: unknown`); v2 drafts load with no categories.
-- Cloud: `parseProjectSceneFile` defaults a missing `categories` to `[]` (a non-array one is a 400); the scene GET route and the editor loader return `categories`.
+- Cloud: the backend defaults a missing `categories` to `[]` (a non-array one is a 400), and its scene routes return `categories`.
 - The editor page's dirty check (`serializeSceneDocument`, `useSceneSnapshot` in `project-controls.tsx`) includes the categories.
 
 ## Commands (`api/category-commands.ts`)
