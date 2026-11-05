@@ -18,7 +18,7 @@ The app is desktop-only and not meant to be responsive: the smallest supported v
 
 There is no test suite yet. The Husky pre-commit hook runs `build:ts`, then lint-staged (Prettier + ESLint on staged `src/**/*.{ts,tsx}`), then `build`, so all three must pass for a commit to go through. Commits where every staged file is a `.md` file skip the hook with `git commit --no-verify`.
 
-Required env vars (validated in `src/constants/index.ts`): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `WEBSITE_URL`.
+Required env vars (validated in `src/constants/index.ts`): `BACKEND_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WEBSITE_URL`.
 
 ## Lint rules that shape the code
 
@@ -56,8 +56,8 @@ DOM top bar of the editor page, above the 3D view and the panel: app title, slot
 ### Data access
 
 - **Client side**: everything goes through the `dataClient` facade in `src/features/data-client/` (see the `data-layer` skill). Repositories are defined as interfaces in `common/types.ts` (`auth`, `cloudProjects`, `sceneDrafts`). Scene drafts live in local storage (signed-in users get one per project id; anonymous users share a single draft keyed by `null`); auth and cloud projects always go through the app's Next.js API routes via the `next-api` client.
-- **Server side**: `src/app/api/**/route.ts` handlers use `src/features/server/` — `createSupabaseServerClient()` (cookie-based session), `getAuthenticatedUser`, `parseJSONBody`, `ApiError` + `handleApiError`, validators and `ProjectsService`. Auth is Supabase magic links.
-- **Supabase**: projects live in the `"melamina-3d".projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`. Migrations are in `supabase/migrations/`.
+- **Server side**: Next.js only keeps session management (`/api/auth/*`, `createSupabaseServerClient()` with the cookie-based session; auth is Supabase magic links). The project logic lives in the `backend` repo (`src/projects/melaminapp/`). `/api/projects/*` is a catch-all proxy (`src/app/api/projects/[[...path]]/route.ts`), and it and the page loaders call the backend through `callBackend` (`src/features/server/backend.client.ts`) with the user's token (`getAccessToken`). See "Backend" in `docs/specs/project-sync.md`.
+- **Supabase**: projects live in the `"melamina-3d".projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`. The backend owns this data and its migrations (`backend/supabase/migrations/`).
 
 ### i18n
 

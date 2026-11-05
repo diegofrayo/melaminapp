@@ -71,3 +71,42 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
   2. Look at the sync button (cloud with a down arrow) in the toolbar.
   3. In browser 2, change something and click "Guardar". In browser 1, click the sync button and confirm "Cargar".
 - **Expected**: 2: no amber dot or ping on the button, and the status never reads "El proyecto actual no está sincronizado con su versión en la nube". 3: the confirmation dialog shows, and browser 1 then loads the cloud version, as before.
+
+## TC-project-sync-10: Session and projects list through the backend
+- **Preconditions**: `backend` running with `SUPABASE_PUBLISHABLE_KEY` set, and melaminapp with `BACKEND_URL` pointing to it.
+- **Steps**:
+  1. Sign in with a magic link.
+  2. Open `/`.
+  3. Leave the tab open until the access token expires (about an hour), then reload.
+  4. Sign out and open `/`.
+- **Expected**: 2: the list shows the same projects as before the migration, most recently updated first, without the archived ones. 3: the session stays active and the list loads. 4: you land on a new `/project/<uuid>` as an anonymous user.
+
+## TC-project-sync-11: Create, rename, save, reopen and archive
+- **Steps**:
+  1. In a new project, add an object and save it with the name `Mueble 1.5m`.
+  2. Reload the page.
+  3. Rename it to `Mesa ñandú, v2`, then reload.
+  4. Change something, click "Guardar" and reload.
+  5. Archive it from the projects list, then open its URL again.
+- **Expected**: 2–4: the scene opens with every change and "Todos los cambios guardados". 5: it's gone from the list, and its URL opens an empty new project.
+
+## TC-project-sync-12: Projects saved before the migration keep their scene (regression)
+- **Preconditions**: a project saved before the backend migration, ideally one whose name has a dot or an accent.
+- **Steps**:
+  1. Open it from the projects list.
+  2. Save it and reload.
+- **Expected**: 1: it opens with its scene, not empty. 2: nothing changes, and the storage folder of the user doesn't get a second file for that project.
+
+## TC-project-sync-13: Scene over 1 MiB
+- **Preconditions**: a scene whose exported JSON is over 1 MiB (copy and paste objects until it is; check the size of the exported file).
+- **Steps**:
+  1. Click "Guardar" and reload.
+- **Expected**: it saves without errors and reopens complete.
+
+## TC-project-sync-14: Requests without access
+- **Steps**:
+  1. Signed out, run `fetch("/api/projects").then((r) => r.status)` in the console.
+  2. Call the backend directly: `curl -i <BACKEND_URL>/melaminapp/projects`, then again with `-H "Authorization: Bearer junk"`.
+  3. Signed in as user A, open the URL of a project of user B.
+  4. Signed in, run `fetch("/api/projects/..%2f..%2fwkt%2fexercises").then((r) => r.status)` in the console.
+- **Expected**: 1 and 2: `401`. 3: an empty new project, never B's scene. 4: `404`.

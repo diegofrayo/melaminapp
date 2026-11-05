@@ -1,6 +1,7 @@
 import type { CloudProject } from "~/features/data-client";
-import ProjectsService from "~/features/server/projects/projects.service";
-import { createSupabaseServerClient } from "~/features/server/supabase.server";
+import { callBackend } from "~/features/server/backend.client";
+import type { ProjectDetails } from "~/features/server/projects/projects.types";
+import { createSupabaseServerClient, getAccessToken } from "~/features/server/supabase.server";
 
 type LoadHomePageReturn = {
 	projects: CloudProject[];
@@ -13,5 +14,11 @@ export async function loadHomePage(): Promise<LoadHomePageReturn | null> {
 
 	if (data.user === null) return null;
 
-	return { projects: await ProjectsService.findAll({ supabase }) };
+	const { data: projects } = await callBackend<ProjectDetails[]>({
+		accessToken: await getAccessToken(supabase),
+		method: "GET",
+		path: "/projects",
+	});
+
+	return { projects };
 }

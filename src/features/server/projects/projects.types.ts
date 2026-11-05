@@ -1,5 +1,4 @@
-// --- DOMAIN MODELS ---
-
+// Project as the backend returns it
 export type ProjectDetails = {
 	id: string;
 	name: string;
@@ -8,26 +7,17 @@ export type ProjectDetails = {
 	archivedAt: string | null;
 };
 
-// Same format as the scene files exported from the editor, so they can be imported back
-export type ProjectSceneFile = {
-	app: "melaminapp";
-	version: number;
+// Scene of a project as the backend returns it. Not validated, the editor validates it when it opens it.
+type ProjectScene = {
 	categories: unknown[];
 	groups: unknown[];
 	objects: unknown[];
 	notes: string;
-	// Not validated, like the objects. Missing in the files saved before the "Tableros" modal existed.
-	boardSettings?: Record<string, unknown>;
+	// `null` in the files saved before the "Tableros" modal existed
+	boardSettings: Record<string, unknown> | null;
 };
 
-// --- RAW ---
-
-// Row of the "melamina-3d"."projects" table
-export type RawProject = {
-	id: string;
-	name: string;
-	user_id: string;
-	created_at: string;
-	updated_at: string;
-	archived_at: string | null;
+export type ProjectWithScene = {
+	project: ProjectDetails;
+	scene: ProjectScene;
 };
