@@ -11,6 +11,7 @@ const homePageContent = {
 		archiveError: t({ es: "No se pudo archivar el proyecto. Inténtalo de nuevo." }),
 		actions: {
 			label: t({ es: "Acciones del proyecto" }),
+			view: t({ es: "Ver la escena" }),
 			rename: t({ es: "Renombrar" }),
 			archive: t({ es: "Archivar" }),
 		},

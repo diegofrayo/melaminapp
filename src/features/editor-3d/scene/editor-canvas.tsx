@@ -23,10 +23,9 @@ import MeasureController from "../interactions/measure/measure-controller";
 import PlacementController from "../interactions/placement/placement-controller";
 import { useEditorShortcuts } from "../shortcuts/use-editor-shortcuts";
 import SceneEnvironment from "./scene-environment";
+import { CAMERA_SETTINGS } from "./scene-environment.constants";
 import SceneObjects from "./scene-objects";
 import ZoomButtons from "./zoom-buttons";
-
-const CAMERA_SETTINGS = { fov: 45, near: 0.01, far: 100, position: [1.6, 1.2, 2] } as const;
 
 function EditorCanvas(): React.ReactElement {
 	// --- HOOKS ---

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Melaminapp is a browser-based 3D editor for designing melamine furniture (a simpler SketchUp for personal projects). Next.js 16 + React 19, Three.js via React Three Fiber + drei, Zustand, Tailwind 4 + Base UI, Intlayer (Spanish only, no locale prefix in URLs), Supabase for auth and cloud projects. Package manager is pnpm. `docs/specs/initial-implementation.md` has the original design rationale and roadmap; known bugs and pending work are tracked as issues in Linear (team `MLM`, project "Melaminapp"; see the Agents section).
 
-The app is desktop-only and not meant to be responsive: the smallest supported viewport is 1024x768, and layout issues below it are out of scope (see "Supported viewports" in `docs/specs/editor-layout.md`).
+The app is desktop-only and not meant to be responsive: the smallest supported viewport is 1024x768, and layout issues below it are out of scope (see "Supported viewports" in `docs/specs/editor-layout.md`). The exceptions are the viewer and the projects list, which must work on phones at 440px wide.
 
 ## Commands
 
@@ -50,7 +50,7 @@ DOM top bar of the editor page, above the 3D view and the panel: app title, slot
 ### Pages and routes
 
 - `src/app/` routes are thin: they call a server loader and render a page component from `src/features/pages/<page>/` (`*.loader.server.ts`, `*.page.tsx`, page-specific components, hooks and stores).
-- `/` lists the signed-in user's projects; anonymous users are redirected to `/project/<new uuid>`. `/project/[projectId]` is the editor; the page is keyed by `projectId` so its state resets between projects.
+- `/` lists the signed-in user's projects; anonymous users are redirected to `/project/<new uuid>`. `/project/[projectId]` is the editor; the page is keyed by `projectId` so its state resets between projects. `/viewer/[projectId]` is a public read-only view of the scene saved in the cloud, for anyone with the URL (`docs/specs/scene-viewer.md`).
 - The editor page autosaves a local draft after every change (`use-scene-autosave`) and, for signed-in users with an existing cloud project, saves to Supabase every 5 minutes while there are unsaved changes (`use-cloud-autosave`).
 
 ### Data access

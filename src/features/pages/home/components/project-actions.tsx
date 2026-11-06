@@ -17,7 +17,8 @@ type ProjectActionsProps = {
 	onRename: (project: CloudProject) => void;
 };
 
-// Menu with the actions of a project of the list: rename it (in a modal) and archive it (after a confirmation)
+// Menu with the actions of a project of the list: view its scene (in a new tab), rename it (in a modal)
+// and archive it (after a confirmation)
 function ProjectActions({
 	project,
 	onArchive,
@@ -32,6 +33,10 @@ function ProjectActions({
 	const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
 
 	// --- HANDLERS ---
+	function handleViewClick(): void {
+		window.open(`/viewer/${project.id}`, "_blank", "noopener");
+	}
+
 	function handleRenameClick(): void {
 		setIsRenameModalOpen(true);
 	}
@@ -67,6 +72,10 @@ function ProjectActions({
 					<Icon name="MORE" />
 				</Dropdown.Trigger>
 				<Dropdown.Popup>
+					<Dropdown.Item onClick={handleViewClick}>
+						<Icon name="EYE" />
+						{content.actions.view}
+					</Dropdown.Item>
 					<Dropdown.Item onClick={handleRenameClick}>
 						<Icon name="PENCIL" />
 						{content.actions.rename}

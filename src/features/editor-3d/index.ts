@@ -56,4 +56,5 @@ export type {
 } from "./objects/scene-object.types";
 export type { GrainDirection, SheetEdge } from "./objects/wood-sheet/wood-sheet.types";
 export { default as EditorCanvas } from "./scene/editor-canvas";
+export { default as ViewerCanvas } from "./scene/viewer-canvas";
 export { EDITOR_SHORTCUTS_LIST } from "./shortcuts/editor-shortcuts-list";
