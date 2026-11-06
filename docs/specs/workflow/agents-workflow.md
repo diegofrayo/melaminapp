@@ -55,7 +55,7 @@ Unrelated problems the agent notices along the way become backlog issues (state 
 ## Linear
 
 - **Target**: team `MLM` (dedicated to melaminapp; https://linear.app/diegofrayo/team/MLM/overview), project "Melaminapp" (https://linear.app/diegofrayo/project/melaminapp-a932827d2492/overview). Every issue belongs to that project. Moving an issue between teams can drop its project, so after creating or moving an issue, check that it's in "Melaminapp" and set it if it isn't.
-- **Tool**: the `linearis` skill (`.agents/skills/linearis/SKILL.md`), which runs the `linearis` CLI through Bash. Run `linearis <domain> usage` before acting; don't guess flags.
+- **Tool**: the `linearis` skill (`.claude/skills/linearis/SKILL.md`), which runs the `linearis` CLI through Bash. Run `linearis <domain> usage` before acting; don't guess flags.
 - **IDs**: the task ID **is** the Linear issue identifier, `MLM-<n>`, assigned by Linear when the issue is created (no manual numbering).
 - **Titles**: the issue title is just the task title, with no ID prefix, e.g. `Scene axes: fix flicker when zoomed out and fade out the line ends`.
 - **Editing**: before changing a description (a metadata field, a checkbox, the bugs list), read it and write it back with only that change.
