@@ -1,3 +1,6 @@
+// Initial camera of the 3D view, shared by the editor and the viewer
+export const CAMERA_SETTINGS = { fov: 45, near: 0.01, far: 100, position: [1.6, 1.2, 2] } as const;
+
 // Solid background of the 3D view. The axes fade their ends into it (see `scene-axes.tsx`)
 export const SCENE_BACKGROUND_COLOR = "#f4f4f5";
 

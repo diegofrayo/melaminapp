@@ -25,6 +25,7 @@ Next loaders --------------------------------> Authorization: Bearer <token>
 
 - `src/app/api/projects/[[...path]]/route.ts`: the proxy. It reads the token with `getAccessToken` (`supabase.server.ts`), forwards the body as it is and answers with plain JSON, so the `next-api` client doesn't know about the backend.
 - `src/features/server/backend.client.ts`: `callBackend`, used by the proxy and the page loaders. It unwraps `{ status, data }`, and turns an error into `ApiError`: a 4xx keeps its status and the backend's `error.details` as the message; anything else is a generic 500.
+- `GET /melaminapp/public/projects/<id>` is the only route without a token, used by the viewer's loader (see `scene-viewer.md`). It isn't forwarded by the proxy.
 - `GET /melaminapp/projects/<id>` returns `{ project, scene }`, the single call the editor loader makes. The browser only uses `GET .../scene`.
 
 Invariants:
