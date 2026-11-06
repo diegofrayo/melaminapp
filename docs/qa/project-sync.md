@@ -110,3 +110,13 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
   3. Signed in as user A, open the URL of a project of user B.
   4. Signed in, run `fetch("/api/projects/..%2f..%2fwkt%2fexercises").then((r) => r.status)` in the console.
 - **Expected**: 1 and 2: `401`. 3: an empty new project, never B's scene. 4: `404`.
+
+## TC-project-sync-15: Projects after the schema rename (regression)
+- **Preconditions**: the steps in `docs/rename-melamina-3d-schema.md` of the `backend` repo are done, signed in, with at least one cloud project saved before them.
+- **Steps**:
+  1. Open the projects list.
+  2. Open a project saved before the rename.
+  3. Change something, click "Guardar" and reload.
+  4. Create a new project, save it, then archive it.
+  5. Open `/viewer/<project id>` of the project from step 2 in a private window.
+- **Expected**: 1: every project is listed. 2: it opens with its scene. 3: the change is kept. 4: it's created and archived without errors. 5: the scene is shown.

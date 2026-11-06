@@ -55,8 +55,8 @@ See [docs/specs/initial-implementation.md](docs/specs/initial-implementation.md)
    | `WEBSITE_URL`               | Public URL of the app, used in the magic link redirects |
 
 3. Set up the `backend` project, which serves the cloud projects, and Supabase:
-   - Run the migrations in the `supabase/migrations` folder of the `backend` repo. They create the `melamina-3d` schema with the `projects` table and its row level security policies.
-   - Expose the `melamina-3d` schema in the Data API settings.
+   - Run the migrations in the `supabase/migrations` folder of the `backend` repo. They create the `melaminapp` schema with the `projects` table and its row level security policies.
+   - Expose the `melaminapp` schema in the Data API settings.
    - Create a private storage bucket called `dfrz-private`. Each project's scene is saved there at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`.
 
 4. Start the development server:
