@@ -23,13 +23,13 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
 - **Expected**: 1–2: the scene shows, with no sign-in prompt.
 - **Automation notes**: `GET /melaminapp/public/projects/<id>` without a token returns `200`.
 
-## TC-scene-viewer-04: Objects can't be selected or changed
+## TC-scene-viewer-04: Objects can't be changed
 - **Steps**:
   1. In the viewer, click an object.
   2. Double-click it.
   3. Right-click on it and on the empty floor.
   4. Drag from an object.
-- **Expected**: 1–3: nothing is selected, no handles or dimensions appear, and no menu opens. 4: the camera orbits and the object stays in place.
+- **Expected**: 1–2: the object is highlighted, with no resize handles, and no rename starts. 3: no menu opens. 4: the camera orbits, the object stays in place and the selection doesn't change.
 
 ## TC-scene-viewer-05: Keyboard shortcuts do nothing
 - **Steps**:
@@ -49,10 +49,10 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
   1. Phone: open `/viewer/<id of P>`, with no session.
   2. Drag with one finger.
   3. Pinch with two fingers, then drag with two fingers.
-  4. Tap an object.
+  4. Tap an object, then tap empty space.
   5. Tap the zoom buttons and the view cube.
   6. Rotate the phone to landscape.
-- **Expected**: 1: the scene fills the screen, with no horizontal or vertical page scroll. 2: it orbits. 3: it zooms and pans, and the page itself doesn't zoom. 4: nothing happens. 5: they work and aren't cut off. 6: the scene refills the screen.
+- **Expected**: 1: the scene fills the screen, with no horizontal or vertical page scroll. 2: it orbits. 3: it zooms and pans, and the page itself doesn't zoom. 4: the properties container appears at the top, fits the screen and doesn't cover the zoom buttons or the view cube, then hides. 5: they work and aren't cut off. 6: the scene refills the screen.
 
 ## TC-scene-viewer-08: Shows the version saved to the cloud
 - **Steps**:
@@ -98,3 +98,48 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
 - **Steps**:
   1. Open P in the editor: select an object, move it with the moving mode, resize it and undo.
 - **Expected**: everything works as before, and the initial camera is the same as in the viewer.
+
+## TC-scene-viewer-15: Properties of the selected object
+- **Preconditions**: P has a wood sheet A named "Lateral", 60 cm wide, 200 cm high and 1,8 cm thick, at X 100 mm, Y 1000 mm, Z 0, and another object B.
+- **Steps**:
+  1. Click A.
+  2. Try to select and type in the values of the container.
+  3. Click B.
+  4. Click empty space.
+- **Expected**: 1: A is highlighted, and a container at the top of the page shows "Lateral", then Posición (X `100mm / 10cm`, Y `1000mm / 100cm`, Z `0mm / 0cm`) and Tamaño (Ancho `600mm / 60cm`, Alto `2000mm / 200cm`, Espesor `18mm / 1,8cm`). 2: there are no inputs, nothing can be changed. 3: the highlight and the values change to B. 4: the highlight and the container go away.
+
+## TC-scene-viewer-16: An object of a group selects only that object
+- **Preconditions**: P has a group with several objects.
+- **Steps**:
+  1. Click an object of the group.
+- **Expected**: only that object is highlighted, with no dashed box around the group, and the container shows that object's name and values.
+
+## TC-scene-viewer-17: A rotated object shows its own size
+- **Preconditions**: P has a wood sheet 60 cm wide and 200 cm high, rotated 90° on Z.
+- **Steps**:
+  1. Click it in the viewer, then open it in the editor.
+- **Expected**: both show Ancho 60 cm and Alto 200 cm.
+
+## TC-scene-viewer-18: Objects without every dimension
+- **Preconditions**: P has a guide line, a measuring tape and a text.
+- **Steps**:
+  1. Click each of them.
+- **Expected**: the guide line shows only Posición, the measuring tape only Ancho under Tamaño, and the text only Ancho and Alto.
+
+## TC-scene-viewer-19: Dragging keeps the selection
+- **Steps**:
+  1. Click an object.
+  2. Drag on empty space, then drag from another object.
+- **Expected**: 2: the camera orbits, and the first object stays selected with its container open.
+
+## TC-scene-viewer-20: Long object name
+- **Preconditions**: an object with a very long name.
+- **Steps**:
+  1. Phone: tap the object.
+- **Expected**: the name is truncated in one line, and the container doesn't grow past the screen.
+
+## TC-scene-viewer-21: Selecting doesn't change the project
+- **Steps**:
+  1. In the viewer, select several objects.
+  2. Reload the project in the editor.
+- **Expected**: 2: no conflict modal, and the status reads "Todos los cambios guardados".
