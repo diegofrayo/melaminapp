@@ -16,70 +16,80 @@ const NUDGE_DIRECTIONS: Record<string, Partial<Vector3>> = {
 	ArrowUp: { z: -1 },
 };
 
+type UseEditorShortcutsParams = {
+	// NOTE: `false` while the editor is mounted but hidden, so no key changes a scene the user can't see
+	isEnabled: boolean;
+};
+
 // Keyboard shortcuts for the editor. They are ignored while typing in a form field, so the native
 // undo/redo of the inputs keeps working, and while the focus is inside an open dialog.
-export function useEditorShortcuts(): void {
-	useEffect(function registerEditorShortcuts() {
-		function handleKeyDown(event: KeyboardEvent): void {
-			if (shouldIgnoreEvent(event.target)) return;
+export function useEditorShortcuts({ isEnabled }: UseEditorShortcutsParams): void {
+	useEffect(
+		function registerEditorShortcuts() {
+			if (!isEnabled) return undefined;
 
-			const isModifierPressed = event.metaKey || event.ctrlKey;
-			const key = event.key.toLowerCase();
+			function handleKeyDown(event: KeyboardEvent): void {
+				if (shouldIgnoreEvent(event.target)) return;
 
-			if (isModifierPressed && key === "z") {
-				event.preventDefault();
-				if (event.shiftKey) editorCommands.redo();
-				else editorCommands.undo();
-			} else if (isModifierPressed && key === "y") {
-				event.preventDefault();
-				editorCommands.redo();
-			} else if (isModifierPressed && key === "a") {
-				event.preventDefault();
-				editorCommands.selectAll();
-			} else if (!isModifierPressed && event.shiftKey && key === "h") {
-				editorCommands.showAllObjects();
-			} else if (!isModifierPressed && key === "b") {
-				editorCommands.toggleBoxSelection();
-			} else if (!isModifierPressed && key === "m") {
-				editorCommands.toggleMovingMode();
-			} else if (!isModifierPressed && key === "l") {
-				editorCommands.toggleMeasureTool();
-			} else if (key === "escape") {
-				// NOTE: The first Esc cancels the corner move, the measurement or the placement in progress, or
-				//       turns the "Medir" tool off, or leaves the box selection, the next one clears the selection
-				if (editorQueries.isCornerMoveActive()) editorCommands.cancelCornerMove();
-				else if (editorQueries.getMeasurement() !== null) editorCommands.cancelMeasurement();
-				else if (editorQueries.isPlacementActive()) editorCommands.cancelPlacement();
-				else if (editorQueries.isMeasureToolActive()) editorCommands.setMeasureToolActive(false);
-				else if (useInteractionStore.getState().isBoxSelectionActive)
-					editorCommands.setBoxSelectionActive(false);
-				else editorCommands.clearSelection();
-			} else {
-				handleSelectedObjectShortcut(event);
+				const isModifierPressed = event.metaKey || event.ctrlKey;
+				const key = event.key.toLowerCase();
+
+				if (isModifierPressed && key === "z") {
+					event.preventDefault();
+					if (event.shiftKey) editorCommands.redo();
+					else editorCommands.undo();
+				} else if (isModifierPressed && key === "y") {
+					event.preventDefault();
+					editorCommands.redo();
+				} else if (isModifierPressed && key === "a") {
+					event.preventDefault();
+					editorCommands.selectAll();
+				} else if (!isModifierPressed && event.shiftKey && key === "h") {
+					editorCommands.showAllObjects();
+				} else if (!isModifierPressed && key === "b") {
+					editorCommands.toggleBoxSelection();
+				} else if (!isModifierPressed && key === "m") {
+					editorCommands.toggleMovingMode();
+				} else if (!isModifierPressed && key === "l") {
+					editorCommands.toggleMeasureTool();
+				} else if (key === "escape") {
+					// NOTE: The first Esc cancels the corner move, the measurement or the placement in progress, or
+					//       turns the "Medir" tool off, or leaves the box selection, the next one clears the selection
+					if (editorQueries.isCornerMoveActive()) editorCommands.cancelCornerMove();
+					else if (editorQueries.getMeasurement() !== null) editorCommands.cancelMeasurement();
+					else if (editorQueries.isPlacementActive()) editorCommands.cancelPlacement();
+					else if (editorQueries.isMeasureToolActive()) editorCommands.setMeasureToolActive(false);
+					else if (useInteractionStore.getState().isBoxSelectionActive)
+						editorCommands.setBoxSelectionActive(false);
+					else editorCommands.clearSelection();
+				} else {
+					handleSelectedObjectShortcut(event);
+				}
 			}
-		}
 
-		// NOTE: Ctrl+V is handled with the paste event instead of the keydown one, because it gives
-		//       access to the system clipboard without asking the user for permission
-		function handlePaste(event: ClipboardEvent): void {
-			if (shouldIgnoreEvent(event.target)) return;
+			// NOTE: Ctrl+V is handled with the paste event instead of the keydown one, because it gives
+			//       access to the system clipboard without asking the user for permission
+			function handlePaste(event: ClipboardEvent): void {
+				if (shouldIgnoreEvent(event.target)) return;
 
-			const text = event.clipboardData?.getData("text/plain") ?? "";
+				const text = event.clipboardData?.getData("text/plain") ?? "";
 
-			if (text === "") return;
+				if (text === "") return;
 
-			event.preventDefault();
-			editorCommands.pasteObjects(text);
-		}
+				event.preventDefault();
+				editorCommands.pasteObjects(text);
+			}
 
-		window.addEventListener("keydown", handleKeyDown);
-		window.addEventListener("paste", handlePaste);
+			window.addEventListener("keydown", handleKeyDown);
+			window.addEventListener("paste", handlePaste);
 
-		return (): void => {
-			window.removeEventListener("keydown", handleKeyDown);
-			window.removeEventListener("paste", handlePaste);
-		};
-	}, []);
+			return (): void => {
+				window.removeEventListener("keydown", handleKeyDown);
+				window.removeEventListener("paste", handlePaste);
+			};
+		},
+		[isEnabled],
+	);
 }
 
 // --- UTILS ---

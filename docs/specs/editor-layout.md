@@ -9,11 +9,12 @@ The app is a desktop tool and is not meant to be responsive.
 - The smallest supported resolution is **1024x768**. The layout only has to look acceptable at that size and above; layout problems below it are out of scope (don't file or fix them).
 - The user checks 1024x768 by hand from time to time.
 - **Exception**: the viewer (`/viewer/[projectId]`, `docs/specs/scene-viewer.md`) and the projects list (`/`) must work on phones, at 440px wide. The rest of the app, including the editor, stays desktop-only.
+- **Below 1024px the editor is replaced** by a message with the account controls (see "Narrow windows"), which must also work at 440px wide.
 - Manual test cases in `docs/qa/` and future automated browser checks assume **2048x1144**. The agent never checks the app in a browser.
 
 ## Main files
 
-- `src/features/pages/editor/editor.page.tsx`: the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` (`min-w-0`, itself a `grid-rows-[minmax(0,1fr)_auto]` grid: `EditorCanvas`, then `EditorBottomToolbar`) and `EditorPanel`; the `auto` column lets the panel size itself (a fixed 640px) and the 3D view takes the rest; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
+- `src/features/pages/editor/editor.page.tsx`: `EditorPage` picks between the editor and the "not supported" screen (see "Narrow windows"), and its `EditorWorkspace` subcomponent is the layout. `<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">`: row 1 is `EditorToolbar`, row 2 a `grid min-h-0 grid-cols-[1fr_auto] grid-rows-[minmax(0,1fr)]` with the canvas `<section>` (`min-w-0`, itself a `grid-rows-[minmax(0,1fr)_auto]` grid: `EditorCanvas`, then `EditorBottomToolbar`) and `EditorPanel`; the `auto` column lets the panel size itself (a fixed 640px) and the 3D view takes the rest; the explicit `minmax(0,1fr)` row lets the canvas and panel shrink when the toolbar grows (error row) or the window gets shorter, since an implicit `auto` row would keep the canvas's pixel height. It fills the toolbar's slots and owns the toolbar's error message.
 - `src/features/editor-toolbar/`: the top bar (DOM only, imports the editor only from `~/features/editor-3d`).
   - `editor-toolbar.tsx`: `EditorToolbar`, the row layout, separators and the error row.
   - `components/scene-actions.tsx`: `FileActions` (new scene + confirmation dialog, import, export, copy JSON), `HistoryButtons` (undo/redo), `InteractionModeButtons` (box selection, moving mode, Medir).
@@ -27,6 +28,19 @@ The app is a desktop tool and is not meant to be responsive.
 - `src/features/pages/editor/components/`: the page's slot contents: `project-controls.tsx`, `projects-link.tsx`, `sync-project-button.tsx`, `account-controls.tsx`.
 - `src/features/editor-panel/editor-panel.tsx`: `EditorPanel` (no props): the properties column (selection inspector, or an empty state titled "Ningún objeto seleccionado" when nothing is selected) and the objects column.
 - `src/components/primitive/tooltip/`: the `Tooltip` primitive.
+
+## Narrow windows
+
+`EditorPage` asks `useIsEditorSupported` (`hooks/use-is-editor-supported.ts`, `matchMedia("(min-width: 1024px)")`) whether the window fits the editor. The value is `null` on the server and during hydration, so the page renders nothing until the width is known and neither view flashes.
+
+- **1024px and above**: `EditorWorkspace`, the editor.
+- **Below 1024px**: `EditorUnsupportedScreen` (`components/editor-unsupported-screen.tsx`, texts in `editor-unsupported-screen.content.ts`), a centered message that replaces the whole editor. It's how a phone user signs in and reaches the projects list, since `/` sends anonymous users to `/project/<uuid>`. Signed out: the message, the sign-in hint and "Iniciar sesión". Signed in: the message, "Ver mis proyectos" (link to `/`) and sign out. When the page has a `savedProject`, it also shows "Ver la escena", which opens `/viewer/<id>` in a new tab. New projects don't get it, since the viewer would show a 404, and neither do signed-out users, because the loader only returns the project to its owner. It reuses `AccountControls`, which loads the session and owns the sign-in modal. Until the session loads, it trusts the `isSignedIn` of the server.
+
+Key invariants:
+
+- A window that opens narrow (a phone) never mounts `EditorWorkspace`, so there's no canvas or autosave, and the draft and the cloud project are untouched.
+- Once mounted, `EditorWorkspace` is never unmounted by a resize, only hidden (`hidden`, otherwise `contents`). Mounting it again would run `useSceneAutosave` with the `savedProject` of the page load, which is older than anything saved since, so it would report a false conflict with the draft.
+- While `EditorWorkspace` is hidden, its keyboard shortcuts are off: `useEditorShortcuts({ isEnabled })` (through `EditorCanvas`'s `areShortcutsEnabled`) and `useSaveShortcut` (Ctrl/⌘ + S, `hooks/use-save-shortcut.ts`, through `ProjectControls`) don't register their `window` listeners, so no key changes a scene the user can't see. A new `window` shortcut must follow the same rule.
 
 ## Toolbar
 

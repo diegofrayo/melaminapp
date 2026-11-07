@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 
+import { Box } from "~/components/primitive";
 import { EditorCanvas } from "~/features/editor-3d";
 import { EditorPanel } from "~/features/editor-panel";
 import { EditorBottomToolbar, EditorToolbar } from "~/features/editor-toolbar";
 
 import AccountControls from "./components/account-controls";
+import EditorUnsupportedScreen from "./components/editor-unsupported-screen";
 import ProjectControls from "./components/project-controls";
 import ProjectsLink from "./components/projects-link";
 import SceneConflictModal from "./components/scene-conflict-modal";
 import SyncProjectButton from "./components/sync-project-button";
 import type { EditorPageProject } from "./editor.types";
+import { useIsEditorSupported } from "./hooks/use-is-editor-supported";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
 import { useCurrentProjectStore } from "./stores/current-project-store";
 
@@ -32,7 +35,70 @@ type PageError = {
 
 const NO_ERROR: PageError = { message: "", source: null };
 
+// Editor of the URL's project, or a message on windows too narrow for it. Nothing is rendered until the
+// width is known, so neither of them flashes.
 function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): React.ReactElement {
+	// --- HOOKS ---
+	const isEditorSupported = useIsEditorSupported();
+
+	// --- STATES & REFS ---
+	const [wasEditorOpened, setWasEditorOpened] = useState(false);
+
+	// --- COMPUTED STATES ---
+	// NOTE: Phones never mount the editor. Once opened it's only hidden, because mounting it again would
+	//       restore the scene from `savedProject`, which is older than the changes saved since then.
+	if (isEditorSupported === true && !wasEditorOpened) setWasEditorOpened(true);
+
+	// --- STYLES ---
+	const styles = editorPageStyles({ isEditorVisible: isEditorSupported === true });
+
+	return (
+		<>
+			{wasEditorOpened && (
+				<Box className={styles.editor}>
+					<EditorWorkspace
+						isHidden={isEditorSupported !== true}
+						isSignedIn={isSignedIn}
+						projectId={projectId}
+						savedProject={savedProject}
+					/>
+				</Box>
+			)}
+			{isEditorSupported === false && (
+				<EditorUnsupportedScreen
+					isSignedIn={isSignedIn}
+					savedProjectId={savedProject?.id ?? null}
+				/>
+			)}
+		</>
+	);
+}
+
+// --- STYLES ---
+
+const editorPageStyles = ({ isEditorVisible }: { isEditorVisible: boolean }) =>
+	({
+		editor: isEditorVisible ? "contents" : "hidden",
+	}) as const;
+
+export default EditorPage;
+
+// --- COMPONENTS ---
+
+// => EditorWorkspace <=
+
+type EditorWorkspaceProps = EditorPageProps & {
+	// Required props
+	// NOTE: The keyboard shortcuts are turned off while it's hidden
+	isHidden: boolean;
+};
+
+function EditorWorkspace({
+	isHidden,
+	isSignedIn,
+	projectId,
+	savedProject,
+}: EditorWorkspaceProps): React.ReactElement {
 	// --- HOOKS ---
 	const { sceneConflict, keepSceneVersion } = useSceneAutosave({ isSignedIn, projectId, savedProject });
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
@@ -65,6 +131,7 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 				errorMessage={pageError.message}
 				projectControls={
 					<ProjectControls
+						areShortcutsEnabled={!isHidden}
 						projectId={projectId}
 						onErrorMessageChange={handleProjectErrorMessageChange}
 					/>
@@ -77,7 +144,7 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 					aria-label="3D editor"
 					className="relative grid min-w-0 grid-rows-[minmax(0,1fr)_auto]"
 				>
-					<EditorCanvas />
+					<EditorCanvas areShortcutsEnabled={!isHidden} />
 					<EditorBottomToolbar {...(projectName === undefined ? {} : { exportFileName: projectName })} />
 				</section>
 				<EditorPanel />
@@ -91,8 +158,6 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 		</main>
 	);
 }
-
-export default EditorPage;
 
 // --- UTILS ---
 
