@@ -57,6 +57,7 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 			{wasEditorOpened && (
 				<Box className={styles.editor}>
 					<EditorWorkspace
+						isHidden={isEditorSupported !== true}
 						isSignedIn={isSignedIn}
 						projectId={projectId}
 						savedProject={savedProject}
@@ -86,7 +87,18 @@ export default EditorPage;
 
 // => EditorWorkspace <=
 
-function EditorWorkspace({ isSignedIn, projectId, savedProject }: EditorPageProps): React.ReactElement {
+type EditorWorkspaceProps = EditorPageProps & {
+	// Required props
+	// NOTE: The keyboard shortcuts are turned off while it's hidden
+	isHidden: boolean;
+};
+
+function EditorWorkspace({
+	isHidden,
+	isSignedIn,
+	projectId,
+	savedProject,
+}: EditorWorkspaceProps): React.ReactElement {
 	// --- HOOKS ---
 	const { sceneConflict, keepSceneVersion } = useSceneAutosave({ isSignedIn, projectId, savedProject });
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
@@ -119,6 +131,7 @@ function EditorWorkspace({ isSignedIn, projectId, savedProject }: EditorPageProp
 				errorMessage={pageError.message}
 				projectControls={
 					<ProjectControls
+						areShortcutsEnabled={!isHidden}
 						projectId={projectId}
 						onErrorMessageChange={handleProjectErrorMessageChange}
 					/>
@@ -131,7 +144,7 @@ function EditorWorkspace({ isSignedIn, projectId, savedProject }: EditorPageProp
 					aria-label="3D editor"
 					className="relative grid min-w-0 grid-rows-[minmax(0,1fr)_auto]"
 				>
-					<EditorCanvas />
+					<EditorCanvas areShortcutsEnabled={!isHidden} />
 					<EditorBottomToolbar {...(projectName === undefined ? {} : { exportFileName: projectName })} />
 				</section>
 				<EditorPanel />

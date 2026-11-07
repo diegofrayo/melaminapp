@@ -39,7 +39,8 @@ The app is a desktop tool and is not meant to be responsive.
 Key invariants:
 
 - A window that opens narrow (a phone) never mounts `EditorWorkspace`, so there's no canvas or autosave, and the draft and the cloud project are untouched.
-- Once mounted, `EditorWorkspace` is never unmounted by a resize, only hidden (`hidden`, otherwise `contents`). Mounting it again would run `useSceneAutosave` with the `savedProject` of the page load, which is older than anything saved since, so it would report a false conflict with the draft. The side effect: keyboard shortcuts still reach the hidden editor while the message is on screen.
+- Once mounted, `EditorWorkspace` is never unmounted by a resize, only hidden (`hidden`, otherwise `contents`). Mounting it again would run `useSceneAutosave` with the `savedProject` of the page load, which is older than anything saved since, so it would report a false conflict with the draft.
+- While `EditorWorkspace` is hidden, its keyboard shortcuts are off: `useEditorShortcuts({ isEnabled })` (through `EditorCanvas`'s `areShortcutsEnabled`) and `useSaveShortcut` (Ctrl/⌘ + S, `hooks/use-save-shortcut.ts`, through `ProjectControls`) don't register their `window` listeners, so no key changes a scene the user can't see. A new `window` shortcut must follow the same rule.
 
 ## Toolbar
 

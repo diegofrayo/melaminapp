@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { useIntlayer } from "next-intlayer";
 
@@ -14,6 +14,7 @@ import {
 } from "~/features/editor-3d";
 
 import { useCloudAutosave } from "../hooks/use-cloud-autosave";
+import { useSaveShortcut } from "../hooks/use-save-shortcut";
 import {
 	renameCurrentProject,
 	serializeSceneDocument,
@@ -24,6 +25,7 @@ import { useSessionStore } from "../stores/session-store";
 
 type ProjectControlsProps = {
 	// Required props
+	areShortcutsEnabled: boolean;
 	// NOTE: Id of the editor URL, the project is created with it on its first save
 	projectId: string;
 
@@ -36,7 +38,11 @@ type ProjectControlsProps = {
 // Only signed-in users can save, so the save status and the Save button are hidden for the rest. The first save asks for a name and creates the project in Supabase;
 // the next ones update its scene, also every 5 minutes when there are unsaved changes. Double-clicking the name renames the project (or sets the name for
 // its first save).
-function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsProps): React.ReactElement {
+function ProjectControls({
+	areShortcutsEnabled,
+	projectId,
+	onErrorMessageChange,
+}: ProjectControlsProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("project-controls");
 	const user = useSessionStore((state) => state.user);
@@ -145,18 +151,7 @@ function ProjectControls({ projectId, onErrorMessageChange }: ProjectControlsPro
 		onAutosave: save,
 	});
 
-	useEffect(function registerSaveShortcut() {
-		function handleKeyDown(event: KeyboardEvent): void {
-			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
-				event.preventDefault();
-				saveButtonRef.current?.click();
-			}
-		}
-
-		window.addEventListener("keydown", handleKeyDown);
-
-		return (): void => window.removeEventListener("keydown", handleKeyDown);
-	}, []);
+	useSaveShortcut({ isEnabled: areShortcutsEnabled, saveButtonRef });
 
 	return (
 		<Box className="flex min-w-0 items-center gap-2">

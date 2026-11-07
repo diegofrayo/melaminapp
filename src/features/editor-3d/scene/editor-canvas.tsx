@@ -27,9 +27,14 @@ import { CAMERA_SETTINGS } from "./scene-environment.constants";
 import SceneObjects from "./scene-objects";
 import ZoomButtons from "./zoom-buttons";
 
-function EditorCanvas(): React.ReactElement {
+type EditorCanvasProps = {
+	// Optional props
+	areShortcutsEnabled?: boolean;
+};
+
+function EditorCanvas({ areShortcutsEnabled = true }: EditorCanvasProps): React.ReactElement {
 	// --- HOOKS ---
-	useEditorShortcuts();
+	useEditorShortcuts({ isEnabled: areShortcutsEnabled });
 	const isBoxSelectionActive = useIsBoxSelectionActive();
 	const isCornerMoveActive = useIsCornerMoveActive();
 	const isMeasureToolActive = useIsMeasureToolActive();

@@ -62,3 +62,13 @@ Unless a case says otherwise, the preconditions are: a phone, or a window 440px 
   3. Open `/project/<new uuid>`, a project that isn't saved.
   4. Sign out and open the project of step 1 again.
 - **Expected**: Step 1: "Ver la escena" shows next to "Ver mis proyectos". Step 2: `/viewer/<id>` opens in a new tab with the scene. Steps 3 and 4: there's no "Ver la escena" link.
+
+## TC-editor-unsupported-09: Keyboard shortcuts are off while the message is shown
+- **Preconditions**: a 2048x1144 window, signed in, a cloud project open.
+- **Steps**:
+  1. Select an object.
+  2. Narrow the window below 1024px and click the message.
+  3. Press Delete, the arrow keys, Ctrl/⌘ + Z, Ctrl/⌘ + V and Ctrl/⌘ + S.
+  4. Widen the window to 1024px or more.
+  5. Press an arrow key.
+- **Expected**: Step 3: nothing happens to the scene, and Ctrl/⌘ + S shows the browser's own save dialog. Step 4: the object is unchanged and still selected. Step 5: the object moves, so the shortcuts are back.
