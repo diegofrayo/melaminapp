@@ -45,9 +45,10 @@ export {
 	WOOD_GRAIN_TILE_SIZE_MM,
 } from "./objects/wood-sheet/wood-sheet.constants";
 export { parseSceneDocument, serializeSceneFile } from "./objects/scene-file";
-export { DEFAULT_BOARD_SETTINGS, MIN_BOARD_SIZE_MM } from "./objects/board-settings";
+export { DEFAULT_BOARD_SETTINGS, getBoardStock, MIN_BOARD_SIZE_MM } from "./objects/board-settings";
 export type {
 	BoardSettings,
+	BoardStock,
 	SceneCategory,
 	SceneDocument,
 	SceneGroup,

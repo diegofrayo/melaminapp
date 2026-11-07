@@ -43,12 +43,20 @@ export type SceneContent = {
 };
 
 // Stock boards the pieces of the project are cut from (the "Tableros" modal), in millimeters
-export type BoardSettings = {
+// A kind of stock board, in millimeters
+export type BoardStock = {
 	// Size along the board's grain
 	length: number;
 	width: number;
 	// Width of the saw cut, left between the pieces
 	kerf: number;
+};
+
+// The stock boards of the "Tableros" modal: the melamine boards (the wood sheets) at the top level, as
+// before grooved boards existed, and the grooved boards' own size and kerf in `groovedBoard`
+// NOTE: The wood sheet fields stay flat so the scenes saved before `groovedBoard` load unchanged
+export type BoardSettings = BoardStock & {
+	groovedBoard: BoardStock;
 };
 
 // Everything that is saved and exported
