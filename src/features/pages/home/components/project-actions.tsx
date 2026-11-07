@@ -14,15 +14,19 @@ type ProjectActionsProps = {
 	// Event handlers
 	onArchive: (projectId: CloudProject["id"]) => void;
 	onArchiveError: () => void;
+	onDuplicate: (copy: CloudProject) => void;
+	onDuplicateError: () => void;
 	onRename: (project: CloudProject) => void;
 };
 
-// Menu with the actions of a project of the list: view its scene (in a new tab), rename it (in a modal)
-// and archive it (after a confirmation)
+// Menu with the actions of a project of the list: view its scene (in a new tab), rename it (in a modal),
+// duplicate it and archive it (after a confirmation)
 function ProjectActions({
 	project,
 	onArchive,
 	onArchiveError,
+	onDuplicate,
+	onDuplicateError,
 	onRename,
 }: ProjectActionsProps): React.ReactElement {
 	// --- HOOKS ---
@@ -31,6 +35,8 @@ function ProjectActions({
 	// --- STATES & REFS ---
 	const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
 	const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+	// NOTE: Disables the item while the copy is being made, so clicking it again doesn't make two copies
+	const [isDuplicating, setIsDuplicating] = useState(false);
 
 	// --- HANDLERS ---
 	function handleViewClick(): void {
@@ -43,6 +49,17 @@ function ProjectActions({
 
 	function handleRenameModalClose(): void {
 		setIsRenameModalOpen(false);
+	}
+
+	function handleDuplicateClick(): void {
+		setIsDuplicating(true);
+		dataClient.cloudProjects
+			.duplicate(project.id)
+			.then(onDuplicate)
+			.catch(onDuplicateError)
+			.finally(() => {
+				setIsDuplicating(false);
+			});
 	}
 
 	function handleArchiveClick(): void {
@@ -79,6 +96,13 @@ function ProjectActions({
 					<Dropdown.Item onClick={handleRenameClick}>
 						<Icon name="PENCIL" />
 						{content.actions.rename}
+					</Dropdown.Item>
+					<Dropdown.Item
+						disabled={isDuplicating}
+						onClick={handleDuplicateClick}
+					>
+						<Icon name="COPY" />
+						{content.actions.duplicate}
 					</Dropdown.Item>
 					<Dropdown.Item
 						variant={DropdownItemVariants.DANGER}

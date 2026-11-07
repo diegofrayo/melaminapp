@@ -9,10 +9,12 @@ const homePageContent = {
 		empty: t({ es: "Todavía no tienes proyectos. Crea uno para empezar." }),
 		updatedAt: t({ es: "Actualizado el" }),
 		archiveError: t({ es: "No se pudo archivar el proyecto. Inténtalo de nuevo." }),
+		duplicateError: t({ es: "No se pudo duplicar el proyecto. Inténtalo de nuevo." }),
 		actions: {
 			label: t({ es: "Acciones del proyecto" }),
 			view: t({ es: "Ver la escena" }),
 			rename: t({ es: "Renombrar" }),
+			duplicate: t({ es: "Duplicar" }),
 			archive: t({ es: "Archivar" }),
 		},
 		renameModal: {

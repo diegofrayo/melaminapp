@@ -83,6 +83,8 @@ export interface ICloudProjectsRepository {
 	update: (projectId: CloudProject["id"], params: UpdateCloudProjectParams) => Promise<CloudProject>;
 	// Archived projects are hidden from the projects list, and can't be renamed or saved
 	archive: (projectId: CloudProject["id"]) => Promise<CloudProject>;
+	// Creates a new project named "<name> (copia)", with a copy of the last saved scene of the source
+	duplicate: (projectId: CloudProject["id"]) => Promise<CloudProject>;
 	findScene: (projectId: CloudProject["id"]) => Promise<CloudProjectScene>;
 	saveScene: (
 		projectId: CloudProject["id"],

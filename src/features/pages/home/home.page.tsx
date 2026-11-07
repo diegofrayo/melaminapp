@@ -19,7 +19,7 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 	const content = useIntlayer("home-page");
 
 	// --- STATES & REFS ---
-	// NOTE: Renamed and archived projects are updated here, so the list doesn't need to be loaded again
+	// NOTE: Renamed, duplicated and archived projects are updated here, so the list doesn't need to be loaded again
 	const [currentProjects, setCurrentProjects] = useState(projects);
 	const [errorMessage, setErrorMessage] = useState("");
 
@@ -38,6 +38,16 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 
 	function handleProjectArchiveError(): void {
 		setErrorMessage(content.archiveError.value);
+	}
+
+	// The copy is the most recently updated project, so it goes first, like the list of the loader
+	function handleProjectDuplicate(copy: CloudProject): void {
+		setCurrentProjects((prevProjects) => [copy, ...prevProjects]);
+		setErrorMessage("");
+	}
+
+	function handleProjectDuplicateError(): void {
+		setErrorMessage(content.duplicateError.value);
 	}
 
 	return (
@@ -69,6 +79,8 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 						projects={currentProjects}
 						onArchive={handleProjectArchive}
 						onArchiveError={handleProjectArchiveError}
+						onDuplicate={handleProjectDuplicate}
+						onDuplicateError={handleProjectDuplicateError}
 						onRename={handleProjectRename}
 					/>
 				)}

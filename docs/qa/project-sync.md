@@ -120,3 +120,43 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
   4. Create a new project, save it, then archive it.
   5. Open `/viewer/<project id>` of the project from step 2 in a private window.
 - **Expected**: 1: every project is listed. 2: it opens with its scene. 3: the change is kept. 4: it's created and archived without errors. 5: the scene is shown.
+
+## TC-project-sync-16: Duplicate a project from the projects list
+- **Preconditions**: a saved cloud project P named `Cocina` with a few objects in groups, a category, notes and changed board settings ("Tableros"), saved with "Guardar". The latest backend is deployed (or running locally).
+- **Steps**:
+  1. Open `/` and note P's "Actualizado el" date.
+  2. Open P's actions dropdown (the "⋯" button).
+  3. Click "Duplicar".
+  4. Open the new project.
+  5. Go back to `/`.
+- **Expected**: 2: the dropdown shows "Ver la escena", "Renombrar", "Duplicar" (copy icon) and "Archivar", in that order. 3: the dropdown closes, you stay on `/`, and `Cocina (copia)` appears at the top of the list with the current date; P is still listed with its old date. 4: the editor opens `/project/<new id>` (different from P's) with the same objects, groups, category, notes and board settings as P, with no conflict modal and "Todos los cambios guardados". 5: both projects are listed.
+
+## TC-project-sync-17: The copy and the source are independent
+- **Preconditions**: P and its copy from TC-project-sync-16.
+- **Steps**:
+  1. In the copy, delete an object, click "Guardar" and rename it to `Cocina v2`.
+  2. Open P.
+  3. Archive the copy from the projects list, then open P again.
+- **Expected**: 2: P still has every object and its name is `Cocina`. 3: P opens as before.
+
+## TC-project-sync-18: Unsaved changes of the source aren't copied
+- **Steps**:
+  1. Open P, move an object and leave the page without clicking "Guardar" (the controls show "Cambios sin guardar").
+  2. On `/`, duplicate P and open the copy.
+- **Expected**: the copy has the object where it was at P's last cloud save, not where it was moved. Opening P again still shows the moved object (its draft is untouched).
+
+## TC-project-sync-19: Names of the copies
+- **Steps**:
+  1. Create a project with one object, save it and rename it to a 100-character name (e.g. `a` repeated 100 times).
+  2. Duplicate it from the projects list.
+  3. Duplicate `Cocina (copia)`.
+- **Expected**: 2: the copy is named with the first 92 characters of the name followed by ` (copia)` (100 characters in all; the list truncates it with an ellipsis), and it opens with the object. 3: the new copy is `Cocina (copia) (copia)`.
+
+## TC-project-sync-20: Duplicating can't be clicked twice, and errors
+- **Steps**:
+  1. In DevTools, set the network throttling to "Slow 3G", click "Duplicar" on P, and reopen the dropdown right away.
+  2. Set DevTools offline, click "Duplicar" on P.
+  3. Go back online and duplicate P.
+  4. Run `fetch("/api/projects/00000000-0000-0000-0000-000000000000/duplicate", { method: "POST" }).then((r) => r.status)` in the console.
+- **Expected**: 1: "Duplicar" looks faded and does nothing while the copy is in progress; only one copy appears. 2: the red message "No se pudo duplicar el proyecto. Inténtalo de nuevo." shows above the list and no copy appears. 3: the message goes away and the copy appears. 4: `404`.
+

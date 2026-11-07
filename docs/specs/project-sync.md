@@ -30,7 +30,7 @@ Next loaders --------------------------------> Authorization: Bearer <token>
 
 Invariants:
 
-- The proxy only forwards `[]`, `[<project id>]` and `[<project id>, "archive" | "scene"]`, and answers 404 to the rest. The path is part of the backend URL, so forwarding anything else could send the user's token to other backend routes (`..` segments).
+- The proxy only forwards `[]`, `[<project id>]` and `[<project id>, "archive" | "duplicate" | "scene"]`, and answers 404 to the rest. The path is part of the backend URL, so forwarding anything else could send the user's token to other backend routes (`..` segments).
 - `getAccessToken` doesn't verify the token; the backend does on every request, and uses it for the database, so RLS applies. The loaders still call `supabase.auth.getUser()` first, so a revoked session opens the page as anonymous instead of failing.
 - To add an endpoint: add the route in the backend; add its shape to `isProjectsPath` if it's a new path; the `next-api` client calls it as usual.
 
@@ -69,6 +69,15 @@ Then it calls the pending restore: `setCurrentProject` with the kept scene (so t
 The project notes (`MLM-45`, see "Bottom toolbar" in `editor-layout.md`) are part of the `SceneDocument` (`notes: string`), so they follow the same paths as the objects: the draft autosave (`subscribeToScene` also fires when the notes change), `serializeSceneDocument` (saving notes marks the project as having unsaved changes), the cloud save and autosave (`exportSceneFile` includes them), the backend's scene routes (which default them to `""`), and the conflict diff.
 
 The board settings of the "Tableros" modal (`MLM-56`, `boardSettings`, see `boards-layout.md`) take the same paths as the notes: `subscribeToScene` fires when they change, `serializeSceneDocument` includes them (changing them marks the project as having unsaved changes), and the backend's scene routes return them as stored (`null` when missing; the editor fills in the defaults with `parseSceneDocument`). The backend keeps `boardSettings` only when it's an object, without checking its fields.
+
+## Duplicating a project
+
+The projects list (`src/features/pages/home/`, the `/` route) has a "Duplicar" item in each project's actions dropdown (`components/project-actions.tsx`, `MLM-69`). It calls `dataClient.cloudProjects.duplicate(projectId)`, which is `POST /api/projects/<id>/duplicate` → backend `POST /melaminapp/projects/<id>/duplicate` (201 with the new `CloudProject`).
+
+- The backend does the whole copy (`ProjectService.duplicate`): it inserts a new row (new id) named `<name> (copia)`, with the source name cut so it fits 100 characters (`getDuplicatedProjectName`), and copies the source's scene file in storage to the new project's path. A source that was never saved gives a copy without a file, which opens empty. If the file copy fails, the new row is archived and the request fails, so no empty copy is listed.
+- The copy is the **last cloud save** of the source. A local draft of the source with unsaved changes isn't copied, and the copy gets no draft of its own, so it opens straight from the cloud (no conflict).
+- The source isn't changed (name, scene, `updatedAt`).
+- `HomePage` puts the returned project first in its list (it's the most recently updated, matching the loader's order); the user stays on the page. While the request runs, the item is disabled (`Dropdown.Item`'s `disabled` prop) so it can't be clicked twice. A failure shows `duplicateError` in the page's error row.
 
 ## Invariants
 

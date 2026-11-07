@@ -8,6 +8,7 @@ import type {
 } from "../../../../common/types";
 import archiveCloudProject from "./endpoints/archive";
 import createCloudProject from "./endpoints/create";
+import duplicateCloudProject from "./endpoints/duplicate";
 import findScene from "./endpoints/find-scene";
 import saveScene from "./endpoints/save-scene";
 import updateCloudProject from "./endpoints/update";
@@ -23,6 +24,10 @@ class CloudProjectsRepository implements ICloudProjectsRepository {
 
 	archive(projectId: CloudProject["id"]): Promise<CloudProject> {
 		return archiveCloudProject(projectId);
+	}
+
+	duplicate(projectId: CloudProject["id"]): Promise<CloudProject> {
+		return duplicateCloudProject(projectId);
 	}
 
 	findScene(projectId: CloudProject["id"]): Promise<CloudProjectScene> {

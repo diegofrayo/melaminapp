@@ -11,7 +11,7 @@ type RouteContext = {
 
 type ProxyMethod = "GET" | "PATCH" | "POST" | "PUT";
 
-const PROJECT_SUB_RESOURCES = ["archive", "scene"];
+const PROJECT_SUB_RESOURCES = ["archive", "duplicate", "scene"];
 
 // Sends the request to the backend with the token of the session, and turns the response of the backend
 // into the plain JSON that the `next-api` client expects.
