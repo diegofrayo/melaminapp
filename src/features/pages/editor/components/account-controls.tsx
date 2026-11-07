@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import { Box, Button, Icon, Tooltip } from "~/components/primitive";
+import { Box, Button, Icon, InlineText, Tooltip } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 
 import { setSessionUser, useSessionStore } from "../stores/session-store";
@@ -64,6 +64,7 @@ function AccountControls(): React.ReactElement {
 						onClick={handleSignOutClick}
 					>
 						<Icon name="LOG_OUT" />
+						<InlineText className="lg:hidden">{content.signOut}</InlineText>
 					</Button>
 				</Tooltip>
 			)}

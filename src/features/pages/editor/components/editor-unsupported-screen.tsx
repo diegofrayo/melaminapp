@@ -73,13 +73,13 @@ function EditorUnsupportedScreen({
 const editorUnsupportedScreenStyles = {
 	screen: cn("flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center"),
 	description: cn("max-w-sm text-sm text-neutral-600"),
-	actions: cn("flex flex-wrap items-center justify-center gap-2"),
+	actions: cn("mt-6 flex flex-col items-center justify-center gap-2"),
 	projectsLink: cn(
-		"inline-flex h-9 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100",
+		"inline-flex h-9 w-48 items-center justify-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100",
 		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
 	),
 	viewerLink: cn(
-		"inline-flex h-9 items-center gap-2 rounded-md bg-neutral-900 px-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700",
+		"inline-flex h-9 w-48 items-center justify-center gap-2 rounded-md bg-neutral-900 px-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700",
 		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
 	),
 };
