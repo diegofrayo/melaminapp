@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { ApiError } from "~/features/server/api-route.utils";
 import { callBackend } from "~/features/server/backend.client";
 import type { ProjectWithScene } from "~/features/server/projects/projects.types";
@@ -11,7 +13,10 @@ type LoadEditorPageReturn = {
 	project: EditorPageProject | null;
 };
 
-export async function loadEditorPage(projectId: string): Promise<LoadEditorPageReturn> {
+// NOTE: Cached per request, because both the route's metadata and its page call it
+export const loadEditorPage = cache(async function loadEditorPage(
+	projectId: string,
+): Promise<LoadEditorPageReturn> {
 	const supabase = await createSupabaseServerClient();
 	const { data } = await supabase.auth.getUser();
 
@@ -26,7 +31,7 @@ export async function loadEditorPage(projectId: string): Promise<LoadEditorPageR
 		isSignedIn: true,
 		project: { id: result.project.id, name: result.project.name, ...result.scene },
 	};
-}
+});
 
 // --- UTILS ---
 

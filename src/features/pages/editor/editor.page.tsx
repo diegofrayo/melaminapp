@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Box } from "~/components/primitive";
 import { EditorCanvas } from "~/features/editor-3d";
@@ -13,6 +13,7 @@ import ProjectControls from "./components/project-controls";
 import ProjectsLink from "./components/projects-link";
 import SceneConflictModal from "./components/scene-conflict-modal";
 import SyncProjectButton from "./components/sync-project-button";
+import { getEditorPageMetadata } from "./editor.metadata";
 import type { EditorPageProject } from "./editor.types";
 import { useIsEditorSupported } from "./hooks/use-is-editor-supported";
 import { useSceneAutosave } from "./hooks/use-scene-autosave";
@@ -106,6 +107,18 @@ function EditorWorkspace({
 	// --- STATES & REFS ---
 	// NOTE: The toolbar shows one error at a time: the latest one reported by the save/rename or the sync
 	const [pageError, setPageError] = useState<PageError>(NO_ERROR);
+
+	// --- EFFECTS ---
+	// NOTE: The route sets the title of a saved project; this keeps it up to date after the first save
+	//       and after a rename
+	useEffect(
+		function syncDocumentTitle() {
+			if (projectName === undefined) return;
+
+			document.title = getEditorPageMetadata(projectName).title;
+		},
+		[projectName],
+	);
 
 	// --- HANDLERS ---
 	// NOTE: A new scene of a signed-in user gets its own URL, so it's never saved over the current

@@ -1,11 +1,23 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import EditorPage, { loadEditorPage } from "~/features/pages/editor";
+import EditorPage, { getEditorPageMetadata, loadEditorPage } from "~/features/pages/editor";
 import { isProjectId } from "~/features/server/projects/projects.validators";
 
 type ProjectRouteProps = {
 	params: Promise<{ projectId: string }>;
 };
+
+// NOTE: New and anonymous projects have no name yet, so they keep the default title
+export async function generateMetadata({ params }: ProjectRouteProps): Promise<Metadata> {
+	const { projectId } = await params;
+
+	if (!isProjectId(projectId)) return {};
+
+	const { project } = await loadEditorPage(projectId);
+
+	return project === null ? {} : getEditorPageMetadata(project.name);
+}
 
 export default async function ProjectRoute({ params }: ProjectRouteProps): Promise<React.ReactElement> {
 	const { projectId } = await params;

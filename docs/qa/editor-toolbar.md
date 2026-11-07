@@ -116,3 +116,13 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
   4. With no dialog open, press B, Escape, Escape, then select an object and press Delete.
 - **Expected**: Step 1: the modal closes and the object stays selected (the properties column stays). Step 2: nothing happens in the scene: the object isn't deleted or nudged, no undo/redo, the box selection and moving mode buttons don't change, nothing is pasted. Step 3: same, and the Escape only closes the confirmation dialog (the selection stays). Step 4: shortcuts work as before: B turns box selection on, the first Escape leaves box selection, the second clears the selection, Delete deletes the selected object.
 - **Automation notes**: jsdom: render the editor page, select an object with `editorCommands.selectObject`, open the modal and dispatch `keydown` events (`userEvent.keyboard`) with focus inside the dialog; assert `editorQueries.getSelectedObjectIds()` and `getObjects()` are unchanged, and spy `editorCommands.undo`, `redo`, `toggleBoxSelection`, `toggleMovingMode`, `removeObjects`, `nudgeObjects`, `pasteObjects`. Dispatch a `paste` event inside the dialog with `clipboardData` text and assert no object is added. Then close the dialog and assert the same keys do act.
+
+## TC-editor-toolbar-13: Tab title with the project name
+- **Preconditions**: signed in, a saved project named "Cocina".
+- **Steps**:
+  1. Open the project from the projects list. Reload the page.
+  2. Double-click the project name in the toolbar and rename it to "Cocina 2".
+  3. Click the new-scene button (signed in, it opens `/project/new`) and look at the tab. Save the new scene with the name "Baño".
+  4. Sign out and open `/project/<a new uuid>`.
+- **Expected**: Step 1: the tab title is "Cocina - Melaminapp", right after the load and after the reload (no "Melaminapp" flash after a reload). Step 2: the title changes to "Cocina 2 - Melaminapp" without reloading. Step 3: an unsaved new scene shows "Melaminapp"; after the first save it shows "Baño - Melaminapp". Step 4: "Melaminapp".
+- **Automation notes**: Playwright: `expect(page).toHaveTitle("Cocina - Melaminapp")` after `goto`, then rename through the toolbar and assert the new title.

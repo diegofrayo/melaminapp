@@ -29,6 +29,10 @@ The app is a desktop tool and is not meant to be responsive.
 - `src/features/editor-panel/editor-panel.tsx`: `EditorPanel` (no props): the properties column (selection inspector, or an empty state titled "Ningún objeto seleccionado" when nothing is selected) and the objects column.
 - `src/components/primitive/tooltip/`: the `Tooltip` primitive.
 
+## Tab title
+
+A saved project's tab is titled `<project name> - Melaminapp` (`getEditorPageMetadata`, `src/features/pages/editor/editor.metadata.ts`). The route's `generateMetadata` sets it on the server from `loadEditorPage`, which is wrapped in React's `cache` so the metadata and the page share one backend request. `EditorWorkspace` keeps `document.title` in sync with the current project's name, so it also changes after the first save and after a rename. New projects and anonymous users keep the default "Melaminapp".
+
 ## Narrow windows
 
 `EditorPage` asks `useIsEditorSupported` (`hooks/use-is-editor-supported.ts`, `matchMedia("(min-width: 1024px)")`) whether the window fits the editor. The value is `null` on the server and during hydration, so the page renders nothing until the width is known and neither view flashes.
