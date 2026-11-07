@@ -107,6 +107,7 @@ Dropdown.Popup = function DropdownPopup({
 type DropdownItemProps = {
 	children: ReactTypes.Children;
 	className?: string;
+	disabled?: boolean;
 	variant?: DropdownItemVariant;
 	onClick?: () => void;
 };
@@ -114,6 +115,7 @@ type DropdownItemProps = {
 Dropdown.Item = function DropdownItem({
 	children,
 	className = "",
+	disabled = false,
 	variant = DropdownItemVariants.DEFAULT,
 	onClick,
 }: DropdownItemProps): ReactTypes.JSXElement {
@@ -134,6 +136,7 @@ Dropdown.Item = function DropdownItem({
 	return (
 		<MenuPrimitive.Item
 			className={classes.item}
+			disabled={disabled}
 			onClick={onClick}
 		>
 			{children}

@@ -12,6 +12,8 @@ type ProjectsListProps = {
 	// Event handlers
 	onArchive: (projectId: CloudProject["id"]) => void;
 	onArchiveError: () => void;
+	onDuplicate: (copy: CloudProject) => void;
+	onDuplicateError: () => void;
 	onRename: (project: CloudProject) => void;
 };
 
@@ -19,6 +21,8 @@ function ProjectsList({
 	projects,
 	onArchive,
 	onArchiveError,
+	onDuplicate,
+	onDuplicateError,
 	onRename,
 }: ProjectsListProps): React.ReactElement {
 	// --- HOOKS ---
@@ -44,6 +48,8 @@ function ProjectsList({
 						project={project}
 						onArchive={onArchive}
 						onArchiveError={onArchiveError}
+						onDuplicate={onDuplicate}
+						onDuplicateError={onDuplicateError}
 						onRename={onRename}
 					/>
 				</li>
