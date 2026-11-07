@@ -1,6 +1,6 @@
 # Editor toolbar
 
-Manual test cases for the editor page's top toolbar (task `mlm-14`): the app title, project controls, projects link, scene actions, interaction modes, icon-only add buttons, account controls and the error row moved from the side panel to a full-width bar above the 3D view and the panel. Code: `src/features/editor-toolbar/`, `src/features/pages/editor/editor.page.tsx`, `src/features/pages/editor/components/{project-controls,projects-link,account-controls,sync-project-button}.tsx`, `src/components/primitive/tooltip/`. Spec: `docs/specs/editor-layout.md`.
+Manual test cases for the editor page's top toolbar (task `mlm-14`): the app title, project controls, projects link, scene actions, interaction modes, icon-only add buttons, account controls and the error row moved from the side panel to a full-width bar above the 3D view and the panel. Code: `src/features/editor-toolbar/`, `src/features/pages/editor/editor.page.tsx`, `src/features/pages/editor/components/{project-controls,projects-link,project-viewer-link,account-controls}.tsx`, `src/components/primitive/tooltip/`. Spec: `docs/specs/editor-layout.md`.
 
 Unless a case says otherwise, the preconditions are: desktop window of at least 1440 × 900, `/project/<uuid>` open.
 
@@ -16,7 +16,7 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
 - **Preconditions**: signed in, an existing cloud project open.
 - **Steps**:
   1. Look at the toolbar from left to right.
-- **Expected**: "Melaminapp" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, sync (no ping dot since MLM-42) | undo, redo | box selection, moving mode | the five add buttons ... keyboard button ("Teclado y ratón") | sign out icon at the far right. One separator between each group.
+- **Expected**: "Melaminapp" | project name with the status line under it (amber dot while there are unsaved changes) and "Guardar" beside it | projects (folder) link | new, import, export, copy JSON, "Ver la escena" (eye; the cloud sync button was removed) | undo, redo | box selection, moving mode | the five add buttons ... keyboard button ("Teclado y ratón") | sign out icon at the far right. One separator between each group.
 - **Automation notes**: mock `findCurrentUser` → user, `useCurrentProjectStore` with a project. Assert DOM order of the controls by accessible name.
 
 ## TC-editor-toolbar-03: Add buttons are icon-only, named and show a tooltip

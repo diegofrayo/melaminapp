@@ -16,7 +16,7 @@ type EditorToolbarProps = {
 	// Optional props
 	// NOTE: Slots filled by the page, so the toolbar doesn't depend on how projects or sessions work
 	accountControls?: React.ReactNode;
-	// Buttons added after the scene file actions (e.g. sync), and the error of the page's actions
+	// Buttons added after the scene file actions (e.g. the viewer link), and the error of the page's actions
 	actions?: React.ReactNode;
 	errorMessage?: string;
 	exportFileName?: string;

@@ -13,7 +13,6 @@ import ProjectControls from "./components/project-controls";
 import ProjectViewerLink from "./components/project-viewer-link";
 import ProjectsLink from "./components/projects-link";
 import SceneConflictModal from "./components/scene-conflict-modal";
-import SyncProjectButton from "./components/sync-project-button";
 import { getEditorPageMetadata } from "./editor.metadata";
 import type { EditorPageProject } from "./editor.types";
 import { useIsEditorSupported } from "./hooks/use-is-editor-supported";
@@ -27,15 +26,6 @@ type EditorPageProps = {
 	projectId: string;
 	savedProject: EditorPageProject | null;
 };
-
-type ErrorSource = "project" | "sync";
-
-type PageError = {
-	message: string;
-	source: ErrorSource | null;
-};
-
-const NO_ERROR: PageError = { message: "", source: null };
 
 // Editor of the URL's project, or a message on windows too narrow for it. Nothing is rendered until the
 // width is known, so neither of them flashes.
@@ -106,8 +96,8 @@ function EditorWorkspace({
 	const projectName = useCurrentProjectStore((state) => state.project?.name);
 
 	// --- STATES & REFS ---
-	// NOTE: The toolbar shows one error at a time: the latest one reported by the save/rename or the sync
-	const [pageError, setPageError] = useState<PageError>(NO_ERROR);
+	// NOTE: The latest error of the save/rename, cleared when one of them succeeds
+	const [errorMessage, setErrorMessage] = useState("");
 
 	// --- EFFECTS ---
 	// NOTE: The route sets the title of a saved project; this keeps it up to date after the first save
@@ -128,31 +118,18 @@ function EditorWorkspace({
 		window.location.assign("/project/new");
 	}
 
-	function handleProjectErrorMessageChange(message: string): void {
-		setPageError((currentError) => getNextPageError({ currentError, message, source: "project" }));
-	}
-
-	function handleSyncErrorMessageChange(message: string): void {
-		setPageError((currentError) => getNextPageError({ currentError, message, source: "sync" }));
-	}
-
 	return (
 		<main className="grid h-dvh grid-rows-[auto_1fr] overflow-hidden">
 			<EditorToolbar
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				accountControls={<AccountControls />}
-				actions={
-					<>
-						<ProjectViewerLink />
-						<SyncProjectButton onErrorMessageChange={handleSyncErrorMessageChange} />
-					</>
-				}
-				errorMessage={pageError.message}
+				actions={<ProjectViewerLink />}
+				errorMessage={errorMessage}
 				projectControls={
 					<ProjectControls
 						areShortcutsEnabled={!isHidden}
 						projectId={projectId}
-						onErrorMessageChange={handleProjectErrorMessageChange}
+						onErrorMessageChange={setErrorMessage}
 					/>
 				}
 				projectsLink={<ProjectsLink />}
@@ -176,20 +153,4 @@ function EditorWorkspace({
 			)}
 		</main>
 	);
-}
-
-// --- UTILS ---
-
-type GetNextPageErrorParams = {
-	currentError: PageError;
-	message: string;
-	source: ErrorSource;
-};
-
-// NOTE: An empty message (a success) only clears the error reported by the same control, so e.g. a
-//       successful cloud autosave doesn't hide a sync error
-function getNextPageError({ currentError, message, source }: GetNextPageErrorParams): PageError {
-	if (message !== "") return { message, source };
-
-	return currentError.source === source ? NO_ERROR : currentError;
 }

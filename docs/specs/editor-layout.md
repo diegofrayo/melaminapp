@@ -25,7 +25,7 @@ The app is a desktop tool and is not meant to be responsive.
   - `components/shortcuts-button.tsx`: `ShortcutsButton`, the keyboard `ToolbarButton` that opens the "Teclado y ratón" `Modal`; `components/shortcuts-list.tsx`: `ShortcutsList`, the sections and rows of `EDITOR_SHORTCUTS_LIST` (`~/features/editor-3d`) shown in it.
   - `components/toolbar-button.tsx`: icon-only `GHOST` `SM` button with `aria-label` and a `Tooltip`, optional `aria-pressed` for toggles. `components/toolbar-separator.tsx`: the thin vertical separator.
   - `editor-toolbar.content.ts` (key `editor-toolbar`): app title, scene action labels, the add-buttons group label, `shortcuts.title`/`shortcuts.close` for the shortcuts button and modal.
-- `src/features/pages/editor/components/`: the page's slot contents: `project-controls.tsx`, `projects-link.tsx`, `project-viewer-link.tsx`, `sync-project-button.tsx`, `account-controls.tsx`.
+- `src/features/pages/editor/components/`: the page's slot contents: `project-controls.tsx`, `projects-link.tsx`, `project-viewer-link.tsx`, `account-controls.tsx`.
 - `src/features/editor-panel/editor-panel.tsx`: `EditorPanel` (no props): the properties column (selection inspector, or an empty state titled "Ningún objeto seleccionado" when nothing is selected) and the objects column.
 - `src/components/primitive/tooltip/`: the `Tooltip` primitive.
 
@@ -53,7 +53,7 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 1. "Melaminapp" (`h1`).
 2. `projectControls` slot → `ProjectControls`: the project name (double-click to rename) with, for signed-in users, the status line under it (one line, truncated, amber dot while there are unsaved changes, full text in a tooltip) and "Guardar" beside it (Ctrl/⌘ + S, tooltip "Guardar proyecto (Ctrl/⌘ + S)"; the first save opens the name popover anchored to it). Anonymous users only see the name.
 3. `projectsLink` slot → `ProjectsLink`: folder link to `/`, signed-in users only.
-4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `ProjectViewerLink` (eye icon, tooltip "Ver la escena", opens `/viewer/<id>` in a new tab; see `docs/specs/scene-viewer.md`) and `SyncProjectButton` (see `docs/specs/project-sync.md`), both for signed-in users with a saved project only.
+4. `FileActions` (new scene, import, export, copy JSON) followed by the `actions` slot → `ProjectViewerLink` (eye icon, tooltip "Ver la escena", opens `/viewer/<id>` in a new tab; see `docs/specs/scene-viewer.md`), for signed-in users with a saved project only.
 5. `HistoryButtons`: undo, redo (disabled when there's nothing to undo/redo).
 6. `InteractionModeButtons`: box selection, moving mode, Medir (`MEASURE_TOOL` ruler-dimension-line icon, tooltip "Medir (L): …"), with pressed style + `aria-pressed`; only one can be on.
 7. `AddObjectButtons`: one icon per object type (`role="group"`, `aria-label` "Añadir"); each button's accessible name and tooltip are the definition's `label`, click → `editorCommands.startPlacement(type)` (the next click on the 3D view inserts it; see "Placement mode" in `editor-interactions.md`). The button of the placement in progress is pressed (`isPressed`, `aria-pressed`) and clicking it again cancels; another add button switches type.
@@ -70,7 +70,7 @@ Separators sit between groups. The `projectControls` and `projectsLink` slots ar
 
 A full-width red row under the toolbar, rendered only while there is an error. It shows the scene import error (owned by the toolbar, reported by `FileActions`) or, when there is none, the page's `errorMessage`.
 
-The page builds `errorMessage` from `ProjectControls` (save/rename errors) and `SyncProjectButton` (sync errors): both report through `onErrorMessageChange(message)`, with an empty string on success. The page keeps the latest non-empty message and its source; an empty message only clears the error if it came from the same control, so e.g. a successful cloud autosave doesn't hide a sync error.
+The page's `errorMessage` comes from `ProjectControls` (save/rename errors), which reports through `onErrorMessageChange(message)`, with an empty string on success. A new control that reports errors must not let its successes clear another control's error (keep the message's source, as the page did while the cloud sync button existed).
 
 ## Tooltips
 

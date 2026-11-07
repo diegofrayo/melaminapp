@@ -1,6 +1,6 @@
 # Project sync
 
-Manual test cases for the conflict between a project's local draft and its cloud version (task `MLM-42`): when a saved project is opened and the draft in this browser differs from the cloud version, a modal shows both side by side and can't be closed until one is kept. Code: `src/features/pages/editor/hooks/use-scene-autosave.ts`, `src/features/pages/editor/components/scene-conflict-modal.tsx`, `scene-conflict-modal.utils.ts`, `sync-project-button.tsx`, `project-controls.tsx`. Spec: `docs/specs/project-sync.md`.
+Manual test cases for the conflict between a project's local draft and its cloud version (task `MLM-42`): when a saved project is opened and the draft in this browser differs from the cloud version, a modal shows both side by side and can't be closed until one is kept. Code: `src/features/pages/editor/hooks/use-scene-autosave.ts`, `src/features/pages/editor/components/scene-conflict-modal.tsx`, `scene-conflict-modal.utils.ts`, `project-controls.tsx`. Spec: `docs/specs/project-sync.md`.
 
 Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed in, and a saved cloud project P with a few objects (e.g. three wood sheets A, B, C), opened in two browsers (or a normal and a private window, signed in to the same account). "Make a conflict" means: in browser 1 open P and wait for "Todos los cambios guardados"; in browser 2 open P, change A's width from 60 cm to 58 cm, add a shape and click "Guardar"; then reload P in browser 1, whose draft still has the old scene. Browser 1 is used for every check.
 
@@ -65,12 +65,12 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
   1. Move an object (the status reads "Cambios sin guardar") and reload the page before the 5-minute cloud autosave.
 - **Expected**: the modal opens, showing the moved object's position lines as changed. "Mantener la versión de este navegador" keeps the move and saves it to the cloud.
 
-## TC-project-sync-09: Sync button without the ping (regression)
+## TC-project-sync-09: No button to load the cloud version
 - **Steps**:
   1. Make a conflict and keep this browser's version.
-  2. Look at the sync button (cloud with a down arrow) in the toolbar.
-  3. In browser 2, change something and click "Guardar". In browser 1, click the sync button and confirm "Cargar".
-- **Expected**: 2: no amber dot or ping on the button, and the status never reads "El proyecto actual no está sincronizado con su versión en la nube". 3: the confirmation dialog shows, and browser 1 then loads the cloud version, as before.
+  2. Look at the toolbar after the scene file actions (new, import, export, copy JSON).
+  3. In browser 2, change something and click "Guardar". In browser 1, reload the page.
+- **Expected**: 1: the status never reads "El proyecto actual no está sincronizado con su versión en la nube". 2: only the eye button ("Ver la escena") is there; there's no cloud-with-a-down-arrow button. 3: the conflict modal opens, and "Mantener la versión de la nube" loads browser 2's change.
 
 ## TC-project-sync-10: Session and projects list through the backend
 - **Preconditions**: `backend` running with `SUPABASE_PUBLISHABLE_KEY` set, and melaminapp with `BACKEND_URL` pointing to it.

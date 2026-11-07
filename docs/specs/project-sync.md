@@ -1,6 +1,6 @@
 # Project sync (local drafts and cloud saves)
 
-How the editor page keeps the scene in two places, a draft in the browser and a cloud project in Supabase, and what happens when they differ. Added in `MLM-42`, which replaced the old "out of sync" flag (the sync button's amber ping and the "no sincronizado" status) with a conflict modal.
+How the editor page keeps the scene in two places, a draft in the browser and a cloud project in Supabase, and what happens when they differ. Added in `MLM-42`, which replaced the old "out of sync" flag (the sync button's amber ping and the "no sincronizado" status) with a conflict modal. The toolbar button that loaded the cloud version mid-session (`sync-project-button.tsx`) was removed later: to get the cloud version of a project saved from another browser, reload the page and keep the cloud version in the conflict modal.
 
 ## Main files
 
@@ -11,7 +11,6 @@ All under `src/features/pages/editor/`:
 - `stores/current-project-store.ts`: the open cloud project (`id`, `name`) and `savedSnapshot`, the scene as it was last saved, used to detect unsaved changes.
 - `components/scene-conflict-modal.tsx` (+ `.content.ts`): the conflict modal, rendered by `editor.page.tsx` while `sceneConflict !== null`.
 - `components/scene-conflict-modal.utils.ts`: `buildSceneDiffRows`, the pure side-by-side line diff (uses the `diff` package, jsdiff).
-- `components/sync-project-button.tsx`: the toolbar button that replaces the scene with the cloud version mid-session, after a confirmation dialog.
 - `editor.loader.server.ts`: reads the cloud project and its scene file from the backend, for every page load of a signed-in user.
 
 ## Backend
