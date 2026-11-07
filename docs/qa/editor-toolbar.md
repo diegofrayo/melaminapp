@@ -126,3 +126,13 @@ Unless a case says otherwise, the preconditions are: desktop window of at least 
   4. Sign out and open `/project/<a new uuid>`.
 - **Expected**: Step 1: the tab title is "Cocina - Melaminapp", right after the load and after the reload (no "Melaminapp" flash after a reload). Step 2: the title changes to "Cocina 2 - Melaminapp" without reloading. Step 3: an unsaved new scene shows "Melaminapp"; after the first save it shows "Baño - Melaminapp". Step 4: "Melaminapp".
 - **Automation notes**: Playwright: `expect(page).toHaveTitle("Cocina - Melaminapp")` after `goto`, then rename through the toolbar and assert the new title.
+
+## TC-editor-toolbar-14: Button to open the project viewer
+- **Preconditions**: signed in, a saved project named "Cocina" with some objects.
+- **Steps**:
+  1. Open the project and hover the eye icon right after the scene file actions (new, import, export, copy JSON).
+  2. Click it.
+  3. Back in the editor, click "Guardar" after a change, then reload the viewer tab.
+  4. Open `/project/new` (unsaved scene) and save it with a name. Then sign out.
+- **Expected**: Step 1: the tooltip reads "Ver la escena" (no native `title`). Step 2: `/viewer/<project id>` opens in a new tab and shows the project's saved scene; the editor tab stays open. Step 3: the viewer shows the change. Step 4: the eye icon isn't shown on the unsaved scene, appears right after the first save, and disappears when signed out.
+- **Automation notes**: jsdom: with a session and a current project, `getByRole("link", { name: "Ver la escena" })` has `href="/viewer/<id>"` and `target="_blank"`; with no user or no project, `queryByRole("link", { name: "Ver la escena" })` is null.

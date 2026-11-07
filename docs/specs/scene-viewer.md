@@ -5,6 +5,7 @@ A public, read-only view of a project's scene at `/viewer/[projectId]`, meant fo
 ## Main files
 
 - `src/features/pages/home/components/project-actions.tsx`: the "Ver la escena" dropdown item, which opens the viewer in a new tab.
+- `src/features/pages/editor/components/project-viewer-link.tsx`: the eye button in the editor toolbar, which opens the viewer of the current saved project in a new tab.
 - `src/app/viewer/[projectId]/page.tsx`: the route. An invalid id, or a project the backend doesn't find, is a 404.
 - `src/features/pages/viewer/viewer.loader.server.ts`: reads the scene with `callBackend`, without a token.
 - `src/features/pages/viewer/viewer.metadata.ts`: the tab title, `<project name> | Melaminapp`.

@@ -10,6 +10,7 @@ import { EditorBottomToolbar, EditorToolbar } from "~/features/editor-toolbar";
 import AccountControls from "./components/account-controls";
 import EditorUnsupportedScreen from "./components/editor-unsupported-screen";
 import ProjectControls from "./components/project-controls";
+import ProjectViewerLink from "./components/project-viewer-link";
 import ProjectsLink from "./components/projects-link";
 import SceneConflictModal from "./components/scene-conflict-modal";
 import SyncProjectButton from "./components/sync-project-button";
@@ -140,7 +141,12 @@ function EditorWorkspace({
 			<EditorToolbar
 				{...(projectName === undefined ? {} : { exportFileName: projectName })}
 				accountControls={<AccountControls />}
-				actions={<SyncProjectButton onErrorMessageChange={handleSyncErrorMessageChange} />}
+				actions={
+					<>
+						<ProjectViewerLink />
+						<SyncProjectButton onErrorMessageChange={handleSyncErrorMessageChange} />
+					</>
+				}
 				errorMessage={pageError.message}
 				projectControls={
 					<ProjectControls
