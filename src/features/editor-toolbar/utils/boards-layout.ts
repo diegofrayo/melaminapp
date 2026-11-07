@@ -1,4 +1,4 @@
-import type { BoardSettings, CutlistObjectType } from "~/features/editor-3d";
+import { getBoardStock, type BoardSettings, type CutlistObjectType } from "~/features/editor-3d";
 
 import { packPieces } from "./boards-layout-packing";
 import { getPieceArea, joinNarrowPieces } from "./boards-layout-strips";
@@ -43,6 +43,8 @@ export type BoardsGroup = {
 	objectType: CutlistObjectType;
 	color: string;
 	thickness: number;
+	// The full board of the group's type (see `getBoardStock`), its boards are this size or half of it
+	size: BoardSize;
 	boards: Board[];
 	// Number of boards to buy, where a half board counts as 0.5
 	boardsCount: number;
@@ -70,8 +72,8 @@ type GetBoardsLayoutParams = {
 };
 
 // Lays out the pieces on as few boards as it can, in groups of the same type, color and thickness (in the
-// order their first piece is listed). Every cut runs from edge to edge of the remaining rectangle
-// (guillotine cuts, the way a panel saw cuts a board), `settings.kerf` is left between the pieces for the saw, and
+// order their first piece is listed), on the stock board of their type (melamine or grooved board). Every cut runs from edge to edge of the remaining rectangle
+// (guillotine cuts, the way a panel saw cuts a board), the type's kerf is left between the pieces for the saw, and
 // the pieces keep their grain along the board's length, so they're never rotated. Then every board less
 // than half used becomes a half board when its pieces fit in one (see `toHalfBoard`). Pieces under
 // `NARROW_PIECE_MAX_SIZE_MM` on a side are first joined into blocks, packed as one piece each (see
@@ -118,15 +120,16 @@ type LayOutGroupParams = {
 
 function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 	const [firstRow] = rows as [CutlistRow, ...CutlistRow[]];
-	const fullSize: BoardSize = { length: settings.length, width: settings.width };
+	const { kerf, length, width } = getBoardStock(settings, firstRow.objectType);
+	const fullSize: BoardSize = { length, width };
 	const { boards, unplacedPieces } = packPieces({
-		kerf: settings.kerf,
-		pieces: joinNarrowPieces({ kerf: settings.kerf, pieces: rows.map(getPieceSize), size: fullSize }),
+		kerf,
+		pieces: joinNarrowPieces({ kerf, pieces: rows.map(getPieceSize), size: fullSize }),
 		size: fullSize,
 	});
 	const finalBoards = boards.map(
 		(pieces): Board =>
-			toHalfBoard({ kerf: settings.kerf, pieces, size: fullSize }) ?? {
+			toHalfBoard({ kerf, pieces, size: fullSize }) ?? {
 				...fullSize,
 				isHalf: false,
 				pieces,
@@ -143,6 +146,7 @@ function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 		objectType: firstRow.objectType,
 		color: firstRow.color,
 		thickness: firstRow.thickness,
+		size: fullSize,
 		boards: finalBoards,
 		boardsCount: finalBoards.reduce((total, board) => total + (board.isHalf ? 0.5 : 1), 0),
 		unplacedPieces,

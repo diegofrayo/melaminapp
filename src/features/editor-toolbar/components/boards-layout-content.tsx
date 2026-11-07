@@ -35,11 +35,24 @@ function BoardsLayoutContent({ onClose }: BoardsLayoutContentProps): React.React
 	const boardsGroups = getBoardsLayout({ rows, settings });
 	const totalBoards = boardsGroups.reduce((total, group) => total + group.boardsCount, 0);
 	const isEmpty = rows.length === 0;
+	// NOTE: The grooved board settings only matter (and only show) when there are grooved boards to cut
+	const hasGroovedBoards = rows.some((row) => row.objectType === "grooved-board");
 
 	return (
 		<>
 			<Box className="flex items-end justify-between gap-4">
-				<BoardsSettings />
+				<Box className="flex flex-wrap items-start gap-x-8 gap-y-3">
+					<BoardsSettings
+						objectType="wood-sheet"
+						title={content.settings.woodSheetBoard.value}
+					/>
+					{hasGroovedBoards && (
+						<BoardsSettings
+							objectType="grooved-board"
+							title={content.settings.groovedBoard.value}
+						/>
+					)}
+				</Box>
 				<Paragraph className="pb-1.5 text-sm text-neutral-700">
 					{content.totalBoards}{" "}
 					<InlineText className="font-semibold tabular-nums">
@@ -57,7 +70,6 @@ function BoardsLayoutContent({ onClose }: BoardsLayoutContentProps): React.React
 							<BoardsGroup
 								key={group.id}
 								group={group}
-								settings={settings}
 							/>
 						))}
 					</Tooltip.Provider>

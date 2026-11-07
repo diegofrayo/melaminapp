@@ -1,6 +1,7 @@
 import { DEFAULT_BOARD_SETTINGS } from "../objects/board-settings";
+import type { CutlistObjectType } from "../objects/cutlist-objects";
 import { parseSceneFile } from "../objects/scene-file";
-import type { BoardSettings, SceneDocument } from "../objects/scene-object.types";
+import type { BoardStock, SceneDocument } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import {
 	beginTransaction,
@@ -10,6 +11,11 @@ import {
 	redo,
 	undo,
 } from "../store/history-store";
+
+type SetBoardSettingsParams = {
+	objectType: CutlistObjectType;
+	settings: Partial<BoardStock>;
+};
 
 export const sceneCommands = {
 	undo,
@@ -73,8 +79,13 @@ export const sceneCommands = {
 		useEditorStore.setState({ notes });
 	},
 
-	// Changes the stock boards of the "Tableros" modal (size and saw kerf). It's not an undo step.
-	setBoardSettings(settings: Partial<BoardSettings>): void {
-		useEditorStore.setState((state) => ({ boardSettings: { ...state.boardSettings, ...settings } }));
+	// Changes the stock board of a type in the "Tableros" modal (size and saw kerf). It's not an undo step.
+	setBoardSettings({ objectType, settings }: SetBoardSettingsParams): void {
+		useEditorStore.setState(({ boardSettings }) => ({
+			boardSettings:
+				objectType === "grooved-board"
+					? { ...boardSettings, groovedBoard: { ...boardSettings.groovedBoard, ...settings } }
+					: { ...boardSettings, ...settings },
+		}));
 	},
 };

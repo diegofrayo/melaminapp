@@ -1,19 +1,18 @@
 import { useIntlayer } from "next-intlayer";
 
 import { Box, InlineText, Paragraph, Title } from "~/components/primitive";
-import { getFinishName, getObjectDefinition, type BoardSettings } from "~/features/editor-3d";
+import { getFinishName, getObjectDefinition } from "~/features/editor-3d";
 
 import { formatBoardsCount, type BoardsGroup as BoardsGroupData } from "../utils/boards-layout";
 import BoardDrawing from "./board-drawing";
 
 type BoardsGroupProps = {
 	group: BoardsGroupData;
-	settings: BoardSettings;
 };
 
 // The boards of one type, finish color and thickness: a header with how many boards they take and how much of
 // them is used, the boards, and the pieces too big for the board
-function BoardsGroup({ group, settings }: BoardsGroupProps): React.ReactElement {
+function BoardsGroup({ group }: BoardsGroupProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("boards-layout");
 
@@ -63,8 +62,8 @@ function BoardsGroup({ group, settings }: BoardsGroupProps): React.ReactElement 
 						// NOTE: Boards have no id, and their order only changes when the whole layout does
 						key={index}
 						board={board}
+						fullSize={group.size}
 						number={index + 1}
-						settings={settings}
 					/>
 				))}
 			</Box>

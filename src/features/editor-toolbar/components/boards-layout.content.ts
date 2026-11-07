@@ -7,7 +7,9 @@ const boardsLayoutContent = {
 		title: t({ es: "Tableros" }),
 		empty: t({ es: "No hay tableros visibles en la escena." }),
 		settings: {
-			size: t({ es: "Tamaño del tablero" }),
+			woodSheetBoard: t({ es: "Tablero de melamina" }),
+			groovedBoard: t({ es: "Tablero ranurado" }),
+			size: t({ es: "Tamaño" }),
 			custom: t({ es: "Personalizado" }),
 			length: t({ es: "Largo" }),
 			width: t({ es: "Ancho" }),
