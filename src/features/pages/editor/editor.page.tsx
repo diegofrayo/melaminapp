@@ -63,7 +63,12 @@ function EditorPage({ isSignedIn, projectId, savedProject }: EditorPageProps): R
 					/>
 				</Box>
 			)}
-			{isEditorSupported === false && <EditorUnsupportedScreen isSignedIn={isSignedIn} />}
+			{isEditorSupported === false && (
+				<EditorUnsupportedScreen
+					isSignedIn={isSignedIn}
+					savedProjectId={savedProject?.id ?? null}
+				/>
+			)}
 		</>
 	);
 }

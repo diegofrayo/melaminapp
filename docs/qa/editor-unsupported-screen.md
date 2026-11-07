@@ -53,3 +53,12 @@ Unless a case says otherwise, the preconditions are: a phone, or a window 440px 
   1. Reload `/project/<id>`.
   2. At 440px wide, open `/viewer/<id>` and, signed in, `/`.
 - **Expected**: Step 1: the editor works as before, and the message never flashes. Step 2: both work as before, without the message.
+
+## TC-editor-unsupported-08: Link to the viewer
+- **Preconditions**: signed in.
+- **Steps**:
+  1. Open `/project/<id>` of a project saved to the cloud.
+  2. Tap "Ver la escena".
+  3. Open `/project/<new uuid>`, a project that isn't saved.
+  4. Sign out and open the project of step 1 again.
+- **Expected**: Step 1: "Ver la escena" shows next to "Ver mis proyectos". Step 2: `/viewer/<id>` opens in a new tab with the scene. Steps 3 and 4: there's no "Ver la escena" link.

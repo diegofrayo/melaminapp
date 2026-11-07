@@ -7,6 +7,7 @@ const editorUnsupportedScreenContent = {
 		description: t({ es: "Ábrelo desde un computador para editar tus proyectos." }),
 		signInHint: t({ es: "Inicia sesión para ver tu lista de proyectos." }),
 		projectsLink: t({ es: "Ver mis proyectos" }),
+		viewerLink: t({ es: "Ver la escena" }),
 	},
 } satisfies Dictionary;
 
