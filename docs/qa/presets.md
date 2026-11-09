@@ -19,7 +19,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   4. Click "Cajon basico".
   5. Click "Cancelar".
   6. Open the modal again.
-- **Expected**: Step 1: a tooltip says "Plantillas". Step 2: a modal titled "Plantillas" opens with one card, "Cajon basico", and an enabled "Cancelar" and a disabled "Seleccionar". Step 3: the card shows a gray placeholder briefly and then a still image of the drawer, whole and centered, from a 3/4 angle, with the wood texture. Step 4: the card gets a blue border and "Seleccionar" becomes enabled. Step 5: the modal closes and nothing changes in the scene. Step 6: no card is selected, "Seleccionar" is disabled and the image appears right away.
+- **Expected**: Step 1: a tooltip says "Plantillas". Step 2: a modal titled "Plantillas" opens with one card, "Cajon basico", and an enabled "Cancelar" and a disabled "Seleccionar". Step 3: the card shows a gray placeholder briefly and then a still image of the drawer, whole and centered, from a 3/4 angle, with the wood texture. The card shows the complete image (4:3, not clipped), edge to edge, with the name below it (regression, MLM-71: the card was the height of a regular button and clipped both). Step 4: the card gets a blue border and "Seleccionar" becomes enabled. Step 5: the modal closes and nothing changes in the scene. Step 6: no card is selected, "Seleccionar" is disabled and the image appears right away.
 - **Automation notes**: `getPresets()` has one entry with 8 objects and 1 group; `usePresetThumbnail("cajon-basico")` goes from `null` to a `data:image/png` URL.
 
 ## TC-presets-02: Insert on the floor

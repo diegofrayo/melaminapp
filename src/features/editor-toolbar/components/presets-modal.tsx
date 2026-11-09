@@ -148,7 +148,9 @@ function PresetCard({ isSelected, preset, onSelect }: PresetCardProps): React.Re
 const presetCardStyles = ({ isSelected }: { isSelected: boolean }) =>
 	({
 		card: cn(
-			"flex cursor-pointer flex-col overflow-hidden rounded-lg border-2 text-left",
+			// NOTE: `h-auto`, `p-0`, `gap-0` and the alignments replace the defaults of the `Button` primitive,
+			//       which would lock the card to the height of a regular button
+			"flex h-auto cursor-pointer flex-col items-stretch justify-start gap-0 overflow-hidden rounded-lg border-2 p-0 text-left",
 			isSelected ? "border-sky-500" : "border-neutral-200 hover:border-neutral-400",
 		),
 		image: cn("aspect-4/3 w-full object-cover"),
