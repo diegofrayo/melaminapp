@@ -8,7 +8,7 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, `/proje
   2. Open the "Ancho" select in the inspector.
   3. Pick "700 mm".
   4. Press `Ctrl/⌘ + Z`, then redo.
-- **Expected**: 1: the rail is 450 mm wide and "Ancho" is a select showing "450 mm"; "Alto" and "Espesor" are still numeric inputs. 2: the options are 250, 300, 350, 400, 450, 500, 550, 600, 650 and 700 mm, in that order. 3: the rail is 700 mm long in the 3D view. 4: undo returns it to 450 mm in one step and redo to 700 mm.
+- **Expected**: 1: the rail is 450 mm wide and "Ancho" is a select showing "450 mm", not cut off, with "45 cm" below it; "Alto" and "Espesor" are still numeric inputs. The select's label and box line up with those of the two inputs. 2: the options are 250, 300, 350, 400, 450, 500, 550, 600, 650 and 700 mm, in that order. 3: the rail is 700 mm long in the 3D view and the select shows "700 mm" with "70 cm" below it. 4: undo returns it to 450 mm in one step and redo to 700 mm.
 - **Automation notes**: `createProps().width === 450`; `updateObjectProps` with `{ width: 700 }` is one history entry.
 
 ## TC-telescopic-rail-02: No resize handles
@@ -32,7 +32,7 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, `/proje
   2. Add C to the selection.
   3. Pick "300 mm" in "Ancho".
   4. Press `Ctrl/⌘ + Z` once.
-- **Expected**: 1: "Ancho" shows "450 mm". 2: "Ancho" shows no value. 3: all three are 300 mm. 4: A and B return to 450 mm and C to 600 mm. The thickness and finish fields work as before.
+- **Expected**: 1: "Ancho" shows "450 mm" with "45 cm" below it. 2: "Ancho" shows no value and no centimeters. 3: all three are 300 mm. 4: A and B return to 450 mm and C to 600 mm. The thickness and finish fields work as before.
 
 ## TC-telescopic-rail-05: Saved widths outside the list become 450 mm
 - **Preconditions**: a new project with a rail, exported with "Exportar escena (.json)".
