@@ -7,6 +7,7 @@ import { isNonEmptyString } from "@diegofrayo-pkg/validator";
 import Box from "../box";
 import Icon from "../icon";
 import { IconCatalog } from "../icon/icon-catalog";
+import InlineText from "../inline-text";
 import { selectStyles, SelectVariants, type SelectVariant } from "./select.styles";
 
 // --- PROPS & TYPES ---
@@ -114,7 +115,7 @@ function Select<Value extends string = string, Multiple extends boolean = false>
 						{...labelProps}
 						className={classes.label}
 					>
-						{label}
+						<InlineText>{label}</InlineText>
 					</SelectPrimitive.Label>
 				)}
 
