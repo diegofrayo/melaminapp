@@ -32,7 +32,7 @@ The rules match what the inspector lets the user enter:
 
 | Type | Prop | Valid when |
 | --- | --- | --- |
-| `wood-sheet`, `telescopic-rail`, `shape` | `width`, `height`, `thickness` | finite number ≥ `MIN_SHEET_DIMENSION_MM` (1 mm) |
+| `wood-sheet`, `telescopic-rail`, `shape` | `width`, `height`, `thickness` | finite number ≥ `MIN_SHEET_DIMENSION_MM` (1 mm). A rail's `width` must also be one of `TELESCOPIC_RAIL_WIDTHS_MM` after rounding to the millimeter; otherwise it becomes 450 mm (`telescopic-rail.parse-props.ts`) |
 | | `color` | any string |
 | `wood-sheet` | `grainDirection` | one of `GRAIN_DIRECTIONS` |
 | | `edges` | parsed edge by edge (`top`, `bottom`, `left`, `right`): a missing or non-object edge gets the default finish; inside an edge, `isTextured` is a boolean and `grainDirection` one of `EDGE_GRAIN_DIRECTIONS` |

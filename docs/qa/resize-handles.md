@@ -132,10 +132,10 @@ Preconditions for these cases (unless a case says otherwise): 2048x1144 viewport
 
 ## TC-resize-handles-18: Where corner handles aren't shown
 - **Steps**:
-  1. Select a telescopic rail, then a measuring tape.
-  2. Group two telescopic rails lying parallel (`Ctrl/⌘ + G`) and select the group.
+  1. Select a measuring tape.
+  2. Group two measuring tapes lying parallel (`Ctrl/⌘ + G`) and select the group.
   3. Select S and turn the moving mode on (`M`).
-- **Expected**: Step 1 and 2: no corner cubes (the face spheres show as before). Step 3: neither corner cubes nor face spheres are shown.
+- **Expected**: Step 1 and 2: no corner cubes (the face spheres show as before). Step 3: neither corner cubes nor face spheres are shown. Telescopic rails show no handles at all: see `docs/qa/telescopic-rail.md`.
 
 ## TC-resize-handles-19: Face handles unchanged (regression)
 - **Steps**:
