@@ -28,7 +28,7 @@ Where the piece sits in the file doesn't matter, because it's always moved to th
 - **What's used**: only the `groups` and `objects` of the file. Its `categories`, `notes`, `boardSettings` and `sourceSceneId` are ignored, so a preset never changes the project's notes or boards. Guides are dropped (same as paste).
 - **Placement**: `Placement` is either an object type or `{ type: "preset", presetId }`. `getPlacementResult` returns `{ kind: "preset", box, offset, preset, target }`: the preset's bounding box goes through `getInsertionPosition` as a single box (centered on the point, resting on the floor or against the clicked face, never below the floor), and `offset` is how far every object moves. The preview and the insertion both read this result.
 - **Insertion**: `insertPreset` uses `createObjectCopies` (new ids, groups kept with their names, every object visible) and adds everything in one `recordChange()`. The new objects become the selection.
-- **Objects list**: each insertion creates one category named after the preset. The groups go in it and the objects outside a group get its `categoryId`. Category names are unique, so a repeated insertion is named "Cajon basico 2", "Cajon basico 3", etc.
+- **Objects list**: the groups of the preset (keeping their names) and any object outside a group go to the root of the list, and no category is created, so a preset's file doesn't need one. Inserting a preset again adds another group with the same name, like pasting.
 
 ## Previews
 

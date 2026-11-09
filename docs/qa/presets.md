@@ -1,6 +1,6 @@
 # Presets ("Plantillas")
 
-Manual test cases for the presets library (MLM-71): a "Plantillas" button in the topbar opens a modal with one card per preset (still image + name); "Seleccionar" starts a placement and a click on the 3D view inserts the preset, inside a new category named after it. Code: `src/features/editor-3d/presets/`, `api/preset-commands.ts`, `api/placement-commands.ts`, `api/placement-utils.ts`, `src/features/editor-toolbar/components/presets-button.tsx`, `presets-modal.tsx`. Spec: `docs/specs/presets.md`.
+Manual test cases for the presets library (MLM-71): a "Plantillas" button in the topbar opens a modal with one card per preset (still image + name); "Seleccionar" starts a placement and a click on the 3D view inserts the preset as a group at the root of the objects list. Code: `src/features/editor-3d/presets/`, `api/preset-commands.ts`, `api/placement-commands.ts`, `api/placement-utils.ts`, `src/features/editor-toolbar/components/presets-button.tsx`, `presets-modal.tsx`. Spec: `docs/specs/presets.md`.
 
 Unless a case says otherwise, the preconditions are: signed out, new project, viewport 2048x1144, default camera, and a scene imported from this JSON (board A: 400 x 400 x 15 mm standing on the floor, centered at x = 0, so its top face is at y = 400 and its front face at z = 7.5):
 
@@ -28,7 +28,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   2. Move the pointer over empty floor to the right of A.
   3. Click the floor.
   4. Press `Ctrl/⌘ + Z`, then `Ctrl/⌘ + Shift + Z`.
-- **Expected**: Step 1: the modal closes and the "Plantillas" button looks pressed. Step 2: the cursor over the 3D view is a crosshair, an orange marker sits on the floor under the pointer and a dashed orange box (593 x 135 x 475 mm) follows it, centered on the marker and standing on the floor. Nothing is added yet. Step 3: the drawer appears exactly where the outline was, on the floor (`min y` = 0), with the same shape as the preview; all its pieces are selected, the outline, marker and pressed style disappear and the cursor goes back to normal. Step 4: undo removes the drawer and its category in one step, redo restores both.
+- **Expected**: Step 1: the modal closes and the "Plantillas" button looks pressed. Step 2: the cursor over the 3D view is a crosshair, an orange marker sits on the floor under the pointer and a dashed orange box (593 x 135 x 475 mm) follows it, centered on the marker and standing on the floor. Nothing is added yet. Step 3: the drawer appears exactly where the outline was, on the floor (`min y` = 0), with the same shape as the preview; all its pieces are selected, the outline, marker and pressed style disappear and the cursor goes back to normal. Step 4: undo removes the drawer in one step, redo restores it.
 - **Automation notes**: `startPresetPlacement("cajon-basico")`, mock `placementPointer`, `confirmPlacementPoint()`; `selectedObjectIds` has 8 new ids, `placement === null`, `history.past.length` +1, and the distances between pieces equal the ones in the JSON.
 
 ## TC-presets-03: Objects list and repeated insertions
@@ -37,8 +37,8 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   2. Look at the objects list.
   3. Insert it again somewhere else.
   4. Move the first drawer.
-- **Expected**: Step 2: at the end of the list there's a category "Cajon basico" with a group "Cajon basico" inside, and the group has Lateral, Lateral, Frontal, Base, Fondo, Tapa, Riel and Riel. Step 3: a second category "Cajon basico 2" appears with its own group and pieces, and only the new pieces are selected. Step 4: the second drawer doesn't move.
-- **Automation notes**: `categories` names are `["Cajon basico", "Cajon basico 2"]`; all ids are new and different between insertions.
+- **Expected**: Step 2: no category is created; at the root of the list there's a group "Cajon basico" with Lateral, Lateral, Frontal, Base, Fondo, Tapa, Riel and Riel. Step 3: a second group "Cajon basico" appears at the root with its own pieces, and only the new pieces are selected. Step 4: the second drawer doesn't move.
+- **Automation notes**: `categories` stays empty; `groups` has two entries with `categoryId: null`; all ids are new and different between insertions.
 
 ## TC-presets-04: Insert against an object
 - **Steps**:
@@ -75,7 +75,7 @@ Unless a case says otherwise, the preconditions are: signed out, new project, vi
   3. Change the size of the "Frontal".
   4. Reload the page.
   5. Sign in, open a saved project, insert the preset and save it.
-- **Expected**: Step 2: the six wood sheets are listed; the project's notes and board sizes haven't changed. Step 3: only that piece changes. Step 4: the drawer and its category are still there. Step 5: the preset works the same and is saved with the project.
+- **Expected**: Step 2: the six wood sheets are listed; the project's notes and board sizes haven't changed. Step 3: only that piece changes. Step 4: the drawer is still there. Step 5: the preset works the same and is saved with the project.
 - **Automation notes**: assert `notes` and `boardSettings` are unchanged by `insertPreset`.
 
 ## TC-presets-08: Regression, single-object placement

@@ -5,8 +5,8 @@ import { parseSceneDocument } from "../objects/scene-file";
 import type { SceneContent } from "../objects/scene-object.types";
 import cajonBasicoScene from "./data/cajon-basico.json";
 
-// A ready-to-use piece of furniture of the "Plantillas" library. Only its groups and objects are used:
-// inserting it creates its own category (see `presetCommands.insertPreset`)
+// A ready-to-use piece of furniture of the "Plantillas" library. Only its groups and objects are used,
+// and they're inserted at the root of the objects list (see `presetCommands.insertPreset`)
 export type Preset = Pick<SceneContent, "groups" | "objects"> & {
 	id: string;
 	name: string;

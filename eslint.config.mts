@@ -109,6 +109,9 @@ const nextConfig = defineConfig({
 	files: ["src/**/*.{js,jsx,mjs,mts,ts,tsx}"],
 	ignores: ["src/routes/**"],
 	extends: [...nextVitals, ...nextTs],
+	rules: {
+		"@next/next/no-img-element": ["off"],
+	},
 });
 
 const eslintConfig = defineConfig([
