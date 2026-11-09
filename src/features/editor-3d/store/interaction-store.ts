@@ -73,10 +73,9 @@ export type Measurement = {
 	typedDistance: number | null;
 };
 
-// Placement mode: an object type waiting for the point (or, for a measuring tape, the two points) where
-// it's inserted, picked with clicks on the 3D view
-export type Placement = {
-	type: SceneObjectType;
+// Placement mode: an object type or a preset waiting for the point (or, for a measuring tape, the two
+// points) where it's inserted, picked with clicks on the 3D view
+export type Placement = ({ type: SceneObjectType } | { type: "preset"; presetId: string }) & {
 	// Measuring tape only: its start (in millimeters), `null` until the first click
 	start: Vector3 | null;
 	// Measuring tape only: length typed in the bottom toolbar (in millimeters), used instead of the one to
@@ -122,7 +121,7 @@ type InteractionState = {
 	measureAxis: MeasurementAxis | null;
 	measurement: Measurement | null;
 
-	// While active, a click on the 3D view inserts an object of its type. It's mutually exclusive with box
+	// While active, a click on the 3D view inserts its object or preset. It's mutually exclusive with box
 	// selection, the moving mode and the "Medir" tool
 	placement: Placement | null;
 	// `null` while the pointer is off the 3D view or over nothing a click could pick (e.g. the sky)

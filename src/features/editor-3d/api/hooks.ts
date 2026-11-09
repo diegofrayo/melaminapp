@@ -8,6 +8,7 @@ import type {
 	SceneGroup,
 	SceneObject,
 } from "../objects/scene-object.types";
+import { getPresets, type Preset } from "../presets/preset-catalog";
 import { useEditorStore } from "../store/editor-store";
 import { useHistoryStore } from "../store/history-store";
 import {
@@ -17,10 +18,11 @@ import {
 	type Measurement,
 	type Placement,
 } from "../store/interaction-store";
+import { usePresetThumbnailsStore } from "../store/preset-thumbnails-store";
 import { getSelection, type Selection } from "../store/selection";
 import { computeCornerMoveOffset } from "./corner-move-utils";
 import { getMeasurementResult } from "./measure-utils";
-import { getPlacementResult, type PlacementResult } from "./placement-utils";
+import { getPlacementResult, PRESET_PLACEMENT_TYPE, type PlacementResult } from "./placement-utils";
 
 export function useSceneObjects(): SceneObject[] {
 	return useEditorStore((state) => state.objects);
@@ -138,6 +140,22 @@ export function usePlacement(): Placement | null {
 
 export function useIsPlacementActive(): boolean {
 	return useInteractionStore((state) => state.placement !== null);
+}
+
+export function useIsPresetPlacementActive(): boolean {
+	return useInteractionStore((state) => state.placement?.type === PRESET_PLACEMENT_TYPE);
+}
+
+// Still image of the preset, `null` until it's rendered (see `PresetThumbnailsRenderer`)
+export function usePresetThumbnail(presetId: string): string | null {
+	return usePresetThumbnailsStore((state) => state[presetId] ?? null);
+}
+
+// The next preset waiting for its still image, `null` when all of them have one
+export function usePendingThumbnailPreset(): Preset | null {
+	return usePresetThumbnailsStore(
+		(state) => getPresets().find(({ id }) => state[id] === undefined) ?? null,
+	);
 }
 
 // What a click would do now in the placement in progress (see `getPlacementResult`)

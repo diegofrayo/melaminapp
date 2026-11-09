@@ -10,6 +10,7 @@ import { measureCommands } from "./measure-commands";
 import { objectCommands } from "./object-commands";
 import { objectsCommands } from "./objects-commands";
 import { placementCommands } from "./placement-commands";
+import { presetCommands } from "./preset-commands";
 import { sceneCommands } from "./scene-commands";
 import { selectionCommands } from "./selection-commands";
 
@@ -24,6 +25,7 @@ export const editorCommands = {
 	...cornerMoveCommands,
 	...measureCommands,
 	...placementCommands,
+	...presetCommands,
 	...sceneCommands,
 };
 

@@ -16,8 +16,8 @@ import {
 	PLACEMENT_MARKER_SIZE_PX,
 } from "./placement.constants";
 
-// Placement mode: a marker on the point a click would pick and the dashed outline of the object a click
-// would insert there. For a measuring tape, a marker on its start and, once it has one, the line of the
+// Placement mode: a marker on the point a click would pick and the dashed outline of the object or the
+// whole preset a click would insert there. For a measuring tape, a marker on its start and, once it has one, the line of the
 // tape a click (or Enter) would create and its length next to the cursor. Everything is drawn on top and
 // is ignored by the raycasts, so it never blocks clicks or snapping
 function PlacementPreview(): React.ReactElement | null {
@@ -28,6 +28,7 @@ function PlacementPreview(): React.ReactElement | null {
 	// --- COMPUTED STATES ---
 	const start = placement?.start ?? null;
 	const markerPoints = useMemo(() => getMarkerPoints({ result, start }), [result, start]);
+	const ghostBox = result?.kind === "object" || result?.kind === "preset" ? result.box : null;
 
 	if (placement === null) return null;
 
@@ -45,7 +46,7 @@ function PlacementPreview(): React.ReactElement | null {
 				renderOrder={14}
 				size={PLACEMENT_MARKER_SIZE_PX}
 			/>
-			{result?.kind === "object" && <GhostBox box={result.box} />}
+			{ghostBox !== null && <GhostBox box={ghostBox} />}
 			{result?.kind === "tape" && <TapeLine result={result} />}
 		</group>
 	);
@@ -128,7 +129,7 @@ function getMarkerPoints({ result, start }: GetMarkerPointsParams): Vector3[] {
 	const startPoints = start === null ? [] : [start];
 
 	if (result === null) return startPoints;
-	if (result.kind === "object") return [result.target.point];
+	if (result.kind === "object" || result.kind === "preset") return [result.target.point];
 	if (result.kind === "tape-start") return [result.point];
 
 	return [...startPoints, result.tape.end];

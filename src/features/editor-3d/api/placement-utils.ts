@@ -1,22 +1,28 @@
-import { getAxisAlignedBox, getRotatedSize } from "../core/bounds";
+import { getAxisAlignedBox, getRotatedSize, translateBox } from "../core/bounds";
 import { getInsertionPosition, type InsertionTarget } from "../core/placement";
 import { computeTapePlacement, type ComputeTapePlacementReturn } from "../core/tape-placement";
 import type { AxisAlignedBox, Vector3 } from "../core/types";
 import { getObjectDefinition } from "../objects/registry";
 import type { SceneObjectType } from "../objects/scene-object.types";
+import { getPreset, type Preset } from "../presets/preset-catalog";
 import type { Placement, PlacementPointer } from "../store/interaction-store";
+import { getObjectsBox } from "./utils";
 
 // Interaction state without a placement, set when it ends, is cancelled or another mode turns on
 export const CLEARED_PLACEMENT = { placement: null, placementPointer: null };
 
 export const MEASURING_TAPE_TYPE = "measuring-tape" satisfies SceneObjectType;
 
+export const PRESET_PLACEMENT_TYPE = "preset";
+
 // What a click would do now in the placement in progress:
 // - "object": insert an object of `type` with its box at `box` (any type but the measuring tape)
+// - "preset": insert `preset` moved by `offset`, with its bounding box at `box`
 // - "tape-start": pick `point` as the start of the measuring tape
 // - "tape": create the measuring tape described by `tape`, from `start`
 export type PlacementResult =
 	| { kind: "object"; box: AxisAlignedBox; target: InsertionTarget; type: SceneObjectType }
+	| { kind: "preset"; box: AxisAlignedBox; offset: Vector3; preset: Preset; target: InsertionTarget }
 	| { kind: "tape-start"; point: Vector3 }
 	| { kind: "tape"; start: Vector3; tape: ComputeTapePlacementReturn };
 
@@ -33,6 +39,10 @@ export function getPlacementResult({
 	pointer,
 }: GetPlacementResultParams): PlacementResult | null {
 	if (placement === null || pointer === null) return null;
+
+	if (placement.type === PRESET_PLACEMENT_TYPE) {
+		return getPresetResult({ presetId: placement.presetId, target: pointer.target });
+	}
 
 	const { start, type, typedLength } = placement;
 
@@ -62,6 +72,35 @@ export function getPlacementResult({
 }
 
 // --- UTILS ---
+
+type GetPresetResultParams = {
+	presetId: string;
+	target: InsertionTarget;
+};
+
+// The whole preset is treated as one box, so it's placed like a single object and keeps its shape
+function getPresetResult({ presetId, target }: GetPresetResultParams): PlacementResult | null {
+	const preset = getPreset(presetId);
+
+	if (preset === undefined) return null;
+
+	const box = getObjectsBox(preset.objects);
+	const position = getInsertionPosition({
+		size: {
+			x: box.max.x - box.min.x,
+			y: box.max.y - box.min.y,
+			z: box.max.z - box.min.z,
+		},
+		target,
+	});
+	const offset = {
+		x: position.x - (box.min.x + box.max.x) / 2,
+		y: position.y - (box.min.y + box.max.y) / 2,
+		z: position.z - (box.min.z + box.max.z) / 2,
+	};
+
+	return { kind: "preset", box: translateBox(box, offset), offset, preset, target };
+}
 
 type GetInsertionBoxParams = {
 	target: InsertionTarget;
