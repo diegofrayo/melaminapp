@@ -32,6 +32,11 @@ const editorToolbarContent = {
 			}),
 			invalidSceneFile: t({ es: "no es un archivo de escena válido de Melaminapp." }),
 		},
+		presets: {
+			title: t({ es: "Plantillas" }),
+			select: t({ es: "Seleccionar" }),
+			cancel: t({ es: "Cancelar" }),
+		},
 		shortcuts: {
 			title: t({ es: "Teclado y ratón" }),
 			close: t({ es: "Cerrar" }),

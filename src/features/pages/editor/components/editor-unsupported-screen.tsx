@@ -46,8 +46,6 @@ function EditorUnsupportedScreen({
 					<Link
 						className={editorUnsupportedScreenStyles.viewerLink}
 						href={`/viewer/${savedProjectId}`}
-						rel="noopener"
-						target="_blank"
 					>
 						<Icon name="EYE" />
 						{content.viewerLink}

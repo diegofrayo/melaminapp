@@ -4,7 +4,13 @@ import { useInteractionStore, type PlacementPointer } from "../store/interaction
 import { CLEARED_CORNER_MOVE } from "./corner-move-utils";
 import { CLEARED_MEASURE_TOOL } from "./measure-utils";
 import { objectCommands } from "./object-commands";
-import { CLEARED_PLACEMENT, getPlacementResult, MEASURING_TAPE_TYPE } from "./placement-utils";
+import {
+	CLEARED_PLACEMENT,
+	getPlacementResult,
+	MEASURING_TAPE_TYPE,
+	PRESET_PLACEMENT_TYPE,
+} from "./placement-utils";
+import { presetCommands } from "./preset-commands";
 
 type StartPlacementOptions = {
 	// Measuring tape only: its start (in millimeters), e.g. the point of a right click. Without it, the
@@ -12,11 +18,11 @@ type StartPlacementOptions = {
 	start?: Vector3;
 };
 
-// Placement mode: an add button (or the right-click menu, for a measuring tape) picks an object type, and
-// a click on the 3D view inserts it there (centered on the point, resting against the floor or the face
-// it's on, see `getInsertionPosition`). A measuring tape takes two clicks: its start, then its end along
-// a single axis (X, Y or Z). The mode ends after inserting one object. Only `completePlacement` changes
-// the scene (and records a change in the history)
+// Placement mode: an add button (or the right-click menu, for a measuring tape) picks an object type, or
+// the "Plantillas" modal picks a preset, and a click on the 3D view inserts it there (centered on the
+// point, resting against the floor or the face it's on, see `getInsertionPosition`). A measuring tape
+// takes two clicks: its start, then its end along a single axis (X, Y or Z). The mode ends after one
+// insertion. Only `completePlacement` changes the scene (and records a change in the history)
 export const placementCommands = {
 	// NOTE: The mode is mutually exclusive with box selection, the moving mode and the "Medir" tool:
 	//       starting it turns them off (and cancels the corner move or the measurement in progress)
@@ -27,13 +33,14 @@ export const placementCommands = {
 				start: type === MEASURING_TAPE_TYPE ? (start ?? null) : null,
 				typedLength: null,
 			},
-			placementPointer: null,
-			isBoxSelectionActive: false,
-			isMovingModeActive: false,
-			selectionRectangle: null,
-			isMeasureToolActive: false,
-			...CLEARED_MEASURE_TOOL,
-			...CLEARED_CORNER_MOVE,
+			...getOtherModesOffState(),
+		});
+	},
+
+	startPresetPlacement(presetId: string): void {
+		useInteractionStore.setState({
+			placement: { type: PRESET_PLACEMENT_TYPE, presetId, start: null, typedLength: null },
+			...getOtherModesOffState(),
 		});
 	},
 
@@ -75,9 +82,9 @@ export const placementCommands = {
 		placementCommands.completePlacement();
 	},
 
-	// Inserts the object of the placement in progress (one undo step, the new object gets selected) and
-	// ends the mode. Does nothing without a pointer, before a measuring tape has its start or when its
-	// length is 0
+	// Inserts the object or the preset of the placement in progress (one undo step, what's new gets
+	// selected) and ends the mode. Does nothing without a pointer, before a measuring tape has its start or
+	// when its length is 0
 	completePlacement(): void {
 		const { placement, placementPointer } = useInteractionStore.getState();
 		const result = getPlacementResult({ placement, pointer: placementPointer });
@@ -86,6 +93,8 @@ export const placementCommands = {
 
 		if (result.kind === "object") {
 			objectCommands.addObject(result.type, result.target);
+		} else if (result.kind === "preset") {
+			presetCommands.insertPreset({ offset: result.offset, preset: result.preset });
 		} else {
 			const { length, position, rotation } = result.tape;
 
@@ -97,3 +106,19 @@ export const placementCommands = {
 		useInteractionStore.setState(CLEARED_PLACEMENT);
 	},
 };
+
+// --- UTILS ---
+
+type GetOtherModesOffStateReturn = Partial<ReturnType<typeof useInteractionStore.getState>>;
+
+function getOtherModesOffState(): GetOtherModesOffStateReturn {
+	return {
+		placementPointer: null,
+		isBoxSelectionActive: false,
+		isMovingModeActive: false,
+		selectionRectangle: null,
+		isMeasureToolActive: false,
+		...CLEARED_MEASURE_TOOL,
+		...CLEARED_CORNER_MOVE,
+	};
+}

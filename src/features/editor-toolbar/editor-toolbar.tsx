@@ -8,6 +8,7 @@ import cn from "@diegofrayo-pkg/cn";
 import { Box, Paragraph, Title, Tooltip } from "~/components/primitive";
 
 import AddObjectButtons from "./components/add-object-buttons";
+import PresetsButton from "./components/presets-button";
 import { FileActions, HistoryButtons, InteractionModeButtons } from "./components/scene-actions";
 import ShortcutsButton from "./components/shortcuts-button";
 import ToolbarSeparator from "./components/toolbar-separator";
@@ -88,6 +89,8 @@ function EditorToolbar({
 					</Box>
 					<ToolbarSeparator />
 					<AddObjectButtons />
+					<ToolbarSeparator />
+					<PresetsButton />
 					<Box className="min-w-4 flex-1" />
 					<ShortcutsButton />
 					<ToolbarSeparator />

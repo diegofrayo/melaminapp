@@ -17,6 +17,7 @@ export { GripVerticalIcon as DRAG_HANDLE } from "lucide-react";
 export { GroupIcon as GROUP } from "lucide-react";
 export { KeyboardIcon as KEYBOARD } from "lucide-react";
 export { LayoutDashboardIcon as BOARDS_LAYOUT } from "lucide-react";
+export { LayoutTemplateIcon as PRESETS } from "lucide-react";
 export { ListXIcon as CUTLIST_EXCLUDED } from "lucide-react";
 export { LogInIcon as LOG_IN } from "lucide-react";
 export { LogOutIcon as LOG_OUT } from "lucide-react";
