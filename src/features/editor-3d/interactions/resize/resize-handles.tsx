@@ -1,5 +1,4 @@
-import { getUnionBox } from "../../core/bounds";
-import { getObjectBox, getResizableWorldAxes } from "../../objects/registry";
+import { getResizableWorldAxes, getResizeBox } from "../../objects/registry";
 import type { SceneObject } from "../../objects/scene-object.types";
 import type { CornerSides } from "./corner-resize-drag";
 import CornerResizeHandle from "./corner-resize-handle";
@@ -18,7 +17,7 @@ type ResizeHandlesProps = {
 
 function ResizeHandles({ objects }: ResizeHandlesProps): React.ReactElement {
 	// --- COMPUTED STATES ---
-	const box = getUnionBox(objects.map(getObjectBox));
+	const box = getResizeBox(objects);
 	const objectIds = objects.map(({ id }) => id);
 	// NOTE: A set of objects can be resized along an axis if any of them can stretch along it
 	const axes = AXES.filter((axis) =>
