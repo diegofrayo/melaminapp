@@ -23,6 +23,8 @@ const telescopicRailDefinition: ObjectDefinition<TelescopicRailObject> = {
 	// NOTE: Rails come in standard sizes, so they aren't resizable by dragging: the width is chosen
 	//       in the inspector
 	resizableAxes: [],
+	// NOTE: A group can be longer or shorter than its rails, so they don't follow it along their length
+	anchoredAxes: ["x"],
 	Component: WoodSheet,
 	Inspector: TelescopicRailInspector,
 	MultipleInspector: TelescopicRailMultipleInspector,

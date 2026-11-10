@@ -1,11 +1,17 @@
 {
 	"app": "melaminapp",
 	"version": 3,
+	"categories": [
+		{
+			"id": "b58eddfb-a838-40bc-b8dc-5bc170ee0866",
+			"name": "Cajon basico"
+		}
+	],
 	"groups": [
 		{
-			"id": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"id": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"name": "Cajon basico",
-			"categoryId": null,
+			"categoryId": "b58eddfb-a838-40bc-b8dc-5bc170ee0866",
 			"isExcludedFromCutlist": false
 		}
 	],
@@ -44,14 +50,14 @@
 			"position": {
 				"x": 958,
 				"y": 52.5,
-				"z": 722
+				"z": 730
 			},
 			"rotation": {
 				"x": 0,
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -89,14 +95,14 @@
 			"position": {
 				"x": 406,
 				"y": 52.5,
-				"z": 722
+				"z": 730
 			},
 			"rotation": {
 				"x": 0,
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -134,14 +140,14 @@
 			"position": {
 				"x": 682,
 				"y": 52.5,
-				"z": 944.5
+				"z": 952.5
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -179,14 +185,14 @@
 			"position": {
 				"x": 682.5,
 				"y": 7.5,
-				"z": 722
+				"z": 730
 			},
 			"rotation": {
 				"x": 270,
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -224,14 +230,14 @@
 			"position": {
 				"x": 682,
 				"y": 52.5,
-				"z": 499.5
+				"z": 507.5
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -269,14 +275,14 @@
 			"position": {
 				"x": 682,
 				"y": 67.5,
-				"z": 959.5
+				"z": 967.5
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -293,14 +299,14 @@
 			"position": {
 				"x": 972,
 				"y": 41.5,
-				"z": 722
+				"z": 735
 			},
 			"rotation": {
 				"x": 0,
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -317,14 +323,14 @@
 			"position": {
 				"x": 392,
 				"y": 41.5,
-				"z": 722
+				"z": 735
 			},
 			"rotation": {
 				"x": 0,
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "edadc0b2-ea8e-40be-8b07-255fba674797",
+			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
 			"categoryId": null,
 			"isHidden": false
 		}

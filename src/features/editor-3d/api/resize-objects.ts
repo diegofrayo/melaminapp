@@ -1,7 +1,12 @@
 import { getAxisMapping, getPositionFromCorner } from "../core/bounds";
 import { createStretchMapping } from "../core/stretch";
 import type { Axis } from "../core/types";
-import { getObjectBox, getObjectDefinition, getResizableWorldAxes } from "../objects/registry";
+import {
+	getObjectBox,
+	getObjectDefinition,
+	getResizableWorldAxes,
+	isAnchoredAlongAxis,
+} from "../objects/registry";
 import type { SceneObject } from "../objects/scene-object.types";
 import { getObjectsBox } from "./utils";
 
@@ -20,7 +25,8 @@ type ResizeObjectsParams = {
 // Resizes a set of objects (e.g. a group) along a world axis, as a single piece. The face on the
 // opposite `side` stays in place, unless `min` says where the objects end up. Objects that can't be
 // resized along the axis (e.g. the thickness of a wood sheet) keep their size and only move, while
-// the rest stretch to fill the new space.
+// the rest stretch to fill the new space. Objects anchored along the axis (e.g. the length of a
+// telescopic rail) don't change at all, and the others resize as if they weren't there.
 export function resizeObjects({
 	axis,
 	min: targetMin,
@@ -28,12 +34,14 @@ export function resizeObjects({
 	side,
 	size,
 }: ResizeObjectsParams): SceneObject[] {
-	if (objects.length === 0) return objects;
+	const movingObjects = objects.filter((object) => !isAnchoredAlongAxis(object, axis));
 
-	const objectsBox = getObjectsBox(objects);
+	if (movingObjects.length === 0) return objects;
+
+	const objectsBox = getObjectsBox(movingObjects);
 	const mapValue = createStretchMapping({
 		extent: { min: objectsBox.min[axis], max: objectsBox.max[axis] },
-		rigidIntervals: objects
+		rigidIntervals: movingObjects
 			.filter((object) => !getResizableWorldAxes(object).includes(axis))
 			.map(getObjectBox)
 			.map((box) => ({ min: box.min[axis], max: box.max[axis] })),
@@ -46,6 +54,8 @@ export function resizeObjects({
 	const shift = targetMin === undefined ? 0 : targetMin - mapValue(objectsBox.min[axis]);
 
 	return objects.map((object) => {
+		if (isAnchoredAlongAxis(object, axis)) return object;
+
 		const definition = getObjectDefinition(object.type);
 		const box = getObjectBox(object);
 		const min = mapValue(box.min[axis]) + shift;

@@ -42,6 +42,10 @@ export type ObjectDefinition<TObject extends SceneObjectBase<string, unknown>> =
 	// Local axes that can be resized by dragging the handles in the 3D view
 	resizableAxes: Axis[];
 
+	// Local axes along which the object stays still (same size and position) when a set of objects
+	// containing it is resized: the rest of the set resizes as if it weren't there. None when omitted
+	anchoredAxes?: Axis[];
+
 	// Guides (the guide lines of the "Medir" tool) are created only by their tool and are locked: see
 	// "Guide lines" in docs/specs/editor-interactions.md. `false` when omitted
 	isGuide?: boolean;
