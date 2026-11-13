@@ -9,7 +9,7 @@
 	],
 	"groups": [
 		{
-			"id": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"id": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"name": "Cajon basico",
 			"categoryId": "b58eddfb-a838-40bc-b8dc-5bc170ee0866",
 			"isExcludedFromCutlist": false
@@ -24,7 +24,7 @@
 				"color": "#c9a26b",
 				"height": 105,
 				"thickness": 15,
-				"width": 459.9999999999997,
+				"width": 474.9999999999998,
 				"grainDirection": "vertical",
 				"edges": {
 					"bottom": {
@@ -50,14 +50,14 @@
 			"position": {
 				"x": 958,
 				"y": 52.5,
-				"z": 730
+				"z": 722.5
 			},
 			"rotation": {
 				"x": 0,
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -69,7 +69,7 @@
 				"color": "#c9a26b",
 				"height": 105,
 				"thickness": 15,
-				"width": 459.9999999999997,
+				"width": 474.9999999999998,
 				"grainDirection": "vertical",
 				"edges": {
 					"bottom": {
@@ -95,14 +95,14 @@
 			"position": {
 				"x": 406,
 				"y": 52.5,
-				"z": 730
+				"z": 722.5
 			},
 			"rotation": {
 				"x": 0,
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -147,7 +147,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -157,10 +157,10 @@
 			"type": "wood-sheet",
 			"props": {
 				"color": "#c9a26b",
-				"height": 430,
+				"height": 445,
 				"thickness": 15,
-				"width": 538,
-				"grainDirection": "vertical",
+				"width": 537,
+				"grainDirection": "horizontal",
 				"edges": {
 					"bottom": {
 						"grainDirection": "lengthwise",
@@ -183,16 +183,16 @@
 				"isExcludedFromCutlist": false
 			},
 			"position": {
-				"x": 682.5,
+				"x": 682,
 				"y": 7.5,
-				"z": 730
+				"z": 722.5
 			},
 			"rotation": {
 				"x": 270,
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -230,14 +230,14 @@
 			"position": {
 				"x": 682,
 				"y": 52.5,
-				"z": 507.5
+				"z": 492.5
 			},
 			"rotation": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -249,7 +249,7 @@
 				"color": "#c9a26b",
 				"height": 135,
 				"thickness": 15,
-				"width": 589,
+				"width": 587,
 				"grainDirection": "vertical",
 				"edges": {
 					"bottom": {
@@ -282,7 +282,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -306,7 +306,7 @@
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		},
@@ -330,7 +330,7 @@
 				"y": 90,
 				"z": 0
 			},
-			"groupId": "9e7a6cbc-e17d-448e-877d-aee20211da26",
+			"groupId": "bb10d7b8-3cf0-4beb-a080-cd15f352c60c",
 			"categoryId": null,
 			"isHidden": false
 		}

@@ -1,6 +1,6 @@
 # Cutlist
 
-Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, grouping, skipping pieces), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
+Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
 Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16). Since round 5 the modal columns are Color, Cantidad, Base, Altura, Descripción, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No), and the exports add Mueble after Color and use B1, B2, A1, A2 with 1/empty.
 
@@ -100,7 +100,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Close it and look at B's row in the objects list; hover the small icon.
   4. Press Ctrl/⌘ + Z, then open "Lista de cortes".
   5. Select a telescopic rail, a shape and a text, one by one.
-- **Expected**: Step 1: an "Incluir en la lista de cortes" checkbox, checked. Step 2: only A and C, "Piezas: 2"; "Copiar" and the CSV contain only A and C. Step 3: B's row has a muted list-with-X icon before the eye button; its tooltip reads "Excluido de la lista de cortes"; A and C have no icon. Step 4: the checkbox is checked again, the icon is gone and B is back in the cutlist. Step 5: none of their inspectors has the checkbox.
+- **Expected**: Step 1: an "Incluir en la lista de cortes" checkbox, checked. Step 2: A and C, then a heading row "Excluidas de la lista de cortes" and B in a lighter color (since MLM-74, see TC-cutlist-22); "Piezas: 2"; "Copiar" and the CSV contain only A and C. Step 3: B's row has a muted list-with-X icon before the eye button; its tooltip reads "Excluido de la lista de cortes"; A and C have no icon. Step 4: the checkbox is checked again, the icon is gone and B is back in the cutlist. Step 5: none of their inspectors has the checkbox.
 
 ## TC-cutlist-12: Several sheets (mixed state)
 
@@ -110,7 +110,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   2. Click the checkbox.
   3. Click it again.
   4. Press Ctrl/⌘ + Z.
-- **Expected**: Step 1: the multiple inspector shows "Incluir en la lista de cortes" in the indeterminate state (a dash). Step 2: it becomes checked; the three are in the cutlist and no list row has the icon. Step 3: unchecked; the three rows show the icon and the cutlist is empty (export buttons disabled). Step 4: back to all checked (one undo step).
+- **Expected**: Step 1: the multiple inspector shows "Incluir en la lista de cortes" in the indeterminate state (a dash). Step 2: it becomes checked; the three are in the cutlist and no list row has the icon. Step 3: unchecked; the three rows show the icon, and the cutlist shows only the "Excluidas de la lista de cortes" section with A, B and C in a lighter color (export buttons disabled, "Piezas: 0"). Step 4: back to all checked (one undo step).
 
 ## TC-cutlist-13: Skip a group (the group wins)
 
@@ -122,7 +122,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   4. Check the group's box again and open "Lista de cortes".
   5. Select "Rieles".
   6. Press Ctrl/⌘ + Z until the group change is undone, one step at a time.
-- **Expected**: Step 1: a "Lista de cortes" section with the checked checkbox "Incluir el grupo en la lista de cortes" (plus, under Propiedades, the sheets' own "Incluir en la lista de cortes" checkbox, indeterminate since G2 is excluded). Step 2: neither G1 nor G2 is listed. Step 3: the "Mueble" row and G2's row show the icon; G1's row doesn't. Step 4: G1 is listed, G2 still isn't. Step 5: no "Lista de cortes" section (no wood sheets). Step 6: each group checkbox change is one undo step.
+- **Expected**: Step 1: a "Lista de cortes" section with the checked checkbox "Incluir el grupo en la lista de cortes" (plus, under Propiedades, the sheets' own "Incluir en la lista de cortes" checkbox, indeterminate since G2 is excluded). Step 2: neither G1 nor G2 is among the included rows; both are in the lighter "Excluidas de la lista de cortes" section at the end. Step 3: the "Mueble" row and G2's row show the icon; G1's row doesn't. Step 4: G1 is back among the included rows, G2 is still in the excluded section. Step 5: no "Lista de cortes" section (no wood sheets). Step 6: each group checkbox change is one undo step.
 
 ## TC-cutlist-14: Skip flags are saved and copied
 
@@ -201,3 +201,30 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Close it, drag the "Baño principal" sheet to the root of the objects list (out of any category), and open it again.
   4. Close it, drag it into "Cocina", and open it again.
 - **Expected**: Step 1: two rows with Cantidad 1: `COCINA - BLANCO - REPISA` and `BAÑO - BLANCO - REPISA` (different categories aren't merged). Step 2: the second row reads `BAÑO PRINCIPAL - BLANCO - REPISA`. Step 3: it reads `BLANCO - REPISA`, still a separate row. Step 4: one row `COCINA - BLANCO - REPISA` with Cantidad 2.
+
+## TC-cutlist-22: Excluded pieces at the end (MLM-74)
+
+- **Preconditions**: four visible wood sheets of different sizes, ungrouped: A, B, C, D (in that order in the objects list); plus a group "G" with two identical white sheets of 500×300×15 named "Puerta" (no notes, no textured edges); everything included in the cutlist.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Close it, uncheck "Incluir en la lista de cortes" on B and D, and open it again.
+  3. Close it, uncheck "Incluir el grupo en la lista de cortes" on group "G", and open it again.
+  4. Uncheck "Agrupar piezas iguales".
+  5. Check it again, click "Copiar" and paste into a spreadsheet; click "Descargar CSV" and open the file.
+  6. Close the modal and hide D with its eye button; open the modal again.
+- **Expected**: Step 1: rows A, B, C, D and one "Puerta" row with Cantidad 2, all in the normal dark text; no "Excluidas de la lista de cortes" heading. Step 2: A, C and the "Puerta" row, then a full-width heading row "Excluidas de la lista de cortes", then B and D in a lighter gray text (all columns, including the "Sí"/"No" edges); "Piezas: 4". Step 3: A and C, then the heading, then B, the "Puerta" row (Cantidad 2) and D, in the objects list order, all lighter; "Piezas: 2". Step 4: the excluded section shows B, two "Puerta" rows with Cantidad 1, and D; "Piezas: 2" (unchanged). Step 5: the pasted rows and the CSV contain only A and C (no heading, no excluded pieces). Step 6: D isn't listed anywhere (hidden pieces never show, excluded or not).
+
+## TC-cutlist-23: Excluded pieces never merge with included ones (MLM-74)
+
+- **Preconditions**: three identical white sheets of 600×400×15 named "Repisa" (no notes, no textured edges), ungrouped, no category: R1, R2, R3.
+- **Steps**:
+  1. Uncheck "Incluir en la lista de cortes" on R3 and open "Lista de cortes" ("Agrupar piezas iguales" checked).
+- **Expected**: Step 1: one dark row `BLANCO - REPISA` with Cantidad 2, then the heading "Excluidas de la lista de cortes" and one lighter row `BLANCO - REPISA` with Cantidad 1; "Piezas: 2".
+
+## TC-cutlist-24: Only excluded pieces (MLM-74)
+
+- **Preconditions**: two visible wood sheets A and B, ungrouped, both with "Incluir en la lista de cortes" unchecked.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Close it, hide A and B with their eye buttons, and open it again.
+- **Expected**: Step 1: no "No hay tableros visibles en la escena." message; the table shows its header, the heading row "Excluidas de la lista de cortes" and A and B in the lighter color; "Piezas: 0"; "Copiar" and "Descargar CSV" are disabled. Step 2: the empty message "No hay tableros visibles en la escena." with both export buttons disabled.

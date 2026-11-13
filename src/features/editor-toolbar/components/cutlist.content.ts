@@ -7,6 +7,7 @@ const cutlistContent = {
 		title: t({ es: "Lista de cortes" }),
 		empty: t({ es: "No hay tableros visibles en la escena." }),
 		piecesCount: t({ es: "Piezas:" }),
+		excludedHeading: t({ es: "Excluidas de la lista de cortes" }),
 		groupIdenticalPieces: t({ es: "Agrupar piezas iguales" }),
 		columns: {
 			color: t({ es: "Color" }),

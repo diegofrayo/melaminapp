@@ -1,18 +1,18 @@
 import {
 	getFinishName,
-	getObjectsTree,
-	isCutlistObject,
 	type CutlistObject,
 	type CutlistObjectType,
 	type GrainDirection,
-	type SceneCategory,
-	type SceneGroup,
-	type SceneObject,
 	type SheetEdge,
 } from "~/features/editor-3d";
 
 import { getCutlistDescription } from "./cutlist-description";
 import { orientSheet } from "./cutlist-orientation";
+import {
+	getVisibleCutlistPieces,
+	type CutlistPiece,
+	type GetVisibleCutlistPiecesParams,
+} from "./cutlist-pieces";
 
 // Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet), labelled
 // B1, B2, A1 and A2
@@ -45,38 +45,20 @@ export type CutlistRow = {
 	edges: Record<SheetEdge, boolean>;
 };
 
-type GetCutlistRowsParams = {
-	categories: SceneCategory[];
-	groups: SceneGroup[];
-	objects: SceneObject[];
-};
-
 // Visible wood sheets and grooved boards that aren't left out of the cutlist (by their own flag or their group's), in the
 // order of the objects list: each category (its groups' objects, then its ungrouped objects), then the
 // groups and ungrouped objects without a category
-export function getCutlistRows(params: GetCutlistRowsParams): CutlistRow[] {
-	const tree = getObjectsTree(params);
-	// Each object with the name of its category (its group's, for grouped objects)
-	const orderedPieces = [
-		...tree.categories.flatMap(({ category, groups, objects }) =>
-			[...groups.flatMap((group) => group.objects), ...objects].map((object) => ({
-				category: category.name,
-				object,
-			})),
-		),
-		...[...tree.groups.flatMap((group) => group.objects), ...tree.objects].map((object) => ({
-			category: "",
-			object,
-		})),
-	];
+export function getCutlistRows(params: GetVisibleCutlistPiecesParams): CutlistRow[] {
+	return getVisibleCutlistPieces(params)
+		.filter(({ isExcluded }) => isExcluded === false)
+		.map(toCutlistRow);
+}
 
-	const excludedGroupIds = new Set(
-		params.groups.filter((group) => group.isExcludedFromCutlist).map(({ id }) => id),
-	);
-
-	return orderedPieces
-		.filter((piece): piece is CutlistPiece => isVisibleCutlistObject(piece.object))
-		.filter(({ object }) => !isExcludedFromCutlist({ excludedGroupIds, object }))
+// Visible wood sheets and grooved boards left out of the cutlist (by their own flag or their group's), in
+// the same order as `getCutlistRows`. Shown at the end of the modal table, never exported.
+export function getExcludedCutlistRows(params: GetVisibleCutlistPiecesParams): CutlistRow[] {
+	return getVisibleCutlistPieces(params)
+		.filter(({ isExcluded }) => isExcluded)
 		.map(toCutlistRow);
 }
 
@@ -244,28 +226,6 @@ function getEdgeValue({ hasEdge, isModal, no, yes }: GetEdgeValueParams): string
 function getHeader(table: CutlistTable): string[] {
 	return table.columns.map(({ label }) => label);
 }
-
-function isVisibleCutlistObject(object: SceneObject): object is CutlistObject {
-	return isCutlistObject(object) && object.isHidden === false;
-}
-
-type IsExcludedFromCutlistParams = {
-	excludedGroupIds: Set<string>;
-	object: CutlistObject;
-};
-
-// NOTE: The group wins: a sheet of an excluded group is left out even if its own flag is off
-function isExcludedFromCutlist({ excludedGroupIds, object }: IsExcludedFromCutlistParams): boolean {
-	return (
-		object.props.isExcludedFromCutlist ||
-		(object.groupId !== null && excludedGroupIds.has(object.groupId))
-	);
-}
-
-type CutlistPiece = {
-	category: string;
-	object: CutlistObject;
-};
 
 function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 	const { color, notes, thickness } = object.props;

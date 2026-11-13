@@ -9,6 +9,7 @@ import { useSceneCategories, useSceneGroups, useSceneObjects } from "~/features/
 import {
 	getCutlistRows,
 	getCutlistTable,
+	getExcludedCutlistRows,
 	groupCutlistRows,
 	serializeCutlistCSV,
 	serializeCutlistTSV,
@@ -29,9 +30,10 @@ type CutlistContentProps = {
 	onClose: () => void;
 };
 
-// Body of the cutlist modal: the table of visible wood sheets (or an empty message), the "Agrupar piezas
-// iguales" checkbox (on every time the modal opens; when off, one row per piece with Cantidad 1) and
-// the buttons to copy what's shown as TSV and download it as CSV.
+// Body of the cutlist modal: the table of visible wood sheets, with the ones left out of the cutlist at
+// the end in a lighter color (or an empty message), the "Agrupar piezas iguales" checkbox (on every time
+// the modal opens; when off, one row per piece with Cantidad 1) and the buttons to copy the included
+// pieces as shown as TSV and download them as CSV.
 // NOTE: It's only mounted while the modal is open, so it doesn't re-render on every scene change
 //       otherwise
 function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React.ReactElement {
@@ -47,7 +49,10 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 
 	// --- COMPUTED STATES ---
 	const pieces = getCutlistRows({ categories, groups, objects });
+	const excludedPieces = getExcludedCutlistRows({ categories, groups, objects });
 	const rows = isGrouped ? groupCutlistRows(pieces) : pieces;
+	// NOTE: Grouped on their own, so an excluded piece is never merged with an included one
+	const excludedRows = isGrouped ? groupCutlistRows(excludedPieces) : excludedPieces;
 	const labels: CutlistTableLabels = {
 		columns: {
 			color: content.columns.color.value,
@@ -70,8 +75,11 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 	};
 	// NOTE: The exports have extra columns to fill in the spreadsheet (e.g. "Mueble")
 	const modalTable = getCutlistTable({ labels, rows, target: "modal" });
+	const excludedModalTable = getCutlistTable({ labels, rows: excludedRows, target: "modal" });
+	// NOTE: Excluded pieces are only shown in the modal, never exported
 	const exportTable = getCutlistTable({ labels, rows, target: "export" });
-	const isEmpty = pieces.length === 0;
+	const isExportEmpty = pieces.length === 0;
+	const isEmpty = isExportEmpty && excludedPieces.length === 0;
 
 	// --- HANDLERS ---
 	function handleGroupedChange(checked: boolean): void {
@@ -127,6 +135,11 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 			)}
 			{isEmpty === false && (
 				<CutlistTable
+					excluded={{
+						heading: content.excludedHeading.value,
+						rowIds: excludedRows.map((row) => row.id),
+						rows: excludedModalTable.rows,
+					}}
 					rowIds={rows.map((row) => row.id)}
 					table={modalTable}
 				/>
@@ -137,12 +150,12 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 					label={content.groupIdenticalPieces.value}
 					onCheckedChange={handleGroupedChange}
 				/>
-				{/* NOTE: Counts pieces, not rows, so it's the same whether they're grouped or not */}
+				{/* NOTE: Counts included pieces, not rows, so it's the same whether they're grouped or not */}
 				<Paragraph className="flex-1 text-xs text-neutral-500">
 					{content.piecesCount} {pieces.length} · {content.sizesHint}
 				</Paragraph>
 				<Button
-					disabled={isEmpty}
+					disabled={isExportEmpty}
 					variant="GHOST"
 					onClick={handleCopyClick}
 				>
@@ -150,7 +163,7 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 					{isCopied ? content.copied : content.copy}
 				</Button>
 				<Button
-					disabled={isEmpty}
+					disabled={isExportEmpty}
 					variant="GHOST"
 					onClick={handleDownloadClick}
 				>

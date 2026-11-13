@@ -6,10 +6,12 @@ The cutlist (`MLM-52`) lists the scene's visible wood sheets and grooved boards 
 
 - `src/features/editor-toolbar/components/cutlist-button.tsx`: `CutlistButton`, the bottom toolbar button (`GHOST` `SM`, `TABLE` icon) and the `Modal` (`w-[72rem]`, `max-h-[85dvh]`) titled "Lista de cortes".
 - `components/cutlist-content.tsx`: `CutlistContent`, the modal body. It reads the scene with `useSceneObjects`/`useSceneGroups`/`useSceneCategories`, builds the rows and the text table, and renders the table (or "No hay tableros visibles en la escena."), a footer with "Piezas: N · Medidas en milímetros.", "Copiar", "Descargar CSV" and "Cerrar". It's only mounted while the modal is open (Base UI unmounts the closed dialog), so the bottom toolbar doesn't re-render on every scene change.
-- `components/cutlist-table.tsx`: `CutlistTable`, a native `<table>` (no table primitive) in a box that scrolls on both axes, with a sticky header row. Columns come from `table.columns` (keys are the column ids); numeric ones (Cantidad, Base, Altura) are right-aligned with tabular numbers; Descripción wraps; the other columns don't wrap.
+- `components/cutlist-table.tsx`: `CutlistTable`, a native `<table>` (no table primitive) in a box that scrolls on both axes, with a sticky header row. Its `excluded` prop (heading, row ids and cells) adds the excluded pieces at the end (see "Excluded pieces in the modal"). Columns come from `table.columns` (keys are the column ids); numeric ones (Cantidad, Base, Altura) are right-aligned with tabular numbers; Descripción wraps; the other columns don't wrap.
 - `components/cutlist.content.ts` (key `cutlist`): every label, including the column headers, "Sí"/"No" and the CSV file name suffix.
 - `utils/cutlist.ts`: pure functions:
-  - `getCutlistRows({ categories, groups, objects })` → `CutlistRow[]`, one per piece (`quantity: 1`).
+  - `getCutlistRows({ categories, groups, objects })` → `CutlistRow[]`, one per included piece (`quantity: 1`).
+  - `getExcludedCutlistRows({ categories, groups, objects })` → the same for the visible pieces left out of the cutlist (`MLM-74`), in the same order.
+  - Both build on `getVisibleCutlistPieces` (`utils/cutlist-pieces.ts`): the visible pieces in the objects list order, each with its category name and `isExcluded` (the "group wins" rule, `isExcludedFromCutlist`).
   - `groupCutlistRows(rows)` → the rows with identical pieces merged (see "Grouping").
   - `getCutlistTable({ labels, rows, target })` → `{ columns, rows }` (column ids/labels/`isNumeric` + cells as strings) for the `"modal"` or the `"export"` target, built from one list of column definitions (`getColumnDefinitions({ labels, target })`), where a column can be limited to one target or change its header/values per target (the edge columns).
   - `serializeCutlistCSV(table)` and `serializeCutlistTSV(table)`.
@@ -22,7 +24,7 @@ The cutlist (`MLM-52`) lists the scene's visible wood sheets and grooved boards 
 3. **Columns** (in this order): Color (the finish name from `getFinishName(color)`, exported from `~/features/editor-3d` and defined in `wood-sheet.finishes.ts`: "Blanco", "Nogal"…, or the raw color when it isn't one of `MELAMINE_FINISHES`), **Mueble** (exports only, always empty), Cantidad (`quantity`), Base, Altura (the sheet's sizes as placed in the scene, see "Orientation"; named Ancho and Alto until round 8), Descripción (`description`, see "Description" below), Rotar (always empty), and the four edge columns (B1 = left, B2 = right, A1 = top, A2 = bottom; round 6 renamed them from "Canto izq./der./sup./inf."). In the modal the edge headers are "Canto B1", "Canto B2", "Canto A1", "Canto A2" (`columns.edgePrefix` + the code) with "Sí"/"No" values; in the exports they are "B1", "B2", "A1", "A2" with "1" for a textured edge and an empty cell otherwise (round 9, `getEdgeValue`). "Mueble" and "Rotar" are left empty to be filled in the spreadsheet. Thickness, grain direction and notes aren't columns (`MLM-52` round 5 removed Espesor, Notas and Dirección veta). Sizes are millimeters rounded to integers. An edge is "Sí" (modal) / "1" (exports) when it's textured (`edges[edge].isTextured`, "Con textura" in the inspector), and "No" / empty otherwise. Edges refer to the unrotated sheet, as in the inspector, so the A1 (top) edge of a rotated sheet may not be on top in the scene.
 4. **Copy** ("Copiar"): `copyToClipboard(serializeCutlistTSV(exportTable))`: header + rows, tab-separated, `\n` between rows; tabs and line breaks inside a cell become a space so each piece stays on one row. The button shows a check and "Copiado" for 2 s.
 5. **Download** ("Descargar CSV"): `downloadTextFile` with a UTF-8 BOM + `serializeCutlistCSV(exportTable)` (comma-separated, CRLF; cells containing `,`, `"` or a line break are quoted, with `"` doubled), `text/csv;charset=utf-8`. The file is `<project name>-lista-de-cortes.csv` (the name passed through `getExportFileName`), or `lista-de-cortes.csv` when the scene isn't a saved project. The page passes the project name as `exportFileName` to `EditorBottomToolbar`, like it does to `EditorToolbar`.
-6. Both exports use the rows as shown (grouped or not), with the export columns (the modal's plus "Mueble"). Both buttons are disabled when there are no rows.
+6. Both exports use the included rows as shown (grouped or not), with the export columns (the modal's plus "Mueble"); the excluded rows at the end of the modal are never exported. Both buttons are disabled when there are no included rows.
 
 ## Orientation
 
@@ -62,7 +64,16 @@ Everything is in the cutlist by default. Two flags, both `false` by default and 
 - `WoodSheetProps.isExcludedFromCutlist`: the sheet's own flag. Edited with the "Incluir en la lista de cortes" `Checkbox` (checked = included) in the single wood sheet inspector, and in the multiple wood sheets inspector, where it's checked/unchecked when the sheets agree and indeterminate when they differ; clicking it sets all of them (`updateObjectsProps`, one undo step; clicking while indeterminate includes them all).
 - `SceneGroup.isExcludedFromCutlist`: the group's flag, edited with "Incluir el grupo en la lista de cortes" in a "Lista de cortes" section of the group inspector (`editor-panel/components/group-cutlist-section.tsx`, shown only when the group has at least one wood sheet or grooved board) through `editorCommands.setGroupExcludedFromCutlist(groupId, value)` (calls `recordChange()`). New groups start included; copies (copy/paste, duplicate) keep the flag. Parsed in `parseGroups` (`scene-file.ts`).
 
-Rule (`isExcludedFromCutlist` in `utils/cutlist.ts`): **the group wins**. A sheet is left out when its own flag is on, or when it's in a group whose flag is on, whatever its own flag says. Left-out sheets aren't listed at all: not in the table, the "Piezas" count, the TSV or the CSV.
+Rule (`isExcludedFromCutlist` in `utils/cutlist-pieces.ts`): **the group wins**. A sheet is left out when its own flag is on, or when it's in a group whose flag is on, whatever its own flag says. Left-out sheets aren't in the "Piezas" count, the TSV, the CSV or the "Tableros" modal; the cutlist modal only lists them at the end, as described below.
+
+### Excluded pieces in the modal
+
+Since `MLM-74`, the modal table ends with the visible pieces left out of the cutlist (`getExcludedCutlistRows`), after a full-width heading row "Excluidas de la lista de cortes" (`excludedHeading` in `cutlist.content.ts`), with their cells in a lighter color (`text-neutral-400`). Hidden pieces never show, excluded or not.
+
+- They have the same columns and order rules as the included rows, and "Agrupar piezas iguales" applies to them too, but `groupCutlistRows` runs on each list separately, so an excluded piece is never merged with an included one.
+- No heading when there are no excluded pieces.
+- "Piezas: N" counts only the included pieces, and "Copiar"/"Descargar CSV" export only them (they're built from the included rows alone).
+- The empty message shows only when there are neither included nor excluded pieces. With only excluded pieces, the table shows the heading and those rows, and both export buttons are disabled.
 
 In the objects list, rows of sheets and groups whose **own** flag is on show `CutlistExcludedMark` (`editor-panel/components/cutlist-excluded-mark.tsx`): a muted `CUTLIST_EXCLUDED` icon (lucide `ListX`) before the visibility button, with the tooltip "Excluido de la lista de cortes". Sheets inside an excluded group don't get their own mark; the group row shows it.
 
@@ -72,4 +83,4 @@ The `Checkbox` primitive (`src/components/primitive/checkbox/`) wraps Base UI's 
 
 - A new column: add a definition to `getColumnDefinitions` (`id`, `label`, `isNumeric`, `getValue`, and `target` if it's only for the modal or the exports), its label to `CutlistTableLabels.columns` and `cutlist.content.ts`, and to `CutlistRow` if it needs new data (plus `getPieceKey`/`mergeRows` if it should decide or combine merged pieces).
 - The "Tableros" modal (`boards-layout.md`) lays out the same rows (`getCutlistRows`, not grouped) and uses their `name` (the sheet name, not a column) on each piece, so a change to which pieces are listed changes both.
-- Another object type in the cutlist (e.g. shapes): widen `isVisibleWoodSheet` in `utils/cutlist.ts` and decide what the sheet-only columns (color, edges) show for it.
+- Another object type in the cutlist (e.g. shapes): widen `isCutlistObject` (`editor-3d/objects/cutlist-objects.ts`) and decide what the sheet-only columns (color, edges) show for it.
