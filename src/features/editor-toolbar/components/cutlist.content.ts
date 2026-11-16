@@ -9,6 +9,8 @@ const cutlistContent = {
 		piecesCount: t({ es: "Piezas:" }),
 		excludedHeading: t({ es: "Excluidas de la lista de cortes" }),
 		groupIdenticalPieces: t({ es: "Agrupar piezas iguales" }),
+		joinNarrowPieces: t({ es: "Unir piezas angostas" }),
+		stripsLabel: t({ es: "Tiras" }),
 		columns: {
 			color: t({ es: "Color" }),
 			furniture: t({ es: "Mueble" }),

@@ -13,7 +13,7 @@ The "Tableros" modal (`MLM-56`) shows how many stock boards the project needs: t
 - `components/boards-layout.content.ts` (key `boards-layout`): every label.
 - `utils/boards-layout.ts`: `getBoardsLayout({ rows, settings })`, the layout of each group (pure, no React), and the types (`Board`, `BoardPiece`, `BoardStrip`, `PieceSize`…).
 - `utils/boards-layout-packing.ts`: `packPieces`, the guillotine packing (split from `boards-layout.ts` in `MLM-57`).
-- `utils/boards-layout-strips.ts` (`MLM-57`): `joinNarrowPieces` (strips into blocks), `getPieceArea` and `getBoardPiecesCount`.
+- `utils/boards-layout-strips.ts` (`MLM-57`): `joinNarrowPieces` (strips into blocks), `getPieceArea` and `getBoardPiecesCount`. `joinNarrowPieces` is also used by the cutlist (`joinCutlistStrips` in `utils/cutlist-strips.ts`, `MLM-75`), with `getGroupKey` and `getPieceSize` exported from `boards-layout.ts`, so both modals have the same blocks: changing the strip rules here changes the cutlist too.
 - `src/features/editor-3d/objects/board-settings.ts`: `DEFAULT_BOARD_SETTINGS` (`{ length: 2440, width: 2150, kerf: 4, groovedBoard: { length: 2440, width: 1850, kerf: 4 } }`), `MIN_BOARD_SIZE_MM`, `getBoardStock(settings, objectType)` (the `BoardStock` `{ length, width, kerf }` of a type) and `parseBoardSettings`. The `BoardSettings` and `BoardStock` types are in `scene-object.types.ts`.
 
 ## Data flow
