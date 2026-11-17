@@ -6,9 +6,12 @@ import { formatCentimeters } from "../../core/units";
 import type { MultipleObjectsInspectorProps } from "../object-definition.types";
 import { MIN_SHEET_DIMENSION_MM } from "./wood-sheet.constants";
 import WoodSheetFinishPicker from "./wood-sheet.finish-picker";
-import type { SheetLikeObject, SheetLikeProps } from "./wood-sheet.types";
+import { getSharedProp, haveSameSize } from "./wood-sheet.shared-props";
+import type { SheetLikeObject } from "./wood-sheet.types";
 
+// NOTE: The width and height are shown only when every object has the same width, height and thickness
 function WoodSheetMultipleInspector({
+	canEditSize,
 	objects,
 	onPropsChange,
 }: MultipleObjectsInspectorProps<SheetLikeObject>): React.ReactElement {
@@ -18,8 +21,19 @@ function WoodSheetMultipleInspector({
 	// --- COMPUTED STATES ---
 	const sharedColor = getSharedProp({ objects, prop: "color" });
 	const sharedThickness = getSharedProp({ objects, prop: "thickness" });
+	const sharedWidth = getSharedProp({ objects, prop: "width" });
+	const sharedHeight = getSharedProp({ objects, prop: "height" });
+	const isSizeEditable = canEditSize && haveSameSize(objects);
 
 	// --- HANDLERS ---
+	function handleWidthChange(value: number): void {
+		onPropsChange({ width: value });
+	}
+
+	function handleHeightChange(value: number): void {
+		onPropsChange({ height: value });
+	}
+
 	function handleThicknessChange(value: number): void {
 		onPropsChange({ thickness: value });
 	}
@@ -31,6 +45,26 @@ function WoodSheetMultipleInspector({
 	return (
 		<Box className="flex flex-col gap-3">
 			<Box className="grid grid-cols-3 gap-2">
+				{isSizeEditable && (
+					<>
+						<NumberInput
+							label={content.width.value}
+							min={MIN_SHEET_DIMENSION_MM}
+							formatHint={formatCentimeters}
+							unit="mm"
+							value={sharedWidth}
+							onValueChange={handleWidthChange}
+						/>
+						<NumberInput
+							label={content.height.value}
+							min={MIN_SHEET_DIMENSION_MM}
+							formatHint={formatCentimeters}
+							unit="mm"
+							value={sharedHeight}
+							onValueChange={handleHeightChange}
+						/>
+					</>
+				)}
 				<NumberInput
 					label={content.thickness.value}
 					min={MIN_SHEET_DIMENSION_MM}
@@ -49,18 +83,3 @@ function WoodSheetMultipleInspector({
 }
 
 export default WoodSheetMultipleInspector;
-
-// --- UTILS ---
-
-// Value of the prop when it's the same on every object, `null` otherwise
-function getSharedProp<TProp extends keyof SheetLikeProps>({
-	objects,
-	prop,
-}: {
-	objects: SheetLikeObject[];
-	prop: TProp;
-}): SheetLikeProps[TProp] | null {
-	const firstValue = objects[0]?.props[prop] ?? null;
-
-	return objects.every(({ props }) => props[prop] === firstValue) ? firstValue : null;
-}

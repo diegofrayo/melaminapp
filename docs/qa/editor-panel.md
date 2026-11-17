@@ -139,3 +139,38 @@ Regression: the subtitle under "Selección múltiple" or a group's name always s
   4. Select "Mueble 1", M and G together.
 - **Expected**: 1: subtitle "2 objetos". 2: "1 objeto". 3: "2 objetos" (never "tableros"). 4: "4 objetos". The title stays the group name (1-2) or "Selección múltiple" (3-4).
 - **Automation notes**: render `ObjectsInspector` with 1 and with 3 objects of mixed types and assert the subtitle reads "1 objeto" / "3 objetos".
+
+## TC-editor-panel-15: Edit the width and height of several wood sheets with the same size (MLM-77)
+- **Preconditions**: 2048x1144 viewport, `/project/<uuid>` open; three wood sheets A, B and C of 600 × 400 × 18 mm at different positions, C rotated 90° around Y; nothing selected.
+- **Steps**:
+  1. Select A and B (Ctrl/⌘ + click in the objects list).
+  2. Change "Ancho" to 800 mm.
+  3. Change "Alto" to 500 mm.
+  4. Undo (Ctrl/⌘ + Z) once, then once more; redo (Ctrl/⌘ + Shift + Z) twice.
+  5. Add C to the selection.
+  6. Select C alone and set "Ancho" 800 mm and "Alto" 500 mm; then select A, B and C.
+  7. Change "Ancho" to 700 mm.
+- **Expected**: 1: the "Propiedades" section shows "Ancho" 600, "Alto" 400 and "Espesor" 18 on one row (with the cm hints), then the finish, the grain direction and the cutlist checkbox. 2: A and B are 800 mm wide; each keeps its left, bottom and back corner in place (grows to the right). 3: both are 500 mm tall and still on the floor. 4: each undo reverts one change on both sheets at once; redo restores them. 5: C (600 × 400) differs from A and B (800 × 500), so "Ancho" and "Alto" disappear and only "Espesor" (18) remains. 6: the three sheets now match and the row shows "Ancho" 800, "Alto" 500, "Espesor" 18 again. 7: the three sheets are 700 mm wide; C grows along its own width, so in the 3D view it grows along a different world axis than A and B.
+- **Automation notes**: jsdom: render `WoodSheetMultipleInspector` with `canEditSize` and two equal sheets and assert three `NumberInput`s; change one sheet's height and assert only "Espesor" remains. Command level: `updateObjectsProps(ids, { width })` already covered by the props path.
+
+## TC-editor-panel-16: Size inputs hidden when sizes differ, and for groups (MLM-77)
+- **Preconditions**: 2048x1144 viewport; wood sheets A (600 × 400 × 18) and B (600 × 400 × 15); wood sheets D and E (both 600 × 400 × 18) grouped as "Mueble".
+- **Steps**:
+  1. Select A and B.
+  2. Change "Espesor" to 18 mm.
+  3. Select the group "Mueble" (click its row).
+  4. Ungroup it (Ctrl/⌘ + Shift + G) and keep D and E selected.
+- **Expected**: 1: only "Espesor" (empty, the thicknesses differ) and the finish fields; no "Ancho"/"Alto". 2: both sheets get 18 mm thick and "Ancho" (600) and "Alto" (400) appear right away. 3: the group inspector shows "Espesor" but not "Ancho"/"Alto", even though D and E have the same size. 4: with the multiple selection, "Ancho" and "Alto" appear.
+- **Automation notes**: jsdom: render `ObjectsInspector` with and without `group` for two equal sheets and count the "Ancho" labels (0 / 1).
+
+## TC-editor-panel-17: Size inputs per type, for shapes, grooved boards and telescopic rails (MLM-77)
+- **Preconditions**: 2048x1144 viewport; two shapes S1 and S2 (default 200 × 400 × 200 mm), two grooved boards G1 and G2 (default 600 × 400 × 3 mm), two telescopic rails R1 and R2 (default 450 mm wide), and a wood sheet W of a different size than any of them.
+- **Steps**:
+  1. Select S1 and S2 and change "Ancho" to 300 mm, then "Espesor" to 250 mm.
+  2. Select G1 and G2 and change "Alto" to 500 mm.
+  3. Select R1 and R2 and change "Alto"; then pick 500 mm in the "Ancho" select.
+  4. Select R1 alone and change its "Alto"; then select R1 and R2.
+  5. Select S1, S2, G1, G2 and W together.
+  6. Select one shape and a single wood sheet (different sizes) together.
+- **Expected**: 1: "Ancho", "Alto" and "Espesor" on one row; both shapes change together. 2: "Ancho", "Alto" and a read-only "Espesor" (3 mm, grey box, can't be typed or scrubbed) above the finish and the cutlist checkbox; both boards get 500 mm tall. 3: the row is the "Ancho" select, "Alto" and "Espesor", like the single rail inspector; height and width change on both rails. 4: with different heights the row shows only the "Ancho" select (500) and "Espesor"; no "Alto". 5: three blocks (shapes, grooved boards, wood sheets): the shapes and grooved boards blocks show "Ancho"/"Alto" (each block's objects match), the wood sheet block shows them too (one sheet always matches itself). 6: each block has one object, so both show "Ancho"/"Alto"; changing the shape's width doesn't change the sheet.
+- **Automation notes**: jsdom: render each multiple inspector with two equal objects and with two different ones and assert the presence of the "Alto" label.
