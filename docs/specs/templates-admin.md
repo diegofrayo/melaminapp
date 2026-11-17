@@ -6,8 +6,8 @@ The admin edits the templates of the "Plantillas" library (`presets.md`) from th
 
 - **Next.js**: `ADMIN_EMAIL` (server-only, optional). `isAdminEmail` / `isAdminSession` in `src/features/server/admin.server.ts` compare it with the session's email, case-insensitive. When it isn't set, nobody is the admin.
 - **Backend**: `MELAMINAPP_ADMIN_EMAIL`. `plugins/admin.ts` answers `403` to anyone else on every `/melaminapp/templates/*` route. This is the real check; the Next.js one only hides the pages and the link.
-- **Session**: `GET /api/auth/session` returns `user.isAdmin`, so the editor's `AccountControls` shows a "Plantillas" link (icon `PRESETS`) to `/templates` only to the admin.
-- **Pages**: both loaders return `null` for anyone but the admin, and the routes call `notFound()`, so other users and anonymous visitors get the 404 page.
+- **Entry point**: the home page (projects list) shows a "Plantillas" link (icon `PRESETS`) to `/templates` in its header, before "Nuevo proyecto", only to the admin: `loadHomePage` returns `isAdmin` (`isAdminEmail`), so the email never reaches the browser. The editor has no link to `/templates`.
+- **Pages**: the two templates loaders return `null` for anyone but the admin, and the routes call `notFound()`, so other users and anonymous visitors get the 404 page.
 
 ## Storage
 

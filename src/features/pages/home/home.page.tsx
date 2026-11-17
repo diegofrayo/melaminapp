@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
+import cn from "@diegofrayo-pkg/cn";
+
 import { Box, Icon, Link, Paragraph, Title } from "~/components/primitive";
 import type { CloudProject } from "~/features/data-client";
 
@@ -10,11 +12,13 @@ import ProjectsList from "./components/projects-list";
 
 type HomePageProps = {
 	// Required props
+	// NOTE: The admin also gets the link to the templates ("/templates")
+	isAdmin: boolean;
 	projects: CloudProject[];
 };
 
 // Projects of the signed-in user. Each one opens the editor.
-function HomePage({ projects }: HomePageProps): React.ReactElement {
+function HomePage({ isAdmin, projects }: HomePageProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("home-page");
 
@@ -52,21 +56,32 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 
 	return (
 		<main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8">
-			<header className="flex items-center justify-between gap-4">
+			<header className="flex flex-wrap items-center justify-between gap-4">
 				<Title
 					as="h1"
 					className="text-2xl"
 				>
 					{content.title}
 				</Title>
-				<Link
-					className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-neutral-900 px-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-					href="/project/new"
-					prefetch={false}
-				>
-					<Icon name="PLUS" />
-					{content.newProject}
-				</Link>
+				<Box className={homePageStyles.headerActions}>
+					{isAdmin && (
+						<Link
+							className={homePageStyles.templatesLink}
+							href="/templates"
+						>
+							<Icon name="PRESETS" />
+							{content.templates}
+						</Link>
+					)}
+					<Link
+						className={homePageStyles.newProjectLink}
+						href="/project/new"
+						prefetch={false}
+					>
+						<Icon name="PLUS" />
+						{content.newProject}
+					</Link>
+				</Box>
 			</header>
 
 			<Box className="flex flex-col gap-2">
@@ -88,5 +103,17 @@ function HomePage({ projects }: HomePageProps): React.ReactElement {
 		</main>
 	);
 }
+
+// --- STYLES ---
+
+const homePageStyles = {
+	headerActions: cn("flex shrink-0 items-center gap-2"),
+	newProjectLink: cn(
+		"inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-neutral-900 px-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+	),
+	templatesLink: cn(
+		"inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+	),
+};
 
 export default HomePage;

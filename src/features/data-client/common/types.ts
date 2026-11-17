@@ -33,8 +33,6 @@ export type CloudProjectScene = {
 export type User = {
 	id: string;
 	email: string;
-	// The only user who can manage the templates ("/templates")
-	isAdmin: boolean;
 };
 
 // Template of the "Plantillas" library, stored in Supabase (managed by the admin on "/templates")

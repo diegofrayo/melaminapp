@@ -4,14 +4,15 @@ Manual test cases for the admin pages of the templates (task `MLM-81`): `/templa
 
 Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the backend migration `20261117150000_create_melaminapp_templates.sql` applied, `MELAMINAPP_ADMIN_EMAIL` (backend) and `ADMIN_EMAIL` (melaminapp) set to the admin's email, signed in as the admin, and "Cajon basico" as the only template. "Another user" is any other signed-in account (a private window works).
 
-## TC-templates-admin-01: Link in the account controls
+## TC-templates-admin-01: Link on the home page
 - **Steps**:
-  1. As the admin, open any project.
-  2. Hover the icon left of the sign-out button.
-  3. Click it.
-  4. As another user, open any project. Then sign out.
-- **Expected**: Step 2: a tooltip "Plantillas". Step 3: `/templates` opens. Step 4: neither another user nor a signed-out visitor sees that icon.
-- **Automation notes**: `GET /api/auth/session` returns `user.isAdmin: true` only for the admin.
+  1. As the admin, open the home page (`/`).
+  2. Click "Plantillas".
+  3. As another user, open `/`.
+  4. Open any project (as the admin and as another user).
+  5. As the admin, open `/` in a 440px-wide window (devtools device mode).
+- **Expected**: Step 1: the header shows a "Plantillas" link (with the templates icon) before "Nuevo proyecto". Step 2: `/templates` opens. Step 3: there's no "Plantillas" link, only "Nuevo proyecto". Step 4: the editor's topbar has no link to `/templates` (regression: it used to be in the account controls, left of sign out). Step 5: the title stays on the first row and the two links wrap below it if they don't fit; nothing overflows sideways.
+- **Automation notes**: `loadHomePage` returns `isAdmin: true` only when the session's email is `ADMIN_EMAIL`.
 
 ## TC-templates-admin-02: Only the admin can open the pages
 - **Steps**:
@@ -68,7 +69,7 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
 - **Steps**:
   1. Open "Cajon basico" from the list.
   2. Look at the topbar and the bottom bar.
-- **Expected**: Step 1: the editor opens with the drawer's 8 pieces, the template name "Cajon basico" with "Todos los cambios guardados" under it, and a disabled "Guardar". Undo is disabled. Step 2: topbar: "Melaminapp", the name/status/"Guardar", the back arrow, undo/redo, box selection/moving/Medir, the add buttons, the keyboard button and the account controls (with the "Plantillas" link). There are **no** new/import/export/copy JSON buttons, no "Ver la escena", no folder link to the projects and no "Plantillas" (presets) button. Bottom bar: no "Notas", "Lista de cortes" or "Tableros". The properties and objects panel is on the right, as in a project.
+- **Expected**: Step 1: the editor opens with the drawer's 8 pieces, the template name "Cajon basico" with "Todos los cambios guardados" under it, and a disabled "Guardar". Undo is disabled. Step 2: topbar: "Melaminapp", the name/status/"Guardar", the back arrow, undo/redo, box selection/moving/Medir, the add buttons, the keyboard button and the account controls (sign out only). There are **no** new/import/export/copy JSON buttons, no "Ver la escena", no folder link to the projects and no "Plantillas" (presets) button. Bottom bar: no "Notas", "Lista de cortes" or "Tableros". The properties and objects panel is on the right, as in a project.
 
 ## TC-templates-admin-09: Save a template
 - **Steps**:

@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 import { useIntlayer } from "next-intlayer";
 
-import cn from "@diegofrayo-pkg/cn";
-
-import { Box, Button, Icon, InlineText, Link, Tooltip } from "~/components/primitive";
+import { Box, Button, Icon, InlineText, Tooltip } from "~/components/primitive";
 import dataClient from "~/features/data-client";
 
 import { setSessionUser, useSessionStore } from "../stores/session-store";
 import SignInModal from "./sign-in-modal";
 
-// Sign out button for a signed-in user, or the Sign in button that opens the magic link modal. The admin
-// also gets a link to the templates ("/templates"). It loads the session for the whole editor (the link to
-// the projects is `ProjectsLink`).
+// Sign out button for a signed-in user, or the Sign in button that opens the magic link modal. It
+// loads the session for the whole editor (the link to the projects is `ProjectsLink`).
 function AccountControls(): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("account-controls");
@@ -58,17 +55,6 @@ function AccountControls(): React.ReactElement {
 
 	return (
 		<Box className="flex min-w-0 items-center gap-1">
-			{user?.isAdmin === true && (
-				<Tooltip content={content.templates.value}>
-					<Link
-						aria-label={content.templates.value}
-						className={accountControlsStyles.templatesLink}
-						href="/templates"
-					>
-						<Icon name="PRESETS" />
-					</Link>
-				</Tooltip>
-			)}
 			{user !== null && (
 				<Tooltip content={content.signOut.value}>
 					<Button
@@ -100,13 +86,5 @@ function AccountControls(): React.ReactElement {
 		</Box>
 	);
 }
-
-// --- STYLES ---
-
-const accountControlsStyles = {
-	templatesLink: cn(
-		"inline-flex size-8 shrink-0 items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
-	),
-};
 
 export default AccountControls;
