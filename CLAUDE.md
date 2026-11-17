@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Melaminapp is a browser-based 3D editor for designing melamine furniture (a simpler SketchUp for personal projects). Next.js 16 + React 19, Three.js via React Three Fiber + drei, Zustand, Tailwind 4 + Base UI, Intlayer (Spanish only, no locale prefix in URLs), Supabase for auth and cloud projects. Package manager is pnpm. `docs/specs/initial-implementation.md` has the original design rationale and roadmap; known bugs and pending work are tracked as issues in Linear (team `MLM`, project "Melaminapp"; see the Agents section).
 
-The app is desktop-only and not meant to be responsive: the smallest supported viewport is 1024x768, and layout issues below it are out of scope (see "Supported viewports" in `docs/specs/editor-layout.md`). The exceptions are the viewer and the projects list, which must work on phones at 440px wide. Below 1024px the editor route shows a "not supported" message with the account controls instead of the editor.
+The app is desktop-only and not meant to be responsive: the smallest supported viewport is 1024x768, and layout issues below it are out of scope (see "Supported viewports" in `docs/specs/editor-layout.md`). The exceptions are the viewer and the projects list, which must work on phones at 440px wide. Below 1024px the editor route shows a "not supported" message with the account controls instead of the editor, and the admin's templates pages (`/templates`) show their own "not supported" message (the home page hides their link).
 
 ## Commands
 

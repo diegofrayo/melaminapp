@@ -6,6 +6,8 @@ import { useSaveShortcut } from "~/features/pages/editor/hooks/use-save-shortcut
 
 type TemplateControlsProps = {
 	// Required props
+	// NOTE: `false` while the editor is mounted but hidden (narrow window)
+	areShortcutsEnabled: boolean;
 	hasUnsavedChanges: boolean;
 	name: string;
 
@@ -18,6 +20,7 @@ type TemplateControlsProps = {
 // Name of the open template, its save status and the Save button (also Ctrl/⌘ + S). The template is
 // renamed on the templates list
 function TemplateControls({
+	areShortcutsEnabled,
 	hasUnsavedChanges,
 	name,
 	onErrorMessageChange,
@@ -40,7 +43,7 @@ function TemplateControls({
 	}
 
 	// --- EFFECTS ---
-	useSaveShortcut({ isEnabled: true, saveButtonRef });
+	useSaveShortcut({ isEnabled: areShortcutsEnabled, saveButtonRef });
 
 	return (
 		<Box className="flex min-w-0 items-center gap-2">

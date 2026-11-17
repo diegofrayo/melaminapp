@@ -5,18 +5,38 @@ import { useIntlayer } from "next-intlayer";
 
 import { Box, Button, Icon, Link, Paragraph, Title } from "~/components/primitive";
 import dataClient, { type Template } from "~/features/data-client";
+import { useIsEditorSupported } from "~/features/pages/editor/hooks/use-is-editor-supported";
 
 import TemplateNameModal from "./components/template-name-modal";
 import TemplatesList from "./components/templates-list";
+import TemplatesUnsupportedScreen from "./components/templates-unsupported-screen";
 
 type TemplatesPageProps = {
 	// Required props
 	templates: Template[];
 };
 
-// The templates of the "Plantillas" library, only for the admin: create, rename, archive and reorder them.
-// Each one opens its editor ("/templates/<id>").
-function TemplatesPage({ templates }: TemplatesPageProps): React.ReactElement {
+// The templates of the "Plantillas" library, only for the admin and only on desktop (a message on windows
+// narrower than 1024px). Nothing is rendered until the width is known, so neither of them flashes.
+function TemplatesPage({ templates }: TemplatesPageProps): React.ReactElement | null {
+	// --- HOOKS ---
+	const isDesktop = useIsEditorSupported();
+
+	if (isDesktop === null) return null;
+
+	if (!isDesktop) return <TemplatesUnsupportedScreen />;
+
+	return <TemplatesManager templates={templates} />;
+}
+
+export default TemplatesPage;
+
+// --- COMPONENTS ---
+
+// => TemplatesManager <=
+
+// Create, rename, archive and reorder the templates. Each one opens its editor ("/templates/<id>").
+function TemplatesManager({ templates }: TemplatesPageProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("templates-page");
 
@@ -131,5 +151,3 @@ function TemplatesPage({ templates }: TemplatesPageProps): React.ReactElement {
 		</main>
 	);
 }
-
-export default TemplatesPage;

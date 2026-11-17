@@ -31,6 +31,11 @@ const templatesPageContent = {
 			createError: t({ es: "No se pudo crear la plantilla. Inténtalo de nuevo." }),
 			renameError: t({ es: "No se pudo renombrar la plantilla. Inténtalo de nuevo." }),
 		},
+		unsupportedScreen: {
+			title: t({ es: "Las plantillas no están disponibles en móviles" }),
+			description: t({ es: "Ábrelas desde un computador para editarlas." }),
+			projectsLink: t({ es: "Ver mis proyectos" }),
+		},
 		archiveDialog: {
 			title: t({ es: "¿Archivar" }),
 			description: t({

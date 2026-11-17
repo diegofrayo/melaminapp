@@ -9,6 +9,15 @@ The admin edits the templates of the "Plantillas" library (`presets.md`) from th
 - **Entry point**: the home page (projects list) shows a "Plantillas" link (icon `PRESETS`) to `/templates` in its header, before "Nuevo proyecto", only to the admin: `loadHomePage` returns `isAdmin` (`isAdminEmail`), so the email never reaches the browser. The editor has no link to `/templates`.
 - **Pages**: the two templates loaders return `null` for anyone but the admin, and the routes call `notFound()`, so other users and anonymous visitors get the 404 page.
 
+## Desktop only
+
+Like the editor, the templates pages need 1024px or more (`useIsEditorSupported`, the `lg` breakpoint).
+
+- **Home link**: hidden below `lg` (`hidden lg:inline-flex`).
+- **Narrow windows**: `TemplatesPage` and `TemplateEditorPage` render nothing until the width is known, then either the page or `TemplatesUnsupportedScreen` (`components/templates-unsupported-screen.tsx`): "Las plantillas no están disponibles en móviles", a hint to open them on a computer and "Ver mis proyectos" (link to `/`).
+- **Editor on resize**: like `EditorPage`, `TemplateEditorPage` never mounts the editor on a narrow window, and once mounted only hides it (`hidden` / `contents`), so unsaved changes survive a resize. While hidden, its shortcuts are off (`EditorCanvas`'s `areShortcutsEnabled`, and `TemplateControls`' `areShortcutsEnabled` for Ctrl/⌘ + S).
+- The list page has no state worth keeping, so it simply switches between the list and the message.
+
 ## Storage
 
 Table `melaminapp.templates` (`id`, `name`, `scene jsonb`, `position`, timestamps, `archived_at`), created by the backend migration `20261117150000_create_melaminapp_templates.sql`, which also seeds "Cajon basico" (the template that used to be bundled in `editor-3d/presets/data/`). The scene is the same document the editor exports (`exportSceneFile`). RLS is on with no policies: only the backend's service role reaches the table. Details: `docs/endpoints.md` ("Templates") and `docs/database-schema.md` in the backend repo.

@@ -111,8 +111,9 @@ const homePageStyles = {
 	newProjectLink: cn(
 		"inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-neutral-900 px-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
 	),
+	// NOTE: The templates pages are desktop only (1024px and above, `lg`)
 	templatesLink: cn(
-		"inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+		"hidden h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 lg:inline-flex",
 	),
 };
 

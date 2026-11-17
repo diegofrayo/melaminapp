@@ -10,8 +10,8 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
   2. Click "Plantillas".
   3. As another user, open `/`.
   4. Open any project (as the admin and as another user).
-  5. As the admin, open `/` in a 440px-wide window (devtools device mode).
-- **Expected**: Step 1: the header shows a "Plantillas" link (with the templates icon) before "Nuevo proyecto". Step 2: `/templates` opens. Step 3: there's no "Plantillas" link, only "Nuevo proyecto". Step 4: the editor's topbar has no link to `/templates` (regression: it used to be in the account controls, left of sign out). Step 5: the title stays on the first row and the two links wrap below it if they don't fit; nothing overflows sideways.
+  5. As the admin, open `/` in a 440px-wide window (devtools device mode), then widen it to 1024px.
+- **Expected**: Step 1: the header shows a "Plantillas" link (with the templates icon) before "Nuevo proyecto". Step 2: `/templates` opens. Step 3: there's no "Plantillas" link, only "Nuevo proyecto". Step 4: the editor's topbar has no link to `/templates` (regression: it used to be in the account controls, left of sign out). Step 5: at 440px there's no "Plantillas" link, only "Nuevo proyecto" (desktop only); at 1024px it shows up again.
 - **Automation notes**: `loadHomePage` returns `isAdmin: true` only when the session's email is `ADMIN_EMAIL`.
 
 ## TC-templates-admin-02: Only the admin can open the pages
@@ -106,3 +106,15 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
 - **Steps**:
   1. Open a project.
 - **Expected**: The topbar and bottom bar are as before MLM-81: new/import/export/copy JSON, "Ver la escena" (saved project), the projects folder link, the "Plantillas" button, and "Notas", "Lista de cortes", "Tableros" in the bottom bar. Saving and autosave work as before.
+
+## TC-templates-admin-14: Desktop only (narrow windows)
+- **Preconditions**: signed in as the admin; a window 440px wide (devtools device mode) unless the step says otherwise.
+- **Steps**:
+  1. Open `/templates`.
+  2. Click "Ver mis proyectos".
+  3. Open `/templates/<id of "Cajon basico">`.
+  4. At 2048px, open the same template, change a piece without saving, then narrow the window to 440px and widen it back.
+  5. With the window at 440px (editor hidden), press Ctrl/⌘ + Z and Ctrl/⌘ + S.
+  6. As another user, at 440px, open `/templates`.
+- **Expected**: Steps 1 and 3: a centered message "Las plantillas no están disponibles en móviles", "Ábrelas desde un computador para editarlas." and a "Ver mis proyectos" button; no list, no editor and no flash of either before the message. Step 2: the projects list opens. Step 4: at 440px the message replaces the editor; back at 2048px the editor shows the change, still "Cambios sin guardar". Step 5: the editor's shortcuts are off: widening the window back shows the change still there (not undone) and "Cambios sin guardar" (not saved). Ctrl/⌘ + S may open the browser's own "save page" dialog, which is expected. Step 6: the 404 page (the admin check comes first).
+- **Automation notes**: `useIsEditorSupported` mocked to `false` renders `TemplatesUnsupportedScreen`; toggling `true` → `false` → `true` keeps `TemplateEditorWorkspace` mounted.
