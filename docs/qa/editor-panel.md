@@ -131,7 +131,7 @@ Since MLM-60, pressing an unselected object with the moving mode on selects it a
 
 ## TC-editor-panel-14: Selection count label says "objeto(s)" for every type (MLM-37)
 Regression: the subtitle under "Selección múltiple" or a group's name always said "N tableros", also for measuring tapes, guides, rails, shapes and texts, and had no singular.
-- **Preconditions**: 2048x1144 viewport, `/project/<uuid>` open; a wood sheet A, a wood sheet B, a measuring tape M and a guide G (made with the Medir tool); A and B grouped as "Mueble 1"; a second group "Mueble 2" with a single object (group two objects, then delete one of them).
+- **Preconditions**: 2048x1144 viewport, `/project/<uuid>` open; a wood sheet A, a wood sheet B, a measuring tape M and a guide G (made with the Medir tool); A and B grouped and the group renamed "Mueble 1"; a second group renamed "Mueble 2" with a single object (group two objects, then delete one of them).
 - **Steps**:
   1. Select the group "Mueble 1" in the objects list.
   2. Select "Mueble 2".

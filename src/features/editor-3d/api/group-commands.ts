@@ -4,15 +4,16 @@ import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { getObjectCategoryId } from "./category-utils";
 import { GROUP_LABEL } from "./copy-objects";
-import { createUniqueName, excludeGuideIds } from "./utils";
+import { excludeGuideIds } from "./utils";
 
 export const groupCommands = {
 	// Groups the objects into a new piece of furniture. Objects that were in another group are moved
 	// out of it, and groups left without objects are removed. The new group goes to the category shared
-	// by all the objects, or to the root when they're in different ones.
+	// by all the objects and is named after it, or goes to the root and is named "Mueble" when they're in
+	// different ones or in none. No number is added, so names can repeat.
 	// NOTE: Guides are never grouped (see `excludeGuideIds`)
 	groupObjects(ids: string[]): void {
-		const { groups, objects } = useEditorStore.getState();
+		const { categories, groups, objects } = useEditorStore.getState();
 		const objectIds = excludeGuideIds(ids);
 
 		if (objectIds.length < 2) return;
@@ -23,9 +24,10 @@ export const groupCommands = {
 				.map((object) => getObjectCategoryId({ groups, object })),
 		);
 		const [sharedCategoryId = null] = categoryIds.size === 1 ? categoryIds : [];
+		const sharedCategory = categories.find((category) => category.id === sharedCategoryId);
 		const newGroup: SceneGroup = {
 			id: crypto.randomUUID(),
-			name: createUniqueName({ label: GROUP_LABEL, usedNames: groups.map(({ name }) => name) }),
+			name: sharedCategory?.name ?? GROUP_LABEL,
 			categoryId: sharedCategoryId,
 			isExcludedFromCutlist: false,
 			action: null,

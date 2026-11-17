@@ -2,7 +2,7 @@
 
 Manual test cases for the folder tree of the "Objetos" column (mlm-22). Spec: `docs/specs/objects-list.md`.
 
-Common setup ("base scene"): a new project with four wood sheets A, B, C, D; C and D grouped (Ctrl/⌘ + G) as "Mueble 1"; one more group "Mueble 2" made of two shapes E, F.
+Common setup ("base scene"): a new project with four wood sheets A, B, C, D; C and D grouped (Ctrl/⌘ + G) and the group renamed "Mueble 1"; one more group made of two shapes E, F, renamed "Mueble 2" (new groups are all named "Mueble" since MLM-82).
 
 ## TC-objects-list-01: Old scenes load without categories
 - **Preconditions**: a scene file exported before mlm-22 (`"version": 2`, no `categories`), a local draft saved before mlm-22, and (signed in) a cloud project saved before mlm-22.
@@ -226,3 +226,16 @@ Regression: signed-out users got a new project id on every visit to `/`, so a co
   5. Back in the first project, press Ctrl/⌘ + Z.
 - **Expected**: Step 1: three "Lateral" rows (no "Lateral 2"/"Lateral 3"), the copies placed next to each other. Step 2: a second "Cajonera" group whose objects are named exactly "C" and "D" like the originals. Step 3: a second "B" and a second "Mueble 2" with "E" and "F" unchanged. Step 4: the copy in P2 is called "Lateral". Step 5: the last paste is undone in one step. Renaming a copy only changes that copy.
 - **Automation notes**: call `pasteObjects(text)` with clipboard text of named objects and groups; assert the new objects and groups have the same `name`s as the text and new ids.
+
+## TC-objects-list-22: New groups are named after their category, or "Mueble" (MLM-82)
+- **Preconditions**: 2048x1144 viewport, a new project with seven wood sheets A–G; category "Cocina" containing A, B, C and G; category "Baño" containing D; E and F at the root.
+- **Steps**:
+  1. Select A and B (Ctrl/⌘ + click in the list) and press Ctrl/⌘ + G.
+  2. Select C and G and press Ctrl/⌘ + G.
+  3. Undo. Select C and A (A is in the "Cocina" group from step 1) and press Ctrl/⌘ + G.
+  4. Undo. Select C and D (different categories) and group them with "Agrupar" in the right-click menu.
+  5. Undo. Select E and F (no category) and press Ctrl/⌘ + G.
+  6. Undo. Select C (in "Cocina") and E (root) and press Ctrl/⌘ + G.
+  7. Undo. Rename the "Cocina" category to "Cocina alta", then select C and G and press Ctrl/⌘ + G.
+- **Expected**: Step 1: a group named "Cocina" appears inside the "Cocina" category with A and B. Step 2: a second group, also named exactly "Cocina" (no number), inside "Cocina". Step 3: a group "Cocina" inside "Cocina" with C and A (A counts by its group's category); B stays alone in the first group. Step 4: a group "Mueble" at the root with C and D. Step 5: a group "Mueble" at the root (not "Mueble 1"). Step 6: a group "Mueble" at the root. Step 7: the new group is named "Cocina alta". Each grouping is undone in one step.
+- **Automation notes**: call `editorCommands.groupObjects(ids)` and assert the new group's `name` equals the shared category's `name` (or "Mueble") and its `categoryId` is that category's id (or `null`).
