@@ -2,7 +2,7 @@
 
 Manual test cases for the actions of wood sheets and groups (task `MLM-79`): "Abrir puerta" and "Abrir cajón" are configured in the "Acción" section of the editor panel and run in the viewer when their marker is clicked. Code: `src/features/editor-3d/actions/`, `src/features/editor-3d/scene/viewer-*.tsx`, `src/features/editor-panel/components/scene-action-*.tsx`. Spec: `docs/specs/object-actions.md`.
 
-Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed in, a cloud project P open in the editor, with a lone wood sheet S (not rotated, standing up as added), and a group D (a drawer: the "Cajon basico" template inserted from "Plantillas", which has two telescopic rails). After changing something in the editor, save P to the cloud before opening the viewer (eye button in the toolbar). The cases marked "Phone" use a phone or a device emulation 440px wide.
+Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed in, a cloud project P open in the editor, with a lone wood sheet S (not rotated, standing up as added), and a group D (a drawer: the "Cajon basico" template inserted from "Plantillas", which has two telescopic rails). The viewer shows the local draft in the browser you edit in (`TC-scene-viewer-22`), so the changes made in the editor show in the viewer (eye button in the toolbar) without saving to the cloud, live, with no reload (`TC-scene-viewer-26`). The cases marked "Phone" use a phone or a device emulation 440px wide.
 
 ## TC-object-actions-01: The "Acción" section of a wood sheet
 
@@ -53,8 +53,8 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
   1. Give D "Abrir cajón".
   2. Delete both telescopic rails of D.
   3. Select D.
-  4. Save and open the viewer.
-  5. Undo the deletions in the editor (or add a rail back to D), save and reload the viewer.
+  4. Open the viewer.
+  5. Undo the deletions in the editor (or add a rail back to D) and reload the viewer.
 - **Expected**: 3: the section still shows "Abrir cajón", with a yellow warning that the group has no telescopic rails. 4: D has no marker. 5: the warning is gone and D has its marker again.
 
 ## TC-object-actions-07: Saving, export and copies
@@ -70,7 +70,7 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
 ## TC-object-actions-08: Markers in the viewer
 
 - **Steps**:
-  1. Give S "Abrir puerta" and D "Abrir cajón", save, and open the viewer.
+  1. Give S "Abrir puerta" and D "Abrir cajón" and open the viewer.
   2. Orbit the camera around.
 - **Expected**: 1: S shows a small blue circle at the center of its front face, D one at the center of the face it slides out of. Other objects and groups have none. 2: the circles keep the same size on screen and stay visible from any angle.
 
@@ -85,7 +85,7 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
 ## TC-object-actions-10: A rotated door
 
 - **Steps**:
-  1. Rotate S 180° around Y in the editor, with "Abrir puerta" / "Desde la izquierda"; save and open the viewer.
+  1. Rotate S 180° around Y in the editor, with "Abrir puerta" / "Desde la izquierda", and open the viewer.
   2. Click its marker.
 - **Expected**: 2: it opens toward the back of the scene (its own front now faces away), with the hinge on the world right: the direction follows the sheet's own frame.
 
@@ -94,7 +94,7 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
 - **Steps**:
   1. With D as "Abrir cajón", open the viewer and click its marker.
   2. Click the marker again.
-  3. In the editor, rotate D 90° around Y, save, and repeat 1.
+  3. In the editor, rotate D 90° around Y, reload the viewer and repeat 1.
 - **Expected**: 1: the whole group (rails included) slides toward the front by the rails' width (450 mm in "Cajon basico"), animated. 2: it slides back. 3: it slides along its rails, which now run along X, toward the side of the initial camera.
 
 ## TC-object-actions-12: A group door
@@ -124,8 +124,8 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
 ## TC-object-actions-15: Hidden objects
 
 - **Steps**:
-  1. Hide S in the editor, keep its door action, save and open the viewer.
-  2. Hide every object of D, save and reload the viewer.
+  1. Hide S in the editor, keep its door action, and open the viewer.
+  2. Hide every object of D and reload the viewer.
 - **Expected**: 1: neither S nor its marker shows. 2: neither D nor its marker shows.
 
 ## TC-object-actions-16: Reload resets the state

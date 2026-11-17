@@ -2,6 +2,7 @@ import type { ISceneDraftsRepository, SaveSceneDraftParams, SceneDraft } from ".
 import deleteSceneDraft from "./endpoints/delete";
 import findByProjectId from "./endpoints/find-by-project-id";
 import saveSceneDraft from "./endpoints/save";
+import subscribe from "./endpoints/subscribe";
 
 class SceneDraftsRepository implements ISceneDraftsRepository {
 	findByProjectId(projectId: string | null): Promise<SceneDraft | null> {
@@ -14,6 +15,10 @@ class SceneDraftsRepository implements ISceneDraftsRepository {
 
 	delete(projectId: string | null): Promise<void> {
 		return deleteSceneDraft(projectId);
+	}
+
+	subscribe(projectId: string, onChange: (draft: SceneDraft | null) => void): () => void {
+		return subscribe(projectId, onChange);
 	}
 }
 

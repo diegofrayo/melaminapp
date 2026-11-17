@@ -75,6 +75,9 @@ export interface ISceneDraftsRepository {
 	findByProjectId: (projectId: string | null) => Promise<SceneDraft | null>;
 	save: (projectId: string | null, params: SaveSceneDraftParams) => Promise<SceneDraft>;
 	delete: (projectId: string | null) => Promise<void>;
+	// Calls `onChange` with the draft of the project (`null` when it's deleted) every time another tab of
+	// this browser saves or deletes it. Returns the function that stops listening.
+	subscribe: (projectId: string, onChange: (draft: SceneDraft | null) => void) => () => void;
 }
 
 // Projects of the signed-in user, stored in Supabase

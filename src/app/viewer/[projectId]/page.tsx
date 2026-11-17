@@ -24,5 +24,10 @@ export default async function ViewerRoute({ params }: ViewerRouteProps): Promise
 
 	if (project === null) notFound();
 
-	return <ViewerPage project={project} />;
+	return (
+		<ViewerPage
+			project={project}
+			projectId={projectId}
+		/>
+	);
 }
