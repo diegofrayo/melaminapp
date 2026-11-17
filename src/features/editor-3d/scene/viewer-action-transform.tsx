@@ -11,6 +11,7 @@ import { Button } from "~/components/primitive";
 import type { ActionMotion, ActionMotionKind } from "../actions/scene-action-motion";
 import type { Vector3 } from "../core/types";
 import { vectorToRadians, vectorToSceneUnits } from "../core/units";
+import { useViewerMarkersContainer } from "./viewer-markers-container";
 
 // NOTE: Seconds to open or close completely
 const ANIMATION_DURATION_S = 0.6;
@@ -98,13 +99,17 @@ type ViewerActionMarkerProps = {
 // The point that runs the action: a small circle with a fixed size on screen, always visible
 // NOTE: `Html` renders it in its own React root inside the canvas container, where R3F and the camera
 //       controls listen too, so its pointer events stop here: a click on it neither selects nor clears
-//       the selection, and a press on it doesn't orbit the camera
+//       the selection, and a press on it doesn't orbit the camera. That root lives in the container
+//       `ViewerCanvas` provides (see `viewer-markers-container.ts`)
 function ViewerActionMarker({
 	isOpen,
 	label,
 	position,
 	onClick,
 }: ViewerActionMarkerProps): React.ReactElement {
+	// --- HOOKS ---
+	const container = useViewerMarkersContainer();
+
 	// --- STYLES ---
 	const styles = viewerActionMarkerStyles({ isOpen });
 
@@ -121,6 +126,7 @@ function ViewerActionMarker({
 	return (
 		<Html
 			center
+			portal={container}
 			position={position}
 			zIndexRange={[10, 0]}
 		>

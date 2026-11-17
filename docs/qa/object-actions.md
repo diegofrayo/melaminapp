@@ -142,3 +142,22 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, signed 
   2. Tap S's marker, then D's marker; tap them again.
   3. Drag with one finger starting on a marker.
 - **Expected**: 2: they open and close like with a mouse. 3: the camera doesn't rotate.
+
+## TC-object-actions-18: Regression: every marker shows on load (`MLM-80`)
+
+- **Preconditions**: a cloud project with several lone wood sheets with "Abrir puerta" and several groups with "Abrir cajón" (e.g. project `2bf618cb-ee56-48ee-9b9e-2b9e43dc094b`, with 10 doors and 10 drawers), and the browser devtools console open.
+- **Steps**:
+  1. Open the viewer of the project, orbit the camera so every door and drawer is visible, and count the markers.
+  2. In the devtools Elements panel, search for `aria-label="Abrir puerta"`, then for `aria-label="Abrir cajón"`.
+  3. Read the console.
+  4. Reload the page five times, repeating steps 1–3; then do it once more in a private window (the cloud scene).
+  5. Add "Abrir puerta" to a wood sheet that's first in the objects list, in the editor open in another tab.
+- **Expected**: 1: every door and drawer shows its blue marker, on its center. 2: one result per door and one per drawer. 3: no "Attempted to synchronously unmount a root while React was already rendering" message. 4: the same after every reload and in the private window. 5: the viewer shows its marker live.
+
+## TC-object-actions-19: Regression: markers stay on their object (`MLM-80`)
+
+- **Steps**:
+  1. Open the viewer of P, and click S's marker, then D's marker.
+  2. Orbit, zoom and pan the camera while they're open; then click both markers again.
+  3. Select S (click it, not its marker) so the properties container shows, and look at the zoom buttons.
+- **Expected**: 1: they open, and each marker moves with its door or drawer. 2: the markers keep their fixed size on screen and stay on their object; the clicks close them, and pressing on a marker never orbits the camera. 3: the markers still sit above the 3D view, and clicking one doesn't hide the properties.

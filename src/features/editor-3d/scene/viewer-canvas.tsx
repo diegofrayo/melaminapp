@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 
 import { Box } from "~/components/primitive";
@@ -8,6 +9,7 @@ import { editorCommands, useSceneGroups, useSceneObjects, useSelectedObjectIds }
 import SceneEnvironment from "./scene-environment";
 import { CAMERA_SETTINGS } from "./scene-environment.constants";
 import ViewerActionGroup from "./viewer-action-group";
+import { ViewerMarkersContainerContext } from "./viewer-markers-container";
 import ViewerObject from "./viewer-object";
 import ViewerObjectDetails from "./viewer-object-details";
 import ZoomButtons from "./zoom-buttons";
@@ -22,6 +24,10 @@ function ViewerCanvas(): React.ReactElement {
 	const objects = useSceneObjects();
 	const groups = useSceneGroups();
 	const selectedObjectIds = useSelectedObjectIds();
+
+	// --- STATES & REFS ---
+	// NOTE: Where the action markers are rendered: the same box as the canvas, so their positions match it
+	const markersContainerRef = useRef<HTMLDivElement>(null);
 
 	// --- COMPUTED STATES ---
 	const selectedObject = objects.find((object) => selectedObjectIds.includes(object.id));
@@ -42,28 +48,33 @@ function ViewerCanvas(): React.ReactElement {
 	}
 
 	return (
-		<Box className="relative size-full overflow-hidden">
+		<Box
+			ref={markersContainerRef}
+			className="relative size-full overflow-hidden"
+		>
 			<Canvas
 				camera={CAMERA_SETTINGS}
 				shadows
 				onPointerMissed={handlePointerMissed}
 			>
-				<SceneEnvironment />
-				{looseObjects.map((object) => (
-					<ViewerObject
-						key={object.id}
-						isSelected={selectedObjectIds.includes(object.id)}
-						object={object}
-					/>
-				))}
-				{actionGroups.map((group) => (
-					<ViewerActionGroup
-						key={group.id}
-						group={group}
-						objects={objects.filter((object) => object.groupId === group.id)}
-						selectedObjectIds={selectedObjectIds}
-					/>
-				))}
+				<ViewerMarkersContainerContext value={markersContainerRef}>
+					<SceneEnvironment />
+					{looseObjects.map((object) => (
+						<ViewerObject
+							key={object.id}
+							isSelected={selectedObjectIds.includes(object.id)}
+							object={object}
+						/>
+					))}
+					{actionGroups.map((group) => (
+						<ViewerActionGroup
+							key={group.id}
+							group={group}
+							objects={objects.filter((object) => object.groupId === group.id)}
+							selectedObjectIds={selectedObjectIds}
+						/>
+					))}
+				</ViewerMarkersContainerContext>
 			</Canvas>
 			{selectedObject !== undefined && <ViewerObjectDetails object={selectedObject} />}
 			<ZoomButtons />

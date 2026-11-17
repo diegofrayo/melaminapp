@@ -17,7 +17,7 @@ Each object or group has at most one action. Types: `editor-3d/actions/scene-act
 - Data: `WoodSheetProps.action` (an `OpenDoorAction` or `null`) and `SceneGroup.action` (any `SceneAction` or `null`).
 - Commands: wood sheets change it through `updateObjectProps(id, { action })`, groups through `setGroupAction(groupId, action)` (`api/group-commands.ts`). Both call `recordChange()`, so each change is an undo step.
 - Panel: `editor-panel/components/scene-action-section.tsx` ("Acción" section, shown for a single wood sheet in `object-inspector.tsx` and for a group in `objects-inspector.tsx`) and `scene-action-mark.tsx` (the icon on the rows of the objects list).
-- Viewer: `editor-3d/scene/viewer-object.tsx` (a sheet door), `viewer-action-group.tsx` (a group with an action) and `viewer-action-transform.tsx` (the animation and the marker).
+- Viewer: `editor-3d/scene/viewer-object.tsx` (a sheet door), `viewer-action-group.tsx` (a group with an action) and `viewer-action-transform.tsx` (the animation and the marker), plus `viewer-markers-container.ts` (the DOM element the markers render in).
 
 ## Where it opens to
 
@@ -33,6 +33,7 @@ Each object or group has at most one action. Types: `editor-3d/actions/scene-act
 - **Inactive drawers**: a group with "Abrir cajón" whose rails were all deleted keeps the action. The panel shows a warning and the viewer shows no marker until a rail is added back. Hidden rails still count.
 - **Nesting**: the objects of a group with an action are rendered inside its transform, so a sheet door inside a drawer moves with the drawer and still opens on its own.
 - **Markers**: drei `Html` circles with a fixed screen size, always on top. Their pointer events stop at the marker, so clicking one doesn't select, clear the selection or orbit the camera. Hidden objects and groups whose objects are all hidden get no marker.
+- **Markers share one container** (`MLM-80`): `ViewerCanvas` passes its wrapper box to every marker's `Html` as `portal`, through `ViewerMarkersContainerContext` (`scene/viewer-markers-container.ts`). Without it, `Html` renders in the element R3F connects its events to, which changes right after the first markers mount; `Html` then remounts its React root while React is rendering ("Attempted to synchronously unmount a root…" in the console), and that race could leave a marker empty. A new `Html` in the viewer should use the same container.
 - **Saved and copied like any prop**: the scene file, drafts, cloud projects, copy/paste, duplicate and presets keep the action. Files without it load with `null`, so no new scene file version (`scene-file.md`).
 
 ## Extending it
