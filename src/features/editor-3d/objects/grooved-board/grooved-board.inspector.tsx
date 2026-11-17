@@ -6,7 +6,7 @@ import { formatCentimeters } from "../../core/units";
 import type { ObjectInspectorProps } from "../object-definition.types";
 import { MIN_SHEET_DIMENSION_MM } from "../wood-sheet/wood-sheet.constants";
 import WoodSheetFinishPicker from "../wood-sheet/wood-sheet.finish-picker";
-import WoodSheetNotesField from "../wood-sheet/wood-sheet.notes-field";
+import WoodSheetTextAreaField from "../wood-sheet/wood-sheet.text-area-field";
 import type { GroovedBoardObject } from "./grooved-board.types";
 
 // Like a wood sheet's inspector, with the thickness read-only and no grain direction or edges
@@ -18,7 +18,7 @@ function GroovedBoardInspector({
 	const content = useIntlayer("wood-sheet");
 
 	// --- COMPUTED STATES ---
-	const { color, height, isExcludedFromCutlist, notes, thickness, width } = object.props;
+	const { color, height, isExcludedFromCutlist, notes, services, thickness, width } = object.props;
 
 	// --- HANDLERS ---
 	function handleWidthChange(value: number): void {
@@ -35,6 +35,10 @@ function GroovedBoardInspector({
 
 	function handleNotesChange(value: string): void {
 		onPropsChange({ notes: value });
+	}
+
+	function handleServicesChange(value: string): void {
+		onPropsChange({ services: value });
 	}
 
 	function handleIncludeInCutlistChange(checked: boolean): void {
@@ -73,9 +77,17 @@ function GroovedBoardInspector({
 				selectedColor={color}
 				onColorChange={handleColorChange}
 			/>
-			<WoodSheetNotesField
+			<WoodSheetTextAreaField
+				label={content.notes.value}
+				placeholder={content.notesPlaceholder.value}
 				value={notes}
 				onValueChange={handleNotesChange}
+			/>
+			<WoodSheetTextAreaField
+				label={content.services.value}
+				placeholder={content.servicesPlaceholder.value}
+				value={services}
+				onValueChange={handleServicesChange}
 			/>
 			<Checkbox
 				checked={!isExcludedFromCutlist}

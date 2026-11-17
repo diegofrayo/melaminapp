@@ -16,7 +16,8 @@ type JoinCutlistStripsParams = {
 // (`joinNarrowPieces` on each type, color and thickness, with that type's board size and kerf), so the
 // cutlist lists the same pieces the boards are cut into. A block row is listed where its first listed
 // strip was, with Cantidad 1, the block's size as Base × Altura (strips plus the kerf between them), no
-// textured edges, and a description that lists every strip with its own size. Regular pieces, lone strips
+// textured edges, a description that lists every strip with its own size, and the strips' non-empty
+// services joined with " | ". Regular pieces, lone strips
 // and strips too big for the board stay as they are.
 export function joinCutlistStrips({
 	rows,
@@ -74,10 +75,15 @@ function toCutlistRow({ piece, stripsLabel }: ToCutlistRowParams): CutlistRow {
 	const stripsDescription = piece.strips
 		.map(({ row }) => `${row.description} (${formatSize(row)})`)
 		.join(" | ");
+	const stripsServices = piece.strips
+		.map(({ row }) => row.services)
+		.filter((services) => services !== "")
+		.join(" | ");
 
 	return {
 		...piece.row,
 		description: `${stripsLabel.toUpperCase()}: ${stripsDescription}`,
+		services: stripsServices,
 		quantity: 1,
 		width: isGrainAlongBase ? piece.width : piece.height,
 		height: isGrainAlongBase ? piece.height : piece.width,

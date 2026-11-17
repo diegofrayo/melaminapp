@@ -6,6 +6,8 @@ import type { SheetLikeProps } from "../wood-sheet/wood-sheet.types";
 export type GroovedBoardProps = SheetLikeProps & {
 	// Free text about the piece (plain text)
 	notes: string;
+	// Services the piece needs (plain text), its own cutlist column
+	services: string;
 
 	// Left out of the cutlist (its group can also leave it out, see `SceneGroup`)
 	isExcludedFromCutlist: boolean;

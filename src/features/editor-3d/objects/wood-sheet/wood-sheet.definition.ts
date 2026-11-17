@@ -45,6 +45,7 @@ function createWoodSheetProps(): WoodSheetProps {
 			top: createEdgeFinish(),
 		},
 		notes: "",
+		services: "",
 		isExcludedFromCutlist: false,
 	};
 }

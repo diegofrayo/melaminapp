@@ -9,7 +9,7 @@ import { GrainDirectionSelect } from "./wood-sheet.texture-fields";
 import type { GrainDirection, WoodSheetObject } from "./wood-sheet.types";
 
 // NOTE: Only the face grain direction and whether they're in the cutlist can be changed on several
-//       sheets at once; edges and notes are per sheet
+//       sheets at once; edges, notes and services are per sheet
 function TexturedWoodSheetMultipleInspector({
 	canEditSize,
 	objects,

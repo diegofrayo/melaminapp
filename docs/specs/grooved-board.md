@@ -6,11 +6,11 @@
 
 All under `src/features/editor-3d/objects/grooved-board/`:
 
-- `grooved-board.types.ts`: `GroovedBoardProps` = `SheetLikeProps` (`color`, `width`, `height`, `thickness`) + `notes` + `isExcludedFromCutlist`; `GroovedBoardObject`.
+- `grooved-board.types.ts`: `GroovedBoardProps` = `SheetLikeProps` (`color`, `width`, `height`, `thickness`) + `notes` + `services` (`MLM-78`) + `isExcludedFromCutlist`; `GroovedBoardObject`.
 - `grooved-board.constants.ts`: `GROOVED_BOARD_THICKNESS_MM` (3).
-- `grooved-board.definition.ts`: the `ObjectDefinition`. Defaults: 600 × 400 × 3 mm, white (`MELAMINE_FINISHES[0]`), no notes, included in the cutlist. Icon `GROOVED_BOARD` (lucide `Columns4Icon`, in `src/components/primitive/icon/icon-catalog/library-icons.ts`). `Component` is the plain sheet box (`wood-sheet/wood-sheet.tsx`, shared with rails and shapes), so it's a flat color.
-- `grooved-board.parse-props.ts`: `parseGroovedBoardProps`, `parseSheetLikeProps` plus `notes` and `isExcludedFromCutlist`, with `thickness` always overwritten with `GROOVED_BOARD_THICKNESS_MM`.
-- `grooved-board.inspector.tsx`: Ancho, Alto, Espesor (a read-only `NumberInput`, see below), Acabado (`WoodSheetFinishPicker`, the same 10 melamine finishes), Notas (`WoodSheetNotesField`) and "Incluir en la lista de cortes". Labels come from the `wood-sheet` dictionary.
+- `grooved-board.definition.ts`: the `ObjectDefinition`. Defaults: 600 × 400 × 3 mm, white (`MELAMINE_FINISHES[0]`), no notes or services, included in the cutlist. Icon `GROOVED_BOARD` (lucide `Columns4Icon`, in `src/components/primitive/icon/icon-catalog/library-icons.ts`). `Component` is the plain sheet box (`wood-sheet/wood-sheet.tsx`, shared with rails and shapes), so it's a flat color.
+- `grooved-board.parse-props.ts`: `parseGroovedBoardProps`, `parseSheetLikeProps` plus `notes`, `services` and `isExcludedFromCutlist`, with `thickness` always overwritten with `GROOVED_BOARD_THICKNESS_MM`.
+- `grooved-board.inspector.tsx`: Ancho, Alto, Espesor (a read-only `NumberInput`, see below), Acabado (`WoodSheetFinishPicker`, the same 10 melamine finishes), Notas and Servicios (`WoodSheetTextAreaField`) and "Incluir en la lista de cortes". Labels come from the `wood-sheet` dictionary.
 - `grooved-board.multiple-inspector.tsx`: Ancho, Alto and the read-only Espesor only on a multiple selection (not a group) whose boards all have the same size (`MLM-77`, see "Side panel" in `editor-layout.md`), then Acabado (empty when the boards differ) and "Incluir en la lista de cortes" (indeterminate when they differ; clicking it includes all).
 - `grooved-board.content.ts` (key `grooved-board`): the label "Tablero ranurado".
 - `src/features/editor-3d/objects/cutlist-objects.ts`: `CutlistObject` (`WoodSheetObject | GroovedBoardObject`), `CutlistObjectType` and `isCutlistObject`, exported from `~/features/editor-3d`. Everything that asks "is this a piece to cut?" uses it: the cutlist rows, the group inspector's "Lista de cortes" section and the objects list's "left out of the cutlist" mark.
@@ -32,4 +32,4 @@ The thickness is 3 mm everywhere, and nothing can change it:
 
 ## Extending
 
-Another piece-to-cut type needs: its type in `CutlistObject`/`isCutlistObject`, `notes` and `isExcludedFromCutlist` props, and a case in `getTexturedEdges`/`getGrainDirection` (`cutlist.ts`) when it has no edges or grain.
+Another piece-to-cut type needs: its type in `CutlistObject`/`isCutlistObject`, `notes`, `services` and `isExcludedFromCutlist` props, and a case in `getTexturedEdges`/`getGrainDirection` (`cutlist.ts`) when it has no edges or grain.

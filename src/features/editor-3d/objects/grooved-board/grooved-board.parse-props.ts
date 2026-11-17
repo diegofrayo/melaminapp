@@ -17,6 +17,7 @@ export function parseGroovedBoardProps({
 		...parseSheetLikeProps({ defaults, props }),
 		thickness: GROOVED_BOARD_THICKNESS_MM,
 		notes: parseStringProp({ fallback: defaults.notes, value: props["notes"] }),
+		services: parseStringProp({ fallback: defaults.services, value: props["services"] }),
 		isExcludedFromCutlist: parseBooleanProp({
 			fallback: defaults.isExcludedFromCutlist,
 			value: props["isExcludedFromCutlist"],

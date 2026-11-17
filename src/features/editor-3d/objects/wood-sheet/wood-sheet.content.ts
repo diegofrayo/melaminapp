@@ -36,6 +36,8 @@ const woodSheetContent = {
 		notes: t({ es: "Notas" }),
 		includeInCutlist: t({ es: "Incluir en la lista de cortes" }),
 		notesPlaceholder: t({ es: "Notas para el corte de esta pieza…" }),
+		services: t({ es: "Servicios" }),
+		servicesPlaceholder: t({ es: "Servicios que necesita esta pieza…" }),
 		edgeGrainDirections: {
 			lengthwise: t({ es: "A lo largo" }),
 			crosswise: t({ es: "A lo ancho" }),

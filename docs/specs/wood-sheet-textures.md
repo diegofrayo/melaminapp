@@ -25,6 +25,7 @@ edges: Record<"top" | "bottom" | "left" | "right", {
 	grainDirection: "lengthwise" | "crosswise"; // default "lengthwise"
 }>;
 notes: string;                                // default "" (plain text)
+services: string;                             // default "" (plain text, MLM-78)
 isExcludedFromCutlist: boolean;               // default false (see docs/specs/cutlist.md)
 ```
 
@@ -54,14 +55,14 @@ Edge names ("Superior", "Inferior", "Izquierdo", "Derecho") refer to the unrotat
 
 ## Inspectors and history
 
-- Single sheet: the shared fields, then "Dirección de la veta", the "Cantos" section (per edge: a "Con textura" toggle button with `aria-pressed`, and the edge's direction select only while textured) and "Notas" (`wood-sheet.notes-field.tsx`, a native resizable `<textarea>` since there's no textarea primitive; each keystroke calls `onPropsChange({ notes })`, and consecutive keystrokes coalesce into one undo step). Last comes the "Incluir en la lista de cortes" checkbox. The checkbox, the name, the finish, the notes and the "Con textura" edges feed the cutlist (`docs/specs/cutlist.md`), where a textured edge shows as "Sí" in its canto column.
-- Several wood sheets (the wood sheets' block of the multiple selection or group inspector): the shared fields (Ancho and Alto only when the sheets have the same size and it's not a group, `MLM-77`; Espesor and Acabado always) plus the face direction select, empty when the sheets differ. No per-edge controls and no notes. It also has the "Incluir en la lista de cortes" checkbox, indeterminate when the sheets differ.
+- Single sheet: the shared fields, then "Dirección de la veta", the "Cantos" section (per edge: a "Con textura" toggle button with `aria-pressed`, and the edge's direction select only while textured) "Notas" and "Servicios" (`MLM-78`), both `WoodSheetTextAreaField` (`wood-sheet.text-area-field.tsx`, a native resizable `<textarea>` with its label and placeholder as props, since there's no textarea primitive; each keystroke calls `onPropsChange({ notes })` / `onPropsChange({ services })`, and consecutive keystrokes coalesce into one undo step). Last comes the "Incluir en la lista de cortes" checkbox. The checkbox, the name, the finish, the notes, the services and the "Con textura" edges feed the cutlist (`docs/specs/cutlist.md`), where a textured edge shows as "Sí" in its canto column.
+- Several wood sheets (the wood sheets' block of the multiple selection or group inspector): the shared fields (Ancho and Alto only when the sheets have the same size and it's not a group, `MLM-77`; Espesor and Acabado always) plus the face direction select, empty when the sheets differ. No per-edge controls, no notes and no services. It also has the "Incluir en la lista de cortes" checkbox, indeterminate when the sheets differ.
 - Edits go through `onPropsChange` → `editorCommands.updateObjectProps` / `updateObjectsProps`, which call `recordChange()`: one undo step per change (rapid changes to the same prop within the coalesce window merge into one, like any other prop edit).
 - Rails and shapes keep the shared inspectors and the plain component.
 
 ## Compatibility
 
-`parseWoodSheetProps` (`wood-sheet.parse-props.ts`, the sheet's `parseProps`; see `docs/specs/scene-file.md`) gives each missing or invalid prop its `createProps()` default, edge by edge, so scene files, drafts and cloud projects saved before textures (or notes, `MLM-52`) existed load with vertical grain, plain edges and empty notes, and a malformed `edges` (e.g. `{}`) or `grainDirection` doesn't break the sheet. No `SCENE_FILE_VERSION` bump.
+`parseWoodSheetProps` (`wood-sheet.parse-props.ts`, the sheet's `parseProps`; see `docs/specs/scene-file.md`) gives each missing or invalid prop its `createProps()` default, edge by edge, so scene files, drafts and cloud projects saved before textures (or notes, `MLM-52`) existed load with vertical grain, plain edges and empty notes and services, and a malformed `edges` (e.g. `{}`) or `grainDirection` doesn't break the sheet. No `SCENE_FILE_VERSION` bump.
 
 ## Texture asset
 
