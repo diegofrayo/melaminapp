@@ -8,7 +8,7 @@ The cutlist (`MLM-52`) lists the scene's visible wood sheets and grooved boards 
 - `components/cutlist-content.tsx`: `CutlistContent`, the modal body. It reads the scene with `useSceneObjects`/`useSceneGroups`/`useSceneCategories`, builds the rows and the text table, and renders the table (or "No hay tableros visibles en la escena."), a footer with the "Unir piezas angostas" and "Agrupar piezas iguales" checkboxes, "Piezas: N · Medidas en milímetros.", the "Plantilla" select, "Copiar", "Descargar CSV" and "Cerrar". It's only mounted while the modal is open (Base UI unmounts the closed dialog), so the bottom toolbar doesn't re-render on every scene change.
 - `components/cutlist-table.tsx`: `CutlistTable`, a native `<table>` (no table primitive) in a box that scrolls on both axes, with a sticky header row. Its `excluded` prop (heading, row ids and cells) adds the excluded pieces at the end (see "Excluded pieces in the modal"). Columns come from `table.columns` (keys are the column ids); numeric ones (Cantidad, Base, Altura) are right-aligned with tabular numbers; Descripción and Servicios wrap; the other columns don't wrap.
 - `components/cutlist-template-select.tsx`: `CutlistTemplateSelect`, the "Plantilla" label and `Select` (options from `CUTLIST_TEMPLATES`, names from `cutlist.content.ts`).
-- `components/cutlist.content.ts` (key `cutlist`): every label, including the column headers of the modal and of each template, "Sí"/"No", "Vertical"/"Horizontal", "EL COLOR", the template names and the CSV file name suffix.
+- `components/cutlist.content.ts` (key `cutlist`): every label, including the column headers of the modal and of each template, "Sí"/"No", "Vertical"/"Horizontal", the template names and the CSV file name suffix.
 - `hooks/use-cutlist-table-labels.ts`: `useCutlistTableLabels()`, the `CutlistTableLabels` read from `cutlist.content.ts`.
 - `utils/cutlist.ts`: pure functions:
   - `getCutlistRows({ categories, groups, objects })` → `CutlistRow[]`, one per included piece (`quantity: 1`).
@@ -43,7 +43,7 @@ Since `MLM-78` the copied TSV and the downloaded CSV take the format of the temp
   - **Cantidad**.
   - **Descripción**: the same as the modal and legacy.
   - **Veta**: "Vertical" or "Horizontal" (`grainDirections` in `cutlist.content.ts`), the row's grain direction as the piece is placed (it swaps with the sizes, see "Orientation"). Grooved boards are always "Vertical".
-  - **Canto Superior**, **Canto Inferior**, **Canto Izquierdo** and **Canto Derecho**: the A1 (top), A2 (bottom), B1 (left) and B2 (right) edges. A textured edge holds `optimizerEdgeValue` ("EL COLOR", a placeholder value for now); an untextured one is empty. Joined strips blocks have no textured edges.
+  - **Canto Superior**, **Canto Inferior**, **Canto Izquierdo** and **Canto Derecho**: the A1 (top), A2 (bottom), B1 (left) and B2 (right) edges. A textured edge holds the piece's finish name (`getFinishName(row.color)`, the same value as the legacy Color column, e.g. "Blanco"; until `MLM-78` testing it was the placeholder "EL COLOR"); an untextured one is empty. Joined strips blocks have no textured edges.
   - **Servicios**: the row's services.
   - There's no Color column: pieces of every finish go in one file, and the finish is in the Descripción.
 

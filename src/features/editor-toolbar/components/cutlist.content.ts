@@ -46,8 +46,6 @@ const cutlistContent = {
 			vertical: t({ es: "Vertical" }),
 			horizontal: t({ es: "Horizontal" }),
 		},
-		// NOTE: Placeholder value for now
-		optimizerEdgeValue: t({ es: "EL COLOR" }),
 		template: t({ es: "Plantilla" }),
 		templates: {
 			"madecentro-optimizador": t({ es: "Madecentro optimizador" }),

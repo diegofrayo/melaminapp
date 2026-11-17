@@ -46,7 +46,6 @@ export function useCutlistTableLabels(): CutlistTableLabels {
 			horizontal: content.grainDirections.horizontal.value,
 			vertical: content.grainDirections.vertical.value,
 		},
-		optimizerEdgeValue: content.optimizerEdgeValue.value,
 		no: content.no.value,
 		yes: content.yes.value,
 	};

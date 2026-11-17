@@ -39,8 +39,6 @@ export type CutlistTableLabels = {
 		services: string;
 	};
 	grainDirections: Record<GrainDirection, string>;
-	// Value of a textured edge in the "Madecentro optimizador" template
-	optimizerEdgeValue: string;
 	no: string;
 	yes: string;
 };
@@ -148,10 +146,10 @@ function getLegacyColumns({ isModal, labels }: GetLegacyColumnsParams): CutlistC
 }
 
 // Columns of the "Madecentro optimizador" template. Veta is the grain direction as the piece is placed
-// (so along Alto when it's vertical), and each edge column holds `optimizerEdgeValue` for a textured edge
-// and is empty otherwise.
+// (so along Alto when it's vertical), and each edge column holds the finish name (as in the Color column of
+// the legacy template, e.g. "Blanco") for a textured edge and is empty otherwise.
 function getOptimizerColumns(labels: CutlistTableLabels): CutlistColumnDefinition[] {
-	const { grainDirections, optimizerColumns: columns, optimizerEdgeValue } = labels;
+	const { grainDirections, optimizerColumns: columns } = labels;
 
 	return [
 		getWidthColumn(columns.width),
@@ -168,7 +166,7 @@ function getOptimizerColumns(labels: CutlistTableLabels): CutlistColumnDefinitio
 			id: `edge-${edge}`,
 			label: columns.edges[edge],
 			isNumeric: false,
-			getValue: (row: CutlistRow): string => (row.edges[edge] ? optimizerEdgeValue : ""),
+			getValue: (row: CutlistRow): string => (row.edges[edge] ? getFinishName(row.color) : ""),
 		})),
 		getServicesColumn(columns.services),
 	];

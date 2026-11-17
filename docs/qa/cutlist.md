@@ -331,14 +331,14 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Lista de cortes", click "Copiar" and paste into a spreadsheet.
   2. Click "Descargar CSV" and import the file into Google Sheets.
-- **Expected**: Step 1: two rows (header + the piece) over ten columns A–J: Ancho (mm), Alto (mm), Cantidad, Descripción, Veta, Canto Superior, Canto Inferior, Canto Izquierdo, Canto Derecho, Servicios. The row reads 600, 400, 1, "MUEBLE ALTO - BLANCO - LATERAL - CANTO DELGADO - L1 A1" (the same description as the modal), "Vertical", "EL COLOR", (empty), "EL COLOR", (empty), "Perforación bisagra". No Color, Mueble or Rotar column. Step 2: the file is named as in TC-cutlist-09, with the same ten columns and values; accents read correctly.
+- **Expected**: Step 1: two rows (header + the piece) over ten columns A–J: Ancho (mm), Alto (mm), Cantidad, Descripción, Veta, Canto Superior, Canto Inferior, Canto Izquierdo, Canto Derecho, Servicios. The row reads 600, 400, 1, "MUEBLE ALTO - BLANCO - LATERAL - CANTO DELGADO - L1 A1" (the same description as the modal), "Vertical", "Blanco", (empty), "Blanco", (empty), "Perforación bisagra" (a textured edge holds the finish name, as in the legacy Color column; it read "EL COLOR" before the first `MLM-78` testing round). No Color, Mueble or Rotar column. Step 2: the file is named as in TC-cutlist-09, with the same ten columns and values; accents read correctly.
 
 ## TC-cutlist-37: Veta and Canto columns follow the placement (MLM-78)
 
-- **Preconditions**: "Plantilla" set to "Madecentro optimizador"; sheet H 600 × 400 × 15 with "Dirección de la veta" Horizontal, "Con textura" on its bottom and right edges only; sheet R like H but with vertical grain, all four edges textured, rotated 90° in X and 90° in Z (it lies flat, 400 along X and 600 along Z); a grooved board G 600 × 400.
+- **Preconditions**: "Plantilla" set to "Madecentro optimizador"; sheet H 600 × 400 × 15, finish "Nogal", with "Dirección de la veta" Horizontal, "Con textura" on its bottom and right edges only; sheet R like H but white ("Blanco"), with vertical grain, all four edges textured, rotated 90° in X and 90° in Z (it lies flat, 400 along X and 600 along Z); a grooved board G 600 × 400.
 - **Steps**:
   1. Open "Lista de cortes", click "Copiar" and paste into a spreadsheet.
-- **Expected**: Step 1: H reads Veta "Horizontal", Canto Superior empty, Canto Inferior "EL COLOR", Canto Izquierdo empty, Canto Derecho "EL COLOR" (the same edges as Canto A2 and Canto B2 in the modal). R reads Ancho 400, Alto 600 and Veta "Horizontal" (its own height ends up along Ancho, so the grain swaps with the sizes), and all four Canto columns read "EL COLOR". G reads Veta "Vertical" and four empty Canto columns.
+- **Expected**: Step 1: H reads Veta "Horizontal", Canto Superior empty, Canto Inferior "Nogal", Canto Izquierdo empty, Canto Derecho "Nogal" (the same edges as Canto A2 and Canto B2 in the modal). R reads Ancho 400, Alto 600 and Veta "Horizontal" (its own height ends up along Ancho, so the grain swaps with the sizes), and all four Canto columns read "Blanco". G reads Veta "Vertical" and four empty Canto columns.
 
 ## TC-cutlist-38: "Madecentro legacy" export is unchanged (MLM-78)
 

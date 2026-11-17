@@ -156,47 +156,52 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 					table={modalTable}
 				/>
 			)}
-			<Box className="flex items-center gap-4">
-				<Checkbox
-					checked={isJoined}
-					label={content.joinNarrowPieces.value}
-					onCheckedChange={handleJoinedChange}
-				/>
-				<Checkbox
-					checked={isGrouped}
-					label={content.groupIdenticalPieces.value}
-					onCheckedChange={handleGroupedChange}
-				/>
-				{/* NOTE: Counts included pieces, not rows, so it's the same whether they're joined or grouped or not */}
-				<Paragraph className="flex-1 text-xs text-neutral-500">
-					{content.piecesCount} {pieces.length} · {content.sizesHint}
-				</Paragraph>
-				<CutlistTemplateSelect
-					value={template}
-					onValueChange={handleTemplateChange}
-				/>
-				<Button
-					disabled={isExportEmpty}
-					variant="GHOST"
-					onClick={handleCopyClick}
-				>
-					<Icon name={isCopied ? "CHECK" : "COPY"} />
-					{isCopied ? content.copied : content.copy}
-				</Button>
-				<Button
-					disabled={isExportEmpty}
-					variant="GHOST"
-					onClick={handleDownloadClick}
-				>
-					<Icon name="DOWNLOAD" />
-					{content.downloadCSV}
-				</Button>
-				<Button
-					variant="PRIMARY"
-					onClick={onClose}
-				>
-					{content.close}
-				</Button>
+			<Box className="flex flex-wrap justify-between gap-4">
+				<Box className="mr-auto flex items-center gap-4">
+					<Checkbox
+						checked={isJoined}
+						label={content.joinNarrowPieces.value}
+						onCheckedChange={handleJoinedChange}
+					/>
+					<Checkbox
+						checked={isGrouped}
+						label={content.groupIdenticalPieces.value}
+						onCheckedChange={handleGroupedChange}
+					/>
+					{/* NOTE: Counts included pieces, not rows, so it's the same whether they're joined or grouped or not */}
+					<Paragraph className="flex-1 text-xs text-neutral-500">
+						{content.piecesCount} {pieces.length} · {content.sizesHint}
+					</Paragraph>
+				</Box>
+
+				<Box className="ml-auto flex items-center gap-4 self-end">
+					<CutlistTemplateSelect
+						value={template}
+						onValueChange={handleTemplateChange}
+					/>
+					<Button
+						disabled={isExportEmpty}
+						variant="GHOST"
+						onClick={handleCopyClick}
+					>
+						<Icon name={isCopied ? "CHECK" : "COPY"} />
+						{isCopied ? content.copied : content.copy}
+					</Button>
+					<Button
+						disabled={isExportEmpty}
+						variant="GHOST"
+						onClick={handleDownloadClick}
+					>
+						<Icon name="DOWNLOAD" />
+						{content.downloadCSV}
+					</Button>
+					<Button
+						variant="PRIMARY"
+						onClick={onClose}
+					>
+						{content.close}
+					</Button>
+				</Box>
 			</Box>
 		</>
 	);
