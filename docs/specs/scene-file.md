@@ -22,7 +22,7 @@ Callers of the parser: `api/scene-commands.ts` (import), `store/clipboard.ts` (p
   - every prop of the type is checked on its own; a missing or invalid one gets the `createProps()` default and the rest are kept as they are;
   - only the type's own props are returned, so unknown keys are left out;
   - `null` drops the object (only guide lines with an invalid `axis`, since a default axis would move the line).
-- **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed). A group's `isExcludedFromCutlist` is `true` only when it's exactly `true` (missing in older files → `false`, see `cutlist.md`).
+- **Groups, categories and references**: see `docs/specs/objects-list.md` (invalid items dropped, references to missing groups/categories removed, empty groups removed). A group's `isExcludedFromCutlist` is `true` only when it's exactly `true` (missing in older files → `false`, see `cutlist.md`). A group's `action` (`MLM-79`) goes through `parseSceneAction` (`actions/parse-scene-action.ts`): `{ type: "open-drawer" }`, `{ type: "open-door", direction }` (an invalid `direction` becomes `"left"`) or `null` for anything else (see `object-actions.md`).
 - **Notes** (`MLM-45`): the project notes, free text stored as is (the notes modal renders it as Markdown, `MLM-51`). A missing or non-string `notes` becomes `""`.
 - **Board settings** (`MLM-56`, `MLM-70`): the stock boards of the "Tableros" modal, `boardSettings: { length, width, kerf, groovedBoard: { length, width, kerf } }` in millimeters (see `boards-layout.md`): the top-level fields are the melamine boards, `groovedBoard` the grooved boards. `parseBoardSettings` (`objects/board-settings.ts`) checks each field on its own: `length` and `width` must be finite numbers ≥ `MIN_BOARD_SIZE_MM` (1 mm), `kerf` a finite number ≥ 0; a missing or invalid field (or a missing or non-object `boardSettings` or `groovedBoard`) gets its `DEFAULT_BOARD_SETTINGS` value (melamine 2440, 2150, 4; grooved board 2440, 1850, 4). Scenes saved before `MLM-70` have no `groovedBoard`, so they keep their melamine settings and get the grooved board defaults.
 
@@ -39,6 +39,7 @@ The rules match what the inspector lets the user enter:
 | | `notes` | string (default `""`) |
 | | `services` | string (default `""`, `MLM-78`) |
 | | `isExcludedFromCutlist` | boolean (default `false`) |
+| | `action` | `{ type: "open-door", direction }` with `direction` one of `DOOR_OPENING_DIRECTIONS` (invalid → `"left"`); anything else, including a drawer, is `null` (default, `MLM-79`) |
 | `grooved-board` | `width`, `height` | finite number ≥ `MIN_SHEET_DIMENSION_MM` (1 mm) |
 | | `thickness` | always `GROOVED_BOARD_THICKNESS_MM` (3 mm), whatever the file says |
 | | `color` | any string |

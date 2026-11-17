@@ -1,3 +1,4 @@
+import type { SceneAction } from "../actions/scene-action.types";
 import type { SceneGroup } from "../objects/scene-object.types";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
@@ -27,6 +28,7 @@ export const groupCommands = {
 			name: createUniqueName({ label: GROUP_LABEL, usedNames: groups.map(({ name }) => name) }),
 			categoryId: sharedCategoryId,
 			isExcludedFromCutlist: false,
+			action: null,
 		};
 		const newObjects = objects.map((object) =>
 			objectIds.includes(object.id) ? { ...object, groupId: newGroup.id, categoryId: null } : object,
@@ -80,6 +82,20 @@ export const groupCommands = {
 		recordChange();
 		useEditorStore.setState({
 			groups: groups.map((item) => (item.id === groupId ? { ...item, isExcludedFromCutlist } : item)),
+		});
+	},
+
+	// Sets what the group's marker does in the viewer (`null` removes it)
+	// NOTE: A drawer is kept even if the group has no telescopic rail: it's inactive until one is added
+	//       (see `getGroupActionMotion`)
+	setGroupAction(groupId: string, action: SceneAction | null): void {
+		const { groups } = useEditorStore.getState();
+
+		if (!groups.some(({ id }) => id === groupId)) return;
+
+		recordChange();
+		useEditorStore.setState({
+			groups: groups.map((item) => (item.id === groupId ? { ...item, action } : item)),
 		});
 	},
 };

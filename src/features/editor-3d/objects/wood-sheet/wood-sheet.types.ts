@@ -1,3 +1,4 @@
+import type { OpenDoorAction } from "../../actions/scene-action.types";
 import type { SceneObjectBase } from "../../core/types";
 
 // Props of any box-like object drawn as a sheet (wood sheets, telescopic rails, shapes)
@@ -37,6 +38,9 @@ export type WoodSheetProps = SheetLikeProps & {
 
 	// Left out of the cutlist (its group can also leave it out, see `SceneGroup`)
 	isExcludedFromCutlist: boolean;
+
+	// What its marker does in the viewer, `null` for none (see docs/specs/object-actions.md)
+	action: OpenDoorAction | null;
 };
 
 export type WoodSheetObject = SceneObjectBase<"wood-sheet", WoodSheetProps>;

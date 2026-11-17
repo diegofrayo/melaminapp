@@ -79,6 +79,7 @@ export function createObjectCopies({
 			name: group.name,
 			categoryId: toTargetCategoryId(group.categoryId),
 			isExcludedFromCutlist: group.isExcludedFromCutlist,
+			action: group.action,
 		};
 
 		newGroupIds.set(group.id, newGroup.id);

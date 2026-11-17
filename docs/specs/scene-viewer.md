@@ -12,6 +12,7 @@ A public, read-only view of a project's scene at `/viewer/[projectId]`, meant fo
 - `src/features/pages/viewer/viewer.page.tsx`: restores the scene in the editor store and renders `ViewerCanvas`.
 - `src/features/editor-3d/scene/viewer-canvas.tsx`: the read-only 3D view and the selection.
 - `src/features/editor-3d/scene/viewer-object-details.tsx` (+ `.content.ts`): the floating container with the properties of the selected object.
+- `src/features/editor-3d/scene/viewer-object.tsx`, `viewer-action-group.tsx` and `viewer-action-transform.tsx` (+ `.content.ts`): each object, the groups with an action and the animated doors and drawers with their markers (`MLM-79`, see `object-actions.md`).
 - Backend repo: `src/projects/melaminapp/routes/public-projects/` (see "Melaminapp" in its `docs/endpoints.md`).
 
 ## Data flow
@@ -25,7 +26,7 @@ The viewer always shows the last version saved to the cloud, so edits that are o
 ## Invariants
 
 - **Nothing is saved.** The page never reads the local draft and never subscribes the draft or cloud autosave.
-- **Nothing can be edited.** `ViewerCanvas` is separate from `EditorCanvas` on purpose: it mounts only `SceneEnvironment`, the visible objects (each with its own click handler), `ViewerObjectDetails` and `ZoomButtons`. The shortcuts, `SceneObjectNode` and the interaction controllers aren't mounted, so `selectObject` and `clearSelection` are the only editor commands input can reach. Don't add others here.
+- **Nothing can be edited.** `ViewerCanvas` is separate from `EditorCanvas` on purpose: it mounts only `SceneEnvironment`, the visible objects (each with its own click handler), `ViewerObjectDetails` and `ZoomButtons`. The shortcuts, `SceneObjectNode` and the interaction controllers aren't mounted, so `selectObject` and `clearSelection` are the only editor commands input can reach. Don't add others here. Opening a door or a drawer (`object-actions.md`) only moves what's drawn: its open state lives in the viewer's components and never reaches the editor store.
 - **Only the name and what's needed to render are public.** The notes, the board settings, the categories and the owner's id never leave the backend.
 - **Every project is viewable by URL.** There's no per-project switch. Project ids are random UUIDs, and archiving a project is the only way to revoke its link.
 

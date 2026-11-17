@@ -1,3 +1,4 @@
+import type { SceneAction } from "../actions/scene-action.types";
 import type { GroovedBoardObject } from "./grooved-board/grooved-board.types";
 import type { GuideLineObject } from "./guide-line/guide-line.types";
 import type { MeasuringTapeObject } from "./measuring-tape/measuring-tape.types";
@@ -33,6 +34,9 @@ export type SceneGroup = {
 
 	// Leaves every object of the group out of the cutlist, whatever their own flag says
 	isExcludedFromCutlist: boolean;
+
+	// What its marker does in the viewer, `null` for none (see docs/specs/object-actions.md)
+	action: SceneAction | null;
 };
 
 // The objects, groups and categories of a scene: what the undo history snapshots and the clipboard copies

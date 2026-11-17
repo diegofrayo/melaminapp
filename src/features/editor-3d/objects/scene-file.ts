@@ -1,3 +1,4 @@
+import { parseSceneAction } from "../actions/parse-scene-action";
 import type { Vector3 } from "../core/types";
 import { parseBoardSettings } from "./board-settings";
 import type { GuideLineProps } from "./guide-line/guide-line.types";
@@ -20,6 +21,7 @@ const SCENE_FILE_APP = "melaminapp";
 //       (e.g. the `guide-line` objects of the "Medir" tool).
 //       Neither do the project `notes` (a file without them gets empty notes) nor the `boardSettings`
 //       (a file without them gets the default boards).
+//       Nor the `action` of groups and wood sheets (a file without it gets no action).
 const SCENE_FILE_VERSION = 3;
 
 type SceneFile = SceneDocument & {
@@ -140,6 +142,7 @@ function parseGroups(value: unknown): SceneGroup[] {
 						name: item["name"],
 						categoryId: parseCategoryId(item["categoryId"]),
 						isExcludedFromCutlist: item["isExcludedFromCutlist"] === true,
+						action: parseSceneAction(item["action"]),
 					},
 				]
 			: [],
