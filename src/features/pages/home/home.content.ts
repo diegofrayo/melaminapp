@@ -6,6 +6,7 @@ const homePageContent = {
 		metadataTitle: t({ es: "Mis proyectos | Melaminapp" }),
 		title: t({ es: "Mis proyectos" }),
 		newProject: t({ es: "Nuevo proyecto" }),
+		templates: t({ es: "Plantillas" }),
 		empty: t({ es: "Todavía no tienes proyectos. Crea uno para empezar." }),
 		updatedAt: t({ es: "Actualizado el" }),
 		archiveError: t({ es: "No se pudo archivar el proyecto. Inténtalo de nuevo." }),

@@ -14,5 +14,10 @@ export default async function HomeRoute(): Promise<React.ReactElement> {
 
 	if (data === null) redirect(`/project/${crypto.randomUUID()}`);
 
-	return <HomePage projects={data.projects} />;
+	return (
+		<HomePage
+			isAdmin={data.isAdmin}
+			projects={data.projects}
+		/>
+	);
 }

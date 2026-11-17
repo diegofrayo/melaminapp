@@ -16,6 +16,7 @@ export {
 	useIsMovingModeActive,
 	useIsPresetPlacementActive,
 	usePlacement,
+	usePresets,
 	usePresetThumbnail,
 	useMeasurement,
 	useMeasurementResult,
@@ -23,6 +24,7 @@ export {
 	useSceneBoardSettings,
 	useSceneCategories,
 	useSceneGroups,
+	useSceneId,
 	useSceneNotes,
 	useSceneObjects,
 	useSelectedObjectIds,
@@ -65,7 +67,7 @@ export type {
 	SceneObjectType,
 } from "./objects/scene-object.types";
 export type { GrainDirection, SheetEdge } from "./objects/wood-sheet/wood-sheet.types";
-export { getPresets, type Preset } from "./presets/preset-catalog";
+export type { Preset } from "./presets/preset-catalog";
 export { default as PresetThumbnailsRenderer } from "./presets/preset-thumbnails-renderer";
 export { default as EditorCanvas } from "./scene/editor-canvas";
 export { default as ViewerCanvas } from "./scene/viewer-canvas";

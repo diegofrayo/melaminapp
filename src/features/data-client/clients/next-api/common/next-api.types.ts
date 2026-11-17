@@ -15,3 +15,11 @@ export type GetCloudProjectSceneResponse = {
 	// Missing when the API runs an older version
 	boardSettings?: unknown;
 };
+
+// NOTE: The scene isn't validated by the API, the client validates it
+export type GetPublicTemplateResponse = {
+	id: string;
+	name: string;
+	groups: unknown[];
+	objects: unknown[];
+};

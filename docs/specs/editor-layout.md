@@ -9,7 +9,7 @@ The app is a desktop tool and is not meant to be responsive.
 - The smallest supported resolution is **1024x768**. The layout only has to look acceptable at that size and above; layout problems below it are out of scope (don't file or fix them).
 - The user checks 1024x768 by hand from time to time.
 - **Exception**: the viewer (`/viewer/[projectId]`, `docs/specs/scene-viewer.md`) and the projects list (`/`) must work on phones, at 440px wide. The rest of the app, including the editor, stays desktop-only.
-- **Below 1024px the editor is replaced** by a message with the account controls (see "Narrow windows"), which must also work at 440px wide.
+- **Below 1024px the editor is replaced** by a message with the account controls (see "Narrow windows"), which must also work at 440px wide. The templates pages (`/templates`, `/templates/<id>`) do the same with their own message, and the home page hides their link (`templates-admin.md`).
 - Manual test cases in `docs/qa/` and future automated browser checks assume **2048x1144**. The agent never checks the app in a browser.
 
 ## Main files
@@ -61,6 +61,8 @@ A single row (`h-12`) that never wraps; on a narrow window it scrolls horizontal
 9. A separator, then the `accountControls` slot → `AccountControls`: sign out (icon) or "Iniciar sesión". It also loads the session for the whole editor and owns the sign-in modal.
 
 Other slots: `exportFileName` (the project name, used for the exported file; unsaved scenes use the date) and `onNewScene` (signed-in users only: opens `/project/new` instead of clearing the scene).
+
+`variant` (`"project"` by default, also on `EditorBottomToolbar`): `"template"` is the editor of a template (`/templates/<id>`, `templates-admin.md`). It hides item 4 (`FileActions` and the `actions` slot, with the separator after them) and `PresetsButton` (with its separator); in the bottom bar it hides "Notas", "Lista de cortes" and "Tableros". That page fills `projectControls` with `TemplateControls` and `projectsLink` with the back link to `/templates`.
 
 ### Separators and empty slots
 

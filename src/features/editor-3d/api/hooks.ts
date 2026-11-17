@@ -8,7 +8,7 @@ import type {
 	SceneGroup,
 	SceneObject,
 } from "../objects/scene-object.types";
-import { getPresets, type Preset } from "../presets/preset-catalog";
+import type { Preset } from "../presets/preset-catalog";
 import { useEditorStore } from "../store/editor-store";
 import { useHistoryStore } from "../store/history-store";
 import {
@@ -19,6 +19,7 @@ import {
 	type Placement,
 } from "../store/interaction-store";
 import { usePresetThumbnailsStore } from "../store/preset-thumbnails-store";
+import { usePresetsStore } from "../store/presets-store";
 import { getSelection, type Selection } from "../store/selection";
 import { computeCornerMoveOffset } from "./corner-move-utils";
 import { getMeasurementResult } from "./measure-utils";
@@ -34,6 +35,11 @@ export function useSceneCategories(): SceneCategory[] {
 
 export function useSceneGroups(): SceneGroup[] {
 	return useEditorStore((state) => state.groups);
+}
+
+// Id of the open scene (see `editorCommands.setSceneId`)
+export function useSceneId(): string | null {
+	return useEditorStore((state) => state.sceneId);
 }
 
 export function useSceneNotes(): string {
@@ -151,10 +157,19 @@ export function usePresetThumbnail(presetId: string): string | null {
 	return usePresetThumbnailsStore((state) => state[presetId] ?? null);
 }
 
+// The templates of the "Plantillas" library, `null` until they're loaded for the first time
+export function usePresets(): Preset[] | null {
+	return usePresetsStore((state) => state.presets);
+}
+
 // The next preset waiting for its still image, `null` when all of them have one
 export function usePendingThumbnailPreset(): Preset | null {
-	return usePresetThumbnailsStore(
-		(state) => getPresets().find(({ id }) => state[id] === undefined) ?? null,
+	const presets = usePresets();
+	const thumbnails = usePresetThumbnailsStore((state) => state);
+
+	return useMemo(
+		() => presets?.find(({ id }) => thumbnails[id] === undefined) ?? null,
+		[presets, thumbnails],
 	);
 }
 

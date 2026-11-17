@@ -1,9 +1,12 @@
 import type { CloudProject } from "~/features/data-client";
+import { isAdminEmail } from "~/features/server/admin.server";
 import { callBackend } from "~/features/server/backend.client";
 import type { ProjectDetails } from "~/features/server/projects/projects.types";
 import { createSupabaseServerClient, getAccessToken } from "~/features/server/supabase.server";
 
 type LoadHomePageReturn = {
+	// The admin also gets the link to the templates ("/templates")
+	isAdmin: boolean;
 	projects: CloudProject[];
 };
 
@@ -20,5 +23,5 @@ export async function loadHomePage(): Promise<LoadHomePageReturn | null> {
 		path: "/projects",
 	});
 
-	return { projects };
+	return { isAdmin: isAdminEmail(data.user.email), projects };
 }
