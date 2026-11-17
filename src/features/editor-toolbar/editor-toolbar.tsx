@@ -12,6 +12,7 @@ import PresetsButton from "./components/presets-button";
 import { FileActions, HistoryButtons, InteractionModeButtons } from "./components/scene-actions";
 import ShortcutsButton from "./components/shortcuts-button";
 import ToolbarSeparator from "./components/toolbar-separator";
+import type { EditorToolbarVariant } from "./editor-toolbar.types";
 
 type EditorToolbarProps = {
 	// Optional props
@@ -23,6 +24,9 @@ type EditorToolbarProps = {
 	exportFileName?: string;
 	projectControls?: React.ReactNode;
 	projectsLink?: React.ReactNode;
+	// NOTE: "template" (the editor of a template, "/templates/<id>") hides the scene file actions (and
+	//       `actions`) and the "Plantillas" button
+	variant?: EditorToolbarVariant;
 
 	// Event handlers
 	onNewScene?: () => void;
@@ -37,6 +41,7 @@ function EditorToolbar({
 	exportFileName,
 	projectControls,
 	projectsLink,
+	variant = "project",
 	onNewScene,
 }: EditorToolbarProps): React.ReactElement {
 	// --- HOOKS ---
@@ -47,6 +52,7 @@ function EditorToolbar({
 
 	// --- COMPUTED STATES ---
 	const visibleErrorMessage = importError === "" ? errorMessage : importError;
+	const isProjectEditor = variant === "project";
 
 	// --- STYLES ---
 	const classes = {
@@ -71,15 +77,19 @@ function EditorToolbar({
 						{projectsLink}
 					</Box>
 					<ToolbarSeparator className="peer-empty/projects-link:hidden" />
-					<Box className={classes.group}>
-						<FileActions
-							{...(exportFileName === undefined ? {} : { exportFileName })}
-							{...(onNewScene === undefined ? {} : { onNewScene })}
-							onImportErrorChange={setImportError}
-						/>
-						{actions}
-					</Box>
-					<ToolbarSeparator />
+					{isProjectEditor && (
+						<>
+							<Box className={classes.group}>
+								<FileActions
+									{...(exportFileName === undefined ? {} : { exportFileName })}
+									{...(onNewScene === undefined ? {} : { onNewScene })}
+									onImportErrorChange={setImportError}
+								/>
+								{actions}
+							</Box>
+							<ToolbarSeparator />
+						</>
+					)}
 					<Box className={classes.group}>
 						<HistoryButtons />
 					</Box>
@@ -89,8 +99,12 @@ function EditorToolbar({
 					</Box>
 					<ToolbarSeparator />
 					<AddObjectButtons />
-					<ToolbarSeparator />
-					<PresetsButton />
+					{isProjectEditor && (
+						<>
+							<ToolbarSeparator />
+							<PresetsButton />
+						</>
+					)}
 					<Box className="min-w-4 flex-1" />
 					<ShortcutsButton />
 					<ToolbarSeparator />

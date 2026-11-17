@@ -9,11 +9,14 @@ import BoardsLayoutButton from "./components/boards-layout-button";
 import CutlistButton from "./components/cutlist-button";
 import DistanceInput from "./components/distance-input";
 import ProjectNotesButton from "./components/project-notes-button";
+import type { EditorToolbarVariant } from "./editor-toolbar.types";
 
 type EditorBottomToolbarProps = {
 	// Optional props
 	// NOTE: Project name, used to name the downloaded cutlist CSV
 	exportFileName?: string;
+	// NOTE: "template" hides the notes, cutlist and boards buttons
+	variant?: EditorToolbarVariant;
 };
 
 // Bottom bar of the editor page, always shown under the 3D view. At its start it has the "Notas" button
@@ -21,7 +24,10 @@ type EditorBottomToolbarProps = {
 // (the boards the pieces are cut from). At its end it shows the input to type a
 // distance in millimeters while a measurement of the "Medir" tool is in progress, or the length while a
 // measuring tape being placed has its start
-function EditorBottomToolbar({ exportFileName }: EditorBottomToolbarProps): React.ReactElement {
+function EditorBottomToolbar({
+	exportFileName,
+	variant = "project",
+}: EditorBottomToolbarProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("editor-bottom-toolbar");
 	const measurement = useMeasurement();
@@ -61,9 +67,13 @@ function EditorBottomToolbar({ exportFileName }: EditorBottomToolbarProps): Reac
 			className="flex h-10 min-w-0 items-center gap-2 border-t border-neutral-200 bg-white px-3"
 			role="toolbar"
 		>
-			<ProjectNotesButton />
-			<CutlistButton {...(exportFileName === undefined ? {} : { exportFileName })} />
-			<BoardsLayoutButton />
+			{variant === "project" && (
+				<>
+					<ProjectNotesButton />
+					<CutlistButton {...(exportFileName === undefined ? {} : { exportFileName })} />
+					<BoardsLayoutButton />
+				</>
+			)}
 			<Box className="min-w-4 flex-1" />
 			{/* NOTE: They mount with each new measurement or tape, so their text starts empty and they get the
 			          focus */}

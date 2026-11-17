@@ -4,6 +4,7 @@ const accountControlsContent = {
 	key: "account-controls",
 	content: {
 		projects: t({ es: "Mis proyectos" }),
+		templates: t({ es: "Plantillas" }),
 		signIn: t({ es: "Iniciar sesión" }),
 		signOut: t({ es: "Cerrar sesión" }),
 		signInModal: {

@@ -33,6 +33,27 @@ export type CloudProjectScene = {
 export type User = {
 	id: string;
 	email: string;
+	// The only user who can manage the templates ("/templates")
+	isAdmin: boolean;
+};
+
+// Template of the "Plantillas" library, stored in Supabase (managed by the admin on "/templates")
+export type Template = {
+	id: string;
+	name: string;
+	// Order in the "Plantillas" library (ascending)
+	position: number;
+	createdAt: string;
+	updatedAt: string;
+	archivedAt: string | null;
+};
+
+// What every user of the editor gets of a template: what's needed to insert it
+export type PublicTemplate = {
+	id: Template["id"];
+	name: Template["name"];
+	groups: SceneGroup[];
+	objects: SceneObject[];
 };
 
 // --- ENDPOINTS ---
@@ -58,6 +79,24 @@ export type UpdateCloudProjectParams = {
 export type SaveCloudProjectSceneParams = {
 	// Scene file, as exported by the editor
 	sceneFileContent: string;
+};
+
+export type CreateTemplateParams = {
+	name: Template["name"];
+};
+
+export type UpdateTemplateParams = {
+	name: Template["name"];
+};
+
+export type SaveTemplateSceneParams = {
+	// Scene file, as exported by the editor
+	sceneFileContent: string;
+};
+
+export type ReorderTemplatesParams = {
+	// Every template id, in the new order
+	ids: Template["id"][];
 };
 
 export type SendMagicLinkParams = {
@@ -95,6 +134,21 @@ export interface ICloudProjectsRepository {
 	) => Promise<CloudProject>;
 }
 
+// NOTE: Every method but `findAllPublic` is only for the admin (the API responds `403` to anyone else)
+export interface ITemplatesRepository {
+	// The non-archived templates, in their order, for the "Plantillas" library of any user
+	findAllPublic: () => Promise<PublicTemplate[]>;
+	findAll: () => Promise<Template[]>;
+	// An empty template at the end of the list
+	create: (params: CreateTemplateParams) => Promise<Template>;
+	update: (templateId: Template["id"], params: UpdateTemplateParams) => Promise<Template>;
+	// Archived templates are hidden from the list and the library, and can't be renamed or saved
+	archive: (templateId: Template["id"]) => Promise<Template>;
+	saveScene: (templateId: Template["id"], params: SaveTemplateSceneParams) => Promise<Template>;
+	// Returns the templates in their new order
+	reorder: (params: ReorderTemplatesParams) => Promise<Template[]>;
+}
+
 export interface IAuthRepository {
 	// The signed-in user. Returns `null` when nobody is signed in.
 	findCurrentUser: () => Promise<User | null>;
@@ -111,4 +165,5 @@ export type DataClient = {
 	auth: IAuthRepository;
 	cloudProjects: ICloudProjectsRepository;
 	sceneDrafts: ISceneDraftsRepository;
+	templates: ITemplatesRepository;
 };

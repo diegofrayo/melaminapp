@@ -1,8 +1,9 @@
 import type { Vector3 } from "../core/types";
-import type { Preset } from "../presets/preset-catalog";
+import { createPreset, type Preset, type PresetSource } from "../presets/preset-catalog";
 import { useEditorStore } from "../store/editor-store";
 import { recordChange } from "../store/history-store";
 import { usePresetThumbnailsStore } from "../store/preset-thumbnails-store";
+import { usePresetsStore } from "../store/presets-store";
 import { createObjectCopies } from "./copy-objects";
 
 type InsertPresetParams = {
@@ -31,7 +32,37 @@ export const presetCommands = {
 		});
 	},
 
+	// Replaces the templates of the "Plantillas" library. The still image of a template whose content
+	// changed (or that is gone) is dropped, so it's rendered again.
+	// NOTE: Templates without objects (e.g. just created on the "/templates" page) are left out, because
+	//       there's nothing to show nor to insert
+	setPresets(sources: PresetSource[]): void {
+		const previousPresets = usePresetsStore.getState().presets ?? [];
+		const presets = sources.map(createPreset).filter(({ objects }) => objects.length > 0);
+		const thumbnails = usePresetThumbnailsStore.getState();
+		const keptThumbnails = Object.fromEntries(
+			Object.entries(thumbnails).filter(([presetId]) => {
+				const previous = previousPresets.find(({ id }) => id === presetId);
+				const current = presets.find(({ id }) => id === presetId);
+
+				return previous !== undefined && current !== undefined && hasSameContent(previous, current);
+			}),
+		);
+
+		usePresetThumbnailsStore.setState(keptThumbnails, true);
+		usePresetsStore.setState({ presets });
+	},
+
 	setPresetThumbnail(presetId: string, imageUrl: string): void {
 		usePresetThumbnailsStore.setState({ [presetId]: imageUrl });
 	},
 };
+
+// --- UTILS ---
+
+function hasSameContent(presetA: Preset, presetB: Preset): boolean {
+	return (
+		JSON.stringify([presetA.groups, presetA.objects]) ===
+		JSON.stringify([presetB.groups, presetB.objects])
+	);
+}

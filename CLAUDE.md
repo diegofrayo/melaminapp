@@ -18,7 +18,7 @@ The app is desktop-only and not meant to be responsive: the smallest supported v
 
 There is no test suite yet. The Husky pre-commit hook runs `build:ts`, then lint-staged (Prettier + ESLint on staged `src/**/*.{ts,tsx}`), then `build`, so all three must pass for a commit to go through. Commits where every staged file is a `.md` file skip the hook with `git commit --no-verify`.
 
-Required env vars (validated in `src/constants/index.ts`): `BACKEND_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WEBSITE_URL`.
+Required env vars (validated in `src/constants/index.ts`): `BACKEND_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WEBSITE_URL`. Optional: `ADMIN_EMAIL` (server-only; the only user who can manage the templates on `/templates`; without it nobody can).
 
 ## Lint rules that shape the code
 
@@ -36,7 +36,7 @@ ESLint is strict (`eslint.config.mts`): kebab-case filenames everywhere under `s
 - **`api/` is the only way to read or change the scene.** `editorCommands`, `editorQueries` and the hooks in `api/hooks.ts` are the public API; nothing outside `api/` (including the editor panel and pages) should touch the stores directly. Code outside the feature imports from `~/features/editor-3d` (its `index.ts`).
 - **`objects/` is the plugin point.** Each object type (`wood-sheet`, `grooved-board`, `telescopic-rail`, `shape`, `measuring-tape`, `text`, `guide-line`) is a self-contained folder with `*.definition.ts` implementing `ObjectDefinition` (`objects/object-definition.types.ts`: defaults, optional `defaultRotation`, `getSize`/`setSize`, resizable axes, 3D `Component` rendered at the origin, `Inspector`, optional `MultipleInspector`), plus its types, constants and `*.content.ts`. Box-like types (`telescopic-rail`, `shape`) have no component of their own: they reuse the wood sheet's `Component`. `shape` also reuses its inspectors and differs only in defaults and `resizableAxes`; `telescopic-rail` has its own inspectors, with the width chosen from a fixed list (`docs/specs/telescopic-rail.md`). `grooved-board` also reuses that plain component, with its own inspectors and a fixed 3 mm thickness (`docs/specs/grooved-board.md`). A new type is added by creating the folder, adding it to the `SceneObject` union and registering it in `objects/registry.ts`. `objects/scene-file.ts` parses/validates imported scene JSON.
 - **`actions/`**: the viewer actions of wood sheets and groups ("Abrir puerta", "Abrir cajón"): types, parsing and the motion math; the panel configures them and only the viewer runs them (`docs/specs/object-actions.md`).
-- **`presets/`**: the "Plantillas" library: scene JSON files bundled with the app, inserted through the placement mode (`docs/specs/presets.md`).
+- **`presets/`**: the "Plantillas" library: the templates stored in the database (`melaminapp.templates`), loaded by the toolbar's modal and handed to `editorCommands.setPresets`, inserted through the placement mode (`docs/specs/presets.md`). The admin edits them on `/templates` (`docs/specs/templates-admin.md`).
 - **`interactions/`**: direct manipulation in the 3D view (move, resize handles, box selection, snapping guides), built on the generic `use-drag-interaction.ts`.
 - **`scene/`**: the R3F canvas, environment, per-object nodes, selection box/dimension labels, zoom.
 - **`shortcuts/`**: keyboard shortcuts and their displayed list.
@@ -52,14 +52,14 @@ DOM top bar of the editor page, above the 3D view and the panel: app title, slot
 ### Pages and routes
 
 - `src/app/` routes are thin: they call a server loader and render a page component from `src/features/pages/<page>/` (`*.loader.server.ts`, `*.page.tsx`, page-specific components, hooks and stores).
-- `/` lists the signed-in user's projects; anonymous users are redirected to `/project/<new uuid>`. `/project/[projectId]` is the editor; the page is keyed by `projectId` so its state resets between projects. `/viewer/[projectId]` is a public read-only view of the scene saved in the cloud, for anyone with the URL (`docs/specs/scene-viewer.md`).
+- `/` lists the signed-in user's projects; anonymous users are redirected to `/project/<new uuid>`. `/project/[projectId]` is the editor; the page is keyed by `projectId` so its state resets between projects. `/viewer/[projectId]` is a public read-only view of the scene saved in the cloud, for anyone with the URL (`docs/specs/scene-viewer.md`). `/templates` and `/templates/[templateId]` are the admin's list and editor of the templates (404 for anyone else; `docs/specs/templates-admin.md`).
 - The editor page autosaves a local draft after every change (`use-scene-autosave`) and, for signed-in users with an existing cloud project, saves to Supabase every 5 minutes while there are unsaved changes (`use-cloud-autosave`).
 
 ### Data access
 
-- **Client side**: everything goes through the `dataClient` facade in `src/features/data-client/` (see the `data-layer` skill). Repositories are defined as interfaces in `common/types.ts` (`auth`, `cloudProjects`, `sceneDrafts`). Scene drafts live in local storage (signed-in users get one per project id; anonymous users share a single draft keyed by `null`); auth and cloud projects always go through the app's Next.js API routes via the `next-api` client.
+- **Client side**: everything goes through the `dataClient` facade in `src/features/data-client/` (see the `data-layer` skill). Repositories are defined as interfaces in `common/types.ts` (`auth`, `cloudProjects`, `sceneDrafts`, `templates`). Scene drafts live in local storage (signed-in users get one per project id; anonymous users share a single draft keyed by `null`); auth, cloud projects and templates always go through the app's Next.js API routes via the `next-api` client.
 - **Server side**: Next.js only keeps session management (`/api/auth/*`, `createSupabaseServerClient()` with the cookie-based session; auth is Supabase magic links). The project logic lives in the `backend` repo (`src/projects/melaminapp/`). `/api/projects/*` is a catch-all proxy (`src/app/api/projects/[[...path]]/route.ts`), and it and the page loaders call the backend through `callBackend` (`src/features/server/backend.client.ts`) with the user's token (`getAccessToken`). See "Backend" in `docs/specs/project-sync.md`.
-- **Supabase**: projects live in the `melaminapp.projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`. The backend owns this data and its migrations (`backend/supabase/migrations/`).
+- **Supabase**: templates live in `melaminapp.templates`, with the scene in a `jsonb` column (only the backend's service role reaches it). Projects live in the `melaminapp.projects` table (RLS, per-user, no deletes — projects are archived). Each project's scene is a JSON file in the `dfrz-private` storage bucket at `melaminapp/projects/<user_id>/<project-name>-<project-id>.json`. The backend owns this data and its migrations (`backend/supabase/migrations/`).
 
 ### i18n
 

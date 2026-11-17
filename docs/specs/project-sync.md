@@ -26,6 +26,7 @@ Next loaders --------------------------------> Authorization: Bearer <token>
 - `src/features/server/backend.client.ts`: `callBackend`, used by the proxy and the page loaders. It unwraps `{ status, data }`, and turns an error into `ApiError`: a 4xx keeps its status and the backend's `error.details` as the message; anything else is a generic 500.
 - `GET /melaminapp/public/projects/<id>` is the only route without a token, used by the viewer's loader (see `scene-viewer.md`). It isn't forwarded by the proxy.
 - `GET /melaminapp/projects/<id>` returns `{ project, scene }`, the single call the editor loader makes. The browser only uses `GET .../scene`.
+- The templates (`MLM-81`) follow the same pattern with their own proxy, `src/app/api/templates/[[...path]]/route.ts` → `/melaminapp/templates/*` (admin only). `GET /api/templates/public` is the one proxied call without a token (→ `/melaminapp/public/templates`, the "Plantillas" library). See `templates-admin.md`.
 
 Invariants:
 

@@ -36,6 +36,9 @@ const editorToolbarContent = {
 			title: t({ es: "Plantillas" }),
 			select: t({ es: "Seleccionar" }),
 			cancel: t({ es: "Cancelar" }),
+			loading: t({ es: "Cargando plantillas…" }),
+			loadError: t({ es: "No se pudieron cargar las plantillas. Inténtalo de nuevo." }),
+			empty: t({ es: "Todavía no hay plantillas." }),
 		},
 		shortcuts: {
 			title: t({ es: "Teclado y ratón" }),
