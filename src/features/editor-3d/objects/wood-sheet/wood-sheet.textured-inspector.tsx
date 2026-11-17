@@ -4,7 +4,7 @@ import { Box, Checkbox } from "~/components/primitive";
 
 import type { ObjectInspectorProps } from "../object-definition.types";
 import WoodSheetInspector from "./wood-sheet.inspector";
-import WoodSheetNotesField from "./wood-sheet.notes-field";
+import WoodSheetTextAreaField from "./wood-sheet.text-area-field";
 import { GrainDirectionSelect, WoodSheetEdgesFields } from "./wood-sheet.texture-fields";
 import type { GrainDirection, WoodSheetObject, WoodSheetProps } from "./wood-sheet.types";
 
@@ -17,7 +17,7 @@ function TexturedWoodSheetInspector({
 	const content = useIntlayer("wood-sheet");
 
 	// --- COMPUTED STATES ---
-	const { edges, grainDirection, isExcludedFromCutlist, notes } = object.props;
+	const { edges, grainDirection, isExcludedFromCutlist, notes, services } = object.props;
 
 	// --- HANDLERS ---
 	function handleGrainDirectionChange(value: GrainDirection): void {
@@ -30,6 +30,10 @@ function TexturedWoodSheetInspector({
 
 	function handleNotesChange(value: string): void {
 		onPropsChange({ notes: value });
+	}
+
+	function handleServicesChange(value: string): void {
+		onPropsChange({ services: value });
 	}
 
 	function handleIncludeInCutlistChange(checked: boolean): void {
@@ -50,9 +54,17 @@ function TexturedWoodSheetInspector({
 				edges={edges}
 				onEdgesChange={handleEdgesChange}
 			/>
-			<WoodSheetNotesField
+			<WoodSheetTextAreaField
+				label={content.notes.value}
+				placeholder={content.notesPlaceholder.value}
 				value={notes}
 				onValueChange={handleNotesChange}
+			/>
+			<WoodSheetTextAreaField
+				label={content.services.value}
+				placeholder={content.servicesPlaceholder.value}
+				value={services}
+				onValueChange={handleServicesChange}
 			/>
 			<Checkbox
 				checked={!isExcludedFromCutlist}

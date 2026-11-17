@@ -11,19 +11,20 @@ import {
 	useSceneObjects,
 } from "~/features/editor-3d";
 
+import { useCutlistTableLabels } from "../hooks/use-cutlist-table-labels";
+import { getCutlistRows, getExcludedCutlistRows, groupCutlistRows } from "../utils/cutlist";
+import { joinCutlistStrips } from "../utils/cutlist-strips";
 import {
-	getCutlistRows,
 	getCutlistTable,
-	getExcludedCutlistRows,
-	groupCutlistRows,
 	serializeCutlistCSV,
 	serializeCutlistTSV,
-	type CutlistTableLabels,
-} from "../utils/cutlist";
-import { joinCutlistStrips } from "../utils/cutlist-strips";
+	type CutlistTemplate,
+} from "../utils/cutlist-table";
+import { readCutlistTemplate, saveCutlistTemplate } from "../utils/cutlist-template-preference";
 import { downloadTextFile } from "../utils/download-text-file";
 import { getExportFileName } from "../utils/get-export-file-name";
 import CutlistTable from "./cutlist-table";
+import CutlistTemplateSelect from "./cutlist-template-select";
 
 // NOTE: Byte order mark, so Excel reads the CSV as UTF-8 and shows accents correctly
 const UTF8_BOM = "﻿";
@@ -39,9 +40,9 @@ type CutlistContentProps = {
 // Body of the cutlist modal: the table of visible wood sheets, with the ones left out of the cutlist at
 // the end in a lighter color (or an empty message), the "Unir piezas angostas" checkbox (on every time the
 // modal opens; when on, the strips are joined into blocks as in the "Tableros" modal), the "Agrupar piezas
-// iguales" checkbox (on every time the modal opens; when off, one row per piece with Cantidad 1) and the
-// buttons to copy the included
-// pieces as shown as TSV and download them as CSV.
+// iguales" checkbox (on every time the modal opens; when off, one row per piece with Cantidad 1), the
+// "Plantilla" select (the template chosen last in this browser) and the buttons to copy the included
+// pieces as shown as TSV and download them as CSV, in the format of that template.
 // NOTE: It's only mounted while the modal is open, so it doesn't re-render on every scene change
 //       otherwise
 function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React.ReactElement {
@@ -51,11 +52,14 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 	const groups = useSceneGroups();
 	const categories = useSceneCategories();
 	const boardSettings = useSceneBoardSettings();
+	const labels = useCutlistTableLabels();
 
 	// --- STATES & REFS ---
 	const [isCopied, setIsCopied] = useState(false);
 	const [isGrouped, setIsGrouped] = useState(true);
 	const [isJoined, setIsJoined] = useState(true);
+	// NOTE: Only mounted while the modal is open (never on the server), so the storage can be read here
+	const [template, setTemplate] = useState<CutlistTemplate>(readCutlistTemplate);
 
 	// --- COMPUTED STATES ---
 	const pieces = getCutlistRows({ categories, groups, objects });
@@ -72,31 +76,11 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 	// NOTE: Grouped on their own, so an excluded piece is never merged with an included one. They're
 	//       never joined, since they're not cut
 	const excludedRows = isGrouped ? groupCutlistRows(excludedPieces) : excludedPieces;
-	const labels: CutlistTableLabels = {
-		columns: {
-			color: content.columns.color.value,
-			furniture: content.columns.furniture.value,
-			quantity: content.columns.quantity.value,
-			width: content.columns.width.value,
-			height: content.columns.height.value,
-			description: content.columns.description.value,
-			rotate: content.columns.rotate.value,
-			edgePrefix: content.columns.edgePrefix.value,
-			edges: {
-				bottom: content.columns.edges.bottom.value,
-				left: content.columns.edges.left.value,
-				right: content.columns.edges.right.value,
-				top: content.columns.edges.top.value,
-			},
-		},
-		no: content.no.value,
-		yes: content.yes.value,
-	};
-	// NOTE: The exports have extra columns to fill in the spreadsheet (e.g. "Mueble")
+	// NOTE: The exports have the columns of the chosen template, not the modal's
 	const modalTable = getCutlistTable({ labels, rows, target: "modal" });
 	const excludedModalTable = getCutlistTable({ labels, rows: excludedRows, target: "modal" });
 	// NOTE: Excluded pieces are only shown in the modal, never exported
-	const exportTable = getCutlistTable({ labels, rows, target: "export" });
+	const exportTable = getCutlistTable({ labels, rows, target: template });
 	const isExportEmpty = pieces.length === 0;
 	const isEmpty = isExportEmpty && excludedPieces.length === 0;
 
@@ -107,6 +91,11 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 
 	function handleJoinedChange(checked: boolean): void {
 		setIsJoined(checked);
+	}
+
+	function handleTemplateChange(value: CutlistTemplate): void {
+		setTemplate(value);
+		saveCutlistTemplate(value);
 	}
 
 	function handleCopyClick(): void {
@@ -167,43 +156,52 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 					table={modalTable}
 				/>
 			)}
-			<Box className="flex items-center gap-4">
-				<Checkbox
-					checked={isJoined}
-					label={content.joinNarrowPieces.value}
-					onCheckedChange={handleJoinedChange}
-				/>
-				<Checkbox
-					checked={isGrouped}
-					label={content.groupIdenticalPieces.value}
-					onCheckedChange={handleGroupedChange}
-				/>
-				{/* NOTE: Counts included pieces, not rows, so it's the same whether they're joined or grouped or not */}
-				<Paragraph className="flex-1 text-xs text-neutral-500">
-					{content.piecesCount} {pieces.length} · {content.sizesHint}
-				</Paragraph>
-				<Button
-					disabled={isExportEmpty}
-					variant="GHOST"
-					onClick={handleCopyClick}
-				>
-					<Icon name={isCopied ? "CHECK" : "COPY"} />
-					{isCopied ? content.copied : content.copy}
-				</Button>
-				<Button
-					disabled={isExportEmpty}
-					variant="GHOST"
-					onClick={handleDownloadClick}
-				>
-					<Icon name="DOWNLOAD" />
-					{content.downloadCSV}
-				</Button>
-				<Button
-					variant="PRIMARY"
-					onClick={onClose}
-				>
-					{content.close}
-				</Button>
+			<Box className="flex flex-wrap justify-between gap-4">
+				<Box className="mr-auto flex items-center gap-4">
+					<Checkbox
+						checked={isJoined}
+						label={content.joinNarrowPieces.value}
+						onCheckedChange={handleJoinedChange}
+					/>
+					<Checkbox
+						checked={isGrouped}
+						label={content.groupIdenticalPieces.value}
+						onCheckedChange={handleGroupedChange}
+					/>
+					{/* NOTE: Counts included pieces, not rows, so it's the same whether they're joined or grouped or not */}
+					<Paragraph className="flex-1 text-xs text-neutral-500">
+						{content.piecesCount} {pieces.length} · {content.sizesHint}
+					</Paragraph>
+				</Box>
+
+				<Box className="ml-auto flex items-center gap-4 self-end">
+					<CutlistTemplateSelect
+						value={template}
+						onValueChange={handleTemplateChange}
+					/>
+					<Button
+						disabled={isExportEmpty}
+						variant="GHOST"
+						onClick={handleCopyClick}
+					>
+						<Icon name={isCopied ? "CHECK" : "COPY"} />
+						{isCopied ? content.copied : content.copy}
+					</Button>
+					<Button
+						disabled={isExportEmpty}
+						variant="GHOST"
+						onClick={handleDownloadClick}
+					>
+						<Icon name="DOWNLOAD" />
+						{content.downloadCSV}
+					</Button>
+					<Button
+						variant="PRIMARY"
+						onClick={onClose}
+					>
+						{content.close}
+					</Button>
+				</Box>
 			</Box>
 		</>
 	);

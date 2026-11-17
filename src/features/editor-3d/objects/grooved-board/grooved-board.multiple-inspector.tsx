@@ -10,8 +10,8 @@ import { getSharedProp, haveSameSize } from "../wood-sheet/wood-sheet.shared-pro
 import type { GroovedBoardObject } from "./grooved-board.types";
 
 // NOTE: The finish and whether they're in the cutlist can be changed on several boards at once, and the
-//       width and height too when every board has the same size; the thickness is fixed and the notes
-//       are per board
+//       width and height too when every board has the same size; the thickness is fixed and the notes and
+//       services are per board
 function GroovedBoardMultipleInspector({
 	canEditSize,
 	objects,

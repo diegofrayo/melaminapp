@@ -1,5 +1,4 @@
 import {
-	getFinishName,
 	type CutlistObject,
 	type CutlistObjectType,
 	type GrainDirection,
@@ -16,7 +15,7 @@ import {
 
 // Order of the edge columns of the cutlist (left, right, top, bottom of the unrotated sheet), labelled
 // B1, B2, A1 and A2
-const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies readonly SheetEdge[];
+export const CUTLIST_EDGES = ["left", "right", "top", "bottom"] as const satisfies readonly SheetEdge[];
 
 // One piece to cut (a visible wood sheet or grooved board), or several identical ones merged by `groupCutlistRows`.
 // Sizes in millimeters. Sizes, edges and grain are oriented as the sheet is placed in the scene (see
@@ -29,6 +28,8 @@ export type CutlistRow = {
 	// The Descripción column, built from the group or category, finish, name, notes and edges (see
 	// `getCutlistDescription`)
 	description: string;
+	// The Servicios column: the sheet's services on one line (for a block of strips, theirs joined with " | ")
+	services: string;
 	quantity: number;
 	// Kind of board it's cut from: pieces of different types are never merged nor packed together
 	objectType: CutlistObjectType;
@@ -63,8 +64,8 @@ export function getExcludedCutlistRows(params: GetVisibleCutlistPiecesParams): C
 }
 
 // Merges identical pieces into one row with their `quantity`. Pieces are identical when their type, sizes
-// (rounded to the millimeter, as shown), thickness, grain direction, edges, finish color and description
-// (so their names and notes) match. A merged row stays where its first piece is.
+// (rounded to the millimeter, as shown), thickness, grain direction, edges, finish color, description
+// (so their names and notes) and services match. A merged row stays where its first piece is.
 export function groupCutlistRows(rows: CutlistRow[]): CutlistRow[] {
 	const groupedRows = new Map<string, CutlistRow[]>();
 
@@ -76,159 +77,10 @@ export function groupCutlistRows(rows: CutlistRow[]): CutlistRow[] {
 	return [...groupedRows.values()].map(mergeRows);
 }
 
-// Texts of the table that depend on the language
-export type CutlistTableLabels = {
-	columns: {
-		color: string;
-		furniture: string;
-		quantity: string;
-		width: string;
-		height: string;
-		description: string;
-		rotate: string;
-		edges: Record<SheetEdge, string>;
-		// Shown before the edge headers in the modal ("Canto B1"), not in the exports ("B1")
-		edgePrefix: string;
-	};
-	no: string;
-	yes: string;
-};
-
-// Where the table is used: the modal, or the copied TSV and downloaded CSV
-export type CutlistTableTarget = "export" | "modal";
-
-export type CutlistTableColumn = {
-	id: string;
-	label: string;
-	// Numbers are right-aligned in the modal
-	isNumeric: boolean;
-};
-
-export type CutlistTable = {
-	columns: CutlistTableColumn[];
-	rows: string[][];
-};
-
-type GetCutlistTableParams = {
-	labels: CutlistTableLabels;
-	rows: CutlistRow[];
-	target: CutlistTableTarget;
-};
-
-// The cells of the cutlist as text. The modal and the exports share the columns, except the ones only
-// shown in one of them (the empty "Mueble" is export-only).
-export function getCutlistTable({ labels, rows, target }: GetCutlistTableParams): CutlistTable {
-	const columns = getColumnDefinitions({ labels, target }).filter(
-		(column) => column.target === undefined || column.target === target,
-	);
-
-	return {
-		columns: columns.map(({ id, isNumeric, label }) => ({ id, isNumeric, label })),
-		rows: rows.map((row) => columns.map((column) => column.getValue(row))),
-	};
-}
-
-// Comma-separated, with a CRLF line ending; cells with a comma, a quote or a line break are quoted
-export function serializeCutlistCSV(table: CutlistTable): string {
-	return [getHeader(table), ...table.rows]
-		.map((cells) => cells.map(escapeCSVCell).join(","))
-		.join("\r\n");
-}
-
-// Tab-separated, for pasting into a spreadsheet. Tabs and line breaks inside a cell become spaces, so
-// each row stays on one line.
-export function serializeCutlistTSV(table: CutlistTable): string {
-	return [getHeader(table), ...table.rows]
-		.map((cells) => cells.map((cell) => cell.replace(/[\t\r\n]+/g, " ")).join("\t"))
-		.join("\n");
-}
-
 // --- UTILS ---
 
-type CutlistColumnDefinition = CutlistTableColumn & {
-	// Only in the modal or only in the exports; in both when it's not set
-	target?: CutlistTableTarget;
-	getValue: (row: CutlistRow) => string;
-};
-
-type GetColumnDefinitionsParams = {
-	labels: CutlistTableLabels;
-	target: CutlistTableTarget;
-};
-
-// Columns of the cutlist, in order. "Mueble" and "Rotar" are always empty, to be filled in the
-// spreadsheet. The edge columns read "Canto B1" with "Sí"/"No" in the modal, and "B1" with "1"/empty
-// in the exports.
-function getColumnDefinitions({
-	labels,
-	target,
-}: GetColumnDefinitionsParams): CutlistColumnDefinition[] {
-	const { columns, no, yes } = labels;
-	const isModal = target === "modal";
-
-	return [
-		{ id: "color", label: columns.color, isNumeric: false, getValue: (row) => getFinishName(row.color) },
-		{
-			id: "furniture",
-			label: columns.furniture,
-			isNumeric: false,
-			target: "export",
-			getValue: () => "",
-		},
-		{
-			id: "quantity",
-			label: columns.quantity,
-			isNumeric: true,
-			getValue: (row) => String(row.quantity),
-		},
-		{
-			id: "width",
-			label: columns.width,
-			isNumeric: true,
-			getValue: (row) => formatMillimeters(row.width),
-		},
-		{
-			id: "height",
-			label: columns.height,
-			isNumeric: true,
-			getValue: (row) => formatMillimeters(row.height),
-		},
-		{
-			id: "description",
-			label: columns.description,
-			isNumeric: false,
-			getValue: (row) => row.description,
-		},
-		{ id: "rotate", label: columns.rotate, isNumeric: false, getValue: () => "" },
-		...CUTLIST_EDGES.map((edge) => ({
-			id: `edge-${edge}`,
-			label: isModal ? `${columns.edgePrefix} ${columns.edges[edge]}` : columns.edges[edge],
-			isNumeric: false,
-			getValue: (row: CutlistRow): string =>
-				getEdgeValue({ hasEdge: row.edges[edge], isModal, no, yes }),
-		})),
-	];
-}
-
-type GetEdgeValueParams = {
-	hasEdge: boolean;
-	isModal: boolean;
-	no: string;
-	yes: string;
-};
-
-function getEdgeValue({ hasEdge, isModal, no, yes }: GetEdgeValueParams): string {
-	if (isModal) return hasEdge ? yes : no;
-
-	return hasEdge ? "1" : "";
-}
-
-function getHeader(table: CutlistTable): string[] {
-	return table.columns.map(({ label }) => label);
-}
-
 function toCutlistRow({ object, parentName }: CutlistPiece): CutlistRow {
-	const { color, notes, thickness } = object.props;
+	const { color, notes, services, thickness } = object.props;
 	const { base, edges, grainDirection, height } = orientSheet({
 		edges: getTexturedEdges(object),
 		grainDirection: getGrainDirection(object),
@@ -241,6 +93,7 @@ function toCutlistRow({ object, parentName }: CutlistPiece): CutlistRow {
 		id: object.id,
 		name: object.name,
 		description: getCutlistDescription({ color, edges, name: object.name, notes, parentName }),
+		services: toSingleLine(services),
 		quantity: 1,
 		objectType: object.type,
 		color,
@@ -282,6 +135,7 @@ function getPieceKey(row: CutlistRow): string {
 		CUTLIST_EDGES.map((edge) => row.edges[edge]),
 		row.color.toLowerCase(),
 		row.description,
+		row.services,
 	]);
 }
 
@@ -294,10 +148,11 @@ function mergeRows(rows: CutlistRow[]): CutlistRow {
 }
 
 // NOTE: Sizes can be fractional after a resize, but pieces are cut to the millimeter
-function formatMillimeters(value: number): string {
+export function formatMillimeters(value: number): string {
 	return String(Math.round(value));
 }
 
-function escapeCSVCell(cell: string): string {
-	return /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
+// Every run of whitespace (line breaks included) becomes one space, so the cell stays on one line
+function toSingleLine(text: string): string {
+	return text.trim().replace(/\s+/g, " ");
 }

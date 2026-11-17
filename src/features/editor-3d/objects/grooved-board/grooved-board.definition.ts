@@ -37,6 +37,7 @@ function createGroovedBoardProps(): GroovedBoardProps {
 		thickness: GROOVED_BOARD_THICKNESS_MM,
 		width: 600,
 		notes: "",
+		services: "",
 		isExcludedFromCutlist: false,
 	};
 }

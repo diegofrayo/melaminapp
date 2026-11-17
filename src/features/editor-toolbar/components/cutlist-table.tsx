@@ -2,7 +2,7 @@ import cn from "@diegofrayo-pkg/cn";
 
 import { Box } from "~/components/primitive";
 
-import type { CutlistTableColumn, CutlistTable as CutlistTableData } from "../utils/cutlist";
+import type { CutlistTableColumn, CutlistTable as CutlistTableData } from "../utils/cutlist-table";
 
 type CutlistTableProps = {
 	// Pieces left out of the cutlist, shown at the end under a heading row, in a lighter color. Their
@@ -20,9 +20,9 @@ export type CutlistTableExcludedRows = {
 	rows: string[][];
 };
 
-// The description (the names of the pieces, several when they're grouped) wraps; every other column
-// stays on one line
-const WRAPPING_COLUMN_ID = "description";
+// The description (the names of the pieces, several when they're grouped) and the services wrap; every
+// other column stays on one line
+const WRAPPING_COLUMN_IDS = ["description", "services"];
 
 // Read-only table of the cutlist. It scrolls inside the modal, with the header row always visible.
 // Numeric columns are right-aligned. The excluded pieces, if any, follow under their own heading row.
@@ -46,7 +46,7 @@ function CutlistTable({ excluded, rowIds, table }: CutlistTableProps): React.Rea
 
 	function getCellClassName(column: CutlistTableColumn): string {
 		if (column.isNumeric) return cn(classes.cell, "text-right tabular-nums");
-		if (column.id === WRAPPING_COLUMN_ID) return cn(classes.cell, "min-w-48");
+		if (WRAPPING_COLUMN_IDS.includes(column.id)) return cn(classes.cell, "min-w-48");
 
 		return cn(classes.cell, "whitespace-nowrap");
 	}

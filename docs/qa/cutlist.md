@@ -1,8 +1,8 @@
 # Cutlist
 
-Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, joining narrow pieces (`MLM-75`), grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
+Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, joining narrow pieces (`MLM-75`), grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), the "Servicios" field and column (`MLM-78`), and the "Copiar" (TSV) and "Descargar CSV" exports with their "Plantilla" (`MLM-78`). Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist*.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.text-area-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and no side under 70 mm, so "Unir piezas angostas" doesn't join them (joining is tested in TC-cutlist-26 to 32). Since round 5 the modal columns are Color, Cantidad, Base, Altura, Descripción, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No), and the exports add Mueble after Color and use B1, B2, A1, A2 with 1/empty.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and no side under 70 mm, so "Unir piezas angostas" doesn't join them (joining is tested in TC-cutlist-26 to 32). Since `MLM-78` the modal columns are Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No). The cases written before `MLM-78` (TC-cutlist-01 to 32) that copy or download assume the footer's "Plantilla" is set to "Madecentro legacy", whose exports drop Servicios, add Mueble after Color and use B1, B2, A1, A2 with 1/empty; the "Madecentro optimizador" template is tested in TC-cutlist-35 and later.
 
 ## TC-cutlist-01: Button, modal and empty state
 
@@ -18,7 +18,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Unir piezas angostas" and then "Agrupar piezas iguales" are checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty Servicios), (empty Rotar), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Unir piezas angostas" and then "Agrupar piezas iguales" are checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -294,3 +294,82 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Lista de cortes".
 - **Expected**: Step 1: one block row with the first two strips; under "Excluidas de la lista de cortes", the other two as separate lighter rows (not joined). "Piezas: 2". "Copiar" exports only the block row.
+
+## TC-cutlist-33: Servicios field in the inspectors (MLM-78)
+
+- **Preconditions**: a scene with a wood sheet A and a grooved board G.
+- **Steps**:
+  1. Select A and look at its inspector.
+  2. Type "Perforación bisagra" in "Servicios" and press Ctrl/⌘ + Z once.
+  3. Type it again, select G and look at its inspector; type "Ranura" in its "Servicios".
+  4. Select A and G together (Shift + click) and look at the inspector.
+- **Expected**: Step 1: below "Notas" there's a "Servicios" textarea, empty, with the placeholder "Servicios que necesita esta pieza…", followed by the "Incluir en la lista de cortes" checkbox. Step 2: the field shows the text, and one undo clears all of it (the typing is one undo step). Step 3: G's inspector also has "Servicios" below "Notas"; it starts empty and keeps "Ranura". Step 4: no "Servicios" field in the multiple inspector (like "Notas").
+
+## TC-cutlist-34: Servicios column in the modal and grouping (MLM-78)
+
+- **Preconditions**: three white 600 × 400 × 15 sheets named "Lateral", vertical grain, no category, no notes, no textured edges: L1 and L2 with Servicios "Perforación bisagra", L3 with an empty Servicios; a sheet E 500 × 300 with Servicios "Ranura" and "Incluir en la lista de cortes" unchecked; a sheet M 450 × 300 with Servicios typed on two lines ("Ranura" Enter "Bisagra").
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Uncheck "Agrupar piezas iguales".
+- **Expected**: Step 1: a "Servicios" column right after "Descripción"; L1 and L2 are one row with Cantidad 2 and Servicios "Perforación bisagra"; L3 is its own row with an empty Servicios (same description, different services); M reads "Ranura Bisagra" on one line; the Descripción of every row doesn't include the services; E is under "Excluidas de la lista de cortes" with "Ranura" in the lighter color. Step 2: L1, L2 and L3 are three rows, each with its own Servicios. "Piezas: 4" in both steps.
+
+## TC-cutlist-35: "Plantilla" select (MLM-78)
+
+- **Preconditions**: a scene with at least one sheet; the cutlist modal never opened in this browser (or its saved choice cleared from the site data).
+- **Steps**:
+  1. Open "Lista de cortes" and look at the footer.
+  2. Open the "Plantilla" select.
+  3. Choose "Madecentro legacy", close the modal and open it again.
+  4. Reload the page and open "Lista de cortes".
+  5. Choose "Madecentro optimizador" and reload; open it again.
+  6. Open "Lista de cortes" in a new empty scene.
+- **Expected**: Step 1: between "Piezas: N · Medidas en milímetros." and "Copiar" there's a "Plantilla" label with a select reading "Madecentro optimizador"; the table columns are the modal's (Step 1 of TC-cutlist-02), whatever the template. Step 2: the options are "Madecentro optimizador" and "Madecentro legacy". Step 3: it reopens with "Madecentro legacy". Step 4: still "Madecentro legacy". Step 5: "Madecentro optimizador". Step 6: the empty message, the select is shown and "Copiar"/"Descargar CSV" are disabled.
+
+## TC-cutlist-36: "Madecentro optimizador" export columns (MLM-78)
+
+- **Preconditions**: a wood sheet "Lateral" in a group "Mueble alto", white, 600 × 400 × 15 lying as a front panel (no rotation), "Dirección de la veta" Vertical, "Con textura" on its top and left edges, Servicios "Perforación bisagra", notes "Canto delgado"; "Plantilla" set to "Madecentro optimizador".
+- **Steps**:
+  1. Open "Lista de cortes", click "Copiar" and paste into a spreadsheet.
+  2. Click "Descargar CSV" and import the file into Google Sheets.
+- **Expected**: Step 1: two rows (header + the piece) over ten columns A–J: Ancho (mm), Alto (mm), Cantidad, Descripción, Veta, Canto Superior, Canto Inferior, Canto Izquierdo, Canto Derecho, Servicios. The row reads 600, 400, 1, "MUEBLE ALTO - BLANCO - LATERAL - CANTO DELGADO - L1 A1" (the same description as the modal), "Vertical", "Blanco", (empty), "Blanco", (empty), "Perforación bisagra" (a textured edge holds the finish name, as in the legacy Color column; it read "EL COLOR" before the first `MLM-78` testing round). No Color, Mueble or Rotar column. Step 2: the file is named as in TC-cutlist-09, with the same ten columns and values; accents read correctly.
+
+## TC-cutlist-37: Veta and Canto columns follow the placement (MLM-78)
+
+- **Preconditions**: "Plantilla" set to "Madecentro optimizador"; sheet H 600 × 400 × 15, finish "Nogal", with "Dirección de la veta" Horizontal, "Con textura" on its bottom and right edges only; sheet R like H but white ("Blanco"), with vertical grain, all four edges textured, rotated 90° in X and 90° in Z (it lies flat, 400 along X and 600 along Z); a grooved board G 600 × 400.
+- **Steps**:
+  1. Open "Lista de cortes", click "Copiar" and paste into a spreadsheet.
+- **Expected**: Step 1: H reads Veta "Horizontal", Canto Superior empty, Canto Inferior "Nogal", Canto Izquierdo empty, Canto Derecho "Nogal" (the same edges as Canto A2 and Canto B2 in the modal). R reads Ancho 400, Alto 600 and Veta "Horizontal" (its own height ends up along Ancho, so the grain swaps with the sizes), and all four Canto columns read "Blanco". G reads Veta "Vertical" and four empty Canto columns.
+
+## TC-cutlist-38: "Madecentro legacy" export is unchanged (MLM-78)
+
+- **Preconditions**: the scene of TC-cutlist-36; "Plantilla" set to "Madecentro legacy".
+- **Steps**:
+  1. Open "Lista de cortes", click "Copiar" and paste into a spreadsheet.
+  2. Click "Descargar CSV" and open it.
+- **Expected**: Steps 1 and 2: the same eleven columns as before `MLM-78` (Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2): "Blanco", (empty), 1, 600, 400, the description, (empty), "1", (empty), "1", (empty). No Servicios column and no "Perforación bisagra" anywhere.
+
+## TC-cutlist-39: Template applies to the grouped and joined rows (MLM-78)
+
+- **Preconditions**: the scene of TC-cutlist-34; "Plantilla" set to "Madecentro optimizador".
+- **Steps**:
+  1. Open "Lista de cortes", click "Copiar" and paste.
+  2. Uncheck "Agrupar piezas iguales", click "Copiar" and paste.
+- **Expected**: Step 1: the pasted rows match the modal's included rows (L1 + L2 with Cantidad 2, L3, M), with their Servicios in the last column; E (excluded) isn't exported. Step 2: one row per included piece, Cantidad 1.
+
+## TC-cutlist-40: Servicios of joined strips (MLM-75, MLM-78)
+
+- **Preconditions**: four white 15 mm strips, vertical grain, different sizes under 70 mm wide and up to 600 mm tall (e.g. 50 × 600, 40 × 500, 60 × 400, 30 × 300), with Servicios "Ranura", (empty), "Perforación" and (empty); default board settings.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Uncheck "Unir piezas angostas".
+- **Expected**: Step 1: one block row whose Servicios reads "Ranura | Perforación" (in the order of its strips in the description, empty ones skipped). Step 2: four rows, each with its own Servicios (two of them empty).
+
+## TC-cutlist-41: Servicios is saved, loaded and copied (MLM-78)
+
+- **Preconditions**: signed in, a saved project with a wood sheet S (Servicios "Perforación bisagra") and a grooved board G (Servicios "Ranura"); a scene JSON exported before `MLM-78`.
+- **Steps**:
+  1. Reload the page and select S, then G.
+  2. Copy S and paste it (Ctrl/⌘ + C, Ctrl/⌘ + V); duplicate G (Ctrl/⌘ + D).
+  3. Export the scene to JSON and import it into a new scene.
+  4. Import the old JSON.
+- **Expected**: Step 1: both keep their Servicios. Step 2: the copies have the same Servicios. Step 3: the imported sheets keep their Servicios. Step 4: the old scene loads without errors, with every sheet and grooved board's Servicios empty.
