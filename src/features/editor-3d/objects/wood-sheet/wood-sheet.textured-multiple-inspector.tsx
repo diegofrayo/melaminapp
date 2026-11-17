@@ -4,12 +4,14 @@ import { Box, Checkbox } from "~/components/primitive";
 
 import type { MultipleObjectsInspectorProps } from "../object-definition.types";
 import WoodSheetMultipleInspector from "./wood-sheet.multiple-inspector";
+import { getSharedProp } from "./wood-sheet.shared-props";
 import { GrainDirectionSelect } from "./wood-sheet.texture-fields";
 import type { GrainDirection, WoodSheetObject } from "./wood-sheet.types";
 
 // NOTE: Only the face grain direction and whether they're in the cutlist can be changed on several
 //       sheets at once; edges and notes are per sheet
 function TexturedWoodSheetMultipleInspector({
+	canEditSize,
 	objects,
 	onPropsChange,
 }: MultipleObjectsInspectorProps<WoodSheetObject>): React.ReactElement {
@@ -17,7 +19,7 @@ function TexturedWoodSheetMultipleInspector({
 	const content = useIntlayer("wood-sheet");
 
 	// --- COMPUTED STATES ---
-	const sharedGrainDirection = getSharedGrainDirection(objects);
+	const sharedGrainDirection = getSharedProp({ objects, prop: "grainDirection" });
 	const excludedCount = objects.filter(({ props }) => props.isExcludedFromCutlist).length;
 	const areAllIncluded = excludedCount === 0;
 	const areSomeExcluded = excludedCount > 0 && excludedCount < objects.length;
@@ -35,6 +37,7 @@ function TexturedWoodSheetMultipleInspector({
 	return (
 		<Box className="flex flex-col gap-3">
 			<WoodSheetMultipleInspector
+				canEditSize={canEditSize}
 				objects={objects}
 				onPropsChange={onPropsChange}
 			/>
@@ -53,12 +56,3 @@ function TexturedWoodSheetMultipleInspector({
 }
 
 export default TexturedWoodSheetMultipleInspector;
-
-// --- UTILS ---
-
-// Grain direction when it's the same on every sheet, `null` otherwise
-function getSharedGrainDirection(objects: WoodSheetObject[]): GrainDirection | null {
-	const firstValue = objects[0]?.props.grainDirection ?? null;
-
-	return objects.every(({ props }) => props.grainDirection === firstValue) ? firstValue : null;
-}

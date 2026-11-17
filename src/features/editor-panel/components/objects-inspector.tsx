@@ -62,6 +62,7 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 						{editableObjectTypes.map((type) => (
 							<MultipleObjectsProperties
 								key={type}
+								canEditSize={group === undefined}
 								objects={editableObjects.filter((object) => object.type === type)}
 								type={type}
 							/>
@@ -126,12 +127,15 @@ function ObjectsTransformSections({ objects }: ObjectsTransformSectionsProps): R
 }
 
 type MultipleObjectsPropertiesProps = {
+	canEditSize: boolean;
 	objects: SceneObject[];
 	type: SceneObjectType;
 };
 
 // Props of the objects of a single type, changed on all of them at once (e.g. the wood sheets finish)
+// NOTE: Their size can be edited only on a multiple selection, not on a whole group
 function MultipleObjectsProperties({
+	canEditSize,
 	objects,
 	type,
 }: MultipleObjectsPropertiesProps): React.ReactElement | null {
@@ -150,6 +154,7 @@ function MultipleObjectsProperties({
 
 	return (
 		<MultipleInspector
+			canEditSize={canEditSize}
 			objects={objects}
 			onPropsChange={handlePropsChange}
 		/>

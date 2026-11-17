@@ -10,7 +10,7 @@ All in `src/features/editor-3d/objects/telescopic-rail/`:
 - `telescopic-rail.definition.ts`: defaults, `resizableAxes: []` and `anchoredAxes: ["x"]`.
 - `telescopic-rail.width-select.tsx`: the width select, shared by both inspectors.
 - `telescopic-rail.inspector.tsx`: width select, plus the same height, thickness and finish fields as a plain sheet.
-- `telescopic-rail.multiple-inspector.tsx`: width select above `WoodSheetMultipleInspector`.
+- `telescopic-rail.multiple-inspector.tsx`: the same row as the single inspector (width select, height, thickness) and the finish. The height shows only on a multiple selection (not a group) whose rails all have the same width, height and thickness (`MLM-77`); the width select and thickness always show, empty when the rails differ.
 - `telescopic-rail.parse-props.ts`: `parseTelescopicRailProps`.
 
 ## How it works

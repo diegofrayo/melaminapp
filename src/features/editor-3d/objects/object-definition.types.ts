@@ -17,6 +17,9 @@ export type ObjectInspectorProps<TObject extends SceneObjectBase<string, unknown
 };
 
 export type MultipleObjectsInspectorProps<TObject extends SceneObjectBase<string, unknown>> = {
+	// Whether the size (width, height...) can be edited when every object has the same size. `false`
+	// when the objects are a whole group
+	canEditSize: boolean;
 	objects: TObject[];
 	onPropsChange: (props: Partial<TObject["props"]>) => void;
 };

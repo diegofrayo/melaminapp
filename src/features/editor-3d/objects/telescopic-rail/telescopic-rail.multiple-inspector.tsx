@@ -1,20 +1,46 @@
-import { Box } from "~/components/primitive";
+import { useIntlayer } from "next-intlayer";
 
+import { Box, NumberInput } from "~/components/primitive";
+
+import { formatCentimeters } from "../../core/units";
 import type { MultipleObjectsInspectorProps } from "../object-definition.types";
-import WoodSheetMultipleInspector from "../wood-sheet/wood-sheet.multiple-inspector";
+import { MIN_SHEET_DIMENSION_MM } from "../wood-sheet/wood-sheet.constants";
+import WoodSheetFinishPicker from "../wood-sheet/wood-sheet.finish-picker";
+import { getSharedProp, haveSameSize } from "../wood-sheet/wood-sheet.shared-props";
 import type { TelescopicRailObject } from "./telescopic-rail.types";
 import TelescopicRailWidthSelect from "./telescopic-rail.width-select";
 
+// NOTE: The height is shown only when every rail has the same width, height and thickness
 function TelescopicRailMultipleInspector({
+	canEditSize,
 	objects,
 	onPropsChange,
 }: MultipleObjectsInspectorProps<TelescopicRailObject>): React.ReactElement {
+	// --- HOOKS ---
+	const content = useIntlayer("wood-sheet");
+
 	// --- COMPUTED STATES ---
-	const sharedWidth = getSharedWidth(objects);
+	const sharedColor = getSharedProp({ objects, prop: "color" });
+	const sharedWidth = getSharedProp({ objects, prop: "width" });
+	const sharedHeight = getSharedProp({ objects, prop: "height" });
+	const sharedThickness = getSharedProp({ objects, prop: "thickness" });
+	const isSizeEditable = canEditSize && haveSameSize(objects);
 
 	// --- HANDLERS ---
 	function handleWidthChange(value: number): void {
 		onPropsChange({ width: value });
+	}
+
+	function handleHeightChange(value: number): void {
+		onPropsChange({ height: value });
+	}
+
+	function handleThicknessChange(value: number): void {
+		onPropsChange({ thickness: value });
+	}
+
+	function handleColorChange(value: string): void {
+		onPropsChange({ color: value });
 	}
 
 	return (
@@ -24,22 +50,31 @@ function TelescopicRailMultipleInspector({
 					value={sharedWidth}
 					onValueChange={handleWidthChange}
 				/>
+				{isSizeEditable && (
+					<NumberInput
+						label={content.height.value}
+						min={MIN_SHEET_DIMENSION_MM}
+						formatHint={formatCentimeters}
+						unit="mm"
+						value={sharedHeight}
+						onValueChange={handleHeightChange}
+					/>
+				)}
+				<NumberInput
+					label={content.thickness.value}
+					min={MIN_SHEET_DIMENSION_MM}
+					formatHint={formatCentimeters}
+					unit="mm"
+					value={sharedThickness}
+					onValueChange={handleThicknessChange}
+				/>
 			</Box>
-			<WoodSheetMultipleInspector
-				objects={objects}
-				onPropsChange={onPropsChange}
+			<WoodSheetFinishPicker
+				selectedColor={sharedColor}
+				onColorChange={handleColorChange}
 			/>
 		</Box>
 	);
 }
 
 export default TelescopicRailMultipleInspector;
-
-// --- UTILS ---
-
-// Width when it's the same on every rail, `null` otherwise
-function getSharedWidth(objects: TelescopicRailObject[]): number | null {
-	const firstWidth = objects[0]?.props.width ?? null;
-
-	return objects.every(({ props }) => props.width === firstWidth) ? firstWidth : null;
-}
