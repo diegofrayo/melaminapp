@@ -4,7 +4,12 @@ import { useIntlayer } from "next-intlayer";
 import { copyToClipboard } from "@diegofrayo-pkg/utilities/browser/clipboard";
 
 import { Box, Button, Checkbox, Icon, Paragraph } from "~/components/primitive";
-import { useSceneCategories, useSceneGroups, useSceneObjects } from "~/features/editor-3d";
+import {
+	useSceneBoardSettings,
+	useSceneCategories,
+	useSceneGroups,
+	useSceneObjects,
+} from "~/features/editor-3d";
 
 import {
 	getCutlistRows,
@@ -15,6 +20,7 @@ import {
 	serializeCutlistTSV,
 	type CutlistTableLabels,
 } from "../utils/cutlist";
+import { joinCutlistStrips } from "../utils/cutlist-strips";
 import { downloadTextFile } from "../utils/download-text-file";
 import { getExportFileName } from "../utils/get-export-file-name";
 import CutlistTable from "./cutlist-table";
@@ -31,8 +37,10 @@ type CutlistContentProps = {
 };
 
 // Body of the cutlist modal: the table of visible wood sheets, with the ones left out of the cutlist at
-// the end in a lighter color (or an empty message), the "Agrupar piezas iguales" checkbox (on every time
-// the modal opens; when off, one row per piece with Cantidad 1) and the buttons to copy the included
+// the end in a lighter color (or an empty message), the "Unir piezas angostas" checkbox (on every time the
+// modal opens; when on, the strips are joined into blocks as in the "Tableros" modal), the "Agrupar piezas
+// iguales" checkbox (on every time the modal opens; when off, one row per piece with Cantidad 1) and the
+// buttons to copy the included
 // pieces as shown as TSV and download them as CSV.
 // NOTE: It's only mounted while the modal is open, so it doesn't re-render on every scene change
 //       otherwise
@@ -42,16 +50,27 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 	const objects = useSceneObjects();
 	const groups = useSceneGroups();
 	const categories = useSceneCategories();
+	const boardSettings = useSceneBoardSettings();
 
 	// --- STATES & REFS ---
 	const [isCopied, setIsCopied] = useState(false);
 	const [isGrouped, setIsGrouped] = useState(true);
+	const [isJoined, setIsJoined] = useState(true);
 
 	// --- COMPUTED STATES ---
 	const pieces = getCutlistRows({ categories, groups, objects });
 	const excludedPieces = getExcludedCutlistRows({ categories, groups, objects });
-	const rows = isGrouped ? groupCutlistRows(pieces) : pieces;
-	// NOTE: Grouped on their own, so an excluded piece is never merged with an included one
+	// NOTE: Strips are joined before grouping, from the single pieces, as in the "Tableros" modal
+	const joinedPieces = isJoined
+		? joinCutlistStrips({
+				rows: pieces,
+				settings: boardSettings,
+				stripsLabel: content.stripsLabel.value,
+			})
+		: pieces;
+	const rows = isGrouped ? groupCutlistRows(joinedPieces) : joinedPieces;
+	// NOTE: Grouped on their own, so an excluded piece is never merged with an included one. They're
+	//       never joined, since they're not cut
 	const excludedRows = isGrouped ? groupCutlistRows(excludedPieces) : excludedPieces;
 	const labels: CutlistTableLabels = {
 		columns: {
@@ -84,6 +103,10 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 	// --- HANDLERS ---
 	function handleGroupedChange(checked: boolean): void {
 		setIsGrouped(checked);
+	}
+
+	function handleJoinedChange(checked: boolean): void {
+		setIsJoined(checked);
 	}
 
 	function handleCopyClick(): void {
@@ -146,11 +169,16 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 			)}
 			<Box className="flex items-center gap-4">
 				<Checkbox
+					checked={isJoined}
+					label={content.joinNarrowPieces.value}
+					onCheckedChange={handleJoinedChange}
+				/>
+				<Checkbox
 					checked={isGrouped}
 					label={content.groupIdenticalPieces.value}
 					onCheckedChange={handleGroupedChange}
 				/>
-				{/* NOTE: Counts included pieces, not rows, so it's the same whether they're grouped or not */}
+				{/* NOTE: Counts included pieces, not rows, so it's the same whether they're joined or grouped or not */}
 				<Paragraph className="flex-1 text-xs text-neutral-500">
 					{content.piecesCount} {pieces.length} · {content.sizesHint}
 				</Paragraph>

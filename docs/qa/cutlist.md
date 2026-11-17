@@ -1,8 +1,8 @@
 # Cutlist
 
-Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
+Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, joining narrow pieces (`MLM-75`), grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), and the "Copiar" (TSV) and "Descargar CSV" exports. Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.notes-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16). Since round 5 the modal columns are Color, Cantidad, Base, Altura, Descripción, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No), and the exports add Mueble after Color and use B1, B2, A1, A2 with 1/empty.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and no side under 70 mm, so "Unir piezas angostas" doesn't join them (joining is tested in TC-cutlist-26 to 32). Since round 5 the modal columns are Color, Cantidad, Base, Altura, Descripción, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No), and the exports add Mueble after Color and use B1, B2, A1, A2 with 1/empty.
 
 ## TC-cutlist-01: Button, modal and empty state
 
@@ -18,7 +18,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Agrupar piezas iguales" is checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Unir piezas angostas" and then "Agrupar piezas iguales" are checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -170,7 +170,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Lista de cortes".
   2. Click "Copiar" and paste into a spreadsheet.
-- **Expected**: Step 1: the descriptions read S1 `COCINA - ROBLE NATURAL - ESTRUCTURA: LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `BLANCO - REPISA - L1` (no category, no empty slot); S3 `CLOSET - NEGRO - PUERTAS: PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (the group's category; the name isn't split at ":"; the notes are on one line); S4 `GRIS PERLA - FONDO:` (the group has no category, so it's skipped). The edge columns read Canto B1, Canto B2, Canto A1, Canto A2. Step 2: the same descriptions in the Descripción column.
+- **Expected**: Step 1: the descriptions read S1 `COCINA - ROBLE NATURAL - ESTRUCTURA: LATERAL - SOME NOTES - L1 L2 A1 A2`; S2 `BLANCO - REPISA - L1` (no category, no empty slot); S3 `PUERTAS - NEGRO - PUERTAS: PUERTA: IZQUIERDA - ABRE HACIA FUERA - L2 A2` (the group's name, not its category, since `MLM-75`; the name isn't split at ":"; the notes are on one line); S4 `MESA - GRIS PERLA - FONDO:` (the group's name). The edge columns read Canto B1, Canto B2, Canto A1, Canto A2. Step 2: the same descriptions in the Descripción column.
 
 ## TC-cutlist-19: Rotated sheets (Base and Altura follow the scene)
 
@@ -228,3 +228,69 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes".
   2. Close it, hide A and B with their eye buttons, and open it again.
 - **Expected**: Step 1: no "No hay tableros visibles en la escena." message; the table shows its header, the heading row "Excluidas de la lista de cortes" and A and B in the lighter color; "Piezas: 0"; "Copiar" and "Descargar CSV" are disabled. Step 2: the empty message "No hay tableros visibles en la escena." with both export buttons disabled.
+
+## TC-cutlist-25: Group name in the description (MLM-75)
+
+- **Preconditions**: a category "Cocina" with a group "Mueble alto" (sheet G1 "Lateral") and an ungrouped sheet K1 "Repisa"; at the root, a group "Mesa" (sheet M1 "Tapa") and an ungrouped sheet R1 "Fondo". All white, no notes, no textured edges, different sizes.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Close it, rename the group "Mueble alto" to "Alacena" in the objects list, and open it again.
+  3. Close it, ungroup "Alacena" (G1 stays in "Cocina"), and open it again.
+- **Expected**: Step 1: G1 `MUEBLE ALTO - BLANCO - LATERAL` (the group's name, not "COCINA"); K1 `COCINA - BLANCO - REPISA` (ungrouped: its category); M1 `MESA - BLANCO - TAPA`; R1 `BLANCO - FONDO` (no group nor category). Step 2: G1 reads `ALACENA - BLANCO - LATERAL`. Step 3: G1 reads `COCINA - BLANCO - LATERAL`.
+
+## TC-cutlist-26: Strips are joined into one row (MLM-75)
+
+- **Preconditions**: "Tableros" with the default melamine board (2440 × 2150, kerf 4). Four white 15 mm sheets, vertical grain, ungrouped, no category, listed in this order: P1 "Puerta" 600 × 800; S1 "Zócalo" 50 × 600 (Base 50, Altura 600); S2 "Relleno" 40 × 400; S3 "Tapajunta" 60 × 600, "Con textura" on its left edge.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Open "Tableros" and hover the block of strips.
+- **Expected**: Step 1: "Unir piezas angostas" is checked. Two rows: P1, then one block row right after it (where S1 was): Cantidad 1, Base 158, Altura 600 (60 + 4 + 50 + 4 + 40 side by side, as long as the longest strip), Descripción `TIRAS: BLANCO - TAPAJUNTA - L1 (60 × 600) | BLANCO - ZÓCALO (50 × 600) | BLANCO - RELLENO (40 × 400)` (biggest strip first), and the four edge columns "No". The footer reads "Piezas: 4". Step 2: the block in the board has the same three strips and the same size (its chip reads the size as laid on the board).
+
+## TC-cutlist-27: Turn joining off (MLM-75)
+
+- **Preconditions**: the scene of TC-cutlist-26.
+- **Steps**:
+  1. Open "Lista de cortes" and uncheck "Unir piezas angostas".
+  2. Click "Copiar" and paste into a spreadsheet.
+  3. Check it again, click "Copiar" and paste it again.
+  4. Uncheck it, close the modal and open it again.
+- **Expected**: Step 1: four rows, P1, S1, S2, S3 in the objects list order, each with its own size and description; S3 shows Canto B1 "Sí"; "Piezas: 4" (unchanged). Step 2: the four rows. Step 3: the two rows of TC-cutlist-26 (the block row with B1..A2 empty). Step 4: "Unir piezas angostas" is checked again and the block row is back.
+
+## TC-cutlist-28: Threshold and lone strips (MLM-75)
+
+- **Preconditions**: three white 15 mm sheets, vertical grain: A 70 × 500, B 69 × 500, C 600 × 800.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Close it, change A to 65 × 500, and open it again.
+- **Expected**: Step 1: three regular rows (A, B, C): 70 mm isn't a strip, and B is the only strip, so it isn't joined. Step 2: two rows, C and a block of A and B (Base 65 + 4 + 69 = 138, Altura 500).
+
+## TC-cutlist-29: Strips of different colors, thicknesses or types aren't joined (MLM-75)
+
+- **Preconditions**: strips of 50 × 600, vertical grain: W1 and W2 white 15 mm; N1 "Nogal" 15 mm; T1 white 18 mm; a grooved board G1 and a grooved board G2, both 50 × 600, white.
+- **Steps**:
+  1. Open "Lista de cortes".
+- **Expected**: Step 1: one block of W1 + W2 (Base 104), N1 and T1 as regular rows (each alone in its group), and one block of G1 + G2 (Base 104 with the grooved board kerf, 4 by default). No block mixes them.
+
+## TC-cutlist-30: Block size follows the board settings (MLM-75)
+
+- **Preconditions**: the scene of TC-cutlist-26.
+- **Steps**:
+  1. Open "Tableros", set "Corte de sierra" to 10, close it and open "Lista de cortes".
+  2. Close it, open "Tableros", choose "Personalizado" and set "Ancho" to 120, close it and open "Lista de cortes".
+- **Expected**: Step 1: the block row is Base 170 (60 + 10 + 50 + 10 + 40), Altura 600. Step 2: the block can't be wider than the 120 mm board: one block of S3 + S1 (Base 60 + 4 + 50 = 114, Altura 600; adding S2 would make it 158) and S2 as a regular row (40 × 400), matching the blocks drawn in "Tableros".
+
+## TC-cutlist-31: Joining and grouping together (MLM-75)
+
+- **Preconditions**: four white 15 mm strips, vertical grain, no category: two "Zócalo" 50 × 600 and two "Relleno" 50 × 600. Board width 2150 (default).
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Uncheck "Agrupar piezas iguales".
+  3. Check it again and uncheck "Unir piezas angostas".
+- **Expected**: Step 1: one block row with the four strips (Base 50 × 4 + 4 × 3 = 212), Cantidad 1. Step 2: the same single block row. Step 3: two rows, "BLANCO - ZÓCALO" and "BLANCO - RELLENO", each with Cantidad 2. "Piezas: 4" in every step.
+
+## TC-cutlist-32: Excluded strips are never joined (MLM-75)
+
+- **Preconditions**: four white 15 mm strips of different sizes under 70 mm (e.g. 50 × 600, 40 × 500, 60 × 400, 30 × 300), vertical grain; the last two with "Incluir en la lista de cortes" unchecked.
+- **Steps**:
+  1. Open "Lista de cortes".
+- **Expected**: Step 1: one block row with the first two strips; under "Excluidas de la lista de cortes", the other two as separate lighter rows (not joined). "Piezas: 2". "Copiar" exports only the block row.

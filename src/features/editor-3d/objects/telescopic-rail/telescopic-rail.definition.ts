@@ -37,8 +37,8 @@ export default telescopicRailDefinition;
 function createTelescopicRailProps(): TelescopicRailProps {
 	return {
 		color: MELAMINE_FINISHES[0].color,
-		height: 12.5,
-		thickness: 12.5,
+		height: 45,
+		thickness: 13,
 		width: DEFAULT_TELESCOPIC_RAIL_WIDTH_MM,
 	};
 }

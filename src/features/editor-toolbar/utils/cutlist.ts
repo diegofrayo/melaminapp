@@ -26,7 +26,7 @@ export type CutlistRow = {
 	id: string;
 	// Name of the (first) sheet, shown on its piece in the "Tableros" modal
 	name: string;
-	// The Descripción column, built from the category, finish, name, notes and edges (see
+	// The Descripción column, built from the group or category, finish, name, notes and edges (see
 	// `getCutlistDescription`)
 	description: string;
 	quantity: number;
@@ -227,7 +227,7 @@ function getHeader(table: CutlistTable): string[] {
 	return table.columns.map(({ label }) => label);
 }
 
-function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
+function toCutlistRow({ object, parentName }: CutlistPiece): CutlistRow {
 	const { color, notes, thickness } = object.props;
 	const { base, edges, grainDirection, height } = orientSheet({
 		edges: getTexturedEdges(object),
@@ -240,7 +240,7 @@ function toCutlistRow({ category, object }: CutlistPiece): CutlistRow {
 	return {
 		id: object.id,
 		name: object.name,
-		description: getCutlistDescription({ category, color, edges, name: object.name, notes }),
+		description: getCutlistDescription({ color, edges, name: object.name, notes, parentName }),
 		quantity: 1,
 		objectType: object.type,
 		color,

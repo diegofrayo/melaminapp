@@ -10,28 +10,28 @@ const EDGE_CODES: ReadonlyArray<[SheetEdge, string]> = [
 ];
 
 type GetCutlistDescriptionParams = {
-	// Name of the piece's category (its group's, when it's in a group), or "" when it has none
-	category: string;
 	color: string;
 	// Whether each edge has a textured finish ("Con textura")
 	edges: Record<SheetEdge, boolean>;
 	name: string;
 	notes: string;
+	// Name of the piece's group when it's in one, otherwise of its category, or "" when it has neither
+	parentName: string;
 };
 
-// Descripción of a piece: `<category> - <finish> - <name> - <notes> - <textured edges>`, in uppercase.
+// Descripción of a piece: `<group or category> - <finish> - <name> - <notes> - <textured edges>`, in uppercase.
 // The notes are put on one line, only the textured edges are listed (e.g. "L1 A1"), and empty parts
-// (e.g. no category) are skipped. E.g. "COCINA - ROBLE NATURAL - ESTRUCTURA: LATERAL - SOME NOTES - L1 L2 A1 A2".
+// (e.g. no group nor category) are skipped. E.g. "COCINA - ROBLE NATURAL - ESTRUCTURA: LATERAL - SOME NOTES - L1 L2 A1 A2".
 export function getCutlistDescription({
-	category,
 	color,
 	edges,
 	name,
 	notes,
+	parentName,
 }: GetCutlistDescriptionParams): string {
 	const edgeCodes = EDGE_CODES.filter(([edge]) => edges[edge]).map(([, code]) => code);
 
-	return [category, getFinishName(color), name, getSingleLineNotes(notes), edgeCodes.join(" ")]
+	return [parentName, getFinishName(color), name, getSingleLineNotes(notes), edgeCodes.join(" ")]
 		.map((part) => part.trim())
 		.filter((part) => part !== "")
 		.join(" - ")

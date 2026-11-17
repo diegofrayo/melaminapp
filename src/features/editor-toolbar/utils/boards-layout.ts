@@ -193,14 +193,16 @@ function toHalfBoard({ kerf, pieces, size }: ToHalfBoardParams): Board | null {
 	return null;
 }
 
-function getGroupKey(row: CutlistRow): string {
+// Rows with the same key are cut from the same boards (also used to join strips in the cutlist)
+export function getGroupKey(row: CutlistRow): string {
 	return JSON.stringify([row.objectType, row.color.toLowerCase(), Math.round(row.thickness)]);
 }
 
 // The board's grain runs along its length, so the piece's side along its own grain goes there. Sizes are
 // rounded to the millimeter, like in the cutlist.
 // NOTE: The row's grain direction is oriented like its Base and Altura (`horizontal` runs along Base)
-function getPieceSize(row: CutlistRow): PieceSize {
+// NOTE: Also used to join strips in the cutlist (`joinCutlistStrips`)
+export function getPieceSize(row: CutlistRow): PieceSize {
 	const isGrainAlongBase = row.grainDirection === "horizontal";
 	const base = Math.round(row.width);
 	const height = Math.round(row.height);
