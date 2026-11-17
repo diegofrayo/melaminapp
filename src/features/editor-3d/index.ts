@@ -29,6 +29,13 @@ export {
 	useSelection,
 } from "./api";
 export type { Axis, AxisAlignedBox, Vector3 } from "./core/types";
+export {
+	DEFAULT_DOOR_OPENING_DIRECTION,
+	DOOR_OPENING_DIRECTIONS,
+	SCENE_ACTION_TYPES,
+} from "./actions/scene-action.constants";
+export { hasTelescopicRail } from "./actions/scene-action-motion";
+export type { DoorOpeningDirection, SceneAction, SceneActionType } from "./actions/scene-action.types";
 export { getAxisMapping, getUnionBox } from "./core/bounds";
 export { GUIDE_LINE_MOVABLE_AXES } from "./objects/guide-line/guide-line.constants";
 export { formatCentimeters, formatMeasurementDistance } from "./core/units";

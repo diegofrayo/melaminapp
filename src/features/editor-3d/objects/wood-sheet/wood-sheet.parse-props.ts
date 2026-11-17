@@ -1,3 +1,4 @@
+import { parseOpenDoorAction } from "../../actions/parse-scene-action";
 import {
 	isRecord,
 	parseBooleanProp,
@@ -55,6 +56,7 @@ export function parseWoodSheetProps({
 			fallback: defaults.isExcludedFromCutlist,
 			value: props["isExcludedFromCutlist"],
 		}),
+		action: parseOpenDoorAction(props["action"]),
 	};
 }
 

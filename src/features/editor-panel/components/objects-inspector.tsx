@@ -6,9 +6,11 @@ import {
 	getObjectBox,
 	getObjectDefinition,
 	getUnionBox,
+	hasTelescopicRail,
 	isCutlistObject,
 	isGuideObject,
 	type Axis,
+	type SceneAction,
 	type SceneGroup,
 	type SceneObject,
 	type SceneObjectType,
@@ -20,6 +22,7 @@ import InspectorHeader from "./inspector-header";
 import PanelSection from "./panel-section";
 import PositionFields from "./position-fields";
 import RotationFields from "./rotation-fields";
+import SceneActionSection from "./scene-action-section";
 import SelectionActions from "./selection-actions";
 
 type ObjectsInspectorProps = {
@@ -72,6 +75,12 @@ function ObjectsInspector({ group, objects }: ObjectsInspectorProps): React.Reac
 			)}
 			{hasEditableObjects && <ObjectsTransformSections objects={editableObjects} />}
 			{hasCutlistSection && <GroupCutlistSection group={group} />}
+			{group !== undefined && (
+				<GroupActionSection
+					group={group}
+					objects={objects}
+				/>
+			)}
 			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
 					areHidden={objects.every((object) => object.isHidden)}
@@ -157,6 +166,27 @@ function MultipleObjectsProperties({
 			canEditSize={canEditSize}
 			objects={objects}
 			onPropsChange={handlePropsChange}
+		/>
+	);
+}
+
+type GroupActionSectionProps = {
+	group: SceneGroup;
+	objects: SceneObject[];
+};
+
+// What the group's marker does in the viewer. "Abrir cajón" needs a telescopic rail in the group
+function GroupActionSection({ group, objects }: GroupActionSectionProps): React.ReactElement {
+	// --- HANDLERS ---
+	function handleActionChange(action: SceneAction | null): void {
+		editorCommands.setGroupAction(group.id, action);
+	}
+
+	return (
+		<SceneActionSection
+			action={group.action}
+			canOpenDrawer={hasTelescopicRail(objects)}
+			onActionChange={handleActionChange}
 		/>
 	);
 }

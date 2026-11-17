@@ -44,6 +44,19 @@ export const sceneCommands = {
 		});
 	},
 
+	// Same as `restoreScene`, but keeps the selected objects that still exist, e.g. when the viewer follows
+	// the local draft while the project is being edited in another tab
+	refreshScene(document: SceneDocument): void {
+		const { selectedObjectIds } = useEditorStore.getState();
+
+		sceneCommands.restoreScene(document);
+		useEditorStore.setState({
+			selectedObjectIds: selectedObjectIds.filter((id) =>
+				document.objects.some((object) => object.id === id),
+			),
+		});
+	},
+
 	// Throws an error if the content is not a valid scene file. Importing can be undone, but the notes
 	// and the board settings (replaced by the file's ones) are not part of the undo history.
 	importSceneFile(content: string): void {

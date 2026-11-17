@@ -143,3 +143,49 @@ Unless a case says otherwise, the preconditions are: 2048x1144 viewport, the bac
   1. In the viewer, select several objects.
   2. Reload the project in the editor.
 - **Expected**: 2: no conflict modal, and the status reads "Todos los cambios guardados".
+
+## TC-scene-viewer-22: The viewer shows the local draft
+
+- **Steps**:
+  1. Open P in the editor and move an object, without saving to the cloud.
+  2. Click the eye button of the toolbar.
+  3. Open the same URL in a private window.
+- **Expected**: 2: the viewer shows the moved object, with a "Mostrando la versión local" label at the bottom left; hovering it explains that other devices see the cloud version. 3: the object is where it was in the last cloud save, and there's no label.
+
+## TC-scene-viewer-23: Without a draft, the cloud save
+
+- **Steps**:
+  1. Save P to the cloud from the editor.
+  2. Open the viewer of P in another browser, or after clearing this site's data.
+- **Expected**: 2: the last cloud save shows, with no label.
+
+## TC-scene-viewer-24: A project only in this browser is still a 404
+
+- **Steps**:
+  1. Signed in, create a new project and add an object, without saving it to the cloud.
+  2. Change `/project/` to `/viewer/` in the URL.
+- **Expected**: 2: a 404 page, even though this browser has a draft for that id.
+
+## TC-scene-viewer-25: The viewer doesn't change the draft
+
+- **Steps**:
+  1. With unsaved changes in P, open its viewer, select objects and open doors or drawers (`docs/qa/object-actions.md`).
+  2. Go back to the editor tab and reload it.
+- **Expected**: 2: the editor shows the same unsaved changes as before, with no conflict modal caused by the viewer.
+
+## TC-scene-viewer-26: The viewer follows the editor live
+
+- **Steps**:
+  1. Open P in the editor and its viewer in another tab of the same browser, side by side (two windows).
+  2. In the editor, move an object, change a sheet's finish, add an object and delete another.
+  3. In the viewer, tap an object to show its properties, then resize that object in the editor.
+  4. In the viewer, open a door or a drawer (`docs/qa/object-actions.md`), then change something else in the editor.
+  5. Delete in the editor the object selected in the viewer.
+- **Expected**: 2: each change shows in the viewer within about a second, without reloading, and the camera doesn't move; the "Mostrando la versión local" label shows. 3: it stays selected, and its properties show the new size. 4: the door or drawer stays open. 5: the properties box closes.
+
+## TC-scene-viewer-27: Live updates are limited to the same browser
+
+- **Steps**:
+  1. Open the viewer of P in a private window (or on a phone), and the editor of P in a normal window.
+  2. Change something in the editor without saving.
+- **Expected**: 2: the private window (or the phone) doesn't change; it shows the cloud save until it's reloaded after the project is saved.

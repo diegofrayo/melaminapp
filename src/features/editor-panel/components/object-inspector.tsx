@@ -7,6 +7,7 @@ import {
 	isGuideObject,
 	useSceneGroups,
 	type Axis,
+	type SceneAction,
 	type SceneObject,
 	type Vector3,
 } from "~/features/editor-3d";
@@ -16,6 +17,7 @@ import InspectorHeader from "./inspector-header";
 import PanelSection from "./panel-section";
 import PositionFields from "./position-fields";
 import RotationFields from "./rotation-fields";
+import SceneActionSection from "./scene-action-section";
 import SelectionActions from "./selection-actions";
 
 type ObjectInspectorProps = {
@@ -51,6 +53,12 @@ function ObjectInspector({ object }: ObjectInspectorProps): React.ReactElement {
 				/>
 			)}
 			{!isGuide && <ObjectEditSections object={object} />}
+			{object.type === "wood-sheet" && (
+				<WoodSheetActionSection
+					action={object.props.action}
+					objectId={object.id}
+				/>
+			)}
 			<PanelSection title={content.inspector.actions.value}>
 				<SelectionActions
 					areHidden={object.isHidden}
@@ -142,5 +150,30 @@ function GuideLinePositionSection({
 				onPositionChange={handlePositionChange}
 			/>
 		</PanelSection>
+	);
+}
+
+// => WoodSheetActionSection <=
+
+type WoodSheetActionSectionProps = {
+	action: SceneAction | null;
+	objectId: string;
+};
+
+// NOTE: A wood sheet can only be a door: drawers are a group action
+function WoodSheetActionSection({ action, objectId }: WoodSheetActionSectionProps): React.ReactElement {
+	// --- HANDLERS ---
+	function handleActionChange(newAction: SceneAction | null): void {
+		if (newAction?.type === "open-drawer") return;
+
+		editorCommands.updateObjectProps(objectId, { action: newAction });
+	}
+
+	return (
+		<SceneActionSection
+			action={action}
+			canOpenDrawer={false}
+			onActionChange={handleActionChange}
+		/>
 	);
 }

@@ -47,6 +47,7 @@ function createWoodSheetProps(): WoodSheetProps {
 		notes: "",
 		services: "",
 		isExcludedFromCutlist: false,
+		action: null,
 	};
 }
 

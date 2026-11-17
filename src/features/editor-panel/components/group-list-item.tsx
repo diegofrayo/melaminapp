@@ -20,6 +20,7 @@ import DragHandle from "./drag-handle";
 import DropIndicator from "./drop-indicator";
 import ListItemLabel from "./list-item-label";
 import ObjectListItem from "./object-list-item";
+import SceneActionMark from "./scene-action-mark";
 import VisibilityToggle from "./visibility-toggle";
 
 // A group (piece of furniture) row of the objects list (`scene-objects-list.tsx`) with its objects.
@@ -140,6 +141,7 @@ function GroupListItem({
 					</Button>
 				)}
 				{group.isExcludedFromCutlist && <CutlistExcludedMark />}
+				{group.action !== null && <SceneActionMark />}
 				<VisibilityToggle
 					isHidden={isHidden}
 					label={group.name}

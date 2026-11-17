@@ -19,6 +19,7 @@ import CutlistExcludedMark from "./cutlist-excluded-mark";
 import DragHandle from "./drag-handle";
 import DropIndicator from "./drop-indicator";
 import ListItemLabel from "./list-item-label";
+import SceneActionMark from "./scene-action-mark";
 import VisibilityToggle from "./visibility-toggle";
 
 // An object row of the objects list (`scene-objects-list.tsx`), draggable within its own list
@@ -46,6 +47,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 	const { icon } = getObjectDefinition(object.type);
 	const isRenaming = renamingObjectId === object.id;
 	const isExcludedFromCutlist = isCutlistObject(object) && object.props.isExcludedFromCutlist;
+	const hasSceneAction = object.type === "wood-sheet" && object.props.action !== null;
 
 	// --- STYLES ---
 	const classes = {
@@ -113,6 +115,7 @@ function ObjectListItem({ isSelected, listId, object }: ObjectListItemProps): Re
 				</Button>
 			)}
 			{isExcludedFromCutlist && <CutlistExcludedMark />}
+			{hasSceneAction && <SceneActionMark />}
 			<VisibilityToggle
 				isHidden={object.isHidden}
 				label={object.name}

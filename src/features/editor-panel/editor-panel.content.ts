@@ -5,6 +5,7 @@ const editorPanelContent = {
 	content: {
 		objectsList: {
 			excludedFromCutlist: t({ es: "Excluido de la lista de cortes" }),
+			hasSceneAction: t({ es: "Tiene una acción en el visor" }),
 			title: t({ es: "Objetos" }),
 			emptyScene: t({ es: "La escena está vacía. Añade un tablero para empezar." }),
 			showAll: t({ es: "Mostrar todo" }),
@@ -64,6 +65,26 @@ const editorPanelContent = {
 		},
 		rotation: {
 			rotateAround: t({ es: "Rotar alrededor de" }),
+		},
+		sceneAction: {
+			title: t({ es: "Acción" }),
+			type: t({ es: "Al hacer clic en el visor" }),
+			types: {
+				none: t({ es: "Ninguna" }),
+				"open-door": t({ es: "Abrir puerta" }),
+				"open-drawer": t({ es: "Abrir cajón" }),
+			},
+			direction: t({ es: "Dirección" }),
+			directions: {
+				left: t({ es: "Desde la izquierda" }),
+				right: t({ es: "Desde la derecha" }),
+				top: t({ es: "Desde arriba" }),
+				bottom: t({ es: "Desde abajo" }),
+			},
+			doorHint: t({ es: "La bisagra va en ese lado; la puerta se abre hacia su cara frontal." }),
+			drawerWithoutRail: t({
+				es: "El grupo no tiene rieles telescópicos: el cajón no se abrirá en el visor hasta que agregues uno.",
+			}),
 		},
 		actions: {
 			group: t({ es: "Agrupar" }),

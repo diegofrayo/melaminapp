@@ -1,32 +1,37 @@
 "use client";
 
-import { Canvas, type ThreeEvent } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 
 import { Box } from "~/components/primitive";
 
-import { editorCommands, useSceneObjects, useSelectedObjectIds } from "../api";
-import { vectorToRadians, vectorToSceneUnits } from "../core/units";
-import { getObjectDefinition } from "../objects/registry";
-import type { SceneObject } from "../objects/scene-object.types";
+import { editorCommands, useSceneGroups, useSceneObjects, useSelectedObjectIds } from "../api";
 import SceneEnvironment from "./scene-environment";
 import { CAMERA_SETTINGS } from "./scene-environment.constants";
+import ViewerActionGroup from "./viewer-action-group";
+import ViewerObject from "./viewer-object";
 import ViewerObjectDetails from "./viewer-object-details";
 import ZoomButtons from "./zoom-buttons";
-
-// NOTE: Larger than the drag threshold of the editor, because a finger moves a bit during a tap
-const MAX_TAP_MOVEMENT_PX = 8;
 
 // Read-only 3D view: the camera can be moved and an object can be selected to read its properties, but
 // nothing in the scene can be changed.
 // NOTE: It's separate from `EditorCanvas` on purpose: the shortcuts, the shared object handlers and the
-//       interaction controllers aren't mounted here, so the selection is the only thing input can change
+//       interaction controllers aren't mounted here, so the selection is the only thing input can change in
+//       the scene. Opening a door or a drawer (see docs/specs/object-actions.md) only moves what's drawn
 function ViewerCanvas(): React.ReactElement {
 	// --- HOOKS ---
 	const objects = useSceneObjects();
+	const groups = useSceneGroups();
 	const selectedObjectIds = useSelectedObjectIds();
 
 	// --- COMPUTED STATES ---
 	const selectedObject = objects.find((object) => selectedObjectIds.includes(object.id));
+	// NOTE: The objects of a group with an action are rendered by its `ViewerActionGroup`, which moves them
+	//       together
+	const actionGroups = groups.filter((group) => group.action !== null);
+	const actionGroupIds = new Set(actionGroups.map(({ id }) => id));
+	const looseObjects = objects.filter(
+		(object) => !object.isHidden && (object.groupId === null || !actionGroupIds.has(object.groupId)),
+	);
 
 	// --- HANDLERS ---
 	// NOTE: R3F also calls it for `contextmenu`, which must not hide the properties
@@ -44,15 +49,21 @@ function ViewerCanvas(): React.ReactElement {
 				onPointerMissed={handlePointerMissed}
 			>
 				<SceneEnvironment />
-				{objects
-					.filter((object) => !object.isHidden)
-					.map((object) => (
-						<ViewerObject
-							key={object.id}
-							isSelected={selectedObjectIds.includes(object.id)}
-							object={object}
-						/>
-					))}
+				{looseObjects.map((object) => (
+					<ViewerObject
+						key={object.id}
+						isSelected={selectedObjectIds.includes(object.id)}
+						object={object}
+					/>
+				))}
+				{actionGroups.map((group) => (
+					<ViewerActionGroup
+						key={group.id}
+						group={group}
+						objects={objects.filter((object) => object.groupId === group.id)}
+						selectedObjectIds={selectedObjectIds}
+					/>
+				))}
 			</Canvas>
 			{selectedObject !== undefined && <ViewerObjectDetails object={selectedObject} />}
 			<ZoomButtons />
@@ -61,41 +72,3 @@ function ViewerCanvas(): React.ReactElement {
 }
 
 export default ViewerCanvas;
-
-// --- COMPONENTS ---
-
-// => ViewerObject <=
-
-type ViewerObjectProps = {
-	isSelected: boolean;
-	object: SceneObject;
-};
-
-function ViewerObject({ isSelected, object }: ViewerObjectProps): React.ReactElement {
-	// --- COMPUTED STATES ---
-	const { Component } = getObjectDefinition(object.type);
-
-	// --- HANDLERS ---
-	// NOTE: Always only this object, even if it belongs to a group, and a drag only orbits the camera
-	function handleClick(event: ThreeEvent<MouseEvent>): void {
-		event.stopPropagation();
-
-		if (event.delta > MAX_TAP_MOVEMENT_PX) return;
-
-		editorCommands.selectObject(object.id, { mode: "single" });
-	}
-
-	return (
-		<group
-			position={vectorToSceneUnits(object.position)}
-			rotation={vectorToRadians(object.rotation)}
-			onClick={handleClick}
-		>
-			<Component
-				isSelected={isSelected}
-				isSnapTarget={false}
-				object={object}
-			/>
-		</group>
-	);
-}
