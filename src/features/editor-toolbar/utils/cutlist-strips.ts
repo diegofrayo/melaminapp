@@ -1,6 +1,6 @@
 import { getBoardStock, type BoardSettings } from "~/features/editor-3d";
 
-import { getGroupKey, getPieceSize, getUsableSize, type PieceSize } from "./boards-layout";
+import { getGroupKey, getPieceSize, type PieceSize } from "./boards-layout";
 import { joinSmallPieces } from "./boards-layout-strips";
 import type { CutlistRow } from "./cutlist";
 
@@ -13,7 +13,7 @@ type JoinCutlistStripsParams = {
 };
 
 // Joins the small pieces (strips) into blocks, one row each, exactly as the "Tableros" modal does
-// (`joinSmallPieces` on each type, color and thickness, with that type's usable board size and kerf), so the
+// (`joinSmallPieces` on each type, color and thickness, with that type's board size and kerf), so the
 // cutlist lists the same pieces the boards are cut into. A block row is listed where its first listed
 // strip was, with Cantidad 1, the block's size as Base × Altura (strips plus the kerf between them), no
 // textured edges, a description that lists every strip with its own size, and the strips' non-empty
@@ -54,11 +54,7 @@ function joinGroup({ rows, settings }: JoinGroupParams): PieceSize[] {
 	const [firstRow] = rows as [CutlistRow, ...CutlistRow[]];
 	const { kerf, length, width } = getBoardStock(settings, firstRow.objectType);
 
-	return joinSmallPieces({
-		kerf,
-		pieces: rows.map(getPieceSize),
-		size: getUsableSize({ length, width }, kerf),
-	});
+	return joinSmallPieces({ kerf, pieces: rows.map(getPieceSize), size: { length, width } });
 }
 
 function getPieceRows(piece: PieceSize): CutlistRow[] {

@@ -23,8 +23,7 @@ type BoardDrawingProps = {
 // horizontally), with its pieces in place. What's not covered by a piece is waste. A half board is drawn
 // at its real size, so it's narrower (cut across its length) or shorter (cut along it) than a full one.
 // Its title shows how much of it is free (not covered by pieces). Its length is written under it and its
-// width on its right (rotated), as "<size> - <kerf> = <usable size>", and a dashed line marks the usable
-// part the pieces are packed into (one kerf is trimmed off the right and bottom edges).
+// width on its right (rotated), as "<size> - <kerf> = <usable size>".
 function BoardDrawing({ board, colors, fullSize, number }: BoardDrawingProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("boards-layout");
@@ -40,12 +39,16 @@ function BoardDrawing({ board, colors, fullSize, number }: BoardDrawingProps): R
 		width: toPercentage(board.length, fullSize.length),
 	};
 	const usableSize = getUsableSize(board, board.kerf);
-	const usableAreaStyle: React.CSSProperties = {
-		width: toPercentage(usableSize.length, board.length),
-		height: toPercentage(usableSize.width, board.width),
-	};
-	const lengthLabel = formatSizeLabel({ size: board.length, kerf: board.kerf });
-	const widthLabel = formatSizeLabel({ size: board.width, kerf: board.kerf });
+	const lengthLabel = formatSizeLabel({
+		size: board.length,
+		kerf: board.kerf,
+		usableSize: usableSize.length,
+	});
+	const widthLabel = formatSizeLabel({
+		size: board.width,
+		kerf: board.kerf,
+		usableSize: usableSize.width,
+	});
 
 	return (
 		// NOTE: The right padding leaves room for the rotated width label, the same for full and half boards,
@@ -66,10 +69,6 @@ function BoardDrawing({ board, colors, fullSize, number }: BoardDrawingProps): R
 						className="relative overflow-hidden border border-neutral-400 bg-neutral-200"
 						style={{ aspectRatio: `${board.length} / ${board.width}` }}
 					>
-						<Box
-							className="absolute top-0 left-0 border-r border-b border-dashed border-neutral-500"
-							style={usableAreaStyle}
-						/>
 						{board.pieces.map((piece) => (
 							<BoardPieceDrawing
 								key={piece.row.id}
@@ -93,9 +92,9 @@ export default BoardDrawing;
 
 const boardDrawingStyles = {
 	lengthLabel: cn("mt-0.5 block text-center text-xs text-neutral-500 tabular-nums"),
-	// NOTE: Rotated to read from bottom to top, next to the board's right edge (outside its overflow)
+	// NOTE: Vertical, reading from top to bottom, next to the board's right edge (outside its overflow)
 	widthLabel: cn(
-		"absolute top-0 left-full ml-0.5 flex h-full rotate-180 items-center justify-center text-xs whitespace-nowrap text-neutral-500 tabular-nums [writing-mode:vertical-rl]",
+		"absolute top-0 left-full ml-0.5 flex h-full rotate-360 items-center justify-center text-xs whitespace-nowrap text-neutral-500 tabular-nums [writing-mode:vertical-rl]",
 	),
 };
 
@@ -104,13 +103,12 @@ const boardDrawingStyles = {
 type FormatSizeLabelParams = {
 	size: number;
 	kerf: number;
+	usableSize: number;
 };
 
 // "<size> - <kerf> = <usable size>", e.g. "2440 - 20 = 2420", in millimeters (a half board's size can
 // have a decimal)
-function formatSizeLabel({ kerf, size }: FormatSizeLabelParams): string {
-	const usableSize = Math.max(0, size - kerf);
-
+function formatSizeLabel({ kerf, size, usableSize }: FormatSizeLabelParams): string {
 	return `${formatMillimeters(size)} - ${formatMillimeters(kerf)} = ${formatMillimeters(usableSize)}`;
 }
 

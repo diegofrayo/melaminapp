@@ -173,7 +173,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Look closely inside the block.
   4. Set "Corte de sierra" to 0, then back to 4.
   5. Close the modal and open "Lista de cortes".
-- **Expected**: Step 1: "Tableros necesarios: 0,5", "0,5 tableros · 5 % aprovechado", "Tablero 1 (medio) · 4 piezas · 95 % libre". In the top left corner there's one block whose chip reads "600 × 163" and "3 piezas" (no name); "Lateral" (600 × 70: at least 60 × 500, so not small) is a separate piece on its right, reading "600 × 70" and "Lateral". Step 2: the whole block gets one blue outline and its tooltip lists one strip per line: "BLANCO - TIRA (600 × 55 mm)", "BLANCO - ZÓCALO A (600 × 50 mm)", "BLANCO - ZÓCALO B (450 × 50 mm)"; "Lateral" shows its usual one-line tooltip. Step 3: the three strips are stacked from top to bottom (55 mm one first), each with its own thin border and the flat color of its own size (three different colors, since the three sizes differ; `MLM-84`), with a thin grey gap (the kerf) between them; the shortest strip (450 mm) leaves a grey area on its right inside the block. Step 4: with 0 the block reads "600 × 155" and its strips touch; with 4 it's back to "600 × 163". Step 5: the cutlist still lists the four pieces on their own rows ("Piezas: 4").
+- **Expected**: Step 1: "Tableros necesarios: 0,5", "0,5 tableros · 5 % aprovechado", "Tablero 1 (medio) · 4 piezas · 95 % libre". In the top left corner there's one block whose chip reads "600 × 163" and "3 piezas" (no name); "Lateral" (600 × 70: at least 60 × 120, so not small) is a separate piece on its right, reading "600 × 70" and "Lateral". Step 2: the whole block gets one blue outline and its tooltip lists one strip per line: "BLANCO - TIRA (600 × 55 mm)", "BLANCO - ZÓCALO A (600 × 50 mm)", "BLANCO - ZÓCALO B (450 × 50 mm)"; "Lateral" shows its usual one-line tooltip. Step 3: the three strips are stacked from top to bottom (55 mm one first), each with its own thin border and the flat color of its own size (three different colors, since the three sizes differ; `MLM-84`), with a thin grey gap (the kerf) between them; the shortest strip (450 mm) leaves a grey area on its right inside the block. Step 4: with 0 the block reads "600 × 155" and its strips touch; with 4 it's back to "600 × 163". Step 5: the cutlist still lists the four pieces on their own rows ("Piezas: 4").
 
 ## TC-boards-20: Grain decides how strips are stacked
 
@@ -185,11 +185,11 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-boards-21: A block never exceeds the board
 
-- **Preconditions**: six wood sheets of 400 × 60 mm, grain Horizontal, not rotated.
+- **Preconditions**: six wood sheets of 400 × 55 mm, grain Horizontal, not rotated.
 - **Steps**:
-  1. Open "Tableros", choose "Personalizado" and set "Ancho" to 300.
+  1. Open "Tableros", choose "Personalizado" and set "Ancho" to 250.
   2. Set "Ancho" back to 2150 (or pick "2440 × 2150 mm").
-- **Expected**: Step 1: four strips (4 × 60 + 3 × 4 = 252 mm) fill the 296 mm usable width (300 - 4), so there are two blocks: "400 × 252" · "4 piezas" and, on its right, "400 × 124" · "2 piezas". "Tablero 1 (medio) · 6 piezas · 61 % libre", "0,5 tableros · 39 % aprovechado". Step 2: all six strips are in one block, "400 × 380" · "6 piezas".
+- **Expected**: Step 1: four strips (4 × 55 + 3 × 4 = 232 mm) fit in the 250 mm width and a fifth wouldn't (291 mm), so there are two blocks: "400 × 232" · "4 piezas" and, on its right, "400 × 114" · "2 piezas". "Tablero 1 (medio) · 6 piezas · 57 % libre", "0,5 tableros · 43 % aprovechado". Step 2: all six strips are in one block, "400 × 350" · "6 piezas".
 
 ## TC-boards-22: A single strip, and a strip too long for the board
 
@@ -249,23 +249,23 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   5. Open the older cloud project from the preconditions and open "Tableros".
 - **Expected**: Step 1: "Corte de sierra" shows 20 mm in both "Tablero de melamina" and "Tablero ranurado". Step 2: a clearly visible grey gap (20 mm, five times the old 4 mm) between neighbouring pieces; pieces still touch the board's top and left edges. Step 3: both blocks are back to 20 mm. Step 4: both blocks show 20 mm. Step 5 (regression): the project keeps its saved 4 mm in both blocks; nothing is migrated to 20.
 
-## TC-boards-28: Board size labels and edge trim (`MLM-84`)
+## TC-boards-28: Board size labels (`MLM-84`)
 
 - **Preconditions**: a new scene (default board settings, kerf 20 mm) with one wood sheet "Lateral" 600 × 400 mm, grain Horizontal, not rotated.
 - **Steps**:
   1. Open "Tableros" and look below and to the right of the board.
   2. Set the melamine "Corte de sierra" to 4.
-  3. Close the modal, add a sheet "Larga" 2420 × 600 mm and a sheet "Muy larga" 2430 × 600 mm, both grain Horizontal, set the kerf back to 20 and open "Tableros".
+  3. Close the modal, add a sheet "Larga" 2440 × 600 mm and a sheet "Muy larga" 2450 × 600 mm, both grain Horizontal, set the kerf back to 20 and open "Tableros".
   4. Choose "Personalizado" with "Largo" 2000 and "Ancho" 1000.
   5. Add a grooved board and look at the "Tablero ranurado" group's board.
-- **Expected**: Step 1: "Tablero 1 (medio)", a 1220 × 2150 half board. Under it, centered: "1220 - 20 = 1200"; on its right, rotated to read from bottom to top and centered on the board's height: "2150 - 20 = 2130". A dashed line runs a short way in from the board's right and bottom edges (the trim); "Lateral" touches the top and left edges. Step 2: the labels read "1220 - 4 = 1216" and "2150 - 4 = 2146", and the dashed line moves closer to the edges. Step 3: "Tablero 1 (medio) · 2 piezas", a 2440 × 1075 half board with "Larga" and "Lateral" below it ("2440 - 20 = 2420" under it, "1075 - 20 = 1055" on its right); "Muy larga" is listed in red under "No caben en el tablero:" (2430 is longer than the 2420 usable length). Step 4: a 1000 × 1000 half board with "Lateral" ("1000 - 20 = 980" under it and on its right); "Larga" and "Muy larga" are both listed under "No caben en el tablero:". Step 5: the grooved board shows its own labels with its own size and kerf (e.g. "1850 - 20 = 1830" on its right for a full board). In every step, full and half boards of a group keep the same scale, and the labels never overlap the next board.
+- **Expected**: Step 1: "Tablero 1 (medio)", a 1220 × 2150 half board. Under it, centered: "1220 - 20 = 1200"; on its right, vertical, reading from top to bottom and centered on the board's height: "2150 - 20 = 2130". There's no dashed line on the board, and "Lateral" touches the top and left edges. Step 2: the labels read "1220 - 4 = 1216" and "2150 - 4 = 2146". Step 3 (regression of `MLM-84` testing, no edge trim): "Tablero 1 (medio) · 2 piezas", a 2440 × 1075 half board with "Larga" filling its whole length and "Lateral" below it ("2440 - 20 = 2420" under it, "1075 - 20 = 1055" on its right); only "Muy larga" is listed in red under "No caben en el tablero:". Step 4: a 1000 × 1000 half board with "Lateral" ("1000 - 20 = 980" under it and on its right); "Larga" and "Muy larga" are both listed under "No caben en el tablero:". Step 5: the grooved board shows its own labels with its own size and kerf (e.g. "1850 - 20 = 1830" on its right for a full board). In every step, full and half boards of a group keep the same scale, and the labels never overlap the next board.
 
 ## TC-boards-29: Which pieces are small (`MLM-84`)
 
-- **Preconditions**: eight wood sheets, grain Horizontal, not rotated, no category: "Taco 1" and "Taco 2" 100 × 100 mm; "Taco 3" 140 × 140 mm; "Listón" 300 × 100 mm; "Tira" 600 × 60 mm; "Cuadro" 150 × 150 mm; "Larguero" 500 × 60 mm; "Fina" 59 × 600 mm.
+- **Preconditions**: eight wood sheets, grain Horizontal, not rotated, no category: "Taco 1" and "Taco 2" 100 × 100 mm; "Taco 3" 110 × 80 mm; "Listón" 300 × 50 mm; "Tira" 600 × 60 mm; "Cuadro" 150 × 150 mm; "Larguero" 120 × 60 mm; "Fina" 59 × 600 mm.
 - **Steps**:
   1. Open "Tableros" and look at the board.
   2. Hover the block.
   3. Close the modal and open "Lista de cortes".
   4. Uncheck "Unir piezas pequeñas".
-- **Expected**: Step 1: "Tablero 1 (medio) · 8 piezas · 93 % libre". In the top left corner, one block "300 × 452" · "4 piezas" with Listón, Taco 3, Taco 1 and Taco 2 stacked from top to bottom (each smaller than 150 × 150 and not 60 × 500). "Tira" (600 × 60), "Cuadro" (150 × 150) and "Larguero" (500 × 60) are regular pieces with their names (exactly at the limits, so not small). "Fina" (59 × 600) is small but the only one stacked the other way, so it stays a regular piece. Step 2: the tooltip lists "BLANCO - LISTÓN (300 × 100 mm)", "BLANCO - TACO 3 (140 × 140 mm)", "BLANCO - TACO 1 (100 × 100 mm)" and "BLANCO - TACO 2 (100 × 100 mm)", one per line. Step 3: the footer checkbox reads "Unir piezas pequeñas" and is checked; one block row whose Descripción starts with "PIEZAS PEQUEÑAS: " and lists the four pieces; the other four pieces are regular rows; "Piezas: 8". Step 4: eight regular rows, "Piezas: 8".
+- **Expected**: Step 1: "Tablero 1 (medio) · 8 piezas · 94 % libre". In the top left corner, one block "300 × 342" · "4 piezas" with Listón, Taco 3, Taco 1 and Taco 2 stacked from top to bottom (each smaller than 150 × 150 and than 60 × 120). "Tira" (600 × 60), "Cuadro" (150 × 150) and "Larguero" (120 × 60) are regular pieces with their names (at the limits, so not small). "Fina" (59 × 600) is small but the only one stacked the other way, so it stays a regular piece. Step 2: the tooltip lists "BLANCO - LISTÓN (300 × 50 mm)", "BLANCO - TACO 3 (110 × 80 mm)", "BLANCO - TACO 1 (100 × 100 mm)" and "BLANCO - TACO 2 (100 × 100 mm)", one per line. Step 3: the footer checkbox reads "Unir piezas pequeñas" and is checked; one block row whose Descripción starts with "PIEZAS PEQUEÑAS: " and lists the four pieces; the other four pieces are regular rows; "Piezas: 8". Step 4: eight regular rows, "Piezas: 8".

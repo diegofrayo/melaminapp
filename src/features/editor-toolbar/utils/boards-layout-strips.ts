@@ -4,7 +4,7 @@ import type { Board, BoardPiece, BoardRect, BoardSize, PieceSize } from "./board
 const SMALL_PIECE_MIN_SIDE_MM = 150;
 // ...or at least this on its short side and `NARROW_PIECE_MIN_LONG_SIDE_MM` on its long one, either way
 const NARROW_PIECE_MIN_SHORT_SIDE_MM = 60;
-const NARROW_PIECE_MIN_LONG_SIDE_MM = 500;
+const NARROW_PIECE_MIN_LONG_SIDE_MM = 120;
 
 type JoinSmallPiecesParams = {
 	kerf: number;
@@ -54,7 +54,7 @@ export function getPieceArea(piece: Pick<BoardPiece, "rect" | "strips">): number
 
 // --- UTILS ---
 
-// Smaller than 150 × 150 mm and than 60 × 500 mm (either way), too small to be cut on its own
+// Smaller than 150 × 150 mm and than 60 × 120 mm (either way), too small to be cut on its own
 function isSmallPiece(piece: PieceSize): boolean {
 	const shortSide = Math.min(piece.width, piece.height);
 	const longSide = Math.max(piece.width, piece.height);

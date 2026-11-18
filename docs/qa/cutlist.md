@@ -2,7 +2,7 @@
 
 Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, joining narrow pieces (`MLM-75`), grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), the "Servicios" field and column (`MLM-78`), and the "Copiar" (TSV) and "Descargar CSV" exports with their "Plantilla" (`MLM-78`). Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist*.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.text-area-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and none smaller than 150 × 150 mm and than 60 × 500 mm, so "Unir piezas pequeñas" doesn't join them (joining is tested in TC-cutlist-26 to 32, with the rule of `MLM-84`). The joining cases (TC-cutlist-26 to 32) assume "Corte de sierra" set to 4 mm for both board types in "Tableros" (the default is 20 mm since `MLM-83`), unless they set it themselves. Since `MLM-78` the modal columns are Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No). The cases written before `MLM-78` (TC-cutlist-01 to 32) that copy or download assume the footer's "Plantilla" is set to "Madecentro legacy", whose exports drop Servicios, add Mueble after Color and use B1, B2, A1, A2 with 1/empty; the "Madecentro optimizador" template is tested in TC-cutlist-35 and later.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and none smaller than 150 × 150 mm and than 60 × 120 mm, so "Unir piezas pequeñas" doesn't join them (joining is tested in TC-cutlist-26 to 32, with the rule of `MLM-84`). The joining cases (TC-cutlist-26 to 32) assume "Corte de sierra" set to 4 mm for both board types in "Tableros" (the default is 20 mm since `MLM-83`), unless they set it themselves. Since `MLM-78` the modal columns are Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No). The cases written before `MLM-78` (TC-cutlist-01 to 32) that copy or download assume the footer's "Plantilla" is set to "Madecentro legacy", whose exports drop Servicios, add Mueble after Color and use B1, B2, A1, A2 with 1/empty; the "Madecentro optimizador" template is tested in TC-cutlist-35 and later.
 
 ## TC-cutlist-01: Button, modal and empty state
 
@@ -261,8 +261,8 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: three white 15 mm sheets, vertical grain: A 60 × 500, B 59 × 500, C 600 × 800.
 - **Steps**:
   1. Open "Lista de cortes".
-  2. Close it, change A to 100 × 400, and open it again.
-- **Expected**: Step 1: three regular rows (A, B, C): A is exactly 60 × 500, so it isn't small, and B is the only small piece, so it isn't joined. Step 2: two rows, C and a block of B and A (Base 59 + 4 + 100 = 163, Altura 500, B first since it's the longest), Descripción starting with "PIEZAS PEQUEÑAS: ".
+  2. Close it, change A to 100 × 100, and open it again.
+- **Expected**: Step 1: three regular rows (A, B, C): A is at least 60 × 120, so it isn't small, and B is the only small piece, so it isn't joined. Step 2: two rows, C and a block of B and A (Base 59 + 4 + 100 = 163, Altura 500, B first since it's the longest), Descripción starting with "PIEZAS PEQUEÑAS: ".
 
 ## TC-cutlist-29: Strips of different colors, thicknesses or types aren't joined (MLM-75)
 
@@ -277,7 +277,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Open "Tableros", set "Corte de sierra" to 10, close it and open "Lista de cortes".
   2. Close it, open "Tableros", set "Corte de sierra" back to 4, choose "Personalizado" and set "Ancho" to 120, close it and open "Lista de cortes".
-- **Expected**: Step 1: the block row is Base 165 (55 + 10 + 50 + 10 + 40), Altura 600. Step 2: the block can't be wider than the board's 116 mm usable width (120 - 4, `MLM-84`): one block of S3 + S1 (Base 55 + 4 + 50 = 109, Altura 600; adding S2 would make it 153) and S2 as a regular row (40 × 400), matching the blocks drawn in "Tableros".
+- **Expected**: Step 1: the block row is Base 165 (55 + 10 + 50 + 10 + 40), Altura 600. Step 2: the block can't be wider than the 120 mm board: one block of S3 + S1 (Base 55 + 4 + 50 = 109, Altura 600; adding S2 would make it 153) and S2 as a regular row (40 × 400), matching the blocks drawn in "Tableros".
 
 ## TC-cutlist-31: Joining and grouping together (MLM-75)
 
@@ -290,7 +290,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-32: Excluded strips are never joined (MLM-75)
 
-- **Preconditions**: four white 15 mm small pieces of different sizes (e.g. 50 × 600, 40 × 500, 60 × 400, 30 × 300), vertical grain; the last two with "Incluir en la lista de cortes" unchecked.
+- **Preconditions**: four white 15 mm small pieces of different sizes (e.g. 50 × 600, 40 × 500, 55 × 400, 30 × 300), vertical grain; the last two with "Incluir en la lista de cortes" unchecked.
 - **Steps**:
   1. Open "Lista de cortes".
 - **Expected**: Step 1: one block row with the first two strips; under "Excluidas de la lista de cortes", the other two as separate lighter rows (not joined). "Piezas: 2". "Copiar" exports only the block row.
@@ -358,7 +358,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-40: Servicios of joined strips (MLM-75, MLM-78)
 
-- **Preconditions**: four white 15 mm small pieces, vertical grain, different sizes up to 600 mm tall (e.g. 50 × 600, 40 × 500, 60 × 400, 30 × 300), with Servicios "Ranura", (empty), "Perforación" and (empty); default board settings.
+- **Preconditions**: four white 15 mm small pieces, vertical grain, different sizes up to 600 mm tall (e.g. 50 × 600, 40 × 500, 55 × 400, 30 × 300), with Servicios "Ranura", (empty), "Perforación" and (empty); default board settings.
 - **Steps**:
   1. Open "Lista de cortes".
   2. Uncheck "Unir piezas pequeñas".
