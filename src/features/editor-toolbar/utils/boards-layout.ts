@@ -33,6 +33,9 @@ export type Board = {
 	width: number;
 	// Half of a board (cut across or along its length), used when its pieces fit in it
 	isHalf: boolean;
+	// The saw kerf trimmed off its right and bottom edges, so the pieces fit in its usable size (see
+	// `getUsableSize`)
+	kerf: number;
 	pieces: BoardPiece[];
 };
 
@@ -48,7 +51,7 @@ export type BoardsGroup = {
 	boards: Board[];
 	// Number of boards to buy, where a half board counts as 0.5
 	boardsCount: number;
-	// Pieces bigger than the board (keeping their grain along it), so they can't be cut from it
+	// Pieces bigger than the board's usable size (keeping their grain along it), so they can't be cut from it
 	unplacedPieces: CutlistRow[];
 	// Area of the pieces over the area of the boards (half boards count their own area), from 0 to 1
 	usage: number;
@@ -93,6 +96,12 @@ export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): Boar
 	);
 }
 
+// The part of a board the pieces are packed into: one saw kerf is trimmed off its length and its width
+// (drawn along its right and bottom edges), to square the board's factory edges
+export function getUsableSize(size: BoardSize, kerf: number): BoardSize {
+	return { length: Math.max(0, size.length - kerf), width: Math.max(0, size.width - kerf) };
+}
+
 // Part of the board not covered by its pieces (the saw kerf included), from 0 to 1, over the board's own
 // area (half the board's for a half board)
 export function getBoardFreeSpace(board: Board): number {
@@ -122,16 +131,18 @@ function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 	const [firstRow] = rows as [CutlistRow, ...CutlistRow[]];
 	const { kerf, length, width } = getBoardStock(settings, firstRow.objectType);
 	const fullSize: BoardSize = { length, width };
+	const usableSize = getUsableSize(fullSize, kerf);
 	const { boards, unplacedPieces } = packPieces({
 		kerf,
-		pieces: joinNarrowPieces({ kerf, pieces: rows.map(getPieceSize), size: fullSize }),
-		size: fullSize,
+		pieces: joinNarrowPieces({ kerf, pieces: rows.map(getPieceSize), size: usableSize }),
+		size: usableSize,
 	});
 	const finalBoards = boards.map(
 		(pieces): Board =>
 			toHalfBoard({ kerf, pieces, size: fullSize }) ?? {
 				...fullSize,
 				isHalf: false,
+				kerf,
 				pieces,
 			},
 	);
@@ -164,7 +175,8 @@ type ToHalfBoardParams = {
 // When the pieces use less than half of the board, they're laid out again on half a board: first cut
 // across its length (so the grain still runs along the longest side), then along it. Returns the first
 // half they all fit in, or `null` when the board stays whole (more used, or the pieces don't fit in a
-// half, e.g. a long one). A half is exactly half the board; the saw cut that splits it isn't taken off.
+// half, e.g. a long one). A half is exactly half the board, and its pieces are packed into its usable size
+// (one kerf trimmed off it, like a full board).
 function toHalfBoard({ kerf, pieces, size }: ToHalfBoardParams): Board | null {
 	const piecesArea = pieces.reduce((total, piece) => total + getPieceArea(piece), 0);
 
@@ -182,12 +194,12 @@ function toHalfBoard({ kerf, pieces, size }: ToHalfBoardParams): Board | null {
 	];
 
 	for (const halfSize of halfSizes) {
-		const result = packPieces({ kerf, pieces: pieceSizes, size: halfSize });
+		const result = packPieces({ kerf, pieces: pieceSizes, size: getUsableSize(halfSize, kerf) });
 		const [halfPieces] = result.boards;
 		const fitsInOneHalf =
 			result.boards.length === 1 && result.unplacedPieces.length === 0 && halfPieces !== undefined;
 
-		if (fitsInOneHalf) return { ...halfSize, isHalf: true, pieces: halfPieces };
+		if (fitsInOneHalf) return { ...halfSize, isHalf: true, kerf, pieces: halfPieces };
 	}
 
 	return null;

@@ -249,3 +249,14 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   4. Import a scene JSON whose `boardSettings` has no `kerf` and no `groovedBoard` (e.g. `{ "length": 2440, "width": 2150 }`) and that has a grooved board, then open "Tableros".
   5. Open the older cloud project from the preconditions and open "Tableros".
 - **Expected**: Step 1: "Corte de sierra" shows 20 mm in both "Tablero de melamina" and "Tablero ranurado". Step 2: a clearly visible grey gap (20 mm, five times the old 4 mm) between neighbouring pieces; pieces still touch the board's top and left edges. Step 3: both blocks are back to 20 mm. Step 4: both blocks show 20 mm. Step 5 (regression): the project keeps its saved 4 mm in both blocks; nothing is migrated to 20.
+
+## TC-boards-28: Board size labels and edge trim (`MLM-84`)
+
+- **Preconditions**: a new scene (default board settings, kerf 20 mm) with one wood sheet "Lateral" 600 × 400 mm, grain Horizontal, not rotated.
+- **Steps**:
+  1. Open "Tableros" and look below and to the right of the board.
+  2. Set the melamine "Corte de sierra" to 4.
+  3. Close the modal, add a sheet "Larga" 2420 × 600 mm and a sheet "Muy larga" 2430 × 600 mm, both grain Horizontal, set the kerf back to 20 and open "Tableros".
+  4. Choose "Personalizado" with "Largo" 2000 and "Ancho" 1000.
+  5. Add a grooved board and look at the "Tablero ranurado" group's board.
+- **Expected**: Step 1: "Tablero 1 (medio)", a 1220 × 2150 half board. Under it, centered: "1220 - 20 = 1200"; on its right, rotated to read from bottom to top and centered on the board's height: "2150 - 20 = 2130". A dashed line runs a short way in from the board's right and bottom edges (the trim); "Lateral" touches the top and left edges. Step 2: the labels read "1220 - 4 = 1216" and "2150 - 4 = 2146", and the dashed line moves closer to the edges. Step 3: "Tablero 1 (medio) · 2 piezas", a 2440 × 1075 half board with "Larga" and "Lateral" below it ("2440 - 20 = 2420" under it, "1075 - 20 = 1055" on its right); "Muy larga" is listed in red under "No caben en el tablero:" (2430 is longer than the 2420 usable length). Step 4: a 1000 × 1000 half board with "Lateral" ("1000 - 20 = 980" under it and on its right); "Larga" and "Muy larga" are both listed under "No caben en el tablero:". Step 5: the grooved board shows its own labels with its own size and kerf (e.g. "1850 - 20 = 1830" on its right for a full board). In every step, full and half boards of a group keep the same scale, and the labels never overlap the next board.
