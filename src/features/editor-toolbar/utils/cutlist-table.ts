@@ -118,8 +118,9 @@ type GetLegacyColumnsParams = {
 	labels: CutlistTableLabels;
 };
 
-// Columns of the modal and of the "Madecentro legacy" template. "Mueble" (exports only) and "Rotar" are
-// always empty, to be filled in the spreadsheet, and "Servicios" is only in the modal. The edge columns
+// Columns of the modal and of the "Madecentro legacy" template. "Mueble" (exports only) is always empty, to
+// be filled in the spreadsheet, "Rotar" reads "Sí" for a piece with its grain along Base (horizontal) and
+// is empty otherwise, and "Servicios" is only in the modal. The edge columns
 // read "Canto B1" with "Sí"/"No" in the modal, and "B1" with "1"/empty in the exports.
 function getLegacyColumns({ isModal, labels }: GetLegacyColumnsParams): CutlistColumnDefinition[] {
 	const { columns, no, yes } = labels;
@@ -134,7 +135,12 @@ function getLegacyColumns({ isModal, labels }: GetLegacyColumnsParams): CutlistC
 		getHeightColumn(columns.height),
 		getDescriptionColumn(columns.description),
 		...(isModal ? [getServicesColumn(columns.services)] : []),
-		{ id: "rotate", label: columns.rotate, isNumeric: false, getValue: () => "" },
+		{
+			id: "rotate",
+			label: columns.rotate,
+			isNumeric: false,
+			getValue: (row) => (row.grainDirection === "horizontal" ? yes : ""),
+		},
 		...CUTLIST_EDGES.map((edge) => ({
 			id: `edge-${edge}`,
 			label: isModal ? `${columns.edgePrefix} ${columns.edges[edge]}` : columns.edges[edge],

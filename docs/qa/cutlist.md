@@ -18,7 +18,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: a scene with one wood sheet named "Lateral izquierdo", finish "Nogal", width 600 mm, height 400 mm, thickness 15 mm, "Dirección de la veta" Horizontal, notes "Canto delgado", "Con textura" on for the left and top edges only (so B1 and A1 read "Sí").
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty Servicios), (empty Rotar), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Unir piezas pequeñas" and then "Agrupar piezas iguales" are checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
+- **Expected**: Step 1: the header reads exactly Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar, Canto B1, Canto B2, Canto A1, Canto A2 (no Mueble, Espesor, Notas or Dirección veta); the row reads "Nogal", 1, 600, 400, "NOGAL - LATERAL IZQUIERDO - CANTO DELGADO - L1 A1" (no category, so it starts with the finish), (empty Servicios), "Sí" in Rotar (grain Horizontal, `MLM-84`), "Sí", "No", "Sí", "No"; Cantidad, Base and Altura are right-aligned; "Unir piezas pequeñas" and then "Agrupar piezas iguales" are checked at the bottom left; the footer reads "Piezas: 1 · Medidas en milímetros."; "Copiar" and "Descargar CSV" are enabled.
 
 ## TC-cutlist-03: Only visible wood sheets
 
@@ -72,7 +72,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Open "Lista de cortes" and click "Copiar".
   2. Wait 2 seconds.
   3. Paste into an empty Google Sheets (or Excel) sheet at A1.
-- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2 (no "Canto" prefix); the edge cells hold 1 for a textured edge and are empty otherwise; Color reads "Blanco", Mueble and Rotar are empty; the description shows `BLANCO - PUERTA, "GRANDE"` in a single cell, with accents intact ("Descripción").
+- **Expected**: Step 1: the button shows a check icon and "Copiado". Step 2: it goes back to "Copiar". Step 3: three rows (header + two pieces) over eleven columns A–K: Color, Mueble, Cantidad, Base, Altura, Descripción, Rotar, B1, B2, A1, A2 (no "Canto" prefix); the edge cells hold 1 for a textured edge and are empty otherwise; Color reads "Blanco", Mueble and Rotar are empty (both sheets have the default Vertical grain); the description shows `BLANCO - PUERTA, "GRANDE"` in a single cell, with accents intact ("Descripción").
 
 ## TC-cutlist-09: Download CSV
 
@@ -373,3 +373,14 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Export the scene to JSON and import it into a new scene.
   4. Import the old JSON.
 - **Expected**: Step 1: both keep their Servicios. Step 2: the copies have the same Servicios. Step 3: the imported sheets keep their Servicios. Step 4: the old scene loads without errors, with every sheet and grooved board's Servicios empty.
+
+## TC-cutlist-42: "Rotar" follows the grain direction (MLM-84)
+
+- **Preconditions**: three white 15 mm wood sheets, ungrouped, no category: "Puerta" 600 × 800 with "Dirección de la veta" Horizontal; "Lateral" 560 × 720 with grain Vertical; "Repisa" 568 × 540 with grain Horizontal.
+- **Steps**:
+  1. Open "Lista de cortes".
+  2. Close it, change "Lateral" to grain Horizontal and "Repisa" to grain Vertical, and open it again.
+  3. Set "Plantilla" to "Madecentro legacy", click "Copiar" and paste into a spreadsheet.
+  4. Click "Descargar" and open the file.
+  5. Set "Plantilla" to "Madecentro optimizador" and click "Copiar".
+- **Expected**: Step 1: "Rotar" reads "Sí" for "Puerta" and "Repisa", and is empty for "Lateral". Step 2: "Sí" for "Puerta" and "Lateral", empty for "Repisa". Step 3: the Rotar column (column G) holds "Sí" for the same two pieces and is empty for the third, with the accent intact. Step 4: the same values as step 3. Step 5: no Rotar column (the Veta column shows each piece's grain, as before).
