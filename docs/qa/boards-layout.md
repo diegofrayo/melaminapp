@@ -134,17 +134,16 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   4. Select a wood sheet and open the "Dirección de la veta" select in the inspector.
 - **Expected**: Step 1: both labels are on the same line and both boxes have the same height, with their tops and bottoms aligned. Step 2: "Largo", "Ancho" and "Corte de sierra" line up with the select the same way. Step 3: the list of sizes opens above the modal, below the select, and every option can be clicked; clicking the label focuses the select. Step 4: its options still open as before.
 
-## TC-boards-16: Pieces show the wood texture of their finish
+## TC-boards-16: One flat color per piece size (`MLM-84`)
 
-- **Preconditions**: four 600 × 400 mm sheets with the finishes "Blanco", "Roble natural", "Nogal" and "Negro"; the first two with grain Horizontal, the last two Vertical. A fifth "Roble natural" sheet of 2000 × 400 mm, grain Horizontal.
+- **Preconditions**: five sheets, grain Horizontal, not rotated: "A" and "B" 600 × 400 mm "Blanco"; "C" 400 × 600 mm "Blanco"; "D" 600 × 400 mm "Nogal"; "E" 500 × 300 mm "Blanco".
 - **Steps**:
-  1. Look at the sheets in the 3D view, then open "Tableros".
-  2. Compare each piece with its sheet in the 3D view.
-  3. Look at the grain of every piece.
-  4. Look at the labels of the "Nogal" and "Negro" pieces.
-  5. Hover a piece.
-  6. Make the modal narrower by shrinking the browser window to 1280 px wide, then back.
-- **Expected**: Step 2: each piece has the wood grain tinted with its finish color, like the 3D sheet: light grain on "Blanco", warm brown on "Roble natural", dark brown on "Nogal", nearly black on "Negro" (no flat light blue pieces anymore). Step 3: on every piece, vertical grain ones included, the grain lines run horizontally (along the board's length); the 2000 mm piece shows about 3 repeats of the grain pattern along its length, the 600 mm ones about one; the grain isn't stretched or squashed. Step 4: the size and name are dark text on a light, slightly translucent chip, readable on the dark finishes. Step 5: the piece gets a blue outline and the tooltip shows its description. Step 6: the texture scales with the board, with no gaps or seams inside a piece.
+  1. Open "Tableros" and look at the pieces of both groups ("Blanco · 15 mm" and "Nogal · 15 mm").
+  2. Look at the labels of the pieces.
+  3. Hover a piece.
+  4. Close the modal, change "E" to 600 × 400 mm and open "Tableros" again.
+  5. Make the modal narrower by shrinking the browser window to 1280 px wide, then back.
+- **Expected**: Step 1: no piece shows the wood grain or its finish color (the "Nogal" piece isn't brown); each piece has a flat pastel color and a thin dark border. "A" and "B" have the same color, and "D", in the other group, has that same color too (same 600 × 400). "C" (400 × 600) and "E" (500 × 300) each have a different color, clearly distinguishable from the others. Step 2: the size and name are dark text on a light chip, readable on every color. Step 3: the piece gets a blue outline and the tooltip shows its description. Step 4: "E" now has the color of "A", "B" and "D". Step 5: the colors scale with the board, with no gaps inside a piece.
 
 ## TC-boards-17: Half boards
 
@@ -174,7 +173,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. Look closely inside the block.
   4. Set "Corte de sierra" to 0, then back to 4.
   5. Close the modal and open "Lista de cortes".
-- **Expected**: Step 1: "Tableros necesarios: 0,5", "0,5 tableros · 5 % aprovechado", "Tablero 1 (medio) · 4 piezas · 95 % libre". In the top left corner there's one block whose chip reads "600 × 168" and "3 piezas" (no name); "Lateral" (70 mm, not a strip) is a separate piece on its right, reading "600 × 70" and "Lateral". Step 2: the whole block gets one blue outline and its tooltip lists one strip per line: "BLANCO - TIRA (600 × 60 mm)", "BLANCO - ZÓCALO A (600 × 50 mm)", "BLANCO - ZÓCALO B (450 × 50 mm)"; "Lateral" shows its usual one-line tooltip. Step 3: the three strips are stacked from top to bottom (60 mm one first), each with the white wood texture and its own thin border, with a thin grey gap (the kerf) between them; the shortest strip (450 mm) leaves a grey area on its right inside the block. Step 4: with 0 the block reads "600 × 160" and its strips touch; with 4 it's back to "600 × 168". Step 5: the cutlist still lists the four pieces on their own rows ("Piezas: 4").
+- **Expected**: Step 1: "Tableros necesarios: 0,5", "0,5 tableros · 5 % aprovechado", "Tablero 1 (medio) · 4 piezas · 95 % libre". In the top left corner there's one block whose chip reads "600 × 168" and "3 piezas" (no name); "Lateral" (70 mm, not a strip) is a separate piece on its right, reading "600 × 70" and "Lateral". Step 2: the whole block gets one blue outline and its tooltip lists one strip per line: "BLANCO - TIRA (600 × 60 mm)", "BLANCO - ZÓCALO A (600 × 50 mm)", "BLANCO - ZÓCALO B (450 × 50 mm)"; "Lateral" shows its usual one-line tooltip. Step 3: the three strips are stacked from top to bottom (60 mm one first), each with its own thin border and the flat color of its own size (three different colors, since the three sizes differ; `MLM-84`), with a thin grey gap (the kerf) between them; the shortest strip (450 mm) leaves a grey area on its right inside the block. Step 4: with 0 the block reads "600 × 160" and its strips touch; with 4 it's back to "600 × 168". Step 5: the cutlist still lists the four pieces on their own rows ("Piezas: 4").
 
 ## TC-boards-20: Grain decides how strips are stacked
 

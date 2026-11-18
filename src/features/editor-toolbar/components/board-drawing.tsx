@@ -5,11 +5,14 @@ import cn from "@diegofrayo-pkg/cn";
 import { Box, InlineText } from "~/components/primitive";
 
 import { getBoardFreeSpace, getUsableSize, type Board, type BoardSize } from "../utils/boards-layout";
+import type { PieceColors } from "../utils/boards-layout-colors";
 import { getBoardPiecesCount } from "../utils/boards-layout-strips";
 import BoardPieceDrawing from "./board-piece-drawing";
 
 type BoardDrawingProps = {
 	board: Board;
+	// The fill color of each piece size, shared by every board of the modal
+	colors: PieceColors;
 	// The full board of its group, to draw half boards at the same scale
 	fullSize: BoardSize;
 	// 1-based, for its title
@@ -22,7 +25,7 @@ type BoardDrawingProps = {
 // Its title shows how much of it is free (not covered by pieces). Its length is written under it and its
 // width on its right (rotated), as "<size> - <kerf> = <usable size>", and a dashed line marks the usable
 // part the pieces are packed into (one kerf is trimmed off the right and bottom edges).
-function BoardDrawing({ board, fullSize, number }: BoardDrawingProps): React.ReactElement {
+function BoardDrawing({ board, colors, fullSize, number }: BoardDrawingProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("boards-layout");
 
@@ -71,6 +74,7 @@ function BoardDrawing({ board, fullSize, number }: BoardDrawingProps): React.Rea
 							<BoardPieceDrawing
 								key={piece.row.id}
 								board={board}
+								colors={colors}
 								piece={piece}
 							/>
 						))}

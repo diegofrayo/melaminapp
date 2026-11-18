@@ -9,6 +9,7 @@ import {
 } from "~/features/editor-3d";
 
 import { formatBoardsCount, getBoardsLayout } from "../utils/boards-layout";
+import { getPieceColors } from "../utils/boards-layout-colors";
 import { getCutlistRows } from "../utils/cutlist";
 import BoardsGroup from "./boards-group";
 import BoardsSettings from "./boards-settings";
@@ -33,6 +34,7 @@ function BoardsLayoutContent({ onClose }: BoardsLayoutContentProps): React.React
 	// --- COMPUTED STATES ---
 	const rows = getCutlistRows({ categories, groups, objects });
 	const boardsGroups = getBoardsLayout({ rows, settings });
+	const pieceColors = getPieceColors(boardsGroups);
 	const totalBoards = boardsGroups.reduce((total, group) => total + group.boardsCount, 0);
 	const isEmpty = rows.length === 0;
 	// NOTE: The grooved board settings only matter (and only show) when there are grooved boards to cut
@@ -69,6 +71,7 @@ function BoardsLayoutContent({ onClose }: BoardsLayoutContentProps): React.React
 						{boardsGroups.map((group) => (
 							<BoardsGroup
 								key={group.id}
+								colors={pieceColors}
 								group={group}
 							/>
 						))}
