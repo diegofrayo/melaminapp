@@ -2,7 +2,7 @@
 
 Manual test cases for the "Tablero ranurado" object (`MLM-61`): adding it, its flat color, the fixed 3 mm thickness, its inspectors, and how it shows up in the cutlist and the "Tableros" boards layout. Code: `src/features/editor-3d/objects/grooved-board/`, `src/features/editor-3d/objects/cutlist-objects.ts`, `src/features/editor-toolbar/utils/cutlist.ts`, `src/features/editor-toolbar/utils/boards-layout.ts`. Spec: `docs/specs/grooved-board.md`.
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open with an empty scene, and the default board settings (2440 × 2150 mm, 4 mm kerf).
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open with an empty scene, and the default board size (2440 × 2150 mm) with "Corte de sierra" set to 4 mm in both board blocks (the default is 20 mm since `MLM-83`).
 
 ## TC-grooved-board-01: Add button and defaults
 

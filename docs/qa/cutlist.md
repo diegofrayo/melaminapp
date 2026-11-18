@@ -2,7 +2,7 @@
 
 Manual test cases for the cutlist (`MLM-52`): the "Lista de cortes" button in the bottom toolbar, the cutlist modal (rows, columns, order, empty state, joining narrow pieces (`MLM-75`), grouping, skipping pieces, excluded pieces at the end), the "Notas" field of the wood sheet inspector (not shown in the cutlist since round 5), the "Servicios" field and column (`MLM-78`), and the "Copiar" (TSV) and "Descargar CSV" exports with their "Plantilla" (`MLM-78`). Code: `src/features/editor-toolbar/components/cutlist-*.tsx`, `src/features/editor-toolbar/utils/cutlist*.ts`, `src/features/editor-3d/objects/wood-sheet/wood-sheet.text-area-field.tsx`. Specs: `docs/specs/cutlist.md`, `docs/specs/wood-sheet-textures.md`, `docs/specs/editor-layout.md` ("Bottom toolbar").
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and no side under 70 mm, so "Unir piezas angostas" doesn't join them (joining is tested in TC-cutlist-26 to 32). Since `MLM-78` the modal columns are Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No). The cases written before `MLM-78` (TC-cutlist-01 to 32) that copy or download assume the footer's "Plantilla" is set to "Madecentro legacy", whose exports drop Servicios, add Mueble after Color and use B1, B2, A1, A2 with 1/empty; the "Madecentro optimizador" template is tested in TC-cutlist-35 and later.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and the sheets of each case have different sizes, so each one is its own row even with "Agrupar piezas iguales" checked (grouping is tested in TC-cutlist-15 and 16), and no side under 70 mm, so "Unir piezas angostas" doesn't join them (joining is tested in TC-cutlist-26 to 32). The joining cases (TC-cutlist-26 to 32) assume "Corte de sierra" set to 4 mm for both board types in "Tableros" (the default is 20 mm since `MLM-83`), unless they set it themselves. Since `MLM-78` the modal columns are Color, Cantidad, Base, Altura, Descripción, Servicios, Rotar and the four edge columns (Canto B1 = left, Canto B2 = right, Canto A1 = top, Canto A2 = bottom, with Sí/No). The cases written before `MLM-78` (TC-cutlist-01 to 32) that copy or download assume the footer's "Plantilla" is set to "Madecentro legacy", whose exports drop Servicios, add Mueble after Color and use B1, B2, A1, A2 with 1/empty; the "Madecentro optimizador" template is tested in TC-cutlist-35 and later.
 
 ## TC-cutlist-01: Button, modal and empty state
 
@@ -240,7 +240,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-cutlist-26: Strips are joined into one row (MLM-75)
 
-- **Preconditions**: "Tableros" with the default melamine board (2440 × 2150, kerf 4). Four white 15 mm sheets, vertical grain, ungrouped, no category, listed in this order: P1 "Puerta" 600 × 800; S1 "Zócalo" 50 × 600 (Base 50, Altura 600); S2 "Relleno" 40 × 400; S3 "Tapajunta" 60 × 600, "Con textura" on its left edge.
+- **Preconditions**: "Tableros" with the default melamine board size (2440 × 2150) and "Corte de sierra" set to 4 mm (the default is 20 mm since `MLM-83`). Four white 15 mm sheets, vertical grain, ungrouped, no category, listed in this order: P1 "Puerta" 600 × 800; S1 "Zócalo" 50 × 600 (Base 50, Altura 600); S2 "Relleno" 40 × 400; S3 "Tapajunta" 60 × 600, "Con textura" on its left edge.
 - **Steps**:
   1. Open "Lista de cortes".
   2. Open "Tableros" and hover the block of strips.
@@ -269,7 +269,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Preconditions**: strips of 50 × 600, vertical grain: W1 and W2 white 15 mm; N1 "Nogal" 15 mm; T1 white 18 mm; a grooved board G1 and a grooved board G2, both 50 × 600, white.
 - **Steps**:
   1. Open "Lista de cortes".
-- **Expected**: Step 1: one block of W1 + W2 (Base 104), N1 and T1 as regular rows (each alone in its group), and one block of G1 + G2 (Base 104 with the grooved board kerf, 4 by default). No block mixes them.
+- **Expected**: Step 1: one block of W1 + W2 (Base 104), N1 and T1 as regular rows (each alone in its group), and one block of G1 + G2 (Base 104 with a grooved board kerf of 4 mm; Base 120 with the default 20 mm). No block mixes them.
 
 ## TC-cutlist-30: Block size follows the board settings (MLM-75)
 

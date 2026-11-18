@@ -2,11 +2,11 @@ import type { CutlistObjectType } from "./cutlist-objects";
 import { isRecord, parseNumberProp } from "./parse-props";
 import type { BoardSettings, BoardStock } from "./scene-object.types";
 
-// NOTE: 2440 × 2150 mm is the melamine board the user buys, 2440 × 1850 mm the grooved one; the kerf is a
-//       common panel saw blade
-const DEFAULT_WOOD_SHEET_BOARD: BoardStock = { length: 2440, width: 2150, kerf: 4 };
+// NOTE: 2440 × 2150 mm is the melamine board the user buys, 2440 × 1850 mm the grooved one; the 20 mm kerf
+//       is the user's choice (MLM-83), wider than the blade itself
+const DEFAULT_WOOD_SHEET_BOARD: BoardStock = { length: 2440, width: 2150, kerf: 20 };
 
-const DEFAULT_GROOVED_BOARD: BoardStock = { length: 2440, width: 1850, kerf: 4 };
+const DEFAULT_GROOVED_BOARD: BoardStock = { length: 2440, width: 1850, kerf: 20 };
 
 export const DEFAULT_BOARD_SETTINGS: BoardSettings = {
 	...DEFAULT_WOOD_SHEET_BOARD,

@@ -2,7 +2,7 @@
 
 Manual test cases for the "Tableros" modal (`MLM-56`): the button in the bottom toolbar, the board settings (size presets, custom size, saw kerf) and how they're saved, the groups by color and thickness, the boards drawn with their pieces, half boards, the pieces that don't fit, and the narrow pieces (strips) joined into blocks (`MLM-57`). Code: `src/features/editor-toolbar/components/board*.tsx`, `src/features/editor-toolbar/utils/boards-layout*.ts`, `src/features/editor-3d/objects/board-settings.ts`. Specs: `docs/specs/boards-layout.md`, `docs/specs/scene-file.md`, `docs/specs/cutlist.md`.
 
-Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, and wood sheets with the default 15 mm thickness and "Blanco" finish. Boards are drawn lying down: their length (the grain) runs horizontally.
+Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/project/<uuid>` open, wood sheets with the default 15 mm thickness and "Blanco" finish, and "Corte de sierra" set to 4 mm in each board type's block (the default is 20 mm since `MLM-83`; the layout numbers below were measured with 4 mm). Cases that check the defaults (a new scene, "Nueva escena", an imported file) say so. Boards are drawn lying down: their length (the grain) runs horizontally.
 
 ## TC-boards-01: Button, modal and empty state
 
@@ -11,7 +11,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   1. Look at the bottom bar under the 3D view.
   2. Click "Tableros".
   3. Press Esc. Open it again and click the dark backdrop. Open it again and click "Cerrar".
-- **Expected**: Step 1: right after "Lista de cortes" there's a button with a dashboard-like icon (rectangles of different sizes) and the label "Tableros". Step 2: a modal titled "Tableros" opens with one settings block titled "Tablero de melamina" (no "Tablero ranurado" block), with "Tamaño" showing "2440 × 2150 mm" and "Corte de sierra" showing 4 mm, "Tableros necesarios: 0" on the right, "No hay tableros visibles en la escena.", the hint "Medidas en milímetros. La veta del tablero va a lo largo (horizontal en el dibujo) y las piezas no se rotan." and "Cerrar". There are no "Largo"/"Ancho" inputs. Step 3: each action closes the modal.
+- **Expected**: Step 1: right after "Lista de cortes" there's a button with a dashboard-like icon (rectangles of different sizes) and the label "Tableros". Step 2: a modal titled "Tableros" opens with one settings block titled "Tablero de melamina" (no "Tablero ranurado" block), with "Tamaño" showing "2440 × 2150 mm" and "Corte de sierra" showing 20 mm, "Tableros necesarios: 0" on the right, "No hay tableros visibles en la escena.", the hint "Medidas en milímetros. La veta del tablero va a lo largo (horizontal en el dibujo) y las piezas no se rotan." and "Cerrar". There are no "Largo"/"Ancho" inputs. Step 3: each action closes the modal.
 
 ## TC-boards-02: One piece on one board
 
@@ -107,7 +107,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   5. Export the scene JSON and search it for `boardSettings`.
   6. Create a new scene ("Nueva escena") and open "Tableros".
   7. Import the exported JSON and open "Tableros".
-- **Expected**: Step 2: the project shows unsaved changes. Steps 3 and 4: "2440 × 1830 mm" and 3 mm. Step 5: `"boardSettings": { "length": 2440, "width": 1830, "kerf": 3, "groovedBoard": { "length": 2440, "width": 1850, "kerf": 4 } }`. Step 6: back to "2440 × 2150 mm" and 4 mm. Step 7: "2440 × 1830 mm" and 3 mm again.
+- **Expected**: Step 2: the project shows unsaved changes. Steps 3 and 4: "2440 × 1830 mm" and 3 mm. Step 5: `"boardSettings": { "length": 2440, "width": 1830, "kerf": 3, "groovedBoard": { "length": 2440, "width": 1850, "kerf": 4 } }`. Step 6: back to "2440 × 2150 mm" and 20 mm (the default). Step 7: "2440 × 1830 mm" and 3 mm again.
 
 ## TC-boards-13: Older scenes and undo
 
@@ -115,7 +115,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 - **Steps**:
   1. Import the file and open "Tableros".
   2. Change the board size, close the modal and press Ctrl/⌘ + Z.
-- **Expected**: Step 1: the file loads without errors; for the first file, "2440 × 2150 mm" and 4 mm; for the second, "2440 × 2150 mm" (the invalid length and the missing width get their defaults) and 2 mm. Step 2: undo doesn't change the board size (like the project notes, it isn't part of the undo history).
+- **Expected**: Step 1: the file loads without errors; for the first file, "2440 × 2150 mm" and 20 mm (the default); for the second, "2440 × 2150 mm" (the invalid length and the missing width get their defaults) and 2 mm. Step 2: undo doesn't change the board size (like the project notes, it isn't part of the undo history).
 
 ## TC-boards-14: Copy and paste between projects
 
@@ -208,12 +208,12 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
 
 ## TC-boards-24: Grooved board settings only show with grooved boards
 
-- **Preconditions**: one wood sheet "Lateral" 600 × 400 mm "Blanco" 15 mm, no grooved boards.
+- **Preconditions**: a new scene (default board settings) with one wood sheet "Lateral" 600 × 400 mm "Blanco" 15 mm, no grooved boards.
 - **Steps**:
   1. Open "Tableros".
   2. Close it, add a grooved board "Fondo" 600 × 400 mm "Blanco" and open "Tableros" again.
   3. Close it, hide "Fondo" (or uncheck its "Incluir en la lista de cortes") and open "Tableros".
-- **Expected**: Step 1: only the "Tablero de melamina" block, as before this change. Step 2: a second block titled "Tablero ranurado" appears on the right of the first one, with "Tamaño" showing "2440 × 1850 mm" and "Corte de sierra" 4 mm; its labels and boxes line up with the first block's. Opening its "Tamaño" select shows "2440 × 1850 mm" (selected) and "Personalizado". The group "Tablero ranurado · Blanco · 3 mm" reads "0,5 tableros · 11 % aprovechado" and "Tablero 1 (medio) · 1 pieza · 89 % libre". Step 3: the "Tablero ranurado" block is gone again.
+- **Expected**: Step 1: only the "Tablero de melamina" block, as before this change. Step 2: a second block titled "Tablero ranurado" appears on the right of the first one, with "Tamaño" showing "2440 × 1850 mm" and "Corte de sierra" 20 mm (the default); its labels and boxes line up with the first block's. Opening its "Tamaño" select shows "2440 × 1850 mm" (selected) and "Personalizado". The group "Tablero ranurado · Blanco · 3 mm" reads "0,5 tableros · 11 % aprovechado" and "Tablero 1 (medio) · 1 pieza · 89 % libre". Step 3: the "Tablero ranurado" block is gone again.
 
 ## TC-boards-25: Each board type has its own size and kerf
 
@@ -224,7 +224,7 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   3. In "Tablero ranurado", set "Corte de sierra" to 10.
   4. In "Tablero de melamina", set "Corte de sierra" to 0.
   5. In "Tablero ranurado", choose "2440 × 1850 mm".
-- **Expected**: Step 1: only the "Blanco · 15 mm" group changes (its half board becomes 1075 × 1830); the "Tablero ranurado" group stays as in TC-boards-24 and its block still shows "2440 × 1850 mm". Step 2: only the grooved board group changes: "0,5 tableros · 60 % aprovechado", "Fondo" on a half board of 500 × 800 mm, filling most of it; "Largo" and "Ancho" inputs appear only in the "Tablero ranurado" block, and the melamine block still shows "2150 × 1830 mm". Step 3: the grooved board inputs show 10 mm and the melamine kerf stays 4 mm. Step 4: the melamine kerf shows 0 and the grooved board kerf stays 10. Step 5: the grooved board inputs disappear and its group is back to the layout of TC-boards-24.
+- **Expected**: Step 1: only the "Blanco · 15 mm" group changes (its half board becomes 1075 × 1830); the "Tablero ranurado" group stays as in TC-boards-24 and its block still shows "2440 × 1850 mm". Step 2: only the grooved board group changes: "0,5 tableros · 60 % aprovechado", "Fondo" on a half board of 500 × 800 mm, filling most of it; "Largo" and "Ancho" inputs appear only in the "Tablero ranurado" block, and the melamine block still shows "2150 × 1830 mm". Step 3: the grooved board inputs show 10 mm and the melamine kerf stays 20 mm. Step 4: the melamine kerf shows 0 and the grooved board kerf stays 10. Step 5: the grooved board inputs disappear and its group is back to the layout of TC-boards-24.
 
 ## TC-boards-26: Grooved board settings are saved, reset and loaded from older scenes
 
@@ -237,4 +237,15 @@ Unless a case says otherwise, the preconditions are: a 2048x1144 viewport, `/pro
   5. Import the JSON from step 3 and open "Tableros".
   6. Import the older JSON and open "Tableros".
   7. Change the grooved board size, close the modal and press Ctrl/⌘ + Z.
-- **Expected**: Step 1: the project shows unsaved changes. Step 2: "Tablero ranurado" shows "Personalizado" with 2000, 1000 and 2 mm; the melamine block is unchanged. Step 3: `"groovedBoard": { "length": 2000, "width": 1000, "kerf": 2 }` inside `boardSettings`, next to the melamine `length`, `width` and `kerf`. Step 4: both blocks are back to their defaults ("2440 × 2150 mm" and "2440 × 1850 mm", 4 mm each). Step 5: the values of step 2 again. Step 6: the file loads without errors; "Tablero de melamina" shows "2440 × 1830 mm" and 3 mm (as saved), "Tablero ranurado" its defaults "2440 × 1850 mm" and 4 mm. Step 7: undo doesn't change the grooved board size.
+- **Expected**: Step 1: the project shows unsaved changes. Step 2: "Tablero ranurado" shows "Personalizado" with 2000, 1000 and 2 mm; the melamine block is unchanged. Step 3: `"groovedBoard": { "length": 2000, "width": 1000, "kerf": 2 }` inside `boardSettings`, next to the melamine `length`, `width` and `kerf`. Step 4: both blocks are back to their defaults ("2440 × 2150 mm" and "2440 × 1850 mm", 20 mm each). Step 5: the values of step 2 again. Step 6: the file loads without errors; "Tablero de melamina" shows "2440 × 1830 mm" and 3 mm (as saved), "Tablero ranurado" its defaults "2440 × 1850 mm" and 20 mm. Step 7: undo doesn't change the grooved board size.
+
+## TC-boards-27: Default saw kerf of 20 mm (`MLM-83`)
+
+- **Preconditions**: signed in; an existing cloud project saved before `MLM-83` with at least one sheet, whose "Corte de sierra" was never changed (it was saved with 4 mm).
+- **Steps**:
+  1. Create a new scene ("Nueva escena"), add two wood sheets of 600 × 400 mm and a grooved board of 600 × 400 mm, and open "Tableros".
+  2. Look at the gap between the two wood sheets on their board.
+  3. Set the melamine "Corte de sierra" to 4, close the modal, click "Nueva escena" and open "Tableros" again (add a grooved board if the block doesn't show).
+  4. Import a scene JSON whose `boardSettings` has no `kerf` and no `groovedBoard` (e.g. `{ "length": 2440, "width": 2150 }`) and that has a grooved board, then open "Tableros".
+  5. Open the older cloud project from the preconditions and open "Tableros".
+- **Expected**: Step 1: "Corte de sierra" shows 20 mm in both "Tablero de melamina" and "Tablero ranurado". Step 2: a clearly visible grey gap (20 mm, five times the old 4 mm) between neighbouring pieces; pieces still touch the board's top and left edges. Step 3: both blocks are back to 20 mm. Step 4: both blocks show 20 mm. Step 5 (regression): the project keeps its saved 4 mm in both blocks; nothing is migrated to 20.
