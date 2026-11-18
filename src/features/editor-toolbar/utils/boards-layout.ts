@@ -1,7 +1,7 @@
 import { getBoardStock, type BoardSettings, type CutlistObjectType } from "~/features/editor-3d";
 
 import { packPieces } from "./boards-layout-packing";
-import { getPieceArea, joinNarrowPieces } from "./boards-layout-strips";
+import { getPieceArea, joinSmallPieces } from "./boards-layout-strips";
 import type { CutlistRow } from "./cutlist";
 
 // A rectangle on a board, in millimeters. The board is drawn lying down: `x` and `width` run along its
@@ -17,7 +17,7 @@ export type BoardPiece = {
 	// The cutlist row of the piece (one per sheet, never merged), or of the first strip of a block
 	row: CutlistRow;
 	rect: BoardRect;
-	// Narrow pieces joined into this one, a block (see `joinNarrowPieces`), with their rectangles relative
+	// Small pieces joined into this one, a block (see `joinSmallPieces`), with their rectangles relative
 	// to it; empty for a regular piece
 	strips: BoardStrip[];
 };
@@ -33,6 +33,8 @@ export type Board = {
 	width: number;
 	// Half of a board (cut across or along its length), used when its pieces fit in it
 	isHalf: boolean;
+	// The saw kerf of its type, only shown in its size labels (see `getUsableSize`)
+	kerf: number;
 	pieces: BoardPiece[];
 };
 
@@ -76,8 +78,8 @@ type GetBoardsLayoutParams = {
 // (guillotine cuts, the way a panel saw cuts a board), the type's kerf is left between the pieces for the saw, and
 // the pieces keep their grain along the board's length, so they're never rotated. Then every board less
 // than half used becomes a half board when its pieces fit in one (see `toHalfBoard`). Pieces under
-// `NARROW_PIECE_MAX_SIZE_MM` on a side are first joined into blocks, packed as one piece each (see
-// `joinNarrowPieces`).
+// 150 × 150 mm and 60 × 120 mm are first joined into blocks, packed as one piece each (see
+// `joinSmallPieces`).
 // NOTE: It's a heuristic (first fit decreasing): the biggest pieces go first, each one in the first board
 //       with room for it (in its smallest free rectangle that fits), opening a new board when none has
 export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): BoardsGroup[] {
@@ -91,6 +93,13 @@ export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): Boar
 	return [...groupedRows.entries()].map(([id, groupRows]) =>
 		layOutGroup({ id, rows: groupRows, settings }),
 	);
+}
+
+// A board's size minus one saw kerf on its length and its width, shown in its labels
+// NOTE: Only a label: the pieces are packed into the whole board (packing into this left more waste,
+//       `MLM-84` testing)
+export function getUsableSize(size: BoardSize, kerf: number): BoardSize {
+	return { length: Math.max(0, size.length - kerf), width: Math.max(0, size.width - kerf) };
 }
 
 // Part of the board not covered by its pieces (the saw kerf included), from 0 to 1, over the board's own
@@ -124,7 +133,7 @@ function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 	const fullSize: BoardSize = { length, width };
 	const { boards, unplacedPieces } = packPieces({
 		kerf,
-		pieces: joinNarrowPieces({ kerf, pieces: rows.map(getPieceSize), size: fullSize }),
+		pieces: joinSmallPieces({ kerf, pieces: rows.map(getPieceSize), size: fullSize }),
 		size: fullSize,
 	});
 	const finalBoards = boards.map(
@@ -132,6 +141,7 @@ function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 			toHalfBoard({ kerf, pieces, size: fullSize }) ?? {
 				...fullSize,
 				isHalf: false,
+				kerf,
 				pieces,
 			},
 	);
@@ -187,7 +197,7 @@ function toHalfBoard({ kerf, pieces, size }: ToHalfBoardParams): Board | null {
 		const fitsInOneHalf =
 			result.boards.length === 1 && result.unplacedPieces.length === 0 && halfPieces !== undefined;
 
-		if (fitsInOneHalf) return { ...halfSize, isHalf: true, pieces: halfPieces };
+		if (fitsInOneHalf) return { ...halfSize, isHalf: true, kerf, pieces: halfPieces };
 	}
 
 	return null;

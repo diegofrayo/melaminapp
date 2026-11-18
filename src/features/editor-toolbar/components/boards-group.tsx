@@ -4,15 +4,18 @@ import { Box, InlineText, Paragraph, Title } from "~/components/primitive";
 import { getFinishName, getObjectDefinition } from "~/features/editor-3d";
 
 import { formatBoardsCount, type BoardsGroup as BoardsGroupData } from "../utils/boards-layout";
+import type { PieceColors } from "../utils/boards-layout-colors";
 import BoardDrawing from "./board-drawing";
 
 type BoardsGroupProps = {
+	// The fill color of each piece size, shared by every group of the modal
+	colors: PieceColors;
 	group: BoardsGroupData;
 };
 
 // The boards of one type, finish color and thickness: a header with how many boards they take and how much of
 // them is used, the boards, and the pieces too big for the board
-function BoardsGroup({ group }: BoardsGroupProps): React.ReactElement {
+function BoardsGroup({ colors, group }: BoardsGroupProps): React.ReactElement {
 	// --- HOOKS ---
 	const content = useIntlayer("boards-layout");
 
@@ -62,6 +65,7 @@ function BoardsGroup({ group }: BoardsGroupProps): React.ReactElement {
 						// NOTE: Boards have no id, and their order only changes when the whole layout does
 						key={index}
 						board={board}
+						colors={colors}
 						fullSize={group.size}
 						number={index + 1}
 					/>
