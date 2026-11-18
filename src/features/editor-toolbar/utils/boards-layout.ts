@@ -1,7 +1,7 @@
 import { getBoardStock, type BoardSettings, type CutlistObjectType } from "~/features/editor-3d";
 
 import { packPieces } from "./boards-layout-packing";
-import { getPieceArea, joinNarrowPieces } from "./boards-layout-strips";
+import { getPieceArea, joinSmallPieces } from "./boards-layout-strips";
 import type { CutlistRow } from "./cutlist";
 
 // A rectangle on a board, in millimeters. The board is drawn lying down: `x` and `width` run along its
@@ -17,7 +17,7 @@ export type BoardPiece = {
 	// The cutlist row of the piece (one per sheet, never merged), or of the first strip of a block
 	row: CutlistRow;
 	rect: BoardRect;
-	// Narrow pieces joined into this one, a block (see `joinNarrowPieces`), with their rectangles relative
+	// Small pieces joined into this one, a block (see `joinSmallPieces`), with their rectangles relative
 	// to it; empty for a regular piece
 	strips: BoardStrip[];
 };
@@ -79,8 +79,8 @@ type GetBoardsLayoutParams = {
 // (guillotine cuts, the way a panel saw cuts a board), the type's kerf is left between the pieces for the saw, and
 // the pieces keep their grain along the board's length, so they're never rotated. Then every board less
 // than half used becomes a half board when its pieces fit in one (see `toHalfBoard`). Pieces under
-// `NARROW_PIECE_MAX_SIZE_MM` on a side are first joined into blocks, packed as one piece each (see
-// `joinNarrowPieces`).
+// 150 × 150 mm and 60 × 500 mm are first joined into blocks, packed as one piece each (see
+// `joinSmallPieces`).
 // NOTE: It's a heuristic (first fit decreasing): the biggest pieces go first, each one in the first board
 //       with room for it (in its smallest free rectangle that fits), opening a new board when none has
 export function getBoardsLayout({ rows, settings }: GetBoardsLayoutParams): BoardsGroup[] {
@@ -134,7 +134,7 @@ function layOutGroup({ id, rows, settings }: LayOutGroupParams): BoardsGroup {
 	const usableSize = getUsableSize(fullSize, kerf);
 	const { boards, unplacedPieces } = packPieces({
 		kerf,
-		pieces: joinNarrowPieces({ kerf, pieces: rows.map(getPieceSize), size: usableSize }),
+		pieces: joinSmallPieces({ kerf, pieces: rows.map(getPieceSize), size: usableSize }),
 		size: usableSize,
 	});
 	const finalBoards = boards.map(

@@ -1,22 +1,25 @@
 import type { Board, BoardPiece, BoardRect, BoardSize, PieceSize } from "./boards-layout";
 
-// A piece whose Base or Altura is under this is a strip, joined with the others into one block
-export const NARROW_PIECE_MAX_SIZE_MM = 70;
+// A piece is big enough to be cut on its own when it's at least this on both sides...
+const SMALL_PIECE_MIN_SIDE_MM = 150;
+// ...or at least this on its short side and `NARROW_PIECE_MIN_LONG_SIDE_MM` on its long one, either way
+const NARROW_PIECE_MIN_SHORT_SIDE_MM = 60;
+const NARROW_PIECE_MIN_LONG_SIDE_MM = 500;
 
-type JoinNarrowPiecesParams = {
+type JoinSmallPiecesParams = {
 	kerf: number;
 	// The pieces of one color and thickness, already oriented on the board (`getPieceSize`)
 	pieces: PieceSize[];
 	size: BoardSize;
 };
 
-// Joins the strips into blocks, each one packed as a single piece: the strips sit side by side along
-// their narrow side, with a saw kerf between them, longest first, so the block is as long as its longest
-// strip. Grain is kept: strips narrow across the board's width are stacked along it, and the ones only
-// narrow along the length are stacked along the length, in other blocks. A block is closed when the next
-// strip would make it bigger than the board. Strips too big for the board, and blocks of a single strip,
-// stay regular pieces.
-export function joinNarrowPieces({ kerf, pieces, size }: JoinNarrowPiecesParams): PieceSize[] {
+// Joins the small pieces (`isSmallPiece`, called strips here) into blocks, each one packed as a single
+// piece: the strips sit side by side along their short side, with a saw kerf between them, longest
+// first, so the block is as long as its longest strip. Grain is kept: strips whose short side runs
+// across the board (or square ones) are stacked along the board's width, the others along its length, in
+// other blocks. A block is closed when the next strip would make it bigger than the board. Strips too big
+// for the board, and blocks of a single strip, stay regular pieces.
+export function joinSmallPieces({ kerf, pieces, size }: JoinSmallPiecesParams): PieceSize[] {
 	const regularPieces: PieceSize[] = [];
 	const acrossStrips: PieceSize[] = [];
 	const alongStrips: PieceSize[] = [];
@@ -24,9 +27,9 @@ export function joinNarrowPieces({ kerf, pieces, size }: JoinNarrowPiecesParams)
 	pieces.forEach((piece) => {
 		const fitsOnBoard = piece.width <= size.length && piece.height <= size.width;
 
-		if (fitsOnBoard && piece.height < NARROW_PIECE_MAX_SIZE_MM) acrossStrips.push(piece);
-		else if (fitsOnBoard && piece.width < NARROW_PIECE_MAX_SIZE_MM) alongStrips.push(piece);
-		else regularPieces.push(piece);
+		if (fitsOnBoard === false || isSmallPiece(piece) === false) regularPieces.push(piece);
+		else if (piece.height <= piece.width) acrossStrips.push(piece);
+		else alongStrips.push(piece);
 	});
 
 	return [
@@ -50,6 +53,17 @@ export function getPieceArea(piece: Pick<BoardPiece, "rect" | "strips">): number
 }
 
 // --- UTILS ---
+
+// Smaller than 150 × 150 mm and than 60 × 500 mm (either way), too small to be cut on its own
+function isSmallPiece(piece: PieceSize): boolean {
+	const shortSide = Math.min(piece.width, piece.height);
+	const longSide = Math.max(piece.width, piece.height);
+	const isBigEnough =
+		shortSide >= SMALL_PIECE_MIN_SIDE_MM ||
+		(shortSide >= NARROW_PIECE_MIN_SHORT_SIDE_MM && longSide >= NARROW_PIECE_MIN_LONG_SIDE_MM);
+
+	return isBigEnough === false;
+}
 
 type BuildBlocksParams = {
 	kerf: number;

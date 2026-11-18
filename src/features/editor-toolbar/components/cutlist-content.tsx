@@ -38,7 +38,7 @@ type CutlistContentProps = {
 };
 
 // Body of the cutlist modal: the table of visible wood sheets, with the ones left out of the cutlist at
-// the end in a lighter color (or an empty message), the "Unir piezas angostas" checkbox (on every time the
+// the end in a lighter color (or an empty message), the "Unir piezas pequeñas" checkbox (on every time the
 // modal opens; when on, the strips are joined into blocks as in the "Tableros" modal), the "Agrupar piezas
 // iguales" checkbox (on every time the modal opens; when off, one row per piece with Cantidad 1), the
 // "Plantilla" select (the template chosen last in this browser) and the buttons to copy the included
@@ -160,7 +160,7 @@ function CutlistContent({ exportFileName, onClose }: CutlistContentProps): React
 				<Box className="mr-auto flex items-center gap-4">
 					<Checkbox
 						checked={isJoined}
-						label={content.joinNarrowPieces.value}
+						label={content.joinSmallPieces.value}
 						onCheckedChange={handleJoinedChange}
 					/>
 					<Checkbox
