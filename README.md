@@ -45,14 +45,25 @@ See [docs/specs/initial-implementation.md](docs/specs/initial-implementation.md)
    pnpm install
    ```
 
-2. Create a `.env.local` file with these variables:
+2. Create a `.env.local` file in the root of the project (Git ignores it) with these variables:
 
-   | Variable                    | Description                                        |
-   | --------------------------- | -------------------------------------------------- |
-   | `BACKEND_URL`               | URL of the `backend` API, without a trailing slash |
-   | `SUPABASE_URL`              | URL of the Supabase project                        |
-   | `SUPABASE_PUBLISHABLE_KEY`  | Publishable (anon) key of the Supabase project     |
-   | `WEBSITE_URL`               | Public URL of the app, used in the magic link redirects |
+   ```sh
+   BACKEND_URL=<backend-url>
+   SUPABASE_URL=https://<project-id>.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+   WEBSITE_URL=<website-url>
+   ADMIN_EMAIL=<admin-email>
+   ```
+
+   | Variable                   | Required | Description                                                                                |
+   | -------------------------- | -------- | ------------------------------------------------------------------------------------------ |
+   | `BACKEND_URL`              | Yes      | URL of the `backend` API, without a trailing slash                                         |
+   | `SUPABASE_URL`             | Yes      | URL of the Supabase project                                                                |
+   | `SUPABASE_PUBLISHABLE_KEY` | Yes      | Publishable (anon) key of the Supabase project                                             |
+   | `WEBSITE_URL`              | Yes      | Public URL of the app, used in the magic link redirects                                    |
+   | `ADMIN_EMAIL`              | No       | Email of the only user who can manage the templates (`/templates`). Without it, nobody can |
+
+   They are validated in `src/constants/index.ts`. If a required one is missing or invalid, `pnpm build` fails, and so does the pre-commit hook.
 
 3. Set up the `backend` project, which serves the cloud projects, and Supabase:
    - Run the migrations in the `supabase/migrations` folder of the `backend` repo. They create the `melaminapp` schema with the `projects` table and its row level security policies.
@@ -80,7 +91,7 @@ See [docs/specs/initial-implementation.md](docs/specs/initial-implementation.md)
 | `pnpm dev`                     | Start the development server          |
 | `pnpm build`                   | Create a production build             |
 | `pnpm start`                   | Serve the production build            |
-| `pnpm build:ts`                | Type-check the project                |
+| `pnpm build:ts`                | Build the Intlayer types, type-check  |
 | `pnpm lint`                    | Lint the code with ESLint             |
 | `pnpm format`                  | Format the source files with Prettier |
 | `pnpm script:detect-dead-code` | Find unused files and exports (knip)  |

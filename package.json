@@ -8,7 +8,7 @@
 		"husky:install": "husky",
 		"===== DEV =====": "",
 		"dev": "portless --lan melaminapp next dev",
-		"build:ts": "node node_modules/typescript-7/bin/tsc --noEmit",
+		"build:ts": "intlayer build && node node_modules/typescript-7/bin/tsc --noEmit",
 		"===== PROD =====": "",
 		"build": "next build",
 		"start": "next start",
@@ -65,7 +65,7 @@
 		"tailwindcss": "^4.3.3",
 		"tsx": "^4.23.15",
 		"typescript": "^6.0.3",
-		"typescript-7": "npm:typescript@^7.0.2",
+		"typescript-7": "npm:typescript@^7.1.2",
 		"typescript-eslint": "^8.71.1"
 	}
 }
